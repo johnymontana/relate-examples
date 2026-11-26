@@ -1,0 +1,127 @@
+# The companies store on native Relate 1.3.0 (harness/store.py), from the WASM run's plan
+
+plan: 172 steps, batches of 500 rows: complete
+rows per table equal to manifest.json: yes (47 tables, 55371 rows)
+
+## The store: nodes and relationships per label and type (as harness/store.mjs prints them)
+
+nodes 15176 (manifest 15176), relationships 38984 (manifest 38984)
+(:Organization) 398 (manifest 398)
+(:Person) 2905 (manifest 2905)
+(:Investment) 456 (manifest 456)
+(:AnnualRevenue) 2412 (manifest 2412)
+(:SECFiling) 1065 (manifest 1065)
+(:City) 650 (manifest 650)
+(:Region) 260 (manifest 260)
+(:Country) 59 (manifest 59)
+(:IndustryCategory) 203 (manifest 203)
+(:NAICSCode) 713 (manifest 713)
+(:Patent) 1464 (manifest 1464)
+(:CPCClass) 1530 (manifest 1530)
+(:Technology) 204 (manifest 204)
+(:Article) 1012 (manifest 1012)
+(:Investor) 301 (manifest 301)
+(:Place) 910 (manifest 910)
+[:HAS_SUBSIDIARY] 43 (manifest 43)
+[:PREDECESSOR] 3 (manifest 3)
+[:HAS_COMPETITOR] 1658 (manifest 1658)
+[:HAS_PARTNER] 1995 (manifest 1995)
+[:HAS_SUPPLIER] 1242 (manifest 1242)
+[:HAS_CUSTOMER] 1214 (manifest 1214)
+[:HAS_CEO] 137 (manifest 137)
+[:HAS_BOARD_MEMBER] 2760 (manifest 2760)
+[:FOUNDED_BY] 252 (manifest 252)
+[:HAS_INVESTMENT] 456 (manifest 456)
+[:INVESTED_IN] 484 (manifest 484)
+[:REPORTED] 2412 (manifest 2412)
+[:FILED] 1065 (manifest 1065)
+[:IN_CITY] 1621 (manifest 1621)
+[:IN_REGION] 650 (manifest 650)
+[:IN_COUNTRY] 908 (manifest 908)
+[:HAS_CATEGORY] 1289 (manifest 1289)
+[:CLASSIFIED_AS] 4038 (manifest 4038)
+[:BROADER] 689 (manifest 689)
+[:APPLIED_FOR] 1472 (manifest 1472)
+[:ASSIGNED] 1196 (manifest 1196)
+[:CITES] 1025 (manifest 1025)
+[:HAS_CPC_CLASS] 5245 (manifest 5245)
+[:USES_TECHNOLOGY] 4270 (manifest 4270)
+[:MENTIONS] 1015 (manifest 1015)
+(:Chunk) 1845 (manifest 1845)
+[:HAS_CHUNK] 1845 (manifest 1845)
+=> the same lines as WASM's: yes
+
+## The content digest
+
+sha256 8299adca56d8be68e788916b374f1122b58837a88b60df8eb0eba964186479b4
+  N AnnualRevenue          2412 rows  9cca6ec9a9c2d424
+  N Article                1012 rows  084d5b654999c3dd
+  N CPCClass               1530 rows  791cd2f322283087
+  N Chunk                  1845 rows  14d2cf9ab99e9e93
+  N City                    650 rows  10d43a78aea2b4ce
+  N Country                  59 rows  a3ab3253c51c1c30
+  N IndustryCategory        203 rows  800dc629b97d4840
+  N Investment              456 rows  0ec262f27014a7a1
+  N Investor                301 rows  9dd9e7975aa1224f
+  N NAICSCode               713 rows  95ac19daa899c6de
+  N Organization            398 rows  a85a73e7d9b0db0d
+  N Patent                 1464 rows  f464203e09239e41
+  N Person                 2905 rows  3054ad4c1eb0c036
+  N Place                   910 rows  66639f54ea70dc1d
+  N Region                  260 rows  6acd689775e61996
+  N SECFiling              1065 rows  89f317837a4241a2
+  N Technology              204 rows  80756e04d70ddaf6
+  R APPLIED_FOR            1472 rows  14cf931be7f5c7d3
+  R ASSIGNED               1196 rows  39eea907c049ea82
+  R BROADER                 689 rows  31944d1390fa944d
+  R CITES                  1025 rows  569e4ed1ecc0afbd
+  R CLASSIFIED_AS          4038 rows  edb7df815177fec4
+  R FILED                  1065 rows  af31c9d9826f07af
+  R FOUNDED_BY              252 rows  40f5a87fe0d1d3b1
+  R HAS_BOARD_MEMBER       2760 rows  c57d2c89e06523dc
+  R HAS_CATEGORY           1289 rows  b3cfc0176fe52d00
+  R HAS_CEO                 137 rows  1fd62e76ec0d4c9c
+  R HAS_CHUNK              1845 rows  fc337d2228d7b74f
+  R HAS_COMPETITOR         1658 rows  2311bd44068d0933
+  R HAS_CPC_CLASS          5245 rows  455a1e4a6a21f8a3
+  R HAS_CUSTOMER           1214 rows  f926d2d4df50cd2b
+  R HAS_INVESTMENT          456 rows  a7316d0382fc5b80
+  R HAS_PARTNER            1995 rows  ba7970b021ca6648
+  R HAS_SUBSIDIARY           43 rows  0b272d78e0b62d44
+  R HAS_SUPPLIER           1242 rows  db26f5b715d273bb
+  R INVESTED_IN             484 rows  84ae072b806803b6
+  R IN_CITY                1621 rows  a44f5f85ffc03deb
+  R IN_COUNTRY              908 rows  0b92d8d47dce1702
+  R IN_REGION               650 rows  7f5ebb84a70cf006
+  R MENTIONS               1015 rows  1d6cbf39de1b4fd9
+  R PREDECESSOR               3 rows  e2374909882c5033
+  R REPORTED               2412 rows  c669522357ea3b24
+  R USES_TECHNOLOGY        4270 rows  4ed3ba6a46c6a66b
+  NODES                       1 rows  deaea8c335276408
+  RELATIONSHIPS               1 rows  dbd53132411cc187
+  GRAPH TYPE                  1 rows  04b02de265c5e5f8
+  INDEXES                    36 rows  6dd44bec9ce8ae50
+  NAMED CONSTRAINTS          18 rows  3b5cab4f9872dd73
+=> equal to the WASM store's: yes
+
+## The same changes as on WASM: each moves the digest, to the same value as on WASM
+
+ok  STRING: Organization.name, changed on the first: changes N Organization  d6713160cb1dc1e1
+ok  INTEGER: Organization.nbEmployees, changed on the first: changes N Organization  f0996dc823342cc5
+ok  FLOAT: Organization.importance, swapped between the first two: changes N Organization  9098feef6c4f6f38
+ok  BOOLEAN: Organization.isPublic, changed on the first: changes N Organization  fbc73f7dbc095561
+ok  DATE: Organization.foundingDate, changed on the first: changes N Organization  4cc52fd2c06b511f
+ok  ZONED DATETIME: Article.date, changed on the first: changes N Article  47a0c8678445d2ba
+ok  POINT: City.location, swapped between the first two: changes N City  aaa6613489ee215b
+ok  LIST<STRING>: Technology.categories, changed on the first: changes N Technology  93d66f1f21e7e750
+ok  VECTOR<FLOAT32>: Chunk.embedding, swapped between the first two: changes N Chunk  fd81ddc355c498ea
+ok  a relationship property: IN_CITY.isPrimary: changes R IN_CITY  c11001c5f89150a8
+ok  a relationship added: HAS_SUBSIDIARY: changes R HAS_SUBSIDIARY, RELATIONSHIPS  3db4ec5d8ef1f872
+ok  a label added: AnnualRevenue: changes N AnnualRevenue  3991e2730b6b786d
+ok  a property the document does not declare: AnnualRevenue: changes N AnnualRevenue  34f37d4a573b8f1b
+every change undone: the digest is the loaded store's again: yes
+
+## The bundle
+
+companies.rl closed, renamed into place and reopened read-only: the same digest: yes
+two builds of one two-statement plan, each closed and reopened read-only: the same rows: yes; different bytes: yes (NOTES.md P22: a bundle's bytes are not a content address, so the digest above is)

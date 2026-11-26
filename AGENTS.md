@@ -20,7 +20,10 @@ code cites. Read both before changing an example.
   design ids D, E, G, O, V, X, Y.
 - `examples/02-wasm-text2cypher/`: ontology-grounded Text2Cypher in a browser tab. WebLLM (Qwen3.5)
   on WebGPU, or canned reference queries; Relate's WASM build in memory under a graph type derived
-  from the ontology. Rows `P1`…`P9`; ids Y, W, D.
+  from the ontology. Rows `P1`…`P9`; ids Y, W, D. Beside the demo the page still shows, it holds a
+  companies2 slice (`data/tables/`), its curated document (`data/companies.ontology.yaml`), the
+  store's introspected one (`data/companies.schema.json`) and the document-driven store with its
+  checks (rows `P10`…`P22`, `Y3`…`Y11`, ids `D8`…`D15`).
 - `examples/03-wasm-agent-memory/`: the Relate playground as an agent's memory. A scripted chat
   (no language model on the page) writes memories into Relate's WASM build, in memory under a graph
   type, and recalls them with one statement (vector and full-text search, then graph hops); NVL
@@ -78,9 +81,12 @@ examples/01-wasm-extract/run.sh --update            # rewrite expected/ (only af
 examples/01-wasm-extract/run.sh --site              # dist/ served as Pages serves it, on EX01_PORT (default 8701)
 examples/01-wasm-extract/run.sh --serve             # development server from web/ (?models=local: weights from .cache/gliner)
 node examples/01-wasm-extract/harness/convert.mjs [--check]   # regenerate (or compare) the bundled ontologies
-examples/02-wasm-text2cypher/run.sh                 # offline, ~1 min: Node, Chromium (canned mode), native
+examples/02-wasm-text2cypher/run.sh                 # offline, about 2.5 min: Node, Chromium (canned mode), native
 examples/02-wasm-text2cypher/run.sh --site          # dist/ served as Pages serves it, on EX02_PORT (default 8702)
 examples/02-wasm-text2cypher/run.sh --llm-eval      # local only: both models in the system Chrome (WebGPU), never diffed
+source scripts/env.sh && uv run --group fetch python -I examples/02-wasm-text2cypher/harness/fetch.py   # by hand, online: companies2 into a local staging store (EX02_NEO4J_* in .env)
+uv run python -I examples/02-wasm-text2cypher/harness/export.py [--check]   # by hand, offline: the slice into data/tables/ (or compare)
+node examples/02-wasm-text2cypher/harness/introspect.mjs [--check]          # by hand: data/companies.schema.json from the loaded store (or compare)
 examples/03-wasm-agent-memory/run.sh                # offline, a few seconds: Node, Chromium, native
 examples/03-wasm-agent-memory/run.sh --site         # dist/ served as Pages serves it, on EX03_PORT (default 8703)
 node examples/03-wasm-agent-memory/harness/embed.mjs [--check]   # by hand, after a scripted text changes: data/embeddings.json
@@ -176,12 +182,14 @@ run is quick enough to run whole; one Node section alone is `node harness/run.mj
 - **Engine pins move together** (ADR-0005, ADR-0007). A Relate upgrade bumps `@relate/relate-wasm` (package.json and
   lockfile), `relate-db` (pyproject and `uv.lock`), `ci/relate-<ver>.sha256`, `RELATE_VERSION` in
   `examples.yml`, `ver` in each `run.sh`, `RELATE` in each `build.mjs` and worker (03's is in
-  `web/memory.js`) and in 02's `harness/run.mjs`, 01's `web/console.js` `VERSION` and `GLUE` and
+  `web/memory.js`) and in 02's `harness/run.mjs`, `harness/companies.mjs`, `harness/store.mjs` and
+  `harness/conformance.mjs` (each its own `RELATE`), 01's `web/console.js` `VERSION` and `GLUE` and
   `web/worker.js` `GLUE`, `VER` in 01's `harness/drive.mjs` and `harness/native.py`, `VERIFIED` in
   `lib/opfsfmt.py` and in its twin 01's `web/opfs.js`, then every `NOTES.md` row is re-checked. The
   Ontology Graph Spec SDK is pinned in each example's package.json; 01's `web/ogs.js` `SDK_VERSION`,
   01's `build.mjs` `OGS_SDK_VERSION` and 02's `web/app.js` `SDK_VERSION` move with it, and so does
-  01's vendored schema (`data/ontology-spec/`, from the SDK's release tag).
+  both examples' vendored schema (`data/ontology-spec/`, from the SDK's release tag; 02's pin is
+  `SCHEMA_SHA256` in `harness/document.mjs`).
 - **Third-party code** (ADR-0009): ship only what may be redistributed, with its licence under
   `assets/<name>-<version>/`. Fetch everything else at run time, at a pinned revision. Every new
   component goes into the example's `THIRD_PARTY.md` and its `site.json` `credits`. Example 03

@@ -1,0 +1,404 @@
+# The companies store against data/companies.ontology.yaml (harness/store-checks.mjs, Relate 1.3.0 WASM)
+
+the store: 15176 nodes, 38984 relationships, loaded by web/load.js from the document's tables
+
+## Every rule the document states, checked on the store (web/conformance.js)
+
+222 checks: 222 hold, 0 broken, 0 refused by the engine
+  type       83 checks, 83 hold, 0 broken, 0 refused
+  EXISTS     37 checks, 37 hold, 0 broken, 0 refused
+  KEY        34 checks, 34 hold, 0 broken, 0 refused
+  UNIQUE      1 checks, 1 hold, 0 broken, 0 refused
+  one_of      6 checks, 6 hold, 0 broken, 0 refused
+  pattern    24 checks, 24 hold, 0 broken, 0 refused
+  count      11 checks, 11 hold, 0 broken, 0 refused
+  ends       26 checks, 26 hold, 0 broken, 0 refused
+not checked (4): constraint:city.city-location-type PROPERTY_TYPE (the property's own type check says the same); constraint:patent.patent-application-date-type PROPERTY_TYPE (the property's own type check says the same); constraint:patent.patent-granted-date-type PROPERTY_TYPE (the property's own type check says the same); constraint:chunk.chunk-embedding-type PROPERTY_TYPE (the property's own type check says the same)
+
+holds  property:organization.uri#type: Organization.uri is STRING
+holds  property:organization.uri#pattern: Organization.uri matches ^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$
+holds  property:organization.name#type: Organization.name is STRING
+holds  property:organization.full-name#type: Organization.fullName is STRING
+holds  property:organization.summary#type: Organization.summary is STRING
+holds  property:organization.description#type: Organization.description is STRING
+holds  property:organization.homepage-uri#type: Organization.homepageUri is STRING
+holds  property:organization.homepage-uri#pattern: Organization.homepageUri matches ^[a-z0-9.-]+\.[a-z]{2,}(/.*)?$
+holds  property:organization.importance#type: Organization.importance is FLOAT
+holds  property:organization.nb-employees#type: Organization.nbEmployees is INTEGER
+holds  property:organization.founding-date#type: Organization.foundingDate is DATE
+holds  property:organization.founding-date-precision#type: Organization.foundingDatePrecision is INTEGER
+holds  property:organization.founding-date-precision#one_of: Organization.foundingDatePrecision is one of: 1, 2, 3
+holds  property:organization.is-public#type: Organization.isPublic is BOOLEAN
+holds  property:organization.is-acquired#type: Organization.isAcquired is BOOLEAN
+holds  property:organization.is-dissolved#type: Organization.isDissolved is BOOLEAN
+holds  property:organization.is-non-profit#type: Organization.isNonProfit is BOOLEAN
+holds  property:organization.stock-exchange#type: Organization.stockExchange is STRING
+holds  property:organization.stock-exchange#one_of: Organization.stockExchange is one of: Australian Stock Exchange (ASX), Bombay Stock Exchange (BSE), Borsa Istanbul (BIST), Euronext - Euronext Brussels, Euronext Paris, Frankfurt Stock Exchange (FSX), Hong Kong Exchanges And Clearing Ltd (HKEX), Italian Stock Exchange (MTA), Korea Exchange (Stock Market) (KRX), London Stock Exchange (LSE), Moscow Exchange (MOEX), Nasdaq (NASDAQ), Nasdaq Copenhagen A/S, National Stock Exchange of India (NSE), Natl, Nepal Stock Exchange (NEPSE), New York Stock Exchange (NYSE), Prague Stock Exchange (PSE), Singapore Stock Exchange (SGX), Swiss Stock Exchange (SIX), Tokyo Stock Exchange (JPX), Unknown, Xetra (XETRA)
+holds  property:organization.stock-symbol#type: Organization.stockSymbol is STRING
+holds  property:organization.stock-symbol#pattern: Organization.stockSymbol matches ^[A-Z0-9]+([.-][A-Z0-9]+)?$
+holds  property:organization.ipo-date#type: Organization.ipoDate is DATE
+holds  property:organization.revenue-value#type: Organization.revenueValue is FLOAT
+holds  property:organization.revenue-currency#type: Organization.revenueCurrency is STRING
+holds  property:organization.revenue-currency#pattern: Organization.revenueCurrency matches ^[A-Z]{3}$
+holds  property:organization.capitalization-value#type: Organization.capitalizationValue is FLOAT
+holds  property:organization.capitalization-currency#type: Organization.capitalizationCurrency is STRING
+holds  property:organization.capitalization-currency#pattern: Organization.capitalizationCurrency matches ^[A-Z]{3}$
+holds  property:organization.total-investment-value#type: Organization.totalInvestmentValue is FLOAT
+holds  property:organization.total-investment-currency#type: Organization.totalInvestmentCurrency is STRING
+holds  property:organization.total-investment-currency#pattern: Organization.totalInvestmentCurrency matches ^[A-Z]{3}$
+holds  constraint:organization.organization-uri-key#key-present: every Organization has uri
+holds  constraint:organization.organization-uri-key#key-unique: no two Organization share uri
+holds  constraint:organization.organization-name-unique#UNIQUE: no two Organization share name
+holds  constraint:organization.organization-name-exists#EXISTS: every Organization has name
+holds  constraint:organization.organization-summary-exists#EXISTS: every Organization has summary
+holds  property:person.uri#type: Person.uri is STRING
+holds  property:person.name#type: Person.name is STRING
+holds  property:person.summary#type: Person.summary is STRING
+holds  constraint:person.person-uri-key#key-present: every Person has uri
+holds  constraint:person.person-uri-key#key-unique: no two Person share uri
+holds  constraint:person.person-name-exists#EXISTS: every Person has name
+holds  property:investor.uri#type: Investor.uri is STRING
+holds  constraint:investor.investor-uri-key#key-present: every Investor has uri
+holds  constraint:investor.investor-uri-key#key-unique: no two Investor share uri
+holds  property:investment.id#type: Investment.id is STRING
+holds  property:investment.id#pattern: Investment.id matches ^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}__inv_[0-9]+$
+holds  property:investment.series#type: Investment.series is STRING
+holds  property:investment.series#one_of: Investment.series is one of: Angel, Corporate Round, Debt Financing, Grant, Non Equity Assistance, Post Ipo Debt, Post Ipo Equity, Post Ipo Secondary, Pre Seed, Private Equity, Secondary Market, Seed, Series A, Series B, Series C, Series D, Series E, Series F, Series Unknown, Undisclosed
+holds  property:investment.amount#type: Investment.amount is FLOAT
+holds  property:investment.currency#type: Investment.currency is STRING
+holds  property:investment.currency#pattern: Investment.currency matches ^[A-Z]{3}$
+holds  property:investment.date#type: Investment.date is DATE
+holds  constraint:investment.investment-id-key#key-present: every Investment has id
+holds  constraint:investment.investment-id-key#key-unique: no two Investment share id
+holds  constraint:investment.investment-series-exists#EXISTS: every Investment has series
+holds  property:annual-revenue.id#type: AnnualRevenue.id is STRING
+holds  property:annual-revenue.id#pattern: AnnualRevenue.id matches ^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}:revenue:[0-9]{4}:[A-Z]{3}$
+holds  property:annual-revenue.year#type: AnnualRevenue.year is INTEGER
+holds  property:annual-revenue.value#type: AnnualRevenue.value is FLOAT
+holds  property:annual-revenue.currency#type: AnnualRevenue.currency is STRING
+holds  property:annual-revenue.currency#pattern: AnnualRevenue.currency matches ^[A-Z]{3}$
+holds  constraint:annual-revenue.annual-revenue-id-key#key-present: every AnnualRevenue has id
+holds  constraint:annual-revenue.annual-revenue-id-key#key-unique: no two AnnualRevenue share id
+holds  constraint:annual-revenue.annual-revenue-year-exists#EXISTS: every AnnualRevenue has year
+holds  constraint:annual-revenue.annual-revenue-value-exists#EXISTS: every AnnualRevenue has value
+holds  constraint:annual-revenue.annual-revenue-currency-exists#EXISTS: every AnnualRevenue has currency
+holds  property:sec-filing.id#type: SECFiling.id is STRING
+holds  property:sec-filing.id#pattern: SECFiling.id matches ^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}__sec_.+_[0-9]{4}-[0-9]{2}-[0-9]{2}$
+holds  property:sec-filing.form-type#type: SECFiling.formType is STRING
+holds  property:sec-filing.form-type#one_of: SECFiling.formType is one of: 10-K, 10-Q, 11-K, 20-F, 20-F/A, 6-K, 6-K/A, 8-K, DEF 14A, F-4/A
+holds  property:sec-filing.filing-date#type: SECFiling.filingDate is DATE
+holds  property:sec-filing.period-of-report#type: SECFiling.periodOfReport is DATE
+holds  property:sec-filing.document-url#type: SECFiling.documentUrl is STRING
+holds  property:sec-filing.document-url#pattern: SECFiling.documentUrl matches ^https://www\.sec\.gov/.+$
+holds  constraint:sec-filing.sec-filing-id-key#key-present: every SECFiling has id
+holds  constraint:sec-filing.sec-filing-id-key#key-unique: no two SECFiling share id
+holds  constraint:sec-filing.sec-filing-form-type-exists#EXISTS: every SECFiling has formType
+holds  constraint:sec-filing.sec-filing-filing-date-exists#EXISTS: every SECFiling has filingDate
+holds  constraint:sec-filing.sec-filing-document-url-exists#EXISTS: every SECFiling has documentUrl
+holds  property:place.id#type: Place.id is STRING
+holds  constraint:place.place-id-key#key-present: every Place has id
+holds  constraint:place.place-id-key#key-unique: no two Place share id
+holds  property:city.id#type: City.id is STRING
+holds  property:city.id#pattern: City.id matches ^[^|]+\|[^|]+\|[^|]+$
+holds  property:city.name#type: City.name is STRING
+holds  property:city.location#type: City.location is POINT
+holds  constraint:city.city-id-key#key-present: every City has id
+holds  constraint:city.city-id-key#key-unique: no two City share id
+holds  constraint:city.city-name-exists#EXISTS: every City has name
+holds  constraint:city.city-location-exists#EXISTS: every City has location
+holds  property:region.id#type: Region.id is STRING
+holds  property:region.id#pattern: Region.id matches ^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$
+holds  property:region.name#type: Region.name is STRING
+holds  constraint:region.region-id-key#key-present: every Region has id
+holds  constraint:region.region-id-key#key-unique: no two Region share id
+holds  constraint:region.region-name-exists#EXISTS: every Region has name
+holds  property:country.uri#type: Country.uri is STRING
+holds  property:country.uri#pattern: Country.uri matches ^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$
+holds  property:country.name#type: Country.name is STRING
+holds  property:country.name#one_of: Country.name is one of: Argentina, Australia, Austria, Belarus, Belgium, Bharat, Brazil, Bulgaria, Canada, Chile, Colombia, Czech Republic, Denmark, Egypt, Finland, France, Germany, Ghana, Greece, Guernsey, Hong Kong, Indonesia, Israel, Italy, Japan, Latvia, Luxembourg, Malaysia, Mexico, Nepal, Netherlands, New Zealand, Nigeria, Norway, Pakistan, People's Republic of China, Poland, Portugal, Qatar, Republic of the Philippines, Romania, Russia, Saudi Arabia, Singapore, Slovenia, South Africa, South Korea, Spain, Sri Lanka, Sweden, Switzerland, Taiwan, Thailand, Turkey, Ukraine, United Arab Emirates, United Kingdom, United States, Vietnam
+holds  constraint:country.country-uri-key#key-present: every Country has uri
+holds  constraint:country.country-uri-key#key-unique: no two Country share uri
+holds  constraint:country.country-name-exists#EXISTS: every Country has name
+holds  property:industry-category.uri#type: IndustryCategory.uri is STRING
+holds  property:industry-category.uri#pattern: IndustryCategory.uri matches ^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$
+holds  property:industry-category.name#type: IndustryCategory.name is STRING
+holds  property:industry-category.level#type: IndustryCategory.level is INTEGER
+holds  constraint:industry-category.industry-category-uri-key#key-present: every IndustryCategory has uri
+holds  constraint:industry-category.industry-category-uri-key#key-unique: no two IndustryCategory share uri
+holds  constraint:industry-category.industry-category-name-exists#EXISTS: every IndustryCategory has name
+holds  constraint:industry-category.industry-category-level-exists#EXISTS: every IndustryCategory has level
+holds  property:naics-code.code#type: NAICSCode.code is STRING
+holds  property:naics-code.code#pattern: NAICSCode.code matches ^[0-9]{6}$
+holds  property:naics-code.name#type: NAICSCode.name is STRING
+holds  property:naics-code.level#type: NAICSCode.level is INTEGER
+holds  constraint:naics-code.naics-code-code-key#key-present: every NAICSCode has code
+holds  constraint:naics-code.naics-code-code-key#key-unique: no two NAICSCode share code
+holds  constraint:naics-code.naics-code-name-exists#EXISTS: every NAICSCode has name
+holds  constraint:naics-code.naics-code-level-exists#EXISTS: every NAICSCode has level
+holds  property:patent.uri#type: Patent.uri is STRING
+holds  property:patent.uri#pattern: Patent.uri matches ^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$
+holds  property:patent.patent-number#type: Patent.patentNumber is STRING
+holds  property:patent.patent-number#pattern: Patent.patentNumber matches ^(D?[0-9]{6,8}|20[0-9]{9})$
+holds  property:patent.name#type: Patent.name is STRING
+holds  property:patent.status#type: Patent.status is STRING
+holds  property:patent.status#one_of: Patent.status is one of: Active, Pending
+holds  property:patent.application-number#type: Patent.applicationNumber is STRING
+holds  property:patent.application-number#pattern: Patent.applicationNumber matches ^[0-9]{8}$
+holds  property:patent.application-date#type: Patent.applicationDate is DATE
+holds  property:patent.granted-date#type: Patent.grantedDate is DATE
+holds  property:patent.importance#type: Patent.importance is FLOAT
+holds  property:patent.abstract#type: Patent.abstract is STRING
+holds  constraint:patent.patent-uri-key#key-present: every Patent has uri
+holds  constraint:patent.patent-uri-key#key-unique: no two Patent share uri
+holds  constraint:patent.patent-patent-number-exists#EXISTS: every Patent has patentNumber
+holds  constraint:patent.patent-name-exists#EXISTS: every Patent has name
+holds  constraint:patent.patent-status-exists#EXISTS: every Patent has status
+holds  constraint:patent.patent-application-number-exists#EXISTS: every Patent has applicationNumber
+holds  constraint:patent.patent-application-date-exists#EXISTS: every Patent has applicationDate
+holds  constraint:patent.patent-importance-exists#EXISTS: every Patent has importance
+holds  property:cpc-class.code#type: CPCClass.code is STRING
+holds  property:cpc-class.code#pattern: CPCClass.code matches ^[A-HY][0-9]{2}[A-Z][0-9]{1,4}/[0-9]{2,6}$
+holds  property:cpc-class.name#type: CPCClass.name is STRING
+holds  constraint:cpc-class.cpc-class-code-key#key-present: every CPCClass has code
+holds  constraint:cpc-class.cpc-class-code-key#key-unique: no two CPCClass share code
+holds  constraint:cpc-class.cpc-class-name-exists#EXISTS: every CPCClass has name
+holds  property:technology.name#type: Technology.name is STRING
+holds  property:technology.categories#type: Technology.categories is LIST<STRING>
+holds  constraint:technology.technology-name-key#key-present: every Technology has name
+holds  constraint:technology.technology-name-key#key-unique: no two Technology share name
+holds  constraint:technology.technology-categories-exists#EXISTS: every Technology has categories
+holds  property:article.uri#type: Article.uri is STRING
+holds  property:article.uri#pattern: Article.uri matches ^http://diffbot\.com/entity/ART[0-9]+$
+holds  property:article.title#type: Article.title is STRING
+holds  property:article.date#type: Article.date is ZONED DATETIME
+holds  property:article.site-name#type: Article.siteName is STRING
+holds  property:article.sentiment#type: Article.sentiment is FLOAT
+holds  property:article.page-url#type: Article.pageUrl is STRING
+holds  property:article.page-url#pattern: Article.pageUrl matches ^https?://.+$
+holds  constraint:article.article-uri-key#key-present: every Article has uri
+holds  constraint:article.article-uri-key#key-unique: no two Article share uri
+holds  constraint:article.article-title-exists#EXISTS: every Article has title
+holds  constraint:article.article-date-exists#EXISTS: every Article has date
+holds  constraint:article.article-site-name-exists#EXISTS: every Article has siteName
+holds  constraint:article.article-sentiment-exists#EXISTS: every Article has sentiment
+holds  property:chunk.id#type: Chunk.id is STRING
+holds  property:chunk.id#pattern: Chunk.id matches ^http://diffbot\.com/entity/ART[0-9]+:chunk:[0-3]$
+holds  property:chunk.index#type: Chunk.index is INTEGER
+holds  property:chunk.text#type: Chunk.text is STRING
+holds  property:chunk.sentiment#type: Chunk.sentiment is FLOAT
+holds  property:chunk.embedding#type: Chunk.embedding is a VECTOR<FLOAT32>(384)
+holds  constraint:chunk.chunk-id-key#key-present: every Chunk has id
+holds  constraint:chunk.chunk-id-key#key-unique: no two Chunk share id
+holds  constraint:chunk.chunk-index-exists#EXISTS: every Chunk has index
+holds  constraint:chunk.chunk-text-exists#EXISTS: every Chunk has text
+holds  constraint:chunk.chunk-sentiment-exists#EXISTS: every Chunk has sentiment
+holds  constraint:chunk.chunk-embedding-exists#EXISTS: every Chunk has embedding
+holds  relationship:has-subsidiary#ends: every HAS_SUBSIDIARY runs from :Organization to :Organization
+holds  relationship:predecessor#ends: every PREDECESSOR runs from :Organization to :Organization
+holds  relationship:has-competitor#ends: every HAS_COMPETITOR runs from :Organization to :Organization
+holds  relationship:has-partner#ends: every HAS_PARTNER runs from :Organization to :Organization
+holds  relationship:has-supplier#ends: every HAS_SUPPLIER runs from :Organization to :Organization
+holds  relationship:has-customer#ends: every HAS_CUSTOMER runs from :Organization to :Organization
+holds  relationship:has-ceo#ends: every HAS_CEO runs from :Organization to :Person
+holds  relationship:has-ceo.from#count: every Organization has at most 1 HAS_CEO going out
+holds  relationship:has-board-member#ends: every HAS_BOARD_MEMBER runs from :Organization to :Person
+holds  relationship:founded-by#ends: every FOUNDED_BY runs from :Organization to :Person
+holds  relationship:has-investment#ends: every HAS_INVESTMENT runs from :Organization to :Investment
+holds  relationship:has-investment.to#count: every Investment has exactly 1 HAS_INVESTMENT coming in
+holds  relationship:invested-in#ends: every INVESTED_IN runs from :Investor to :Investment
+holds  relationship:invested-in.from#count: every Investor has at least 1 INVESTED_IN going out
+holds  relationship:reported#ends: every REPORTED runs from :Organization to :AnnualRevenue
+holds  relationship:reported.to#count: every AnnualRevenue has exactly 1 REPORTED coming in
+holds  relationship:filed#ends: every FILED runs from :Organization to :SECFiling
+holds  relationship:filed.to#count: every SECFiling has exactly 1 FILED coming in
+holds  property:in-city.is-primary#type: IN_CITY.isPrimary is BOOLEAN
+holds  property:in-city.is-current#type: IN_CITY.isCurrent is BOOLEAN
+holds  property:in-city.is-head-office#type: IN_CITY.isHeadOffice is BOOLEAN
+holds  property:in-city.address#type: IN_CITY.address is STRING
+holds  constraint:in-city.in-city-is-primary-exists#EXISTS: every IN_CITY has isPrimary
+holds  constraint:in-city.in-city-is-current-exists#EXISTS: every IN_CITY has isCurrent
+holds  constraint:in-city.in-city-address-exists#EXISTS: every IN_CITY has address
+holds  relationship:in-city#ends: every IN_CITY runs from :Organization to :City
+holds  relationship:in-region#ends: every IN_REGION runs from :City to :Region
+holds  relationship:in-region.from#count: every City has exactly 1 IN_REGION going out
+holds  relationship:in-country#ends: every IN_COUNTRY runs from :Place to :Country
+holds  relationship:in-country.from#count: every Place has at most 1 IN_COUNTRY going out
+holds  relationship:has-category#ends: every HAS_CATEGORY runs from :Organization to :IndustryCategory
+holds  relationship:classified-as#ends: every CLASSIFIED_AS runs from :Organization to :NAICSCode
+holds  relationship:broader#ends: every BROADER runs from :NAICSCode to :NAICSCode
+holds  relationship:broader.from#count: every NAICSCode has at most 1 BROADER going out
+holds  relationship:applied-for#ends: every APPLIED_FOR runs from :Organization to :Patent
+holds  relationship:assigned#ends: every ASSIGNED runs from :Organization to :Patent
+holds  relationship:cites#ends: every CITES runs from :Patent to :Patent
+holds  relationship:has-cpc-class#ends: every HAS_CPC_CLASS runs from :Patent to :CPCClass
+holds  relationship:uses-technology#ends: every USES_TECHNOLOGY runs from :Organization to :Technology
+holds  relationship:mentions#ends: every MENTIONS runs from :Article to :Organization
+holds  relationship:mentions.from#count: every Article has at least 1 MENTIONS going out
+holds  relationship:has-chunk#ends: every HAS_CHUNK runs from :Article to :Chunk
+holds  relationship:has-chunk.from#count: every Article has at most 4 HAS_CHUNK going out
+holds  relationship:has-chunk.to#count: every Chunk has exactly 1 HAS_CHUNK coming in
+
+6 one_of lists, each value of which must occur in the store: 6 complete, 0 not
+
+## The numbers and examples the descriptions state, each a query on the store (harness/fixtures/description-claims.json)
+
+holds  "Two kinds are mixed: 214 profiled organizations" = 214
+holds  "and 184 stubs with only uri, name and summary" = 184
+holds  "159 of the 160 organizations with a stockSymbol have true" = 160
+holds  "159 of the 160 organizations with a stockSymbol have true" = 159
+holds  "having been acquired (23," = 23
+holds  "as dissolved or defunct (14)" = 14
+holds  "for a non-profit organization (10)" = 10
+holds  "23 names belong to two Person nodes" = 23
+holds  "on every Organization (268) and Person (33)" = 268
+holds  "on every Organization (268) and Person (33)" = 33
+holds  "Most investor organizations (184 of 268) are stubs" = 184
+holds  "184 of the 456 have no recorded investor" = 456
+holds  "184 of the 456 have no recorded investor" = 184
+holds  "post-IPO debt (182)" = 182
+holds  "post-IPO equity (93)" = 93
+holds  "and grants (82)" = 82
+holds  "171 organizations have 2,412 of them" = 2412
+holds  "171 organizations have 2,412 of them" = 171
+holds  "Only SEC registrants have them: 74 organizations" = 74
+holds  "on all 650 cities and 260 regions" = 650
+holds  "on all 650 cities and 260 regions" = 260
+holds  "A country that an office's city or region lies in (59)" = 59
+holds  "(1,230, each with grantedDate)" = 1230
+holds  "(234, none with grantedDate)" = 234
+holds  "718 of the 1,530 are in braces" = 1530
+holds  "1,012 from 2000" = 1012
+holds  "Exactly 0.0 on 169 articles" = 169
+holds  "Exactly 0.0 on 338 chunks" = 338
+holds  "only 916 of the 1,658 edges have their reverse too" = 1658
+holds  "only 916 of the 1,658 edges have their reverse too" = 916
+holds  "Tesla has 14 outgoing and 36 incoming edges, 37 distinct competitors" = 14
+holds  "Tesla has 14 outgoing and 36 incoming edges, 37 distinct competitors" = 36
+holds  "Tesla has 14 outgoing and 36 incoming edges, 37 distinct competitors" = 37
+holds  "(814 of the 1,995 edges have their reverse)" = 1995
+holds  "(814 of the 1,995 edges have their reverse)" = 814
+holds  "1,173 of the 1,242 HAS_SUPPLIER edges" = 1242
+holds  "1,173 of the 1,242 HAS_SUPPLIER edges" = 1173
+holds  "(1,173 of the 1,214 HAS_CUSTOMER" = 1214
+holds  "(137 have one; stubs have none)" = 137
+holds  "(Sundar Pichai: Alphabet and Google)" = 2
+holds  "on the one edge that is the organization's headquarters" = 66
+holds  "false for a former office (10 edges, all of them primary)" = 10
+holds  "false for a former office (10 edges, all of them primary)" = 10
+holds  "Google's primary offices include Fresno and Laredo, but not Mountai..." = 2
+holds  "Google's primary offices include Fresno and Laredo, but not Mountai..." = 0
+holds  "Google's primary offices include Fresno and Laredo, but not Mountai..." = 1
+holds  "primary offices include Burewala and Istanbul" = 2
+holds  "(Apple Inc. ten," = 10
+
+48 claims, 48 hold
+
+## Every element the guidance, vocabulary, ranges and cookbook name
+
+guidance    88 references to 69 elements; all exist: yes
+vocabulary  15 references to 14 elements; all exist: yes
+ranges      24 references to 24 elements; all exist: yes
+cookbook    65 references to 52 elements; all exist: yes
+guidance and cookbook ids are unique: yes
+
+50 relationship patterns written in guidance and descriptions all pass the ontology check (web/validate.js): yes
+
+## The cookbook: every worked query, run on the store
+
+ok  parent-company: Which organization owns Pizza Hut?
+    1 row; columns parent; the store unchanged: yes
+    {"parent":"Yum! Brands"}
+ok  competitors-undirected: Who are Tesla's competitors?
+    37 rows; columns competitor; the store unchanged: yes
+    {"competitor":"AB Volvo"}
+    {"competitor":"ABB"}
+    {"competitor":"AUDI"}
+ok  suppliers-both-edges: Which companies supply Apple?
+    94 rows; columns supplier; the store unchanged: yes
+    {"supplier":"ANZ"}
+    {"supplier":"AOL"}
+    {"supplier":"AT&T"}
+ok  funding-rounds-and-investors: Who invested in Tesla's funding rounds, and how much did each round raise?
+    38 rows; columns date, series, amount, currency, investors; the store unchanged: yes
+    {"date":"2024-10-05","series":"Post Ipo Debt","amount":783000000,"currency":"USD","investors":["Societe Generale (organization)"]}
+    {"date":"2023-09-13","series":"Grant","amount":148700000,"currency":"EUR","investors":["European Union (organization)"]}
+    {"date":"2023-08-15","series":"Grant","amount":231786,"currency":"USD","investors":["Pennsylvania Department of Transportation (PennDOT) (organization)"]}
+ok  investor-portfolio: Which companies has George Soros invested in?
+    1 row; columns company, series, date, amount, currency; the store unchanged: yes
+    {"company":"Tesla","series":"Post Ipo Equity","date":"2022-08-12","amount":20000000,"currency":"USD"}
+ok  where-headquartered: Where is Apple headquartered?
+    1 row; columns city, address, confirmedHeadOffice; the store unchanged: yes
+    {"city":"Cupertino","address":"One Apple Park Way, Cupertino, 95014, California, United States","confirmedHeadOffice":true}
+ok  revenue-ranking-one-currency: Which companies have the highest revenue in US dollars?
+    10 rows; columns organization, revenue, currency; the store unchanged: yes
+    {"organization":"Walmart","revenue":680985000000,"currency":"USD"}
+    {"organization":"Amazon","revenue":637959000000,"currency":"USD"}
+    {"organization":"CVS Health","revenue":429221000000,"currency":"USD"}
+ok  revenue-over-time: How has Samsung Electronics' revenue changed year by year?
+    16 rows; columns currency, year, revenue; the store unchanged: yes
+    {"currency":"KRW","year":2015,"revenue":200650000000000}
+    {"currency":"KRW","year":2016,"revenue":201870000000000}
+    {"currency":"KRW","year":2019,"revenue":230400881000}
+ok  naics-subsectors: How many organizations are in each manufacturing subsector?
+    19 rows; columns code, subsector, organizations; the store unchanged: yes
+    {"code":"335000","subsector":"Electrical Equipment, Appliance, and Component Manufacturing","organizations":37}
+    {"code":"336000","subsector":"Transportation Equipment Manufacturing","organizations":37}
+    {"code":"334000","subsector":"Computer and Electronic Product Manufacturing","organizations":30}
+ok  patents-applicant-not-owner: Which patents did Volkswagen apply for that another organization owns?
+    7 rows; columns patent, title, owner; the store unchanged: yes
+    {"patent":"10451428","title":"Automatic driving route planning application","owner":"AUDI"}
+    {"patent":"9177475","title":"Driver behavior based parking availability prediction system and me...","owner":"AUDI"}
+    {"patent":"9244527","title":"System, components and methodologies for gaze dependent gesture inp...","owner":"AUDI"}
+ok  most-cited-patents: Which patents are cited most often, and who owns them?
+    5 rows; columns patent, title, citations, owners; the store unchanged: yes
+    {"patent":"8989053","title":"Association management in a wireless node network","citations":18,"owners":["FedEx"]}
+    {"patent":"10387824","title":"Systems and methods for delivery of an item","citations":15,"owners":["UPS"]}
+    {"patent":"8670979","title":"Active input elicitation by intelligent automated assistant","citations":15,"owners":["Apple Inc."]}
+ok  patents-by-cpc-prefix: Which organizations hold the most machine-learning patents?
+    10 rows; columns organization, patents; the store unchanged: yes
+    {"organization":"Cognizant Technology Solutions","patents":15}
+    {"organization":"Ford Motor Company","patents":3}
+    {"organization":"Royal Caribbean","patents":3}
+ok  annual-reports: Which annual reports has Toyota Motor filed with the SEC, and for which period?
+    6 rows; columns form, filed, periodEnd, document; the store unchanged: yes
+    {"form":"20-F","filed":"2025-06-18","periodEnd":"2025-03-31","document":"https://www.sec.gov/Archives/edgar/data/1094517/000119312525142326/..."}
+    {"form":"20-F","filed":"2024-06-25","periodEnd":"2024-03-31","document":"https://www.sec.gov/Archives/edgar/data/1094517/000119312524167462/..."}
+    {"form":"20-F","filed":"2023-06-30","periodEnd":"2023-03-31","document":"https://www.sec.gov/Archives/edgar/data/1094517/000119312523179181/..."}
+ok  name-full-text-search: Which organizations have 'Motor' or 'Motors' in their name, and who leads them?
+    6 rows; columns organization, ceo, score; the store unchanged: yes
+    {"organization":"General Motors","ceo":"Mary Barra","score":2.679468458587878}
+    {"organization":"Hyundai Motor","ceo":"Chung Eui-sun","score":2.0559545199681897}
+    {"organization":"Nissan Motor","ceo":"Ivan Espinosa","score":2.0559545199681897}
+ok  news-by-meaning: What does the news say about Tesla's robotaxi plans?
+    $search_vector: the stored embedding of the first chunk (by id) of an article that mentions Tesla and says 'robotaxi' (http://diffbot.com/entity/ART110466680:chunk:1)
+    5 rows; columns article, published, passage, score; the store unchanged: yes
+    {"article":"Tesla Cybercab is on display in NYC, providing a cool look at an un...","published":"2024-11-27T13:39:00Z","passage":" potentially $30,000 – as soon as 2026, or rather, “before 2027.” T...","score":1}
+    {"article":"Tesla Cybercab is on display in NYC, providing a cool look at an un...","published":"2024-11-27T13:39:00Z","passage":"Early last month, Tesla unveiled the Cybercab, a 2 door vehicle wit...","score":0.8158757090568542}
+    {"article":"Tesla Buyers Are Even More Loyal Than Ford F-150 Fanatics","published":"2023-02-27T00:00:00Z","passage":" previous purchase. Taken another way, Tesla has been around long e...","score":0.8137258291244507}
+    the first row is the chunk the vector came from: yes
+ok  offices-in-a-country: How many organizations have a current office in India?
+    1 row; columns organizations; the store unchanged: yes
+    {"organizations":53}
+
+## The engine behaviours the store, its checks and its cookbook depend on (NOTES.md)
+
+ok  P11  typed values from JSON parameters: date(), datetime(), point() of a map with integral numbers, vector(), toFloat(), a list of strings; null converts to null
+      [{"d":"DATE NOT NULL","t":"ZONED DATETIME NOT NULL","p":"POINT NOT NULL","srid":4326,"v":"VECTOR<FLOAT32 NOT NULL>(3) NOT NULL","f":"FLOAT NOT NULL","l":"LIST<STRING NOT NULL> NOT NULL"}] | [{"d":null,"t":null,"p":null,"v":null}]
+ok  P12  a constraint the graph type already carries: the same type is refused, IF NOT EXISTS makes it a no-op that creates nothing, another type conflicts; for a relationship, IF NOT EXISTS on a NOT NULL property is a no-op, on another property it is refused, and the graph type requires the NOT NULL one
+      [] (constraints_added 8) | refused: semantic error: EquivalentConstraintAlreadyExists | [] | [{"named":0}] | refused: semantic error: ConstraintConflict | [] | refused: IncompatibleGraphTypeDependence: dependent constraints are managed by the graph type | refused: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
+ok  P13  SHOW CURRENT GRAPH TYPE: node types by bare label, properties by their back-ticked text (so foundingDatePrecision before foundingDate), then KEY and UNIQUE items by label, each label's ordered by their properties (here the UNIQUE is created first and listed second)
+      [{"s":"{   (:`A` => {`foundingDatePrecision` :: INTEGER, `foundingDate` :: DATE, `k` :: STRING, `u` :: STRING}),   (:`AB` => {`x` :: STRING}),   (:`A_` => {`x` :: STRING}),   CONSTRAINT `mm_key` FOR (`n`:`A` =>) REQUIRE (`n`.`k`) IS KEY,   CONSTRAINT `aa_uniq` FOR (`n`:`A` =>) REQUIRE (`n`.`u`) IS UNIQUE,   CONSTRAINT `zz_key` FOR (`n`:`A_` =>) REQUIRE (`n`.`x`) IS KEY }"}]
+ok  P14  a KEY owns a RANGE index of its own name; a RANGE index on the same property is skipped without a word under IF NOT EXISTS and refused without it
+      [] (constraints_added 1) | [{"name":"a_k_key","owningConstraint":"a_k_key"}] | [] | [{"named":0}] | refused: semantic error: EquivalentSchemaRuleAlreadyExists
+ok  P15  toString(): a list is refused; a vector, a float, a datetime and a point print as the engine writes them
+      refused: syntax error: InvalidArgumentValue: toString() | refused: syntax error: InvalidArgumentValue: toString() | [{"v":"vector([0.10000000149011612, 0.20000000298023224], 2, FLOAT32)","f":"0.100000000000001","t":"2020-01-01T00:00:00.5Z","p":"point({x: 8.5, y: 45.0, crs: 'wgs-84'})","n":null}]
+ok  P16  labels(n) lists labels in the order they were added, not sorted
+      [{"l":["B","A","Zed","Aa"]}] (nodes_created 1, labels_added 4)
+ok  P17  an UNWIND batch in which one row's MATCH finds no node is no error: the other rows are written, and only the stats tell
+      [] (relationships_created 1)
+ok  P18  value-type predicates: IS :: is true for null; FLOAT is strict; LIST<STRING>, LIST<ANY> and VECTOR<FLOAT32>(n) test the value and the dimension; FLOAT32 alone does not parse; UUID is never true of a string, and DATETIME means ZONED DATETIME
+      [{"nul":true,"int_float":false,"t":"INTEGER NOT NULL","ints":false,"strs":true,"any":true,"v2":true,"v3":false,"plain":false,"vt":"VECTOR<FLOAT32 NOT NULL>(2) NOT NULL","uuid":false,"dt":true}] | refused: syntax error: parse error: Invalid input 'FLOAT32'
+ok  P19  =~ matches the whole string and . does not cross a line end, so a search is (?s).*(?:p).*; a non-string operand and an invalid pattern are refused
+      [{"whole":false,"dot":false,"search":true,"anchored":false}] | refused: type error: InvalidArgumentType: the regex operator requires string operands | refused: semantic error: invalid regular expression
+ok  P20  a vector SEARCH in a MATCH with a pattern ranks only the nodes the pattern reaches, not the whole index
+      [{"i":0,"s":1},{"i":1,"s":0.9999997615814209}] | [{"i":50,"s":0.5},{"i":51,"s":0.5}]

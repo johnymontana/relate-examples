@@ -1,0 +1,72 @@
+# A small Ontology Graph Spec 1.1 document for harness/conformance.mjs: every kind of rule that
+# web/conformance.js turns into a check, some that the fixture's rows keep and some that they break.
+# A comment on a rule says which.
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
+version: "1.0.0"
+id: conformance-fixture
+name: Conformance fixture
+description: Companies, people, offices and the relationships between them, with rules to check.
+nodes:
+  company:
+    labels: {identifier: Company}
+    properties:
+      uri: {type: STRING, name: uri, pattern: '^c[0-9]+$'}              # holds
+      name: {type: STRING, name: name, pattern: 'Corp'}                  # holds: matched anywhere in the value, across a newline
+      summary: {type: STRING, name: summary}
+      founded: {type: DATE, name: founded}                               # broken: a string
+      updated: {type: ZONED DATETIME, name: updated}                     # broken: a date
+      location: {type: POINT, name: location}                            # broken: a string
+      tags: {type: "LIST<STRING>", name: tags, one_of: [a, b, c]}        # type broken: integers; one_of broken by them too
+      embedding: {type: "VECTOR<FLOAT32>", name: embedding, dimension: 3} # broken: a plain list, and two dimensions
+      status: {type: STRING, name: status, one_of: [active, closed]}     # broken: pending
+      tier: {type: STRING, name: tier, one_of: ['gold', "it's \"silver\""]} # holds, quotes included
+      code: {type: STRING, name: code, pattern: '^[A-Z]{2}[0-9]{2}$'}    # broken: zz99
+      employees: {type: INTEGER, name: employees}                        # broken: a string
+      score: {type: FLOAT, name: score}                                  # broken: an integer
+      active: {type: BOOLEAN, name: active}                              # broken: a string
+      note: {type: STRING, name: note}                                   # holds
+      ref: {type: UUID, name: ref}                                       # not checked: the engine has no UUID type
+      extra: {type: "LIST<ANY>", name: extra}                            # not checked: any list passes
+    constraints:
+      company-uri-key: {type: KEY, properties: [uri], name: company_uri_key}            # present broken (one row has none), unique broken (c2 twice)
+      company-name-exists: {type: EXISTS, properties: [name], name: company_name_exists} # holds
+      company-summary-exists: {type: EXISTS, properties: [summary], name: company_summary_exists} # broken: two rows
+      company-name-unique: {type: UNIQUE, properties: [name], name: company_name_unique} # broken: two rows share a name
+      company-note-type: {type: PROPERTY_TYPE, properties: [note], name: company_note_type} # the property's own type check says the same
+  person:
+    labels: {identifier: Person}
+    properties:
+      id: {type: STRING, name: id}
+      email: {type: STRING, name: email}
+    constraints:
+      person-id-key: {type: KEY, properties: [id], name: person_id_key}                 # holds
+      person-email-unique: {type: UNIQUE, properties: [email], name: person_email_unique} # holds
+  office:
+    labels: {identifier: Office}
+    properties:
+      city: {type: STRING, name: city}
+      street: {type: STRING, name: street}
+    constraints:
+      office-city-street-key: {type: KEY, properties: [city, street], name: office_city_street_key} # composite: present broken, unique broken
+relationships:
+  works-at:
+    type: WORKS_AT
+    from: {node: person, min_count: 1, max_count: 2}                    # min_count and max_count: broken (a person with none)
+    to: {node: company, max_count: 3}                                    # max_count: broken (c1 has four)
+    properties:
+      since: {type: DATE, name: since}
+      role: {type: STRING, name: role, one_of: [engineer, manager]}      # holds
+    constraints:
+      works-at-since-exists: {type: EXISTS, properties: [since], name: works_at_since_exists} # broken: one row
+  has-ceo:
+    type: HAS_CEO
+    from: {node: company, max_count: 1}                                  # holds
+    to: {node: person, max_count: 1}                                     # holds
+  reports-to:
+    type: REPORTS_TO
+    from: {node: person, count: 1}                                       # count: holds
+    to: {node: person, count: 2}                                         # count: broken (everyone has one)
+  based-at:
+    type: BASED_AT
+    from: {node: company}
+    to: {node: office}

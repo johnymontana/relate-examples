@@ -141,6 +141,52 @@ if ! node harness/run.mjs --out out 2> out/run.err; then
 fi
 diffed+=(ontology.txt briefing.txt ddl.cypher queries.txt validate.txt probes.txt)
 
+# The companies slice (data/tables/, data/companies.ontology.yaml): the store the page will load. These sections
+# sit beside the corporate-events ones above, which the page still shows; each harness prints `PIN: ...` on
+# stderr and exits 1 when a check fails, after writing its report.
+node_section() {  # <stderr name> <script> [args...]
+  local name="$1"; shift
+  if ! node "$@" > /dev/null 2> "out/$name.err"; then
+    grep -h '^PIN:' "out/$name.err" >&2 || tail -n 20 "out/$name.err" >&2
+    echo "FAIL: node $* (stderr in out/$name.err)" >&2
+    exit 1
+  fi
+}
+
+# ---- the companies document: its gates -> out/document.txt --------------------------------------------------
+# The published JSON Schema, the SDK's sets (zero issues), its round trips (the Aura format's losses printed),
+# the document against data/tables/ and manifest.json cell by cell, its meaning counted, the SDK behaviours
+# it is written around (NOTES Y4, Y7, Y11).
+node_section document harness/document.mjs --out out
+diffed+=(document.txt)
+
+# ---- web/conformance.js on a fixture -> out/conformance.txt -------------------------------------------------
+# Every kind of rule a document states, kept and broken on purpose in a scratch store: each check must find
+# exactly the violations the rows were written to hold.
+node_section conformance harness/conformance.mjs --out out
+diffed+=(conformance.txt)
+
+# ---- the companies store in WASM -> out/store.cypher, out/store.txt -------------------------------------------
+# web/ddl.js storeSchema and web/load.js loadPlan/runPlan on the document: the graph type read back, every
+# table against the manifest, the content digest and the changes it must see, the writes the graph type
+# refuses, a load that stops or repeats, what the plan refuses. Also writes out/store-plan.json and
+# out/store-wasm.json for the native twin below (not diffed: store.cypher and store-native.txt show them).
+node_section store harness/store.mjs --out out
+diffed+=(store.cypher store.txt)
+
+# ---- the store against its document -> out/store-checks.txt ---------------------------------------------------
+# Every rule of the document checked on the loaded store (web/conformance.js, zero violations), every element
+# the meaning layer names, every cookbook query run (a row each, nothing written), the engine behaviours they
+# depend on (NOTES P11-P20).
+node_section store-checks harness/store-checks.mjs --out out
+diffed+=(store-checks.txt)
+
+# ---- the introspected schema -> out/introspect.txt ------------------------------------------------------------
+# data/companies.schema.json must be what the engine's catalogue says of the loaded store (regenerate with
+# `node harness/introspect.mjs`); the curated document must have exactly its structure; what it adds is counted.
+node_section introspect harness/introspect.mjs --check --out out
+diffed+=(introspect.txt)
+
 # ---- browser: headless Chromium against dist/ at the Pages sub-path, production CSP -> out/browser.txt ------
 # npm run build, then harness/drive.mjs serves dist/ with lib/serve.mjs and drives the page in canned mode:
 # boot, the SDK's checks, NVL, every suggested question (rows compared with out/queries.json), the Ask
@@ -168,6 +214,15 @@ if (( native )); then
     exit 1
   fi
   diffed+=(native.txt)
+
+  # the companies store built natively from the WASM run's plan (harness/store.py), its counts and content
+  # digest equal to WASM's, the same changes moving it to the same digests; work/companies.rl
+  if ! py -I harness/store.py --plan out/store-plan.json --wasm out/store-wasm.json --work work --out out 2> out/store-native.err; then
+    grep -h '^PIN:' out/store-native.err >&2 || tail -n 20 out/store-native.err >&2
+    echo "FAIL: harness/store.py (stderr in out/store-native.err)" >&2
+    exit 1
+  fi
+  diffed+=(store-native.txt)
 fi
 
 if (( update )); then

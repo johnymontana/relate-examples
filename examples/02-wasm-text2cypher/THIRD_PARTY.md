@@ -24,6 +24,12 @@ Fetched by the page at run time, never shipped:
 | the WebGPU model libraries `Qwen3.5-2B-q4f16_1_cs1k-webgpu.wasm` and `Qwen3.5-4B-q4f16_1_cs1k-webgpu.wasm` | `mlc-ai/binary-mlc-llm-libs` at commit `5b7251f` (raw.githubusercontent.com), checked against SRI hashes | the repository carries no licence file, so the libraries are fetched from it and not redistributed here |
 
 Not shipped:
+- `data/tables/`, `data/companies.ontology.yaml` and `data/companies.schema.json`: the companies2
+  slice and its documents, which the page does not load yet (`data/SOURCE.md` says where the data
+  comes from; the owner cleared the article text for publishing);
+- `data/ontology-spec/`: the Ontology Graph Spec 1.1.0 JSON Schema, verbatim from
+  neo4j/ontology-graph-spec at `release/v0.13.0` (Apache-2.0, `data/LICENSE-ontology-graph-spec.txt`;
+  `data/ontology-spec/SOURCE.md`), read by `harness/document.mjs` and `harness/introspect.mjs`;
 - `data/reference/` (the Python originals the ports are held to);
 - `data/LICENSE-*.txt` (they ship under `assets/`);
 - the harnesses and the development tools.
@@ -33,6 +39,8 @@ Not shipped:
 None of these is shipped:
 
 - esbuild 0.28.2 (MIT): bundles the page's modules, WebLLM, the SDK and NVL;
+- ajv 8.20.0 (MIT): checks the companies documents against the JSON Schema in `data/ontology-spec/`
+  (`harness/document.mjs`, `harness/introspect.mjs`);
 - Playwright 1.63.0 (Apache-2.0) and its Chromium: the browser section. `harness/llm-eval.mjs`
   drives the system Chrome through it;
 - the native Relate 1.3.0 `relate-db` Python binding (Apache-2.0), the repository's engine: the

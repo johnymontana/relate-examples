@@ -1,0 +1,3038 @@
+# Companies: an Ontology Graph Spec 1.1 document for the companies2 slice in tables/
+# (tables/manifest.json describes every file; SOURCE.md says where the data comes from).
+#
+# Conventions for this document:
+# - Ids are kebab-case: a node is its label (organization, sec-filing), a relationship its type
+#   (has-ceo), a property its database name (full-name for fullName). A property's database name
+#   is always its explicit `name`; read that, never the id. Constraints are <node>-<property>-key,
+#   -exists or -type, indexes <node>-<property>-<index type>, and each `name` (the database name)
+#   is its id with underscores. Tables and mappings are the file name without .csv.
+# - Constraints are written longhand only: no key, unique or must_exist shorthand on a property.
+# - Investor (a role) is an optional label of Organization and Person; Place (a hierarchy) is
+#   implied by City and Region. Each has its own node entry carrying the key its members share,
+#   so INVESTED_IN starts at investor and IN_COUNTRY at place: a Relate graph type allows one
+#   source and one target label per relationship type.
+# - extensions.data_source_mappings.load is the load, in order. A NODE mapping with match_label
+#   creates nothing: it matches existing match_label nodes by the key and adds the node entry's
+#   label. extensions.custom.relate-examples.loading holds what the specification has no place
+#   for: the table directory, the CSV dialect and cell encodings, the vector file (its column is
+#   declared on the chunk table but is not in chunk.csv), and the mappings loaded in a second
+#   phase, after every other one.
+# - Meaning: every description, alias, reference, one_of, pattern and relationship end count holds in
+#   the tables. extensions.custom.relate-examples also carries guidance (rules for a query writer),
+#   vocabulary (what coded values mean), ranges (bounds and units) and a cookbook of worked queries for
+#   Relate 1.3.0. They name elements as node:<id>, relationship:<id>, property:<node or
+#   relationship>.<property> and index:<node>.<index>.
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
+version: "1.0.0"
+id: companies
+name: Companies
+description: >-
+  Organizations and what surrounds them, in a slice of Neo4j's companies2 demo database (Diffbot's
+  knowledge graph with SEC filings, patents and news): the 150 most prominent organizations and the
+  organizations and people that invested in them, their chief executives, board members and
+  founders, funding rounds, yearly revenue, SEC filings, offices with their cities, regions and
+  countries, two industry taxonomies (Diffbot categories and NAICS codes), patents with their
+  citations and CPC classes, the technologies they use, and news articles split into chunks that are
+  searchable by meaning. The document describes each element in plain words, with its direction,
+  units, vocabularies and the traps a query writer meets, and its custom extension carries rules,
+  value ranges and a cookbook of worked Cypher queries for Relate 1.3.0. Amounts are in the currency
+  stored next to them, links between companies were extracted automatically and are noisy, and
+  nothing is checked against any other source.
+
+nodes:
+  # ---- company core
+  organization:
+    description: >-
+      A company, bank, fund, government body or other organization. Two kinds are mixed: 214
+      profiled organizations with a full record (importance, dates, flags, money, offices,
+      industries; the 150 anchors the slice was built around are among them) and 184 stubs with only
+      uri, name and summary, kept because they invested in an anchor's funding round. Most
+      relationships start here. Match one by its exact name ('Apple Inc.', 'Meta Platforms', 'Toyota
+      Motor'), or find it through the organization_name_fulltext index when the spelling may differ.
+      An organization that took part in a funding round also carries the Investor label.
+    aliases: ["company", "firm", "business", "corporation", "enterprise", "employer", "institution"]
+    reference: "https://schema.org/Organization"
+    labels:
+      identifier: Organization
+      optional: [Investor]
+    properties:
+      uri:
+        type: STRING
+        name: uri
+        description: >-
+          Key: the organization's Diffbot entity URI. Stable but meaningless to a reader: match
+          organizations by name and return uri only to tell them apart.
+        aliases: ["id", "identifier", "Diffbot id"]
+        pattern: '^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$'
+      name:
+        type: STRING
+        name: name
+        description: >-
+          Short common name, as people write it: 'Apple Inc.', 'Tesla', 'Alphabet', 'Google',
+          'Yandex HQ' (which describes Nebius Group). Unique among organizations (a UNIQUE constraint). A comparison
+          is exact and case-sensitive, so 'Apple' matches nothing. Google and Alphabet, YouTube,
+          Instagram and Meta Platforms are separate organizations.
+        aliases: ["company name", "organisation name", "brand"]
+        reference: "https://schema.org/name"
+      full-name:
+        type: STRING
+        name: fullName
+        description: >-
+          Legal or registered name ('Tesla, Inc.'; 'Nebius Group N.V.' for Yandex HQ). Profiled
+          organizations only.
+        aliases: ["legal name", "registered name", "official name"]
+        reference: "https://schema.org/legalName"
+      summary:
+        type: STRING
+        name: summary
+        description: >-
+          One line from the source on what the organization is ('American automotive, energy storage
+          and solar power company'; 'Venture Capital Firm' for an investor stub). On every
+          organization, so it is the way to tell what a stub is.
+        aliases: ["tagline", "short description", "about"]
+      description:
+        type: STRING
+        name: description
+        description: >-
+          A paragraph on the business, often taken from its annual report. Profiled organizations
+          only.
+        aliases: ["profile", "business description", "overview"]
+        reference: "https://schema.org/description"
+      homepage-uri:
+        type: STRING
+        name: homepageUri
+        description: >-
+          Home page as a bare host name without a scheme ('tesla.com', 'smbc.co.jp'). Match it with
+          ENDS WITH or equality on the host, never with a full https:// URL. Profiled organizations
+          only.
+        aliases: ["website", "home page", "domain", "URL", "web site"]
+        reference: "https://schema.org/url"
+        pattern: '^[a-z0-9.-]+\.[a-z]{2,}(/.*)?$'
+      importance:
+        type: FLOAT
+        name: importance
+        description: >-
+          Diffbot's prominence score from 0 to 100, higher is more prominent; profiled organizations
+          only (78.3 to 100 here). The 150 anchors are the highest. To rank by it, filter importance
+          IS NOT NULL first: a descending ORDER BY puts missing values first.
+        aliases:
+          ["prominence", "rank", "ranking", "significance", "top companies", "most important"]
+      nb-employees:
+        type: INTEGER
+        name: nbEmployees
+        description: >-
+          Number of employees, an INTEGER (37 to 2,870,000). Profiled organizations only; filter IS
+          NOT NULL before sorting descending.
+        aliases:
+          ["headcount", "employees", "staff", "workforce", "number of employees", "company size"]
+        reference: "https://schema.org/numberOfEmployees"
+      founding-date:
+        type: DATE
+        name: foundingDate
+        description: >-
+          When the organization was founded, as a DATE whose exactness is in foundingDatePrecision:
+          with precision 1 only the year is known (stored as 1 January), with 2 the month (stored as
+          the 1st). Compare by year (foundingDate.year) unless the precision is 3. The source's date
+          is sometimes a later reorganisation rather than the origin. Present exactly when
+          foundingDatePrecision is.
+        aliases:
+          ["founded", "founding year", "established", "inception", "year founded", "incorporated",
+           "age"]
+        reference: "https://schema.org/foundingDate"
+      founding-date-precision:
+        type: INTEGER
+        name: foundingDatePrecision
+        description: >-
+          How exact foundingDate is, as an INTEGER code: 3 the day is known, 2 only the month, 1
+          only the year. Present exactly when foundingDate is.
+        aliases: ["date precision", "founding precision"]
+        one_of: ["1", "2", "3"]
+      is-public:
+        type: BOOLEAN
+        name: isPublic
+        description: >-
+          true when the organization's shares are publicly traded, false when they are not. Missing
+          on stubs, which does not mean false. 159 of the 160 organizations with a stockSymbol have
+          true.
+        aliases: ["listed", "publicly traded", "public company", "quoted", "on the stock market"]
+      is-acquired:
+        type: BOOLEAN
+        name: isAcquired
+        description: >-
+          true when the source records the organization as having been acquired (23, such as
+          YouTube, Instagram and Merrill Lynch). It does not say by whom, and it is unreliable:
+          Apple Inc., Intel and Johnson & Johnson carry true. HAS_SUBSIDIARY is the separate,
+          partial record of who owns whom. Missing on stubs.
+        aliases: ["acquired", "bought", "taken over"]
+      is-dissolved:
+        type: BOOLEAN
+        name: isDissolved
+        description: >-
+          true when the source records the organization as dissolved or defunct (14). Unreliable:
+          RENAULT, NASA and UBS carry true, so do not answer 'still operating' with it alone.
+          Missing on stubs.
+        aliases: ["defunct", "closed", "dissolved", "out of business", "shut down"]
+      is-non-profit:
+        type: BOOLEAN
+        name: isNonProfit
+        description: >-
+          true for a non-profit organization (10). Unreliable: Google and Citibank carry true; the
+          Bill & Melinda Gates Foundation is one that is right. Missing on stubs and on 12 profiled
+          organizations.
+        aliases: ["nonprofit", "not-for-profit", "charity", "NGO", "foundation"]
+        reference: "https://schema.org/nonprofitStatus"
+      stock-exchange:
+        type: STRING
+        name: stockExchange
+        description: >-
+          The exchange of the organization's listing, in the source's spelling: 'New York Stock
+          Exchange (NYSE)', 'Nasdaq (NASDAQ)', 'Tokyo Stock Exchange (JPX)' and the others listed
+          here. Compare the whole value, or use CONTAINS on the code in brackets ('(NYSE)').
+          'Unknown' and 'Natl' are the source's placeholders. Present exactly when stockSymbol is.
+        aliases: ["exchange", "listing", "stock market", "bourse", "listed on"]
+        one_of:
+          ["Australian Stock Exchange (ASX)", "Bombay Stock Exchange (BSE)",
+           "Borsa Istanbul (BIST)", "Euronext - Euronext Brussels", "Euronext Paris",
+           "Frankfurt Stock Exchange (FSX)", "Hong Kong Exchanges And Clearing Ltd (HKEX)",
+           "Italian Stock Exchange (MTA)", "Korea Exchange (Stock Market) (KRX)",
+           "London Stock Exchange (LSE)", "Moscow Exchange (MOEX)", "Nasdaq (NASDAQ)",
+           "Nasdaq Copenhagen A/S", "National Stock Exchange of India (NSE)", "Natl",
+           "Nepal Stock Exchange (NEPSE)", "New York Stock Exchange (NYSE)",
+           "Prague Stock Exchange (PSE)", "Singapore Stock Exchange (SGX)",
+           "Swiss Stock Exchange (SIX)", "Tokyo Stock Exchange (JPX)", "Unknown", "Xetra (XETRA)"]
+      stock-symbol:
+        type: STRING
+        name: stockSymbol
+        description: >-
+          Ticker symbol on stockExchange: letters ('AAPL', 'TSLA'), with a class suffix ('BRK.A',
+          'VOLV-B'), or digits on Asian exchanges ('7201', '005380'). Not unique on its own: 'BA' is
+          Boeing on the NYSE and BAE Systems on the LSE, so pair it with stockExchange.
+        aliases: ["ticker", "ticker symbol", "stock ticker", "symbol", "stock code"]
+        reference: "https://schema.org/tickerSymbol"
+        pattern: '^[A-Z0-9]+([.-][A-Z0-9]+)?$'
+      ipo-date:
+        type: DATE
+        name: ipoDate
+        description: >-
+          Date of the initial public offering. 22 of the 153 fall on 1 January, where only the year
+          is known, so compare by year (ipoDate.year).
+        aliases: ["IPO", "listing date", "went public", "flotation", "IPO date"]
+        reference: "https://en.wikipedia.org/wiki/Initial_public_offering"
+      revenue-value:
+        type: FLOAT
+        name: revenueValue
+        description: >-
+          Annual revenue in revenueCurrency, as a plain number of currency units (391035000000 is
+          391 billion). The source's headline figure, usually its latest audited year, which is not
+          always the newest AnnualRevenue (it equals the newest year's value for 85 of the 171
+          organizations that have yearly figures). Never compare, rank or sum across currencies:
+          filter on revenueCurrency first. For a given year, or a trend, use AnnualRevenue.
+        aliases: ["revenue", "sales", "turnover", "income", "top line", "annual revenue"]
+        reference: "https://en.wikipedia.org/wiki/Revenue"
+      revenue-currency:
+        type: STRING
+        name: revenueCurrency
+        description: >-
+          ISO 4217 code of revenueValue: USD for 104 organizations, then EUR, JPY, CNY and 12
+          others. Present exactly when revenueValue is.
+        aliases: ["revenue currency", "reporting currency"]
+        reference: "https://www.iso.org/iso-4217-currency-codes.html"
+        pattern: '^[A-Z]{3}$'
+      capitalization-value:
+        type: FLOAT
+        name: capitalizationValue
+        description: >-
+          Market capitalisation in capitalizationCurrency, in currency units, as of the snapshot
+          (146 organizations, all but one of them public). Compare within one currency only.
+        aliases: ["market cap", "market capitalization", "market value", "valuation", "worth"]
+        reference: "https://en.wikipedia.org/wiki/Market_capitalization"
+      capitalization-currency:
+        type: STRING
+        name: capitalizationCurrency
+        description: >-
+          ISO 4217 code of capitalizationValue. Present exactly when capitalizationValue is.
+        aliases: ["market cap currency"]
+        reference: "https://www.iso.org/iso-4217-currency-codes.html"
+        pattern: '^[A-Z]{3}$'
+      total-investment-value:
+        type: FLOAT
+        name: totalInvestmentValue
+        description: >-
+          Total funding the organization has raised, in totalInvestmentCurrency, as the source sums
+          it (90 organizations). It need not equal the sum of the Investment nodes here (it differs
+          for 30 of the 90), because the slice may not hold every round. Compare within one currency
+          only.
+        aliases:
+          ["total funding", "funds raised", "capital raised", "total raised", "funding to date"]
+      total-investment-currency:
+        type: STRING
+        name: totalInvestmentCurrency
+        description: >-
+          ISO 4217 code of totalInvestmentValue. Present exactly when totalInvestmentValue is.
+        aliases: ["funding currency"]
+        reference: "https://www.iso.org/iso-4217-currency-codes.html"
+        pattern: '^[A-Z]{3}$'
+    constraints:
+      organization-uri-key: {type: KEY, properties: [uri], name: organization_uri_key}
+      organization-name-unique: {type: UNIQUE, properties: [name], name: organization_name_unique}
+      organization-name-exists: {type: EXISTS, properties: [name], name: organization_name_exists}
+      organization-summary-exists: {type: EXISTS, properties: [summary], name: organization_summary_exists}
+    extensions:
+      display: {x: 0, y: 0, colour: "#0A6190", custom: {relate-examples: {theme: "company core"}}}
+      indexes:
+        organization-name-fulltext: {type: FULLTEXT, labels: [Organization], properties: [name], name: organization_name_fulltext}
+        organization-importance-range: {type: RANGE, labels: [Organization], properties: [importance], name: organization_importance_range}
+        organization-nb-employees-range: {type: RANGE, labels: [Organization], properties: [nb-employees], name: organization_nb_employees_range}
+        organization-founding-date-range: {type: RANGE, labels: [Organization], properties: [founding-date], name: organization_founding_date_range}
+        organization-ipo-date-range: {type: RANGE, labels: [Organization], properties: [ipo-date], name: organization_ipo_date_range}
+        organization-revenue-value-range: {type: RANGE, labels: [Organization], properties: [revenue-value], name: organization_revenue_value_range}
+        organization-capitalization-value-range: {type: RANGE, labels: [Organization], properties: [capitalization-value], name: organization_capitalization_value_range}
+  # ---- people
+  person:
+    description: >-
+      A person connected to an anchor organization: its chief executive, a board member or a
+      founder, or an investor in one of the funding rounds. Only uri, name and summary are recorded:
+      no job titles, dates or employers beyond these relationships. Names are not unique (23 names
+      belong to two Person nodes, such as Frank Weber), so return uri when people must be told
+      apart, and find a person by part of a name through the person_name_fulltext index. A person
+      who took part in a funding round also carries the Investor label.
+    aliases: ["people", "individual", "executive", "director", "businessperson"]
+    reference: "https://schema.org/Person"
+    labels:
+      identifier: Person
+      optional: [Investor]
+    properties:
+      uri:
+        type: STRING
+        name: uri
+        description: >-
+          Key. Usually a Diffbot entity URI; for 97 people the source had none and the uri is the
+          person's name.
+        aliases: ["id", "identifier"]
+      name:
+        type: STRING
+        name: name
+        description: >-
+          Full name as the source writes it ('Tim Cook', 'Satya Nadella'). A comparison is exact and
+          case-sensitive.
+        aliases: ["full name", "person name"]
+        reference: "https://schema.org/name"
+      summary:
+        type: STRING
+        name: summary
+        description: >-
+          Short description, often a role or nationality ('Board Member at Volkswagen', 'American
+          businessman'). Missing for 102 people. Not a structured job title: roles are the
+          relationships HAS_CEO, HAS_BOARD_MEMBER and FOUNDED_BY.
+        aliases: ["bio", "biography", "headline", "role"]
+    constraints:
+      person-uri-key: {type: KEY, properties: [uri], name: person_uri_key}
+      person-name-exists: {type: EXISTS, properties: [name], name: person_name_exists}
+    extensions:
+      display: {x: -340, y: -250, colour: "#8FE3E8", custom: {relate-examples: {theme: "people"}}}
+      indexes:
+        person-name-fulltext: {type: FULLTEXT, labels: [Person], properties: [name], name: person_name_fulltext}
+  # ---- money
+  investor:
+    description: >-
+      The Investor role: a second label on every Organization (268) and Person (33) that took part
+      in a funding round, so INVESTED_IN starts at one label. An Investor node is always also an
+      Organization or a Person: read its name from that label's name property, and tell the kinds
+      apart with inv:Person or inv:Organization. Only uri is declared on the role itself. Every
+      Investor has at least one INVESTED_IN. Most investor organizations (184 of 268) are stubs:
+      banks, funds, agencies and governments with only a name and summary. A few Person investors
+      are firms the source typed as people (TF Securities, Hairong High Tech).
+    aliases: ["backer", "funder", "financier", "lender", "venture capitalist", "VC", "investor"]
+    reference: "https://schema.org/funder"
+    labels:
+      identifier: Investor
+    properties:
+      uri:
+        type: STRING
+        name: uri
+        description: >-
+          The key both members share: the Organization's or the Person's uri.
+        aliases: ["id"]
+    constraints:
+      investor-uri-key: {type: KEY, properties: [uri], name: investor_uri_key}
+    extensions:
+      display: {x: -560, y: -60, colour: "#C7E5B1", custom: {relate-examples: {theme: "money"}}}
+  investment:
+    description: >-
+      One funding round or financing event an organization received: an equity round, a bond issue
+      or loan, a grant. It is a node, not a relationship, because it has its own amount, currency,
+      date and series and can have several investors:
+      (recipient:Organization)-[:HAS_INVESTMENT]->(round:Investment)<-[:INVESTED_IN]-(investor:Investor).
+      Every round has exactly one recipient; 184 of the 456 have no recorded investor, so reach
+      investors with OPTIONAL MATCH. Most rounds of these large companies are post-IPO debt (182),
+      post-IPO equity (93) and grants (82), not venture rounds.
+    aliases:
+      ["funding round", "round", "financing", "raise", "deal", "capital raise", "investment round",
+       "funding"]
+    labels:
+      identifier: Investment
+    properties:
+      id:
+        type: STRING
+        name: id
+        description: >-
+          Key: the recipient's uri followed by __inv_ and a number that only tells its rounds apart.
+        aliases: ["round id"]
+        pattern: '^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}__inv_[0-9]+$'
+      series:
+        type: STRING
+        name: series
+        description: >-
+          The kind of round, from a closed vocabulary (listed here; meanings in the vocabulary):
+          'Seed', 'Series A' to 'Series F', 'Post Ipo Debt', 'Post Ipo Equity', 'Grant' and others.
+          Compare the exact spelling and case ('Post Ipo Debt', not 'post-IPO debt'). Venture rounds
+          are Pre Seed, Seed, Angel, Series A to Series F and Series Unknown.
+        aliases: ["round type", "funding type", "stage", "series letter", "kind of round"]
+        one_of:
+          ["Angel", "Corporate Round", "Debt Financing", "Grant", "Non Equity Assistance",
+           "Post Ipo Debt", "Post Ipo Equity", "Post Ipo Secondary", "Pre Seed", "Private Equity",
+           "Secondary Market", "Seed", "Series A", "Series B", "Series C", "Series D", "Series E",
+           "Series F", "Series Unknown", "Undisclosed"]
+      amount:
+        type: FLOAT
+        name: amount
+        description: >-
+          Money raised in the round, in currency, as currency units. Missing on 62 rounds (with
+          their currency). Compare, rank or sum only within one currency.
+        aliases: ["round size", "money raised", "value", "size", "amount raised"]
+      currency:
+        type: STRING
+        name: currency
+        description: >-
+          ISO 4217 code of amount: USD (308 rounds), EUR (47) and 13 others. Present exactly when
+          amount is.
+        aliases: ["round currency"]
+        reference: "https://www.iso.org/iso-4217-currency-codes.html"
+        pattern: '^[A-Z]{3}$'
+      date:
+        type: DATE
+        name: date
+        description: >-
+          Date of the round (1968 to 2026). Missing on one, whose source date was before 1960. Some
+          rounds predate the recipient's foundingDate, which is often a later reorganisation.
+        aliases: ["round date", "announced", "closed", "when"]
+    constraints:
+      investment-id-key: {type: KEY, properties: [id], name: investment_id_key}
+      investment-series-exists: {type: EXISTS, properties: [series], name: investment_series_exists}
+    extensions:
+      display: {x: -380, y: 70, colour: "#8FCB62", custom: {relate-examples: {theme: "money"}}}
+      indexes:
+        investment-date-range: {type: RANGE, labels: [Investment], properties: [date], name: investment_date_range}
+        investment-amount-range: {type: RANGE, labels: [Investment], properties: [amount], name: investment_amount_range}
+  annual-revenue:
+    description: >-
+      One year's revenue of one organization in one currency, as the source lists it:
+      (org:Organization)-[:REPORTED]->(r:AnnualRevenue). 171 organizations have 2,412 of them, from
+      1994 to 2025. A year can appear twice in two currencies, and 48 organizations use more than
+      one currency across their years (Samsung Electronics has some years in KRW, others in USD, and
+      2019 in both). For a time series, return currency beside value and keep to one currency; never
+      sum or compare across currencies.
+    aliases:
+      ["yearly revenue", "annual sales", "revenue history", "fiscal year revenue",
+       "annual turnover", "revenue by year"]
+    labels:
+      identifier: AnnualRevenue
+    properties:
+      id:
+        type: STRING
+        name: id
+        description: >-
+          Key: <organization uri>:revenue:<year>:<currency>.
+        pattern: '^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}:revenue:[0-9]{4}:[A-Z]{3}$'
+      year:
+        type: INTEGER
+        name: year
+        description: >-
+          The fiscal year, an INTEGER: r.year = 2024, not '2024' and not a date.
+        aliases: ["fiscal year", "FY", "financial year"]
+      value:
+        type: FLOAT
+        name: value
+        description: >-
+          Revenue for the year in currency, as currency units (281724000000 is 281.7 billion).
+          Values are as the source lists them, and some are off by a factor of 1,000 (Samsung
+          Electronics 2019 in KRW).
+        aliases: ["revenue", "sales", "turnover", "amount"]
+      currency:
+        type: STRING
+        name: currency
+        description: >-
+          ISO 4217 code of value.
+        aliases: ["revenue currency"]
+        reference: "https://www.iso.org/iso-4217-currency-codes.html"
+        pattern: '^[A-Z]{3}$'
+    constraints:
+      annual-revenue-id-key: {type: KEY, properties: [id], name: annual_revenue_id_key}
+      annual-revenue-year-exists: {type: EXISTS, properties: [year], name: annual_revenue_year_exists}
+      annual-revenue-value-exists: {type: EXISTS, properties: [value], name: annual_revenue_value_exists}
+      annual-revenue-currency-exists: {type: EXISTS, properties: [currency], name: annual_revenue_currency_exists}
+    extensions:
+      display: {x: -400, y: 260, colour: "#66A455", custom: {relate-examples: {theme: "money"}}}
+      indexes:
+        annual-revenue-year-range: {type: RANGE, labels: [AnnualRevenue], properties: [year], name: annual_revenue_year_range}
+        annual-revenue-value-range: {type: RANGE, labels: [AnnualRevenue], properties: [value], name: annual_revenue_value_range}
+  sec-filing:
+    description: >-
+      A document an organization filed with the US Securities and Exchange Commission, from EDGAR:
+      (org:Organization)-[:FILED]->(f:SECFiling). Only SEC registrants have them: 74 organizations,
+      filed 2020 to 2026. Samsung Electronics, Volkswagen, Nestlé, Siemens and Google have none
+      (Alphabet files for Google). Per anchor the slice keeps every annual report and proxy
+      statement and the latest 8 other filings. US companies file 10-K, 10-Q and 8-K; foreign
+      private issuers file 20-F and 6-K, so 'annual reports' means formType IN ['10-K', '20-F'].
+    aliases: ["SEC filing", "filing", "EDGAR filing", "regulatory filing", "annual report", "form"]
+    reference: "https://en.wikipedia.org/wiki/EDGAR"
+    labels:
+      identifier: SECFiling
+    properties:
+      id:
+        type: STRING
+        name: id
+        description: >-
+          Key: <organization uri>__sec_<formType>_<filingDate>.
+        pattern: '^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}__sec_.+_[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      form-type:
+        type: STRING
+        name: formType
+        description: >-
+          The SEC form, spelled exactly, spaces and amendment suffix included: '10-K', '10-Q',
+          '8-K', 'DEF 14A', '20-F', '6-K' and the others listed here. An amendment ('20-F/A') is its
+          own value, so include it explicitly when amendments count.
+        aliases: ["form", "form type", "filing type", "document type"]
+        one_of:
+          ["10-K", "10-Q", "11-K", "20-F", "20-F/A", "6-K", "6-K/A", "8-K", "DEF 14A", "F-4/A"]
+      filing-date:
+        type: DATE
+        name: filingDate
+        description: >-
+          Date the filing was submitted. Use it for 'when was it filed' and for 'latest'.
+        aliases: ["filed", "filed on", "submitted", "date filed"]
+      period-of-report:
+        type: DATE
+        name: periodOfReport
+        description: >-
+          The date the filing reports on: the fiscal year end of a 10-K or 20-F, the quarter end of
+          a 10-Q. Use it for 'which year does it cover' (periodOfReport.year, remembering fiscal
+          years that end early in a calendar year). Missing on 393 filings, mostly 8-K. For an 8-K
+          or DEF 14A it is an event or meeting date and can be after filingDate.
+        aliases: ["period", "period end", "fiscal period", "reporting period", "fiscal year end"]
+      document-url:
+        type: STRING
+        name: documentUrl
+        description: >-
+          Link to the filing's main document on sec.gov: an EDGAR archive URL, or an inline XBRL
+          viewer link (https://www.sec.gov/ix?doc=...).
+        aliases: ["link", "document", "URL"]
+        pattern: '^https://www\.sec\.gov/.+$'
+    constraints:
+      sec-filing-id-key: {type: KEY, properties: [id], name: sec_filing_id_key}
+      sec-filing-form-type-exists: {type: EXISTS, properties: [form-type], name: sec_filing_form_type_exists}
+      sec-filing-filing-date-exists: {type: EXISTS, properties: [filing-date], name: sec_filing_filing_date_exists}
+      sec-filing-document-url-exists: {type: EXISTS, properties: [document-url], name: sec_filing_document_url_exists}
+    extensions:
+      display: {x: -300, y: 400, colour: "#3D7B46", custom: {relate-examples: {theme: "money"}}}
+      indexes:
+        sec-filing-filing-date-range: {type: RANGE, labels: [SECFiling], properties: [filing-date], name: sec_filing_filing_date_range}
+  # ---- places
+  place:
+    description: >-
+      The Place role: a label implied by City and Region, on all 650 cities and 260 regions, so
+      IN_COUNTRY starts at one label. (p:Place)-[:IN_COUNTRY]->(k:Country) reaches a country from a
+      city or a region alike. Only id is declared on the role; read name from the City or Region.
+    aliases: ["location", "locality", "geography", "area"]
+    reference: "https://schema.org/Place"
+    labels:
+      identifier: Place
+    properties:
+      id:
+        type: STRING
+        name: id
+        description: >-
+          The key both members share: the City's or the Region's id.
+        aliases: ["id"]
+    constraints:
+      place-id-key: {type: KEY, properties: [id], name: place_id_key}
+    extensions:
+      display: {x: 440, y: 230, colour: "#95B2A6", custom: {relate-examples: {theme: "places"}}}
+  city:
+    description: >-
+      A city where an organization has an office (IN_CITY), with its region (IN_REGION, exactly one)
+      and its country (IN_COUNTRY, all but one city). Names repeat (two Birminghams, two
+      Hyderabads), so match a city by name together with its region or country, or by id.
+      Washington, D.C. is 'Washington|Washington|United States': the source puts it in a region
+      named Washington.
+    aliases: ["town", "municipality", "metro", "office city"]
+    reference: "https://schema.org/City"
+    labels:
+      identifier: City
+      implied: [Place]
+    properties:
+      id:
+        type: STRING
+        name: id
+        description: >-
+          Key: name|region|country as the source spells them ('Redmond|Washington|United States',
+          'Abu Road|Rajasthan|Bharat'); 'None' stands for a missing part.
+        pattern: '^[^|]+\|[^|]+\|[^|]+$'
+      name:
+        type: STRING
+        name: name
+        description: >-
+          The city's name in the source's spelling, occasionally in its own script. Not unique.
+        aliases: ["city name"]
+        reference: "https://schema.org/name"
+      location:
+        type: POINT
+        name: location
+        description: >-
+          The city's position as a WGS-84 POINT (latitude, longitude). point.distance(c.location,
+          point({latitude: 48.86, longitude: 2.35})) gives metres; the city_location_point index
+          serves it.
+        aliases: ["coordinates", "geo", "latitude", "longitude", "position", "lat/long"]
+        reference: "https://epsg.io/4326"
+    constraints:
+      city-id-key: {type: KEY, properties: [id], name: city_id_key}
+      city-name-exists: {type: EXISTS, properties: [name], name: city_name_exists}
+      city-location-exists: {type: EXISTS, properties: [location], name: city_location_exists}
+      city-location-type: {type: PROPERTY_TYPE, properties: [location], name: city_location_type}
+    extensions:
+      display: {x: 250, y: 290, colour: "#145439", custom: {relate-examples: {theme: "places"}}}
+      indexes:
+        city-location-point:
+          type: POINT
+          labels: [City]
+          properties: [location]
+          options:
+            type: POINT
+            spatial.wgs-84.min: [-180.0, -90.0]
+            spatial.wgs-84.max: [180.0, 90.0]
+          name: city_location_point
+  region:
+    description: >-
+      A state, province, county or similar division a city lies in ('Washington', 'Uttar Pradesh',
+      'Bas-Rhin', 'Metropolitan City of Turin'). Every region here has at least one city, and every
+      region but one (Cayman Islands) has IN_COUNTRY.
+    aliases: ["state", "province", "county", "prefecture", "administrative area", "district"]
+    reference: "https://schema.org/AdministrativeArea"
+    labels:
+      identifier: Region
+      implied: [Place]
+    properties:
+      id:
+        type: STRING
+        name: id
+        description: >-
+          Key: the region's Diffbot entity URI.
+        pattern: '^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$'
+      name:
+        type: STRING
+        name: name
+        description: >-
+          Region name in the source's spelling. Not unique across countries.
+        aliases: ["region name", "state name"]
+        reference: "https://schema.org/name"
+    constraints:
+      region-id-key: {type: KEY, properties: [id], name: region_id_key}
+      region-name-exists: {type: EXISTS, properties: [name], name: region_name_exists}
+    extensions:
+      display: {x: 270, y: 490, colour: "#5A8774", custom: {relate-examples: {theme: "places"}}}
+  country:
+    description: >-
+      A country that an office's city or region lies in (59). Names are the source's, and some are
+      not the usual English ones: India is 'Bharat', China "People's Republic of China", the
+      Philippines 'Republic of the Philippines'; Hong Kong and Guernsey are countries of their own
+      here. A city reaches its country in one hop: (c:City), then (c)-[:IN_COUNTRY]->(:Country) (the
+      edge starts at the Place label that every city carries).
+    aliases: ["nation", "country of operation"]
+    reference: "https://schema.org/Country"
+    labels:
+      identifier: Country
+    properties:
+      uri:
+        type: STRING
+        name: uri
+        description: >-
+          Key: the country's Diffbot entity URI.
+        pattern: '^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$'
+      name:
+        type: STRING
+        name: name
+        description: >-
+          Country name, one of the 59 listed here, in the source's spelling: 'United States',
+          'United Kingdom', 'Bharat' (India), "People's Republic of China" (China), 'South Korea',
+          'Russia'.
+        aliases: ["country name"]
+        reference: "https://schema.org/name"
+        one_of:
+          ["Argentina", "Australia", "Austria", "Belarus", "Belgium", "Bharat", "Brazil",
+           "Bulgaria", "Canada", "Chile", "Colombia", "Czech Republic", "Denmark", "Egypt",
+           "Finland", "France", "Germany", "Ghana", "Greece", "Guernsey", "Hong Kong", "Indonesia",
+           "Israel", "Italy", "Japan", "Latvia", "Luxembourg", "Malaysia", "Mexico", "Nepal",
+           "Netherlands", "New Zealand", "Nigeria", "Norway", "Pakistan",
+           "People's Republic of China", "Poland", "Portugal", "Qatar",
+           "Republic of the Philippines", "Romania", "Russia", "Saudi Arabia", "Singapore",
+           "Slovenia", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sweden", "Switzerland",
+           "Taiwan", "Thailand", "Turkey", "Ukraine", "United Arab Emirates", "United Kingdom",
+           "United States", "Vietnam"]
+    constraints:
+      country-uri-key: {type: KEY, properties: [uri], name: country_uri_key}
+      country-name-exists: {type: EXISTS, properties: [name], name: country_name_exists}
+    extensions:
+      display: {x: 490, y: 430, colour: "#0C4333", custom: {relate-examples: {theme: "places"}}}
+  # ---- industry
+  industry-category:
+    description: >-
+      One of Diffbot's industry categories ('Technology Companies', 'Software Companies', 'Banking
+      Services', 'CRM Software'): a flat tag with a level, from 1 (broadest) to 5, and no edges
+      between categories. An organization carries categories at several levels at once. It is a
+      different taxonomy from NAICSCode: use it for everyday industry words, and NAICS for official
+      codes and roll-ups.
+    aliases: ["industry", "sector", "category", "vertical", "line of business", "business type"]
+    labels:
+      identifier: IndustryCategory
+    properties:
+      uri:
+        type: STRING
+        name: uri
+        description: >-
+          Key: the category's Diffbot entity URI.
+        pattern: '^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$'
+      name:
+        type: STRING
+        name: name
+        description: >-
+          Category name, usually a plural noun phrase ('Aerospace And Defense Companies',
+          'Airlines', 'ERP Software'). Words in it are capitalised; compare with CONTAINS on a
+          capitalised word ('Software') or on toLower(name).
+        aliases: ["industry name", "category name"]
+        reference: "https://schema.org/name"
+      level:
+        type: INTEGER
+        name: level
+        description: >-
+          Depth in Diffbot's taxonomy, an INTEGER: 1 is broadest (21 categories such as 'Technology
+          Companies' and 'Financial Services Companies'), up to 5. Nothing links a category to its
+          broader one.
+        aliases: ["depth", "tier"]
+    constraints:
+      industry-category-uri-key: {type: KEY, properties: [uri], name: industry_category_uri_key}
+      industry-category-name-exists: {type: EXISTS, properties: [name], name: industry_category_name_exists}
+      industry-category-level-exists: {type: EXISTS, properties: [level], name: industry_category_level_exists}
+    extensions:
+      display: {x: 60, y: 400, colour: "#002B43", custom: {relate-examples: {theme: "industry"}}}
+  naics-code:
+    description: >-
+      A code of the North American Industry Classification System. Codes form a tree through
+      BROADER, from narrower to broader, five levels deep. Organizations are CLASSIFIED_AS codes at
+      every level of their chains, from the sector down to their most specific code. Codes from
+      NAICS 2017 and 2022 coexist ('511210' and '513210' are both Software Publishers), and one name
+      can belong to several codes.
+    aliases: ["NAICS", "NAICS code", "industry code", "industry classification", "sector code"]
+    reference: "https://www.census.gov/naics/"
+    labels:
+      identifier: NAICSCode
+    properties:
+      code:
+        type: STRING
+        name: code
+        description: >-
+          Six-digit, zero-padded code as a STRING: a level-L code has L+1 significant digits
+          followed by zeros ('540000' sector, '541000', '541500', '541510', '541511' national
+          industry). Compare it as a string; STARTS WITH on the significant digits finds the codes
+          under it.
+        aliases: ["NAICS code", "code"]
+        reference: "https://www.census.gov/naics/"
+        pattern: '^[0-9]{6}$'
+      name:
+        type: STRING
+        name: name
+        description: >-
+          The code's title. Some sectors span several codes with one name: 'Manufacturing' is
+          310000, 320000 and 330000; 'Retail Trade' 440000 and 450000; 'Transportation and
+          Warehousing' 480000 and 490000. Match a sector by name, not by one code. A code often has
+          the same name as the code above or below it ('334100' and '334110').
+        aliases: ["title", "industry name", "sector name"]
+      level:
+        type: INTEGER
+        name: level
+        description: >-
+          Depth, an INTEGER: 1 sector, 2 subsector, 3 industry group, 4 NAICS industry, 5 national
+          industry.
+        aliases: ["depth", "tier"]
+    constraints:
+      naics-code-code-key: {type: KEY, properties: [code], name: naics_code_code_key}
+      naics-code-name-exists: {type: EXISTS, properties: [name], name: naics_code_name_exists}
+      naics-code-level-exists: {type: EXISTS, properties: [level], name: naics_code_level_exists}
+    extensions:
+      display: {x: -110, y: 500, colour: "#4D6B7B", custom: {relate-examples: {theme: "industry"}}}
+  # ---- patents
+  patent:
+    description: >-
+      A patent or published patent application of an anchor, with US numbers: per anchor, its 15
+      patents of highest importance. Organizations relate to it twice: APPLIED_FOR (the applicant
+      that filed it) and ASSIGNED (the assignee that owns it). The two usually coincide but not
+      always (Volkswagen applied for patents AUDI owns), and either may be missing. Status 'Active'
+      is a granted patent with a grantedDate; 'Pending' an application not yet granted. Patents cite
+      each other (CITES) and carry CPC classes (HAS_CPC_CLASS).
+    aliases: ["invention", "intellectual property", "IP", "patent application", "patent portfolio"]
+    reference: "https://www.uspto.gov/patents"
+    labels:
+      identifier: Patent
+    properties:
+      uri:
+        type: STRING
+        name: uri
+        description: >-
+          Key: the patent's Diffbot entity URI.
+        pattern: '^http://diffbot\.com/entity/E[A-Za-z0-9_-]{22}$'
+      patent-number:
+        type: STRING
+        name: patentNumber
+        description: >-
+          The number as a STRING: the grant number of an Active patent ('9281211'; 'D1026414' for a
+          design patent), the 11-digit publication number of a Pending one ('20260010457'). Never an
+          integer.
+        aliases: ["patent number", "publication number", "grant number"]
+        pattern: '^(D?[0-9]{6,8}|20[0-9]{9})$'
+      name:
+        type: STRING
+        name: name
+        description: >-
+          The patent's title ('Cooling of charging cable'); capitalisation varies, so compare with
+          toLower for words in it.
+        aliases: ["title", "invention title"]
+        reference: "https://schema.org/name"
+      status:
+        type: STRING
+        name: status
+        description: >-
+          'Active' for a granted patent (1,230, each with grantedDate) and 'Pending' for a published
+          application (234, none with grantedDate).
+        aliases: ["granted", "pending", "state"]
+        one_of: ["Active", "Pending"]
+      application-number:
+        type: STRING
+        name: applicationNumber
+        description: >-
+          The application's 8-digit serial number, as a STRING.
+        aliases: ["application number", "serial number"]
+        pattern: '^[0-9]{8}$'
+      application-date:
+        type: DATE
+        name: applicationDate
+        description: >-
+          Date the application was filed (2004 to 2025).
+        aliases: ["filing date", "filed", "applied on"]
+      granted-date:
+        type: DATE
+        name: grantedDate
+        description: >-
+          Date the patent was granted (2013 to 2026). Missing exactly on Pending patents.
+        aliases: ["grant date", "issued", "granted on"]
+      importance:
+        type: FLOAT
+        name: importance
+        description: >-
+          Diffbot's prominence score for the patent, 0 to 100 (2.8 to 92.7 here); the slice keeps
+          each anchor's highest.
+        aliases: ["prominence", "significance", "rank"]
+      abstract:
+        type: STRING
+        name: abstract
+        description: >-
+          The patent's abstract. Missing on 53.
+        aliases: ["summary", "abstract text"]
+    constraints:
+      patent-uri-key: {type: KEY, properties: [uri], name: patent_uri_key}
+      patent-patent-number-exists: {type: EXISTS, properties: [patent-number], name: patent_patent_number_exists}
+      patent-name-exists: {type: EXISTS, properties: [name], name: patent_name_exists}
+      patent-status-exists: {type: EXISTS, properties: [status], name: patent_status_exists}
+      patent-application-number-exists: {type: EXISTS, properties: [application-number], name: patent_application_number_exists}
+      patent-application-date-exists: {type: EXISTS, properties: [application-date], name: patent_application_date_exists}
+      patent-importance-exists: {type: EXISTS, properties: [importance], name: patent_importance_exists}
+      patent-application-date-type: {type: PROPERTY_TYPE, properties: [application-date], name: patent_application_date_type}
+      patent-granted-date-type: {type: PROPERTY_TYPE, properties: [granted-date], name: patent_granted_date_type}
+    extensions:
+      display: {x: 390, y: 0, colour: "#A9C6D3", custom: {relate-examples: {theme: "patents"}}}
+      indexes:
+        patent-application-date-range: {type: RANGE, labels: [Patent], properties: [application-date], name: patent_application_date_range}
+        patent-granted-date-range: {type: RANGE, labels: [Patent], properties: [granted-date], name: patent_granted_date_range}
+  cpc-class:
+    description: >-
+      A Cooperative Patent Classification group ('H01L21/76877'), kept when at least two kept
+      patents carry it. Its name is the group's own caption, which often means little alone ('{by
+      chemical means}'; 718 of the 1,530 are in braces) because a caption refines its parent group,
+      and parents are not in the data. Select by code prefix instead: section letter ('G' physics,
+      'H' electricity), class ('G06'), subclass ('G06N'), main group (before the slash).
+    aliases: ["CPC", "CPC code", "patent class", "patent classification", "technology class"]
+    reference: "https://www.cooperativepatentclassification.org/"
+    labels:
+      identifier: CPCClass
+    properties:
+      code:
+        type: STRING
+        name: code
+        description: >-
+          The group's symbol: section letter, two-digit class, subclass letter, main group, a slash,
+          subgroup ('G06N3/08'). Use STARTS WITH for a subclass or class.
+        aliases: ["CPC code", "classification code", "symbol"]
+        reference: "https://www.cooperativepatentclassification.org/cpcSchemeAndDefinitions"
+        pattern: '^[A-HY][0-9]{2}[A-Z][0-9]{1,4}/[0-9]{2,6}$'
+      name:
+        type: STRING
+        name: name
+        description: >-
+          The group's caption from the CPC scheme; a caption in braces continues its parent group's.
+        aliases: ["caption", "title"]
+    constraints:
+      cpc-class-code-key: {type: KEY, properties: [code], name: cpc_class_code_key}
+      cpc-class-name-exists: {type: EXISTS, properties: [name], name: cpc_class_name_exists}
+    extensions:
+      display: {x: 630, y: 20, colour: "#D4E3E9", custom: {relate-examples: {theme: "patents"}}}
+  # ---- technology
+  technology:
+    description: >-
+      A technology the anchors use, from Diffbot's technographics (USES_TECHNOLOGY): software
+      products ('Jira', 'Amazon S3', 'Xamarin') and broader techniques ('electrification', 'Web
+      conferencing'). Noisy: some names are not technologies ('Weekly Update'). Only the 150 anchors
+      have these edges, up to 30 each, and a technology here is used by 1 to 72 of them.
+    aliases: ["tech", "tool", "software", "technographics", "tech stack", "platform", "product"]
+    labels:
+      identifier: Technology
+    properties:
+      name:
+        type: STRING
+        name: name
+        description: >-
+          Key: the technology's name as the source writes it; case and spelling vary.
+        aliases: ["technology name", "product name"]
+        reference: "https://schema.org/name"
+      categories:
+        type: "LIST<STRING>"
+        name: categories
+        description: >-
+          The categories the technology belongs to, a LIST<STRING> of 1 to 26 items ('Supply Chain
+          Management Software', 'Energy'). Test membership with 'Energy' IN t.categories, or any(c
+          IN t.categories WHERE c CONTAINS 'Security').
+        aliases: ["category", "kind", "type of technology"]
+    constraints:
+      technology-name-key: {type: KEY, properties: [name], name: technology_name_key}
+      technology-categories-exists: {type: EXISTS, properties: [categories], name: technology_categories_exists}
+    extensions:
+      display: {x: 0, y: -350, colour: "#4CA2BC", custom: {relate-examples: {theme: "technology"}}}
+  # ---- news
+  article:
+    description: >-
+      A news article that mentions organizations (MENTIONS), with its text split into chunks
+      (HAS_CHUNK). Per anchor the slice keeps its latest 8 English, dated articles: 1,012 from 2000
+      to 2026, most of them since 2022. Nearly every article mentions exactly one kept organization
+      (1,009). Titles are as published and some are junk (SEC notice titles, spam pages). For what
+      an article says, search its chunks by meaning.
+    aliases: ["news", "news article", "story", "press", "coverage", "media", "headline"]
+    reference: "https://schema.org/NewsArticle"
+    labels:
+      identifier: Article
+    properties:
+      uri:
+        type: STRING
+        name: uri
+        description: >-
+          Key: the article's Diffbot URI (ART followed by digits).
+        pattern: '^http://diffbot\.com/entity/ART[0-9]+$'
+      title:
+        type: STRING
+        name: title
+        description: >-
+          The headline as published, except that contact details are replaced by marks:
+          [e-mail removed] on 1 article, [phone number removed] on another.
+        aliases: ["headline", "title"]
+        reference: "https://schema.org/headline"
+      date:
+        type: ZONED DATETIME
+        name: date
+        description: >-
+          Publication time, a ZONED DATETIME in UTC ('2024-11-27T13:39:00Z'). Compare with
+          datetime('2025-01-01T00:00:00Z'); date(a.date) gives the calendar day and a.date.year the
+          year.
+        aliases: ["published", "publication date", "when"]
+        reference: "https://schema.org/datePublished"
+      site-name:
+        type: STRING
+        name: siteName
+        description: >-
+          Publisher as the site names itself ('Nasdaq', 'Seeking Alpha', 'Reuters'): 756 values,
+          spelled inconsistently ('Benzinga' and 'Benzinga.com').
+        aliases: ["publisher", "source", "outlet", "site", "publication", "newspaper"]
+        reference: "https://schema.org/publisher"
+      sentiment:
+        type: FLOAT
+        name: sentiment
+        description: >-
+          Overall sentiment of the article, a FLOAT from -1 (most negative) to 1 (most positive).
+          Exactly 0.0 on 169 articles, which most likely means not scored rather than neutral: leave
+          0.0 out when averaging.
+        aliases: ["tone", "polarity", "sentiment score", "positive", "negative"]
+        reference: "https://en.wikipedia.org/wiki/Sentiment_analysis"
+      page-url:
+        type: STRING
+        name: pageUrl
+        description: >-
+          Link to the article on the publisher's site. Missing on one (a social-network link was
+          removed).
+        aliases: ["link", "URL", "web address"]
+        reference: "https://schema.org/url"
+        pattern: '^https?://.+$'
+    constraints:
+      article-uri-key: {type: KEY, properties: [uri], name: article_uri_key}
+      article-title-exists: {type: EXISTS, properties: [title], name: article_title_exists}
+      article-date-exists: {type: EXISTS, properties: [date], name: article_date_exists}
+      article-site-name-exists: {type: EXISTS, properties: [site-name], name: article_site_name_exists}
+      article-sentiment-exists: {type: EXISTS, properties: [sentiment], name: article_sentiment_exists}
+    extensions:
+      display: {x: 340, y: -250, colour: "#17506C", custom: {relate-examples: {theme: "news"}}}
+      indexes:
+        article-date-range: {type: RANGE, labels: [Article], properties: [date], name: article_date_range}
+  chunk:
+    description: >-
+      A passage of an article's text, searchable by meaning through the chunk_embedding_vector
+      index. Up to the first 4 passages of each article are kept, less junk ones. A chunk has no
+      MENTIONS of its own: reach organizations through its article,
+      (c:Chunk)<-[:HAS_CHUNK]-(a:Article)-[:MENTIONS]->(o:Organization). Every chunk belongs to
+      exactly one article.
+    aliases: ["passage", "snippet", "paragraph", "excerpt", "text", "news text"]
+    labels:
+      identifier: Chunk
+    properties:
+      id:
+        type: STRING
+        name: id
+        description: >-
+          Key: <article uri>:chunk:<index>.
+        pattern: '^http://diffbot\.com/entity/ART[0-9]+:chunk:[0-3]$'
+      index:
+        type: INTEGER
+        name: index
+        description: >-
+          Position of the passage in its article, an INTEGER from 0 to 3. Order passages by it;
+          there are gaps where a junk passage was left out (2 articles have no chunk 0).
+        aliases: ["position", "order", "sequence"]
+      text:
+        type: STRING
+        name: text
+        description: >-
+          The passage, 80 to 3,096 characters. Contact details and links are replaced by marks:
+          [e-mail removed], [phone number removed], [handle removed], [social link removed] and
+          [image link removed].
+        aliases: ["content", "body", "passage text"]
+      sentiment:
+        type: FLOAT
+        name: sentiment
+        description: >-
+          Sentiment of the passage, a FLOAT from -1 to 1. Exactly 0.0 on 338 chunks, most likely not
+          scored.
+        aliases: ["tone", "polarity", "sentiment score"]
+        reference: "https://en.wikipedia.org/wiki/Sentiment_analysis"
+      embedding:
+        type: "VECTOR<FLOAT32>"
+        dimension: 384
+        name: embedding
+        description: >-
+          The passage's meaning as a 384-dimension FLOAT32 vector from sentence-transformers
+          all-MiniLM-L6-v2, unit length. Search it with SEARCH c IN (VECTOR INDEX
+          chunk_embedding_vector FOR $search_vector LIMIT k) SCORE AS score, where the query vector
+          comes from the same model; the score is (1 + cosine) / 2, so 1 is identical. Never return
+          the vector itself.
+        aliases: ["vector", "embedding vector", "semantic vector"]
+        reference: "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"
+    constraints:
+      chunk-id-key: {type: KEY, properties: [id], name: chunk_id_key}
+      chunk-index-exists: {type: EXISTS, properties: [index], name: chunk_index_exists}
+      chunk-text-exists: {type: EXISTS, properties: [text], name: chunk_text_exists}
+      chunk-sentiment-exists: {type: EXISTS, properties: [sentiment], name: chunk_sentiment_exists}
+      chunk-embedding-exists: {type: EXISTS, properties: [embedding], name: chunk_embedding_exists}
+      chunk-embedding-type: {type: PROPERTY_TYPE, properties: [embedding], name: chunk_embedding_type}
+    extensions:
+      display: {x: 570, y: -340, colour: "#7F9FAE", custom: {relate-examples: {theme: "news"}}}
+      indexes:
+        chunk-embedding-vector:
+          type: VECTOR
+          labels: [Chunk]
+          properties: [embedding]
+          options:
+            type: VECTOR
+            vector.dimensions: 384
+            vector.similarity_function: cosine
+          name: chunk_embedding_vector
+
+relationships:
+  # ---- company core
+  has-subsidiary:
+    type: HAS_SUBSIDIARY
+    description: >-
+      The parent organization (from) owns or controls the subsidiary (to):
+      (parent)-[:HAS_SUBSIDIARY]->(subsidiary), such as Yum! Brands to Pizza Hut and Taco Bell, or
+      Verizon to AOL and Yahoo. 'Who owns X' is the incoming edge,
+      (parent)-[:HAS_SUBSIDIARY]->(:Organization {name: 'X'}). Only 43 edges are recorded among kept
+      organizations and none is reciprocated, so a missing edge means not recorded, not independent.
+      A few organizations have more than one parent.
+    aliases:
+      ["owns", "parent company", "subsidiary", "subsidiaries", "controls", "owned by",
+       "daughter company", "holding"]
+    reference: "https://schema.org/subOrganization"
+    from: {node: organization}
+    to: {node: organization}
+  predecessor:
+    type: PREDECESSOR
+    description: >-
+      The organization (from) succeeded the organization it names as its predecessor (to):
+      (successor)-[:PREDECESSOR]->(predecessor). Three edges: Yum! Brands to PepsiCo, Bank of
+      America to Merrill Lynch, Yahoo to AOL. 'What came before X' is the outgoing edge.
+    aliases: ["predecessor", "successor", "formerly", "spun off from", "preceded by", "succeeded"]
+    from: {node: organization}
+    to: {node: organization}
+  has-competitor:
+    type: HAS_COMPETITOR
+    description: >-
+      The two organizations compete. Neither end is special: the source recorded the link from
+      whichever side it found it, and only 916 of the 1,658 edges have their reverse too. Always
+      match it without direction, (x)-[:HAS_COMPETITOR]-(c), and return DISTINCT c, since a
+      reciprocated pair otherwise appears twice. Tesla has 14 outgoing and 36 incoming edges, 37
+      distinct competitors. Extracted automatically and noisy.
+    aliases: ["competitor", "competes with", "rival", "competition", "peer", "competitors"]
+    from: {node: organization}
+    to: {node: organization}
+  has-partner:
+    type: HAS_PARTNER
+    description: >-
+      The two organizations have a partnership or alliance. Recorded one way only, from whichever
+      side the source found it (814 of the 1,995 edges have their reverse): match it without
+      direction, (x)-[:HAS_PARTNER]-(p), and return DISTINCT p. Extracted automatically and noisy.
+    aliases: ["partner", "partnership", "alliance", "collaborates with", "works with", "partners"]
+    from: {node: organization}
+    to: {node: organization}
+  has-supplier:
+    type: HAS_SUPPLIER
+    description: >-
+      The buyer (from) gets goods or services from the supplier (to):
+      (buyer)-[:HAS_SUPPLIER]->(supplier). Its inverse, HAS_CUSTOMER, is only partly recorded: 1,173
+      of the 1,242 HAS_SUPPLIER edges have the mirrored (supplier)-[:HAS_CUSTOMER]->(buyer). So
+      'suppliers of X' is the union of (x)-[:HAS_SUPPLIER]->(s) and (s)-[:HAS_CUSTOMER]->(x).
+      Extracted automatically and noisy.
+    aliases: ["supplier", "vendor", "supplied by", "buys from", "sources from", "suppliers"]
+    reference: "https://en.wikipedia.org/wiki/Supply_chain"
+    from: {node: organization}
+    to: {node: organization}
+  has-customer:
+    type: HAS_CUSTOMER
+    description: >-
+      The seller (from) sells to the customer (to): (seller)-[:HAS_CUSTOMER]->(customer). The
+      inverse of HAS_SUPPLIER and only partly recorded the same way (1,173 of the 1,214 HAS_CUSTOMER
+      edges have the mirrored HAS_SUPPLIER), so 'customers of X' is the union of
+      (x)-[:HAS_CUSTOMER]->(c) and (c)-[:HAS_SUPPLIER]->(x). Extracted automatically and noisy.
+    aliases: ["customer", "client", "sells to", "buyer", "customers", "clients"]
+    from: {node: organization}
+    to: {node: organization}
+  # ---- people
+  has-ceo:
+    type: HAS_CEO
+    description: >-
+      The organization (from) is led by the person (to) as chief executive: (org)-[:HAS_CEO]->(ceo).
+      At most one per organization (137 have one; stubs have none), the current one at the snapshot,
+      with no dates and so no history. One person can lead two organizations (Sundar Pichai:
+      Alphabet and Google). 'What does X lead' is the incoming edge.
+    aliases:
+      ["CEO", "chief executive", "chief executive officer", "led by", "run by", "boss", "head of"]
+    reference: "https://en.wikipedia.org/wiki/Chief_executive_officer"
+    from: {node: organization, min_count: 0, max_count: 1}
+    to: {node: person}
+  has-board-member:
+    type: HAS_BOARD_MEMBER
+    description: >-
+      The person (to) sits on the board of directors of the organization (from):
+      (org)-[:HAS_BOARD_MEMBER]->(director). As the source lists it, without dates, up to 57 per
+      organization. Many chief executives are on their own organization's board too (75).
+    aliases:
+      ["board member", "director", "board of directors", "sits on the board",
+       "non-executive director", "board"]
+    reference: "https://en.wikipedia.org/wiki/Board_of_directors"
+    from: {node: organization}
+    to: {node: person}
+  founded-by:
+    type: FOUNDED_BY
+    description: >-
+      The organization (from) was founded by the person (to): (org)-[:FOUNDED_BY]->(founder). 'What
+      did X found' is the incoming edge.
+    aliases: ["founder", "founded by", "co-founder", "started by", "established by", "founders"]
+    reference: "https://schema.org/founder"
+    from: {node: organization}
+    to: {node: person}
+  # ---- money
+  has-investment:
+    type: HAS_INVESTMENT
+    description: >-
+      The organization (from) received the funding round (to):
+      (recipient)-[:HAS_INVESTMENT]->(round:Investment). Exactly one recipient per round. It is not
+      an investment the organization made: those are INVESTED_IN edges from it as an Investor.
+    aliases:
+      ["raised", "received funding", "funding", "got investment", "funding rounds", "financing"]
+    from: {node: organization}
+    to: {node: investment, count: 1}
+  invested-in:
+    type: INVESTED_IN
+    description: >-
+      The investor (from), an Organization or a Person with the Investor label, took part in the
+      funding round (to):
+      (investor:Investor)-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(recipient). From
+      investor to company is therefore two hops through the round. A round has up to 20 investors,
+      and 184 rounds have none recorded, so match investors with OPTIONAL MATCH. Every Investor has
+      at least one INVESTED_IN.
+    aliases:
+      ["invested in", "backed", "funded", "financed", "participated in", "lent to", "portfolio"]
+    reference: "https://schema.org/funder"
+    from: {node: investor, min_count: 1}
+    to: {node: investment}
+  reported:
+    type: REPORTED
+    description: >-
+      The organization (from) reported the year's revenue (to):
+      (org)-[:REPORTED]->(r:AnnualRevenue). Each AnnualRevenue belongs to exactly one organization.
+    aliases:
+      ["reported revenue", "revenue history", "annual revenue", "yearly figures", "had revenue"]
+    from: {node: organization}
+    to: {node: annual-revenue, count: 1}
+  filed:
+    type: FILED
+    description: >-
+      The organization (from) filed the document with the SEC (to): (org)-[:FILED]->(f:SECFiling).
+      Each filing belongs to exactly one organization.
+    aliases: ["filed", "submitted", "SEC filings", "reported to the SEC", "disclosed"]
+    from: {node: organization}
+    to: {node: sec-filing, count: 1}
+  # ---- places
+  in-city:
+    type: IN_CITY
+    description: >-
+      The organization (from) has an office in the city (to), with the address and three flags on
+      the edge. isPrimary marks a main office, and many organizations have several (Apple Inc. ten,
+      Microsoft three). isHeadOffice marks the single headquarters where the data says which city it
+      is (66 organizations); on the other organizations' edges it is missing. isCurrent is false on
+      10 former offices. One edge per organization and city, up to 15 per organization; the 184
+      stubs have none.
+    aliases:
+      ["office", "located in", "based in", "headquarters", "HQ", "location", "site", "offices"]
+    from: {node: organization}
+    to: {node: city}
+    properties:
+      is-primary:
+        type: BOOLEAN
+        name: isPrimary
+        description: >-
+          true for a main office, false for another office. Several per organization are common, so
+          a head-office question needs isHeadOffice first (see that property). Extracted and noisy:
+          the real headquarters may not carry it (Google's primary offices include Fresno and
+          Laredo, but not Mountain View, which Alphabet has).
+        aliases: ["main office", "primary office", "principal office", "primary location"]
+      is-current:
+        type: BOOLEAN
+        name: isCurrent
+        description: >-
+          false for a former office (10 edges, all of them primary); true on every other edge.
+        aliases: ["current", "active office", "still there"]
+      is-head-office:
+        type: BOOLEAN
+        name: isHeadOffice
+        description: >-
+          true on the one edge that is the organization's headquarters and false on its other edges,
+          where the data says which city it is (66 organizations); missing on every edge of the
+          other 148 organizations with offices. So 'where is X headquartered' is the edge with
+          isHeadOffice true, else X's current primary offices (isPrimary and isCurrent), which may
+          be several and may not include the real headquarters.
+        aliases:
+          ["headquarters", "HQ", "head office", "headquartered", "head quarters", "main office"]
+        reference: "https://en.wikipedia.org/wiki/Headquarters"
+      address:
+        type: STRING
+        name: address
+        description: >-
+          Street address as one line in local format, sometimes with suite, postal code and country.
+          An e-mail address in it is replaced by the mark [e-mail removed] (on 1 office).
+        aliases: ["street address", "postal address", "office address"]
+        reference: "https://schema.org/address"
+    constraints:
+      in-city-is-primary-exists: {type: EXISTS, properties: [is-primary], name: in_city_is_primary_exists}
+      in-city-is-current-exists: {type: EXISTS, properties: [is-current], name: in_city_is_current_exists}
+      in-city-address-exists: {type: EXISTS, properties: [address], name: in_city_address_exists}
+  in-region:
+    type: IN_REGION
+    description: >-
+      The city (from) lies in the region (to): (city)-[:IN_REGION]->(region). Every city has exactly
+      one.
+    aliases: ["in state", "in province", "located in", "part of"]
+    reference: "https://schema.org/containedInPlace"
+    from: {node: city, count: 1}
+    to: {node: region}
+  in-country:
+    type: IN_COUNTRY
+    description: >-
+      The place (from), a City or a Region, lies in the country (to):
+      (p:Place)-[:IN_COUNTRY]->(k:Country). Recorded on cities and on regions alike, so a city
+      reaches its country in one hop. At most one country per place; one city and one region (George
+      Town and the Cayman Islands) have none.
+    aliases: ["in country", "located in", "country of", "part of"]
+    reference: "https://schema.org/containedInPlace"
+    from: {node: place, min_count: 0, max_count: 1}
+    to: {node: country}
+  # ---- industry
+  has-category:
+    type: HAS_CATEGORY
+    description: >-
+      The organization (from) is tagged with the Diffbot industry category (to), at several levels
+      at once (up to 22 categories per organization). Categories have no edges between them: filter
+      on level to get the broad or the narrow ones.
+    aliases: ["industry", "in industry", "category", "sector", "operates in", "industries"]
+    from: {node: organization}
+    to: {node: industry-category}
+  classified-as:
+    type: CLASSIFIED_AS
+    description: >-
+      The organization (from) is classified under the NAICS code (to). Recorded at every level of
+      each of its chains, from the sector down to its most specific code (Microsoft has 25 codes),
+      so counting organizations in a sector matches the sector code directly; BROADER is for moving
+      between codes.
+    aliases: ["NAICS", "classified under", "industry code", "sector", "classification"]
+    reference: "https://www.census.gov/naics/"
+    from: {node: organization}
+    to: {node: naics-code}
+  broader:
+    type: BROADER
+    description: >-
+      The narrower NAICS code (from) rolls up to the code one level above it (to):
+      (narrower)-[:BROADER]->(broader). Every code except a sector has exactly one; walk up with
+      -[:BROADER*1..4]-> and down with <-[:BROADER*1..4]-.
+    aliases: ["parent code", "rolls up to", "broader", "part of", "subcategory of", "narrower"]
+    reference: "https://www.w3.org/TR/skos-reference/"
+    from: {node: naics-code, min_count: 0, max_count: 1}
+    to: {node: naics-code}
+  # ---- patents
+  applied-for:
+    type: APPLIED_FOR
+    description: >-
+      The organization (from) is an applicant of the patent (to): it filed the application.
+      Applicant and owner (ASSIGNED) usually coincide but differ when one company files for another
+      (Volkswagen applied for patents AUDI owns). For 'patents of X' match either,
+      (x)-[:APPLIED_FOR|ASSIGNED]->(p), and return DISTINCT p.
+    aliases: ["applicant", "applied for", "filed patent", "patent applications", "patents"]
+    reference: "https://en.wikipedia.org/wiki/Patent_application"
+    from: {node: organization}
+    to: {node: patent}
+  assigned:
+    type: ASSIGNED
+    description: >-
+      The organization (from) is an assignee of the patent (to): it owns it. 276 kept patents have
+      no recorded assignee (145 of them pending), so ownership questions may need APPLIED_FOR as
+      well.
+    aliases: ["assignee", "owns patent", "patent owner", "holds", "owned patents", "patents"]
+    reference: "https://en.wikipedia.org/wiki/Patent_assignment"
+    from: {node: organization}
+    to: {node: patent}
+  cites:
+    type: CITES
+    description: >-
+      The citing patent (from) lists the cited patent (to) among its references:
+      (citing)-[:CITES]->(cited). Only citations between kept patents are present (1,025). 'Most
+      cited' counts incoming edges. Patents of one family often cite each other, so 528 edges are
+      reciprocated and direction does not tell which patent is older.
+    aliases: ["cites", "references", "prior art", "cited by", "citation"]
+    reference: "https://schema.org/citation"
+    from: {node: patent}
+    to: {node: patent}
+  has-cpc-class:
+    type: HAS_CPC_CLASS
+    description: >-
+      The patent (from) is classified in the CPC group (to), with up to 56 groups per patent. 334
+      patents have none here: a group is kept only when two kept patents share it.
+    aliases: ["classified as", "CPC", "patent class", "technology area"]
+    reference: "https://www.cooperativepatentclassification.org/"
+    from: {node: patent}
+    to: {node: cpc-class}
+  # ---- technology
+  uses-technology:
+    type: USES_TECHNOLOGY
+    description: >-
+      The organization (from) uses the technology (to), per Diffbot's technographics. Only the
+      anchors have these edges, up to 30 each.
+    aliases: ["uses", "tech stack", "runs on", "adopted", "technographics", "technologies"]
+    from: {node: organization}
+    to: {node: technology}
+  # ---- news
+  mentions:
+    type: MENTIONS
+    description: >-
+      The article (from) mentions the organization (to): (a:Article)-[:MENTIONS]->(o:Organization).
+      Every article mentions at least one kept organization, and 3 mention two. 'News about X' is
+      the incoming edge.
+    aliases: ["mentions", "about", "covers", "news about", "coverage of", "written about"]
+    reference: "https://schema.org/mentions"
+    from: {node: article, min_count: 1}
+    to: {node: organization}
+  has-chunk:
+    type: HAS_CHUNK
+    description: >-
+      The article (from) contains the passage (to): (a:Article)-[:HAS_CHUNK]->(c:Chunk). Each chunk
+      belongs to exactly one article; an article has at most 4, and 20 articles have none left after
+      junk passages were removed.
+    aliases: ["has passage", "contains", "text of", "part of"]
+    reference: "https://schema.org/hasPart"
+    from: {node: article, min_count: 0, max_count: 4}
+    to: {node: chunk, count: 1}
+
+extensions:
+  data_source_tables:
+    organization:
+      source: organization.csv
+      columns:
+        - {name: uri, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: fullName, suggested: STRING, supported: [STRING], nullable: true}
+        - {name: summary, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: description, suggested: STRING, supported: [STRING], nullable: true}
+        - {name: homepageUri, suggested: STRING, supported: [STRING], nullable: true}
+        - {name: importance, suggested: FLOAT, supported: [FLOAT], nullable: true}
+        - {name: nbEmployees, suggested: INTEGER, supported: [INTEGER], nullable: true}
+        - {name: foundingDate, suggested: DATE, supported: [DATE], nullable: true}
+        - {name: foundingDatePrecision, suggested: INTEGER, supported: [INTEGER], nullable: true}
+        - {name: isPublic, suggested: BOOLEAN, supported: [BOOLEAN], nullable: true}
+        - {name: isAcquired, suggested: BOOLEAN, supported: [BOOLEAN], nullable: true}
+        - {name: isDissolved, suggested: BOOLEAN, supported: [BOOLEAN], nullable: true}
+        - {name: isNonProfit, suggested: BOOLEAN, supported: [BOOLEAN], nullable: true}
+        - {name: stockExchange, suggested: STRING, supported: [STRING], nullable: true}
+        - {name: stockSymbol, suggested: STRING, supported: [STRING], nullable: true}
+        - {name: ipoDate, suggested: DATE, supported: [DATE], nullable: true}
+        - {name: revenueValue, suggested: FLOAT, supported: [FLOAT], nullable: true}
+        - {name: revenueCurrency, suggested: STRING, supported: [STRING], nullable: true}
+        - {name: capitalizationValue, suggested: FLOAT, supported: [FLOAT], nullable: true}
+        - {name: capitalizationCurrency, suggested: STRING, supported: [STRING], nullable: true}
+        - {name: totalInvestmentValue, suggested: FLOAT, supported: [FLOAT], nullable: true}
+        - {name: totalInvestmentCurrency, suggested: STRING, supported: [STRING], nullable: true}
+      primary_keys: [uri]
+    person:
+      source: person.csv
+      columns:
+        - {name: uri, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: summary, suggested: STRING, supported: [STRING], nullable: true}
+      primary_keys: [uri]
+    investment:
+      source: investment.csv
+      columns:
+        - {name: id, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: series, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: amount, suggested: FLOAT, supported: [FLOAT], nullable: true}
+        - {name: currency, suggested: STRING, supported: [STRING], nullable: true}
+        - {name: date, suggested: DATE, supported: [DATE], nullable: true}
+      primary_keys: [id]
+    annual-revenue:
+      source: annual-revenue.csv
+      columns:
+        - {name: id, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: year, suggested: INTEGER, supported: [INTEGER], nullable: false}
+        - {name: value, suggested: FLOAT, supported: [FLOAT], nullable: false}
+        - {name: currency, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: [id]
+    sec-filing:
+      source: sec-filing.csv
+      columns:
+        - {name: id, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: formType, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: filingDate, suggested: DATE, supported: [DATE], nullable: false}
+        - {name: periodOfReport, suggested: DATE, supported: [DATE], nullable: true}
+        - {name: documentUrl, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: [id]
+    city:
+      source: city.csv
+      columns:
+        - {name: id, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: location, suggested: POINT, supported: [POINT], nullable: false}
+      primary_keys: [id]
+    region:
+      source: region.csv
+      columns:
+        - {name: id, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: [id]
+    country:
+      source: country.csv
+      columns:
+        - {name: uri, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: [uri]
+    industry-category:
+      source: industry-category.csv
+      columns:
+        - {name: uri, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: level, suggested: INTEGER, supported: [INTEGER], nullable: false}
+      primary_keys: [uri]
+    naics-code:
+      source: naics-code.csv
+      columns:
+        - {name: code, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: level, suggested: INTEGER, supported: [INTEGER], nullable: false}
+      primary_keys: [code]
+    patent:
+      source: patent.csv
+      columns:
+        - {name: uri, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: patentNumber, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: status, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: applicationNumber, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: applicationDate, suggested: DATE, supported: [DATE], nullable: false}
+        - {name: grantedDate, suggested: DATE, supported: [DATE], nullable: true}
+        - {name: importance, suggested: FLOAT, supported: [FLOAT], nullable: false}
+        - {name: abstract, suggested: STRING, supported: [STRING], nullable: true}
+      primary_keys: [uri]
+    cpc-class:
+      source: cpc-class.csv
+      columns:
+        - {name: code, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: [code]
+    technology:
+      source: technology.csv
+      columns:
+        - {name: name, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: categories, suggested: "LIST<STRING>", supported: ["LIST<STRING>"], nullable: false}
+      primary_keys: [name]
+    article:
+      source: article.csv
+      columns:
+        - {name: uri, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: title, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: date, suggested: ZONED DATETIME, supported: [ZONED DATETIME], nullable: false}
+        - {name: siteName, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: sentiment, suggested: FLOAT, supported: [FLOAT], nullable: false}
+        - {name: pageUrl, suggested: STRING, supported: [STRING], nullable: true}
+      primary_keys: [uri]
+    investor-organization:
+      source: investor-organization.csv
+      columns:
+        - {name: uri, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: [uri]
+      foreign_keys:
+        member: {columns: [uri], references: {table: organization, columns: [uri]}}
+    investor-person:
+      source: investor-person.csv
+      columns:
+        - {name: uri, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: [uri]
+      foreign_keys:
+        member: {columns: [uri], references: {table: person, columns: [uri]}}
+    place-city:
+      source: place-city.csv
+      columns:
+        - {name: id, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: [id]
+      foreign_keys:
+        member: {columns: [id], references: {table: city, columns: [id]}}
+    place-region:
+      source: place-region.csv
+      columns:
+        - {name: id, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: [id]
+      foreign_keys:
+        member: {columns: [id], references: {table: region, columns: [id]}}
+    organization-has-subsidiary-organization:
+      source: organization-has-subsidiary-organization.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: organization, columns: [uri]}}
+    organization-predecessor-organization:
+      source: organization-predecessor-organization.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: organization, columns: [uri]}}
+    organization-has-competitor-organization:
+      source: organization-has-competitor-organization.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: organization, columns: [uri]}}
+    organization-has-partner-organization:
+      source: organization-has-partner-organization.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: organization, columns: [uri]}}
+    organization-has-supplier-organization:
+      source: organization-has-supplier-organization.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: organization, columns: [uri]}}
+    organization-has-customer-organization:
+      source: organization-has-customer-organization.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: organization, columns: [uri]}}
+    organization-has-ceo-person:
+      source: organization-has-ceo-person.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: person, columns: [uri]}}
+    organization-has-board-member-person:
+      source: organization-has-board-member-person.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: person, columns: [uri]}}
+    organization-founded-by-person:
+      source: organization-founded-by-person.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: person, columns: [uri]}}
+    organization-has-investment-investment:
+      source: organization-has-investment-investment.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:id", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:id"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:id"], references: {table: investment, columns: [id]}}
+    organization-invested-in-investment:
+      source: organization-invested-in-investment.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:id", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:id"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:id"], references: {table: investment, columns: [id]}}
+    person-invested-in-investment:
+      source: person-invested-in-investment.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:id", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:id"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: person, columns: [uri]}}
+        to: {columns: ["to:id"], references: {table: investment, columns: [id]}}
+    organization-reported-annual-revenue:
+      source: organization-reported-annual-revenue.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:id", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:id"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:id"], references: {table: annual-revenue, columns: [id]}}
+    organization-filed-sec-filing:
+      source: organization-filed-sec-filing.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:id", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:id"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:id"], references: {table: sec-filing, columns: [id]}}
+    organization-in-city-city:
+      source: organization-in-city-city.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:id", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: isPrimary, suggested: BOOLEAN, supported: [BOOLEAN], nullable: false}
+        - {name: isCurrent, suggested: BOOLEAN, supported: [BOOLEAN], nullable: false}
+        - {name: isHeadOffice, suggested: BOOLEAN, supported: [BOOLEAN], nullable: true}
+        - {name: address, suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:id"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:id"], references: {table: city, columns: [id]}}
+    city-in-region-region:
+      source: city-in-region-region.csv
+      columns:
+        - {name: "from:id", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:id", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:id", "to:id"]
+      foreign_keys:
+        from: {columns: ["from:id"], references: {table: city, columns: [id]}}
+        to: {columns: ["to:id"], references: {table: region, columns: [id]}}
+    city-in-country-country:
+      source: city-in-country-country.csv
+      columns:
+        - {name: "from:id", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:id", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:id"], references: {table: city, columns: [id]}}
+        to: {columns: ["to:uri"], references: {table: country, columns: [uri]}}
+    region-in-country-country:
+      source: region-in-country-country.csv
+      columns:
+        - {name: "from:id", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:id", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:id"], references: {table: region, columns: [id]}}
+        to: {columns: ["to:uri"], references: {table: country, columns: [uri]}}
+    organization-has-category-industry-category:
+      source: organization-has-category-industry-category.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: industry-category, columns: [uri]}}
+    organization-classified-as-naics-code:
+      source: organization-classified-as-naics-code.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:code", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:code"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:code"], references: {table: naics-code, columns: [code]}}
+    naics-code-broader-naics-code:
+      source: naics-code-broader-naics-code.csv
+      columns:
+        - {name: "from:code", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:code", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:code", "to:code"]
+      foreign_keys:
+        from: {columns: ["from:code"], references: {table: naics-code, columns: [code]}}
+        to: {columns: ["to:code"], references: {table: naics-code, columns: [code]}}
+    organization-applied-for-patent:
+      source: organization-applied-for-patent.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: patent, columns: [uri]}}
+    organization-assigned-patent:
+      source: organization-assigned-patent.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: patent, columns: [uri]}}
+    patent-cites-patent:
+      source: patent-cites-patent.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: patent, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: patent, columns: [uri]}}
+    patent-has-cpc-class-cpc-class:
+      source: patent-has-cpc-class-cpc-class.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:code", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:code"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: patent, columns: [uri]}}
+        to: {columns: ["to:code"], references: {table: cpc-class, columns: [code]}}
+    organization-uses-technology-technology:
+      source: organization-uses-technology-technology.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:name", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:name"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: organization, columns: [uri]}}
+        to: {columns: ["to:name"], references: {table: technology, columns: [name]}}
+    article-mentions-organization:
+      source: article-mentions-organization.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:uri", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:uri"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: article, columns: [uri]}}
+        to: {columns: ["to:uri"], references: {table: organization, columns: [uri]}}
+    chunk:
+      source: chunk.csv
+      columns:
+        - {name: id, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: index, suggested: INTEGER, supported: [INTEGER], nullable: false}
+        - {name: text, suggested: STRING, supported: [STRING], nullable: false}
+        - {name: sentiment, suggested: FLOAT, supported: [FLOAT], nullable: false}
+        - {name: embedding, suggested: "VECTOR<FLOAT32>", supported: ["VECTOR<FLOAT32>"], nullable: false, dimension: 384}
+      primary_keys: [id]
+    article-has-chunk-chunk:
+      source: article-has-chunk-chunk.csv
+      columns:
+        - {name: "from:uri", suggested: STRING, supported: [STRING], nullable: false}
+        - {name: "to:id", suggested: STRING, supported: [STRING], nullable: false}
+      primary_keys: ["from:uri", "to:id"]
+      foreign_keys:
+        from: {columns: ["from:uri"], references: {table: article, columns: [uri]}}
+        to: {columns: ["to:id"], references: {table: chunk, columns: [id]}}
+  data_source_mappings:
+    load:
+      - id: organization
+        type: NODE
+        node: organization
+        table: organization
+        mode: MERGE
+        key: [uri]
+        properties:
+          uri: {column: uri}
+          name: {column: name}
+          full-name: {column: fullName}
+          summary: {column: summary}
+          description: {column: description}
+          homepage-uri: {column: homepageUri}
+          importance: {column: importance}
+          nb-employees: {column: nbEmployees}
+          founding-date: {column: foundingDate}
+          founding-date-precision: {column: foundingDatePrecision}
+          is-public: {column: isPublic}
+          is-acquired: {column: isAcquired}
+          is-dissolved: {column: isDissolved}
+          is-non-profit: {column: isNonProfit}
+          stock-exchange: {column: stockExchange}
+          stock-symbol: {column: stockSymbol}
+          ipo-date: {column: ipoDate}
+          revenue-value: {column: revenueValue}
+          revenue-currency: {column: revenueCurrency}
+          capitalization-value: {column: capitalizationValue}
+          capitalization-currency: {column: capitalizationCurrency}
+          total-investment-value: {column: totalInvestmentValue}
+          total-investment-currency: {column: totalInvestmentCurrency}
+      - id: person
+        type: NODE
+        node: person
+        table: person
+        mode: MERGE
+        key: [uri]
+        properties:
+          uri: {column: uri}
+          name: {column: name}
+          summary: {column: summary}
+      - id: investment
+        type: NODE
+        node: investment
+        table: investment
+        mode: MERGE
+        key: [id]
+        properties:
+          id: {column: id}
+          series: {column: series}
+          amount: {column: amount}
+          currency: {column: currency}
+          date: {column: date}
+      - id: annual-revenue
+        type: NODE
+        node: annual-revenue
+        table: annual-revenue
+        mode: MERGE
+        key: [id]
+        properties:
+          id: {column: id}
+          year: {column: year}
+          value: {column: value}
+          currency: {column: currency}
+      - id: sec-filing
+        type: NODE
+        node: sec-filing
+        table: sec-filing
+        mode: MERGE
+        key: [id]
+        properties:
+          id: {column: id}
+          form-type: {column: formType}
+          filing-date: {column: filingDate}
+          period-of-report: {column: periodOfReport}
+          document-url: {column: documentUrl}
+      - id: city
+        type: NODE
+        node: city
+        table: city
+        mode: MERGE
+        key: [id]
+        properties:
+          id: {column: id}
+          name: {column: name}
+          location: {column: location}
+      - id: region
+        type: NODE
+        node: region
+        table: region
+        mode: MERGE
+        key: [id]
+        properties:
+          id: {column: id}
+          name: {column: name}
+      - id: country
+        type: NODE
+        node: country
+        table: country
+        mode: MERGE
+        key: [uri]
+        properties:
+          uri: {column: uri}
+          name: {column: name}
+      - id: industry-category
+        type: NODE
+        node: industry-category
+        table: industry-category
+        mode: MERGE
+        key: [uri]
+        properties:
+          uri: {column: uri}
+          name: {column: name}
+          level: {column: level}
+      - id: naics-code
+        type: NODE
+        node: naics-code
+        table: naics-code
+        mode: MERGE
+        key: [code]
+        properties:
+          code: {column: code}
+          name: {column: name}
+          level: {column: level}
+      - id: patent
+        type: NODE
+        node: patent
+        table: patent
+        mode: MERGE
+        key: [uri]
+        properties:
+          uri: {column: uri}
+          patent-number: {column: patentNumber}
+          name: {column: name}
+          status: {column: status}
+          application-number: {column: applicationNumber}
+          application-date: {column: applicationDate}
+          granted-date: {column: grantedDate}
+          importance: {column: importance}
+          abstract: {column: abstract}
+      - id: cpc-class
+        type: NODE
+        node: cpc-class
+        table: cpc-class
+        mode: MERGE
+        key: [code]
+        properties:
+          code: {column: code}
+          name: {column: name}
+      - id: technology
+        type: NODE
+        node: technology
+        table: technology
+        mode: MERGE
+        key: [name]
+        properties:
+          name: {column: name}
+          categories: {column: categories}
+      - id: article
+        type: NODE
+        node: article
+        table: article
+        mode: MERGE
+        key: [uri]
+        properties:
+          uri: {column: uri}
+          title: {column: title}
+          date: {column: date}
+          site-name: {column: siteName}
+          sentiment: {column: sentiment}
+          page-url: {column: pageUrl}
+      - id: investor-organization
+        type: NODE
+        node: investor
+        table: investor-organization
+        match_label: Organization
+        mode: MERGE
+        key: [uri]
+        depends_on: organization
+        properties:
+          uri: {column: uri}
+      - id: investor-person
+        type: NODE
+        node: investor
+        table: investor-person
+        match_label: Person
+        mode: MERGE
+        key: [uri]
+        depends_on: person
+        properties:
+          uri: {column: uri}
+      - id: place-city
+        type: NODE
+        node: place
+        table: place-city
+        match_label: City
+        mode: MERGE
+        key: [id]
+        depends_on: city
+        properties:
+          id: {column: id}
+      - id: place-region
+        type: NODE
+        node: place
+        table: place-region
+        match_label: Region
+        mode: MERGE
+        key: [id]
+        depends_on: region
+        properties:
+          id: {column: id}
+      - id: organization-has-subsidiary-organization
+        type: RELATIONSHIP
+        relationship: has-subsidiary
+        table: organization-has-subsidiary-organization
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Organization, properties: {uri: {column: "to:uri"}}}
+      - id: organization-predecessor-organization
+        type: RELATIONSHIP
+        relationship: predecessor
+        table: organization-predecessor-organization
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Organization, properties: {uri: {column: "to:uri"}}}
+      - id: organization-has-competitor-organization
+        type: RELATIONSHIP
+        relationship: has-competitor
+        table: organization-has-competitor-organization
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Organization, properties: {uri: {column: "to:uri"}}}
+      - id: organization-has-partner-organization
+        type: RELATIONSHIP
+        relationship: has-partner
+        table: organization-has-partner-organization
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Organization, properties: {uri: {column: "to:uri"}}}
+      - id: organization-has-supplier-organization
+        type: RELATIONSHIP
+        relationship: has-supplier
+        table: organization-has-supplier-organization
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Organization, properties: {uri: {column: "to:uri"}}}
+      - id: organization-has-customer-organization
+        type: RELATIONSHIP
+        relationship: has-customer
+        table: organization-has-customer-organization
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Organization, properties: {uri: {column: "to:uri"}}}
+      - id: organization-has-ceo-person
+        type: RELATIONSHIP
+        relationship: has-ceo
+        table: organization-has-ceo-person
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Person, properties: {uri: {column: "to:uri"}}}
+      - id: organization-has-board-member-person
+        type: RELATIONSHIP
+        relationship: has-board-member
+        table: organization-has-board-member-person
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Person, properties: {uri: {column: "to:uri"}}}
+      - id: organization-founded-by-person
+        type: RELATIONSHIP
+        relationship: founded-by
+        table: organization-founded-by-person
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Person, properties: {uri: {column: "to:uri"}}}
+      - id: organization-has-investment-investment
+        type: RELATIONSHIP
+        relationship: has-investment
+        table: organization-has-investment-investment
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Investment, properties: {id: {column: "to:id"}}}
+      - id: organization-invested-in-investment
+        type: RELATIONSHIP
+        relationship: invested-in
+        table: organization-invested-in-investment
+        mode: CREATE
+        depends_on: investor-organization
+        from_node: {label: Investor, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Investment, properties: {id: {column: "to:id"}}}
+      - id: person-invested-in-investment
+        type: RELATIONSHIP
+        relationship: invested-in
+        table: person-invested-in-investment
+        mode: CREATE
+        depends_on: investor-person
+        from_node: {label: Investor, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Investment, properties: {id: {column: "to:id"}}}
+      - id: organization-reported-annual-revenue
+        type: RELATIONSHIP
+        relationship: reported
+        table: organization-reported-annual-revenue
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: AnnualRevenue, properties: {id: {column: "to:id"}}}
+      - id: organization-filed-sec-filing
+        type: RELATIONSHIP
+        relationship: filed
+        table: organization-filed-sec-filing
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: SECFiling, properties: {id: {column: "to:id"}}}
+      - id: organization-in-city-city
+        type: RELATIONSHIP
+        relationship: in-city
+        table: organization-in-city-city
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: City, properties: {id: {column: "to:id"}}}
+        properties:
+          is-primary: {column: isPrimary}
+          is-current: {column: isCurrent}
+          is-head-office: {column: isHeadOffice}
+          address: {column: address}
+      - id: city-in-region-region
+        type: RELATIONSHIP
+        relationship: in-region
+        table: city-in-region-region
+        mode: CREATE
+        from_node: {label: City, properties: {id: {column: "from:id"}}}
+        to_node: {label: Region, properties: {id: {column: "to:id"}}}
+      - id: city-in-country-country
+        type: RELATIONSHIP
+        relationship: in-country
+        table: city-in-country-country
+        mode: CREATE
+        depends_on: place-city
+        from_node: {label: Place, properties: {id: {column: "from:id"}}}
+        to_node: {label: Country, properties: {uri: {column: "to:uri"}}}
+      - id: region-in-country-country
+        type: RELATIONSHIP
+        relationship: in-country
+        table: region-in-country-country
+        mode: CREATE
+        depends_on: place-region
+        from_node: {label: Place, properties: {id: {column: "from:id"}}}
+        to_node: {label: Country, properties: {uri: {column: "to:uri"}}}
+      - id: organization-has-category-industry-category
+        type: RELATIONSHIP
+        relationship: has-category
+        table: organization-has-category-industry-category
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: IndustryCategory, properties: {uri: {column: "to:uri"}}}
+      - id: organization-classified-as-naics-code
+        type: RELATIONSHIP
+        relationship: classified-as
+        table: organization-classified-as-naics-code
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: NAICSCode, properties: {code: {column: "to:code"}}}
+      - id: naics-code-broader-naics-code
+        type: RELATIONSHIP
+        relationship: broader
+        table: naics-code-broader-naics-code
+        mode: CREATE
+        from_node: {label: NAICSCode, properties: {code: {column: "from:code"}}}
+        to_node: {label: NAICSCode, properties: {code: {column: "to:code"}}}
+      - id: organization-applied-for-patent
+        type: RELATIONSHIP
+        relationship: applied-for
+        table: organization-applied-for-patent
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Patent, properties: {uri: {column: "to:uri"}}}
+      - id: organization-assigned-patent
+        type: RELATIONSHIP
+        relationship: assigned
+        table: organization-assigned-patent
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Patent, properties: {uri: {column: "to:uri"}}}
+      - id: patent-cites-patent
+        type: RELATIONSHIP
+        relationship: cites
+        table: patent-cites-patent
+        mode: CREATE
+        from_node: {label: Patent, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Patent, properties: {uri: {column: "to:uri"}}}
+      - id: patent-has-cpc-class-cpc-class
+        type: RELATIONSHIP
+        relationship: has-cpc-class
+        table: patent-has-cpc-class-cpc-class
+        mode: CREATE
+        from_node: {label: Patent, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: CPCClass, properties: {code: {column: "to:code"}}}
+      - id: organization-uses-technology-technology
+        type: RELATIONSHIP
+        relationship: uses-technology
+        table: organization-uses-technology-technology
+        mode: CREATE
+        from_node: {label: Organization, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Technology, properties: {name: {column: "to:name"}}}
+      - id: article-mentions-organization
+        type: RELATIONSHIP
+        relationship: mentions
+        table: article-mentions-organization
+        mode: CREATE
+        from_node: {label: Article, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Organization, properties: {uri: {column: "to:uri"}}}
+      - id: chunk
+        type: NODE
+        node: chunk
+        table: chunk
+        mode: MERGE
+        key: [id]
+        properties:
+          id: {column: id}
+          index: {column: index}
+          text: {column: text}
+          sentiment: {column: sentiment}
+          embedding: {column: embedding}
+      - id: article-has-chunk-chunk
+        type: RELATIONSHIP
+        relationship: has-chunk
+        table: article-has-chunk-chunk
+        mode: CREATE
+        from_node: {label: Article, properties: {uri: {column: "from:uri"}}}
+        to_node: {label: Chunk, properties: {id: {column: "to:id"}}}
+  custom:
+    relate-examples:
+      loading:
+        directory: tables
+        manifest: manifest.json
+        mapping_set: load
+        deferred: [chunk, article-has-chunk-chunk]
+        csv: {encoding: utf-8, bom: false, header: true, line_end: "\n", quoting: RFC 4180 minimal, missing: ""}
+        cells:
+          STRING: {form: the cell's text as is}
+          INTEGER: {form: decimal, pattern: '^-?[0-9]+$'}
+          FLOAT: {form: shortest round-trip decimal, pattern: '^-?[0-9]+(\.[0-9]+)?(e[-+][0-9]+)?$'}
+          BOOLEAN: {true_text: "true", false_text: "false"}
+          DATE: {form: YYYY-MM-DD, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'}
+          ZONED DATETIME: {form: ISO 8601 in UTC ending in Z, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$'}
+          POINT: {form: '{latitude: <float>, longitude: <float>}', pattern: '^\{latitude: (-?[0-9.e+-]+), longitude: (-?[0-9.e+-]+)\}$', groups: [latitude, longitude], crs: wgs-84, srid: 4326}
+          "LIST<STRING>": {delimiter: ";"}
+        vectors:
+          chunk:
+            column: embedding
+            source: chunk-embeddings.f32
+            encoding: float32-le
+            dimension: 384
+            rows: row i of the file is data row i of the table
+      guidance:
+        - id: names-are-exact
+          elements:
+            - property:organization.name
+            - property:person.name
+            - index:organization.organization-name-fulltext
+            - index:person.person-name-fulltext
+          rule: >-
+            Names compare exactly and case-sensitively: 'Apple Inc.', not 'Apple'; 'Meta Platforms',
+            not 'Facebook'; 'Toyota Motor', 'Honda Motor Co'. When the question's spelling may
+            differ, find the node with a full-text SEARCH on organization_name_fulltext or
+            person_name_fulltext first.
+        - id: stubs-are-not-companies-with-data
+          elements:
+            - node:organization
+            - property:organization.importance
+          rule: >-
+            184 organizations are stubs with only uri, name and summary, all of them investors.
+            Questions about an organization's attributes (employees, revenue, founding, offices,
+            industries) concern the 214 profiled ones; filter importance IS NOT NULL when ranking or
+            counting companies.
+        - id: nulls-sort-first-descending
+          elements:
+            - property:organization.importance
+            - property:organization.nb-employees
+            - property:organization.revenue-value
+            - property:organization.capitalization-value
+            - property:investment.amount
+          rule: >-
+            ORDER BY x DESC puts nodes without x first. Add WHERE x IS NOT NULL to every top-N query
+            on an optional property.
+        - id: direction-carries-meaning
+          elements:
+            - relationship:has-subsidiary
+            - relationship:predecessor
+            - relationship:has-ceo
+            - relationship:has-board-member
+            - relationship:founded-by
+            - relationship:has-investment
+            - relationship:mentions
+          rule: >-
+            Direction carries meaning: (parent)-[:HAS_SUBSIDIARY]->(subsidiary),
+            (successor)-[:PREDECESSOR]->(predecessor),
+            (org)-[:HAS_CEO|HAS_BOARD_MEMBER|FOUNDED_BY]->(person),
+            (recipient)-[:HAS_INVESTMENT]->(round), (article)-[:MENTIONS]->(org). 'Who owns X' and
+            'what does X lead' follow the edge into X.
+        - id: undirected-company-links
+          elements:
+            - relationship:has-competitor
+            - relationship:has-partner
+          rule: >-
+            Match HAS_COMPETITOR and HAS_PARTNER without direction, (x)-[:HAS_COMPETITOR]-(c), and
+            return DISTINCT c: each link is stored from one side only, whichever the source found.
+        - id: supplier-customer-union
+          elements:
+            - relationship:has-supplier
+            - relationship:has-customer
+          rule: >-
+            Suppliers of X are (x)-[:HAS_SUPPLIER]->(s) together with (s)-[:HAS_CUSTOMER]->(x);
+            customers of X are (x)-[:HAS_CUSTOMER]->(c) together with (c)-[:HAS_SUPPLIER]->(x).
+            Either edge alone misses some.
+        - id: noisy-links
+          elements:
+            - relationship:has-competitor
+            - relationship:has-partner
+            - relationship:has-supplier
+            - relationship:has-customer
+            - relationship:uses-technology
+            - relationship:in-city
+            - property:organization.is-acquired
+            - property:organization.is-dissolved
+            - property:organization.is-non-profit
+          rule: >-
+            Company links, technologies, office links and the is* flags were extracted automatically
+            and are noisy (Apple Inc. lists Walmart as a supplier; Apple Inc. is flagged acquired;
+            Apple Inc.'s primary offices include Burewala and Istanbul). Answer with
+            what is recorded and do not infer beyond it.
+        - id: funding-round-is-a-node
+          elements:
+            - node:investment
+            - node:investor
+            - relationship:has-investment
+            - relationship:invested-in
+          rule: >-
+            A funding round is a node:
+            (recipient:Organization)-[:HAS_INVESTMENT]->(round:Investment)<-[:INVESTED_IN]-(investor:Investor).
+            There is no edge from investor to company. Match investors with OPTIONAL MATCH (many
+            rounds have none), read investor.name (from its Organization or Person label), and label
+            the kind with investor:Person.
+        - id: received-versus-made
+          elements:
+            - relationship:has-investment
+            - relationship:invested-in
+            - node:investor
+          rule: >-
+            'X's investments' has two readings: rounds X received are
+            (x)-[:HAS_INVESTMENT]->(round); rounds X took part in are
+            (x:Investor)-[:INVESTED_IN]->(round), and the companies X backed are
+            (x)-[:INVESTED_IN]->(:Investment)<-[:HAS_INVESTMENT]-(company).
+        - id: money-has-a-currency
+          elements:
+            - property:organization.revenue-value
+            - property:organization.capitalization-value
+            - property:organization.total-investment-value
+            - property:investment.amount
+            - property:annual-revenue.value
+          rule: >-
+            Every amount is in the currency stored beside it, in plain currency units (not
+            millions). Filter on the currency before comparing, ranking or summing
+            (o.revenueCurrency = 'USD'), and return the currency with each amount. Nothing in the
+            data converts between currencies.
+        - id: revenue-now-versus-by-year
+          elements:
+            - property:organization.revenue-value
+            - node:annual-revenue
+            - relationship:reported
+            - property:annual-revenue.year
+          rule: >-
+            Organization.revenueValue is the source's headline revenue. For a given year or a trend
+            use (o)-[:REPORTED]->(r:AnnualRevenue) with r.year, an INTEGER. The two need not agree,
+            and a year can appear in two currencies: group or filter by r.currency.
+        - id: head-office
+          elements:
+            - relationship:in-city
+            - property:in-city.is-head-office
+            - property:in-city.is-primary
+            - property:in-city.is-current
+          rule: >-
+            A head office is the IN_CITY edge with isHeadOffice = true. Where an organization has
+            none (isHeadOffice missing on all its edges), fall back to its edges with isPrimary AND
+            isCurrent, and expect several, which may not include the real headquarters: isPrimary
+            is extracted and noisy (Google's primary offices do not include Mountain View).
+            isPrimary alone is not 'the headquarters'.
+        - id: places-and-countries
+          elements:
+            - relationship:in-country
+            - relationship:in-region
+            - node:place
+            - property:country.name
+            - property:city.name
+          rule: >-
+            Reach a country from a city in one hop, (c:City) then (c)-[:IN_COUNTRY]->(k:Country), and
+            use the source's country names: 'Bharat' for India, "People's Republic of China" for China. City
+            names repeat, so qualify a city by its region or country.
+        - id: annual-report-forms
+          elements:
+            - property:sec-filing.form-type
+            - property:sec-filing.filing-date
+            - property:sec-filing.period-of-report
+          rule: >-
+            A 10-K (US companies) or 20-F (foreign private issuers) is the annual report; a 10-Q
+            (US) or 6-K (foreign) carries interim results. Use filingDate for when a document was
+            filed and periodOfReport for the period it covers (periodOfReport.year for the fiscal
+            year).
+        - id: no-filings-is-not-no-reports
+          elements:
+            - node:sec-filing
+            - relationship:filed
+          rule: >-
+            Only SEC registrants have filings (74 organizations). An organization without FILED
+            edges may still publish reports at home; say that nothing is recorded rather than that
+            it files nothing.
+        - id: naics-closed-upward
+          elements:
+            - relationship:classified-as
+            - relationship:broader
+            - node:naics-code
+          rule: >-
+            CLASSIFIED_AS is recorded at every level of an organization's chain, so count
+            organizations in a sector or subsector by matching that code directly. Use BROADER to
+            move between codes: up from a code to its ancestors, or down from a sector to its
+            subsectors.
+        - id: naics-by-name
+          elements:
+            - property:naics-code.name
+            - property:naics-code.level
+          rule: >-
+            Match a NAICS sector by name and level, not by one code: 'Manufacturing' is 310000,
+            320000 and 330000 (level 1).
+        - id: two-industry-taxonomies
+          elements:
+            - node:industry-category
+            - node:naics-code
+            - relationship:has-category
+            - relationship:classified-as
+          rule: >-
+            Industry words in a question ('software companies', 'airlines', 'banks') match
+            IndustryCategory names; official industry codes and roll-ups are NAICS. The two are not
+            linked to each other.
+        - id: patents-applicant-and-owner
+          elements:
+            - relationship:applied-for
+            - relationship:assigned
+            - node:patent
+          rule: >-
+            APPLIED_FOR is the applicant and ASSIGNED the owner. For 'patents of X' use
+            (x)-[:APPLIED_FOR|ASSIGNED]->(p) with DISTINCT p; ask for one of them only when the
+            question says filed or owns.
+        - id: patent-citations
+          elements:
+            - relationship:cites
+          rule: >-
+            (citing)-[:CITES]->(cited): 'most cited' counts incoming CITES. Many pairs cite each
+            other, so do not read age or priority from direction.
+        - id: cpc-by-prefix
+          elements:
+            - property:cpc-class.code
+            - property:cpc-class.name
+          rule: >-
+            Select CPC groups by code prefix with STARTS WITH ('G06N' machine learning, 'H01M'
+            batteries), not by caption: many captions only make sense under their parent group.
+        - id: dates-and-precision
+          elements:
+            - property:organization.founding-date
+            - property:organization.founding-date-precision
+            - property:organization.ipo-date
+          rule: >-
+            foundingDate and ipoDate are DATEs, compared with date('1900-01-01') or by .year. Where
+            foundingDatePrecision is 1 or 2, the day (and month) are placeholders, so compare by
+            year.
+        - id: article-dates-are-zoned
+          elements:
+            - property:article.date
+          rule: >-
+            Article.date is a ZONED DATETIME: compare with datetime('2025-01-01T00:00:00Z'), not
+            with a DATE or a string.
+        - id: unscored-sentiment
+          elements:
+            - property:article.sentiment
+            - property:chunk.sentiment
+          rule: >-
+            Sentiment is in [-1, 1]; exactly 0.0 usually means not scored. Exclude 0.0 when
+            averaging or ranking by sentiment.
+        - id: vector-search-in-the-pattern
+          elements:
+            - property:chunk.embedding
+            - index:chunk.chunk-embedding-vector
+            - relationship:has-chunk
+            - relationship:mentions
+          rule: >-
+            Search news by meaning with SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR
+            $search_vector LIMIT k) SCORE AS score, written in the same MATCH as the pattern that
+            restricts the chunks (for example the organization's articles), so LIMIT applies after
+            the restriction. LIMIT is required, the score is (1 + cosine) / 2, and k rows come back
+            however poor the match. Return text and titles, never the embedding.
+        - id: full-text-search-rules
+          elements:
+            - index:organization.organization-name-fulltext
+            - index:person.person-name-fulltext
+          rule: >-
+            SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'motor' LIMIT 10) SCORE AS
+            score finds names by whole words, case-insensitively, with no stemming ('motor' does not
+            find General Motors); several words are ORed ('motor motors'). LIMIT is required. The
+            text is a query: no empty text, no '-', '+' or '!' modifiers and no parentheses. The
+            score is BM25, unbounded.
+      vocabulary:
+        - element: property:investment.series
+          values:
+            Pre Seed: The earliest money, before a seed round.
+            Seed: An early equity round that funds a young company to its first product.
+            Angel: Early equity from individual investors.
+            Series A: >-
+              The first priced venture round after seed; Series B to Series F are the later venture
+              rounds in order.
+            Series B: Second venture round.
+            Series C: Third venture round.
+            Series D: Fourth venture round.
+            Series E: Fifth venture round.
+            Series F: Sixth venture round.
+            Series Unknown: A venture round whose letter is not known.
+            Private Equity: Investment by a private-equity firm, usually in a mature company.
+            Corporate Round: A strategic investment by a corporation outside a venture round.
+            Debt Financing: A loan or other debt raised by a company that is not yet listed.
+            Grant: >-
+              Money that buys no stake, mostly from governments and public agencies (the European
+              Union, state departments).
+            Non Equity Assistance: Support that buys no stake, such as an accelerator programme.
+            Secondary Market: Existing shares sold by their holders to new investors; the company raises nothing.
+            Post Ipo Equity: >-
+              New shares sold by a listed company after its IPO: a follow-on offering or private
+              placement.
+            Post Ipo Debt: >-
+              Bonds, notes or loans raised by a listed company after its IPO; the most common kind
+              here.
+            Post Ipo Secondary: Shares of a listed company sold by existing holders, such as a block sale.
+            Undisclosed: The kind of round was not disclosed.
+        - element: property:sec-filing.form-type
+          values:
+            10-K: Annual report of a US company; periodOfReport is its fiscal year end.
+            10-Q: Quarterly report of a US company for the first three fiscal quarters.
+            8-K: >-
+              Current report on a material event (results, executive changes, deals), filed within
+              days.
+            DEF 14A: >-
+              Definitive proxy statement for a shareholder meeting: board elections, executive pay,
+              proposals.
+            20-F: Annual report of a foreign private issuer.
+            20-F/A: Amendment to a 20-F.
+            6-K: >-
+              Report of a foreign private issuer furnishing what it published at home, such as
+              interim results.
+            6-K/A: Amendment to a 6-K.
+            11-K: Annual report of an employee stock purchase, savings or similar plan.
+            F-4/A: >-
+              Amendment to an F-4, the registration of securities a foreign issuer offers in a
+              merger or exchange.
+          references:
+            10-K: https://en.wikipedia.org/wiki/Form_10-K
+            10-Q: https://en.wikipedia.org/wiki/Form_10-Q
+            8-K: https://en.wikipedia.org/wiki/Form_8-K
+            DEF 14A: https://en.wikipedia.org/wiki/Proxy_statement
+            20-F: https://en.wikipedia.org/wiki/Form_20-F
+            6-K: https://en.wikipedia.org/wiki/Form_6-K
+        - element: property:patent.status
+          values:
+            Active: Granted and in force; grantedDate is set and patentNumber is the grant number.
+            Pending: >-
+              Published application not yet granted; no grantedDate, and patentNumber is the
+              publication number.
+        - element: property:organization.founding-date-precision
+          values:
+            "1": Only the year is known; foundingDate is 1 January of it.
+            "2": The year and month are known; foundingDate is the 1st of the month.
+            "3": The exact day is known.
+        - element: property:in-city.is-head-office
+          values:
+            "true": This city is the headquarters.
+            "false": Another of the organization's cities is the headquarters.
+            missing: >-
+              The data does not say which office is the headquarters; use the current primary
+              offices.
+        - element: property:naics-code.level
+          values:
+            "1": "Sector: two significant digits (54 → 540000)."
+            "2": "Subsector: three (541000)."
+            "3": "Industry group: four (541500)."
+            "4": "NAICS industry: five (541510)."
+            "5": "National industry: six (541511)."
+        - element: property:cpc-class.code
+          note: The first letter is the CPC section.
+          values:
+            A: Human necessities
+            B: Performing operations; transporting
+            C: Chemistry; metallurgy
+            D: Textiles; paper
+            E: Fixed constructions
+            F: Mechanical engineering; lighting; heating; weapons; blasting
+            G: Physics (computing is G06)
+            H: Electricity
+            "Y": Cross-sectional technologies, such as climate change mitigation (Y02)
+        - element: property:country.name
+          note: >-
+            Only the names that differ from common English usage; the others are their usual English
+            names.
+          values:
+            Bharat: India.
+            People's Republic of China: China (mainland).
+            Republic of the Philippines: The Philippines.
+            Hong Kong: Hong Kong, a country of its own in this data.
+            Guernsey: The Bailiwick of Guernsey, a country of its own in this data.
+            South Korea: The Republic of Korea.
+        - element: property:organization.stock-exchange
+          note: Unknown and Natl are placeholders from the source.
+          values:
+            New York Stock Exchange (NYSE): New York, United States.
+            Nasdaq (NASDAQ): Nasdaq, United States.
+            Tokyo Stock Exchange (JPX): Tokyo, Japan.
+            Euronext Paris: Paris, France.
+            Euronext - Euronext Brussels: Brussels, Belgium.
+            Xetra (XETRA): Deutsche Börse electronic trading, Germany.
+            Frankfurt Stock Exchange (FSX): Frankfurt, Germany.
+            London Stock Exchange (LSE): London, United Kingdom.
+            Hong Kong Exchanges And Clearing Ltd (HKEX): Hong Kong.
+            National Stock Exchange of India (NSE): Mumbai, India.
+            Bombay Stock Exchange (BSE): Mumbai, India.
+            Swiss Stock Exchange (SIX): Zurich, Switzerland.
+            Nepal Stock Exchange (NEPSE): Kathmandu, Nepal.
+            Australian Stock Exchange (ASX): Sydney, Australia.
+            Moscow Exchange (MOEX): Moscow, Russia.
+            Prague Stock Exchange (PSE): Prague, Czech Republic.
+            Korea Exchange (Stock Market) (KRX): South Korea.
+            Nasdaq Copenhagen A/S: Copenhagen, Denmark.
+            Borsa Istanbul (BIST): Istanbul, Turkey.
+            Italian Stock Exchange (MTA): Milan, Italy.
+            Singapore Stock Exchange (SGX): Singapore.
+            Unknown: Not known to the source.
+            Natl: Unclear abbreviation in the source.
+        - element: property:organization.revenue-currency
+          elements:
+            - property:organization.revenue-currency
+            - property:organization.capitalization-currency
+            - property:organization.total-investment-currency
+            - property:investment.currency
+            - property:annual-revenue.currency
+          note: Every ISO 4217 code that occurs in the data.
+          values:
+            AED: UAE dirham
+            AUD: Australian dollar
+            BRL: Brazilian real
+            CAD: Canadian dollar
+            CHF: Swiss franc
+            CNY: Chinese yuan renminbi
+            DKK: Danish krone
+            EUR: Euro
+            GBP: Pound sterling
+            HKD: Hong Kong dollar
+            ILS: Israeli new shekel
+            INR: Indian rupee
+            JPY: Japanese yen
+            KRW: South Korean won
+            RUB: Russian rouble
+            SEK: Swedish krona
+            SGD: Singapore dollar
+            TRY: Turkish lira
+            TWD: New Taiwan dollar
+            USD: US dollar
+      ranges:
+        - element: property:organization.importance
+          min: 0
+          max: 100
+          unit: score
+          note: Higher is more prominent; 78.3 to 100 here, profiled organizations only.
+        - element: property:patent.importance
+          min: 0
+          max: 100
+          unit: score
+          note: 2.8 to 92.7 here.
+        - element: property:organization.nb-employees
+          min: 37
+          max: 2870000
+          unit: people
+        - element: property:organization.revenue-value
+          min: 2000000
+          max: 300870903000000
+          unit: units of revenueCurrency
+          note: The largest figures are in KRW and JPY; compare within one currency.
+        - element: property:organization.capitalization-value
+          min: 697936000
+          max: 1018290000000000
+          unit: units of capitalizationCurrency
+        - element: property:organization.total-investment-value
+          min: 20000
+          max: 1060000000000
+          unit: units of totalInvestmentCurrency
+        - element: property:investment.amount
+          min: 18000
+          max: 860000000000
+          unit: units of currency
+          note: The largest is in JPY; the largest in USD is 26 billion.
+        - element: property:annual-revenue.value
+          min: 2000000
+          max: 302231360000000
+          unit: units of currency
+        - element: property:annual-revenue.year
+          min: 1994
+          max: 2025
+          unit: calendar year of the fiscal year
+        - element: property:organization.founding-date
+          min: "1477-01-01"
+          max: "2022-09-06"
+          unit: date
+        - element: property:organization.ipo-date
+          min: "1897-01-01"
+          max: "2025-12-19"
+          unit: date
+        - element: property:investment.date
+          min: "1968-07-31"
+          max: "2026-01-27"
+          unit: date
+        - element: property:sec-filing.filing-date
+          min: "2020-01-24"
+          max: "2026-02-06"
+          unit: date
+        - element: property:sec-filing.period-of-report
+          min: "2018-03-31"
+          max: "2025-11-30"
+          unit: date
+        - element: property:patent.application-date
+          min: "2004-09-10"
+          max: "2025-05-22"
+          unit: date
+        - element: property:patent.granted-date
+          min: "2013-01-29"
+          max: "2026-01-13"
+          unit: date
+        - element: property:article.date
+          min: "2000-02-25T05:20:00Z"
+          max: "2026-02-20T10:51:00Z"
+          unit: UTC date and time
+        - element: property:article.sentiment
+          min: -1
+          max: 1
+          unit: sentiment
+          note: "-1 most negative, 1 most positive; exactly 0.0 usually means not scored."
+        - element: property:chunk.sentiment
+          min: -1
+          max: 1
+          unit: sentiment
+          note: As for articles.
+        - element: property:chunk.index
+          min: 0
+          max: 3
+          unit: position in the article, from 0
+        - element: property:industry-category.level
+          min: 1
+          max: 5
+          unit: depth, 1 broadest
+        - element: property:naics-code.level
+          min: 1
+          max: 5
+          unit: depth, 1 sector
+        - element: property:technology.categories
+          min: 1
+          max: 26
+          unit: items in the list
+        - element: index:chunk.chunk-embedding-vector
+          min: 0
+          max: 1
+          unit: SEARCH score
+          note: "(1 + cosine) / 2: 1 is the same direction, 0.5 unrelated."
+      cookbook:
+        - id: parent-company
+          question: Which organization owns Pizza Hut?
+          cypher: |-
+            MATCH (parent:Organization)-[:HAS_SUBSIDIARY]->(child:Organization)
+            WHERE child.name = 'Pizza Hut'
+            RETURN parent.name AS parent
+          uses:
+            - relationship:has-subsidiary
+            - property:organization.name
+          teaches: Ownership runs from parent to subsidiary, so the owner is at the start of the edge.
+        - id: competitors-undirected
+          question: Who are Tesla's competitors?
+          cypher: |-
+            MATCH (:Organization {name: 'Tesla'})-[:HAS_COMPETITOR]-(rival:Organization)
+            RETURN DISTINCT rival.name AS competitor
+            ORDER BY competitor
+          uses:
+            - relationship:has-competitor
+            - property:organization.name
+          teaches: "Competition is recorded from one side only: match without direction and return DISTINCT."
+        - id: suppliers-both-edges
+          question: Which companies supply Apple?
+          cypher: |-
+            MATCH (buyer:Organization {name: 'Apple Inc.'})
+            MATCH (supplier:Organization)
+            WHERE (buyer)-[:HAS_SUPPLIER]->(supplier)
+               OR (supplier)-[:HAS_CUSTOMER]->(buyer)
+            RETURN supplier.name AS supplier
+            ORDER BY supplier
+          uses:
+            - relationship:has-supplier
+            - relationship:has-customer
+            - property:organization.name
+          teaches: >-
+            A supplier link may be stored as HAS_SUPPLIER from the buyer or as HAS_CUSTOMER from the
+            supplier: take both.
+        - id: funding-rounds-and-investors
+          question: Who invested in Tesla's funding rounds, and how much did each round raise?
+          cypher: |-
+            MATCH (:Organization {name: 'Tesla'})-[:HAS_INVESTMENT]->(round:Investment)
+            OPTIONAL MATCH (investor:Investor)-[:INVESTED_IN]->(round)
+            RETURN round.date AS date, round.series AS series,
+                   round.amount AS amount, round.currency AS currency,
+                   collect(investor.name + CASE WHEN investor:Person
+                     THEN ' (person)' ELSE ' (organization)' END) AS investors
+            ORDER BY date DESC
+          uses:
+            - relationship:has-investment
+            - relationship:invested-in
+            - node:investment
+            - node:investor
+            - property:investment.series
+            - property:investment.amount
+            - property:investment.currency
+          teaches: >-
+            The round is a node between recipient and investors; investors are optional and are
+            organizations or people.
+        - id: investor-portfolio
+          question: Which companies has George Soros invested in?
+          cypher: |-
+            MATCH (investor:Investor:Person {name: 'George Soros'})-[:INVESTED_IN]->(round:Investment)
+                  <-[:HAS_INVESTMENT]-(company:Organization)
+            RETURN company.name AS company, round.series AS series, round.date AS date,
+                   round.amount AS amount, round.currency AS currency
+            ORDER BY date
+          uses:
+            - node:investor
+            - node:person
+            - relationship:invested-in
+            - relationship:has-investment
+            - node:investment
+          teaches: >-
+            From an investor to the companies it backed is two hops through the round; the Investor
+            label covers people and organizations alike.
+        - id: where-headquartered
+          question: Where is Apple headquartered?
+          cypher: |-
+            MATCH (:Organization {name: 'Apple Inc.'})-[office:IN_CITY]->(city:City)
+            WHERE office.isHeadOffice = true
+               OR (office.isHeadOffice IS NULL AND office.isPrimary AND office.isCurrent)
+            RETURN city.name AS city, office.address AS address,
+                   coalesce(office.isHeadOffice, false) AS confirmedHeadOffice
+          uses:
+            - relationship:in-city
+            - property:in-city.is-head-office
+            - property:in-city.is-primary
+            - property:in-city.is-current
+            - property:in-city.address
+          teaches: >-
+            Prefer the flagged head office; without one, the current primary offices are the answer,
+            possibly several.
+        - id: revenue-ranking-one-currency
+          question: Which companies have the highest revenue in US dollars?
+          cypher: |-
+            MATCH (o:Organization)
+            WHERE o.revenueCurrency = 'USD' AND o.revenueValue IS NOT NULL
+            RETURN o.name AS organization, o.revenueValue AS revenue,
+                   o.revenueCurrency AS currency
+            ORDER BY revenue DESC
+            LIMIT 10
+          uses:
+            - property:organization.revenue-value
+            - property:organization.revenue-currency
+          teaches: Rank amounts within one currency, and exclude missing values before a descending sort.
+        - id: revenue-over-time
+          question: How has Samsung Electronics' revenue changed year by year?
+          cypher: |-
+            MATCH (o:Organization {name: 'Samsung Electronics'})-[:REPORTED]->(r:AnnualRevenue)
+            RETURN r.currency AS currency, r.year AS year, r.value AS revenue
+            ORDER BY currency, year
+          uses:
+            - relationship:reported
+            - node:annual-revenue
+            - property:annual-revenue.year
+            - property:annual-revenue.value
+            - property:annual-revenue.currency
+          teaches: Yearly figures are AnnualRevenue nodes; keep each currency as its own series.
+        - id: naics-subsectors
+          question: How many organizations are in each manufacturing subsector?
+          cypher: |-
+            MATCH (:NAICSCode {level: 1, name: 'Manufacturing'})<-[:BROADER]-(sub:NAICSCode)
+            MATCH (o:Organization)-[:CLASSIFIED_AS]->(sub)
+            RETURN sub.code AS code, sub.name AS subsector,
+                   count(DISTINCT o) AS organizations
+            ORDER BY organizations DESC, code
+          uses:
+            - node:naics-code
+            - relationship:broader
+            - relationship:classified-as
+            - property:naics-code.name
+            - property:naics-code.level
+          teaches: >-
+            Match the sector by name (it spans three codes), step down one level with BROADER, and
+            count direct classifications.
+        - id: patents-applicant-not-owner
+          question: Which patents did Volkswagen apply for that another organization owns?
+          cypher: |-
+            MATCH (applicant:Organization {name: 'Volkswagen'})-[:APPLIED_FOR]->(p:Patent)
+                  <-[:ASSIGNED]-(owner:Organization)
+            WHERE owner <> applicant
+            RETURN p.patentNumber AS patent, p.name AS title, owner.name AS owner
+            ORDER BY patent
+          uses:
+            - relationship:applied-for
+            - relationship:assigned
+            - node:patent
+            - property:patent.patent-number
+          teaches: Applicant (APPLIED_FOR) and owner (ASSIGNED) are separate relationships and can differ.
+        - id: most-cited-patents
+          question: Which patents are cited most often, and who owns them?
+          cypher: |-
+            MATCH (citing:Patent)-[:CITES]->(p:Patent)
+            WITH p, count(DISTINCT citing) AS citations
+            ORDER BY citations DESC, p.patentNumber
+            LIMIT 5
+            OPTIONAL MATCH (owner:Organization)-[:ASSIGNED]->(p)
+            RETURN p.patentNumber AS patent, p.name AS title, citations,
+                   collect(owner.name) AS owners
+            ORDER BY citations DESC, patent
+          uses:
+            - relationship:cites
+            - relationship:assigned
+            - node:patent
+          teaches: Citation counts are incoming CITES; owners are optional.
+        - id: patents-by-cpc-prefix
+          question: Which organizations hold the most machine-learning patents?
+          cypher: |-
+            MATCH (o:Organization)-[:APPLIED_FOR|ASSIGNED]->(p:Patent)
+                  -[:HAS_CPC_CLASS]->(c:CPCClass)
+            WHERE c.code STARTS WITH 'G06N'
+            RETURN o.name AS organization, count(DISTINCT p) AS patents
+            ORDER BY patents DESC, organization
+            LIMIT 10
+          uses:
+            - relationship:applied-for
+            - relationship:assigned
+            - relationship:has-cpc-class
+            - property:cpc-class.code
+          teaches: >-
+            Select a technology area by CPC code prefix, and count patents of either relationship
+            once.
+        - id: annual-reports
+          question: Which annual reports has Toyota Motor filed with the SEC, and for which period?
+          cypher: |-
+            MATCH (:Organization {name: 'Toyota Motor'})-[:FILED]->(f:SECFiling)
+            WHERE f.formType IN ['10-K', '20-F']
+            RETURN f.formType AS form, f.filingDate AS filed,
+                   f.periodOfReport AS periodEnd, f.documentUrl AS document
+            ORDER BY filed DESC
+          uses:
+            - relationship:filed
+            - property:sec-filing.form-type
+            - property:sec-filing.filing-date
+            - property:sec-filing.period-of-report
+            - property:sec-filing.document-url
+          teaches: Annual reports are 10-K or 20-F; filingDate is when, periodOfReport what period.
+        - id: name-full-text-search
+          question: Which organizations have 'Motor' or 'Motors' in their name, and who leads them?
+          cypher: |-
+            MATCH (o:Organization)
+              SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'motor motors' LIMIT 10)
+              SCORE AS score
+            OPTIONAL MATCH (o)-[:HAS_CEO]->(ceo:Person)
+            RETURN o.name AS organization, ceo.name AS ceo, score
+            ORDER BY score DESC, organization
+          uses:
+            - index:organization.organization-name-fulltext
+            - property:organization.name
+            - relationship:has-ceo
+          teaches: >-
+            Full-text SEARCH matches whole words with no stemming, so name both forms; the words are
+            ORed, LIMIT is required and the score is BM25.
+        - id: news-by-meaning
+          question: What does the news say about Tesla's robotaxi plans?
+          cypher: |-
+            MATCH (:Organization {name: 'Tesla'})<-[:MENTIONS]-(a:Article)
+                  -[:HAS_CHUNK]->(c:Chunk)
+              SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 5)
+              SCORE AS score
+            RETURN a.title AS article, a.date AS published, c.text AS passage, score
+            ORDER BY score DESC
+          parameters:
+            - search_vector
+          uses:
+            - relationship:mentions
+            - relationship:has-chunk
+            - node:chunk
+            - property:chunk.embedding
+            - index:chunk.chunk-embedding-vector
+            - property:article.title
+          teaches: >-
+            Put the vector SEARCH in the same MATCH as the graph pattern so it ranks only that
+            organization's news; $search_vector is the question embedded with all-MiniLM-L6-v2.
+        - id: offices-in-a-country
+          question: How many organizations have a current office in India?
+          cypher: |-
+            MATCH (o:Organization)-[office:IN_CITY]->(city:City),
+                  (city)-[:IN_COUNTRY]->(:Country {name: 'Bharat'})
+            WHERE office.isCurrent
+            RETURN count(DISTINCT o) AS organizations
+          uses:
+            - relationship:in-city
+            - relationship:in-country
+            - property:country.name
+            - property:in-city.is-current
+          teaches: >-
+            Use the source's country name ('Bharat' for India) and reach it from the city in one
+            hop.

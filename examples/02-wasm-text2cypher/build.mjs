@@ -47,7 +47,7 @@ const MODULES = path.join(EX, 'node_modules');
 const RELATE_LICENSE_SHA256 = 'ac87d12e27d69f09130a7b4178e48e995ab131e4b476aa188e58ffac7ed7fab3';
 /** The page's modules (bundled) and static files; any other web/ file is an error. */
 const ENTRIES = ['app.js', 'engine.worker.js', 'llm.worker.js'];
-const MODULES_IN = ['briefing.js', 'canned.js', 'compare.js', 'ddl.js', 'llm.js', 'load.js', 'ontology.js', 'py.js', 'run.js', 'validate.js'];
+const MODULES_IN = ['briefing.js', 'canned.js', 'compare.js', 'conformance.js', 'csv.js', 'ddl.js', 'llm.js', 'load.js', 'ontology.js', 'py.js', 'run.js', 'validate.js'];
 const STATIC = ['index.html', 'style.css', 'favicon.svg'];
 const INPUTS = ['vendor-entry.mjs'];
 const DATA = ['corporate-events.ontology.yaml', 'demo-graph.json', 'canned.json', 'SOURCE.md'];
