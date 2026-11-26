@@ -145,7 +145,11 @@ _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 def ident(name: str) -> str:
     """A label, relationship type, property name or constraint name, checked before it is put into
-    Cypher (identifiers cannot be parameters; every value stays one). Returns it unchanged."""
+    Cypher (identifiers cannot be parameters; every value stays one). Returns it unchanged.
+
+    A statement built from checked identifiers alone is marked `# nosemgrep` where a pattern rule
+    for formatted SQL reads it as string-built SQL: it holds no value, and no input from outside
+    this file."""
     if not isinstance(name, str) or _IDENT.fullmatch(name) is None:
         raise ValueError(f"not a safe Cypher identifier: {name!r}")
     return name
@@ -283,7 +287,7 @@ class Stage:
         self.edges: dict[tuple[str, str, str], dict] = defaultdict(dict)   # pattern -> {source relationship id: (from, to, props)}
         self.written_edges: dict[tuple[str, str, str], int] = {}
         for label, spec in SPECS.items():
-            self.db.execute(f"CREATE CONSTRAINT {ident(label.lower() + '_key')} IF NOT EXISTS FOR (n:{ident(label)}) REQUIRE n.{ident(spec['key'])} IS KEY")
+            self.db.execute(f"CREATE CONSTRAINT {ident(label.lower() + '_key')} IF NOT EXISTS FOR (n:{ident(label)}) REQUIRE n.{ident(spec['key'])} IS KEY")  # nosemgrep
         self.db.execute("CREATE CONSTRAINT snapshot_key IF NOT EXISTS FOR (n:Snapshot) REQUIRE n.id IS KEY")
         self.statements = {label: node_statement(label) for label in SPECS}
 
@@ -573,11 +577,11 @@ def main() -> int:
 
     # Verify against what was fetched.
     for label in SPECS:
-        n = list(stage.db.execute(f"MATCH (n:{ident(label)}) RETURN count(n) AS n"))[0]["n"]
+        n = list(stage.db.execute(f"MATCH (n:{ident(label)}) RETURN count(n) AS n"))[0]["n"]  # nosemgrep
         if n != len(stage.seen[label]):
             fail(f"{label}: Relate has {n}, the fetch sent {len(stage.seen[label])}")
     for (a, t, b), want in stage.written_edges.items():
-        n = list(stage.db.execute(f"MATCH (:{ident(a)})-[x:{ident(t)}]->(:{ident(b)}) RETURN count(x) AS n"))[0]["n"]
+        n = list(stage.db.execute(f"MATCH (:{ident(a)})-[x:{ident(t)}]->(:{ident(b)}) RETURN count(x) AS n"))[0]["n"]  # nosemgrep
         if n != want:
             fail(f"(:{a})-[:{t}]->(:{b}): Relate has {n}, the fetch wrote {want}")
     stage.db.close()
