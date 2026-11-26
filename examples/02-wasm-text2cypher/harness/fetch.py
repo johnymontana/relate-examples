@@ -145,11 +145,7 @@ _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 def ident(name: str) -> str:
     """A label, relationship type, property name or constraint name, checked before it is put into
-    Cypher (identifiers cannot be parameters; every value stays one). Returns it unchanged.
-
-    A statement built from checked identifiers alone is marked `# nosemgrep` where a pattern rule
-    for formatted SQL reads it as string-built SQL: it holds no value, and no input from outside
-    this file."""
+    Cypher (identifiers cannot be parameters; every value stays one). Returns it unchanged."""
     if not isinstance(name, str) or _IDENT.fullmatch(name) is None:
         raise ValueError(f"not a safe Cypher identifier: {name!r}")
     return name
@@ -274,6 +270,18 @@ def node_statement(label: str) -> str:
     return " ".join(parts)
 
 
+def key_statement(label: str) -> str:
+    """The KEY constraint on a label's key. DDL takes no parameters, so the names are checked."""
+    name, key = ident(label.lower() + "_key"), ident(SPECS[label]["key"])
+    return "CREATE CONSTRAINT " + name + " IF NOT EXISTS FOR (n:" + ident(label) + ") REQUIRE n." + key + " IS KEY"
+
+
+# The verification counts take the label and the type as values, so nothing is put into their text.
+COUNT_NODES = "MATCH (n) WHERE $label IN labels(n) RETURN count(n) AS n"
+COUNT_EDGES = ("MATCH (a)-[x]->(b) WHERE type(x) = $type AND $from IN labels(a) AND $to IN labels(b) "
+               "RETURN count(x) AS n")
+
+
 class Stage:
     """The Relate database being built, and what has been written to it."""
 
@@ -286,8 +294,8 @@ class Stage:
         self.seen: dict[str, set] = defaultdict(set)
         self.edges: dict[tuple[str, str, str], dict] = defaultdict(dict)   # pattern -> {source relationship id: (from, to, props)}
         self.written_edges: dict[tuple[str, str, str], int] = {}
-        for label, spec in SPECS.items():
-            self.db.execute(f"CREATE CONSTRAINT {ident(label.lower() + '_key')} IF NOT EXISTS FOR (n:{ident(label)}) REQUIRE n.{ident(spec['key'])} IS KEY")  # nosemgrep
+        for label in SPECS:
+            self.db.execute(key_statement(label))
         self.db.execute("CREATE CONSTRAINT snapshot_key IF NOT EXISTS FOR (n:Snapshot) REQUIRE n.id IS KEY")
         self.statements = {label: node_statement(label) for label in SPECS}
 
@@ -577,11 +585,11 @@ def main() -> int:
 
     # Verify against what was fetched.
     for label in SPECS:
-        n = list(stage.db.execute(f"MATCH (n:{ident(label)}) RETURN count(n) AS n"))[0]["n"]  # nosemgrep
+        n = list(stage.db.execute(COUNT_NODES, {"label": label}))[0]["n"]
         if n != len(stage.seen[label]):
             fail(f"{label}: Relate has {n}, the fetch sent {len(stage.seen[label])}")
     for (a, t, b), want in stage.written_edges.items():
-        n = list(stage.db.execute(f"MATCH (:{ident(a)})-[x:{ident(t)}]->(:{ident(b)}) RETURN count(x) AS n"))[0]["n"]  # nosemgrep
+        n = list(stage.db.execute(COUNT_EDGES, {"type": t, "from": a, "to": b}))[0]["n"]
         if n != want:
             fail(f"(:{a})-[:{t}]->(:{b}): Relate has {n}, the fetch wrote {want}")
     stage.db.close()
