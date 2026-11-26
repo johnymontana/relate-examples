@@ -1,0 +1,651 @@
+from:id,to:id
+Abbiategrasso|province of Milan|Italy,http://diffbot.com/entity/Ep3AAyGPuM72Z8kMXQx4q6g
+Abu Dhabi|Emirate of Abu Dhabi|United Arab Emirates,http://diffbot.com/entity/EbRpmiTwUO1OZYOx_OnuGzg
+Abu Road|Rajasthan|Bharat,http://diffbot.com/entity/Eb30geBLFMW6QwDRk20LE-A
+Abuja|Federal Capital Territory|Nigeria,http://diffbot.com/entity/EXLst-JIjNTuABasEAjVuSw
+Accra|Greater Accra Region|Ghana,http://diffbot.com/entity/EQ3e8XRdJPlSU4Hs9ubwUKQ
+Ada|Oklahoma|United States,http://diffbot.com/entity/Eor-GBYwuOlqmzAqtPXDL_w
+Adelaide|South Australia|Australia,http://diffbot.com/entity/Exkalq7f3McaOMSXpCzo58A
+Admiralty Bay|Marlborough District|New Zealand,http://diffbot.com/entity/ELSh6uujtNBucH_dP7SDSFg
+Agordo|Province of Belluno|Italy,http://diffbot.com/entity/ESH6941sLPSGg2hutYJdFuQ
+Ahmedabad|Gujarat|Bharat,http://diffbot.com/entity/EoFCj1QwXNR6FRjHWu4yYmA
+Albany|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Albuquerque|New Mexico|United States,http://diffbot.com/entity/EuIXjCoeCOUuhdcA5cRA5lA
+Alcobendas|Madrid Province|Spain,http://diffbot.com/entity/EGw3VVdeYMHaLExhxZ7Vt8Q
+Alexandria|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Alimos|Attica Region|Greece,http://diffbot.com/entity/E-Y5xyiNgOiujnnMMgAuEnw
+Allentown|Pennsylvania|United States,http://diffbot.com/entity/Ex3wPwcFXMVOKdTNpozja6w
+Allonne|Oise|France,http://diffbot.com/entity/E8IJA77IHOHS0CYJtEY6L8Q
+Alpharetta|Georgia|United States,http://diffbot.com/entity/E_L-1Z6pbMUuEvXV5RpTMaQ
+Amiens|Somme|France,http://diffbot.com/entity/EM4QyaqhKOhSK8RNZgl6WlA
+Amsterdam|North Holland|Netherlands,http://diffbot.com/entity/EzxgKk1G1Me-Dy9V1HfV4zQ
+Andover|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Ann Arbor|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Antipolo|Rizal|Republic of the Philippines,http://diffbot.com/entity/E2_12CdQGNL27gtU7gN6J5w
+Antwerp|Antwerp|Belgium,http://diffbot.com/entity/EYAKasizJPPeinq_z0ie2pw
+Apeldoorn|Gelderland|Netherlands,http://diffbot.com/entity/Eq_UD04LKPXWDpleU7k3lHg
+Arad|Arad County|Romania,http://diffbot.com/entity/EDrmAOArCNPu3XsP4lQhoqg
+Archbald|Pennsylvania|United States,http://diffbot.com/entity/Ex3wPwcFXMVOKdTNpozja6w
+Arlington County|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Arlington|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Arlington|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Armonk|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Arteixo|A Coruña Province|Spain,http://diffbot.com/entity/EzKWiVU_EPCWEaesEUX_sdg
+Athens|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Atlanta|Georgia|United States,http://diffbot.com/entity/E_L-1Z6pbMUuEvXV5RpTMaQ
+Auburn Hills|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Auburn|Maine|United States,http://diffbot.com/entity/EBSPdRFDRPsyAz1oBWL8VBA
+Auckland Central|Auckland Region|New Zealand,http://diffbot.com/entity/EFm1S_5c9OeebmoI4l_HeeA
+Auckland|Auckland Region|New Zealand,http://diffbot.com/entity/EFm1S_5c9OeebmoI4l_HeeA
+Augusta|Georgia|United States,http://diffbot.com/entity/E_L-1Z6pbMUuEvXV5RpTMaQ
+Austell|Georgia|United States,http://diffbot.com/entity/E_L-1Z6pbMUuEvXV5RpTMaQ
+Austin|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Avondale Estates|Georgia|United States,http://diffbot.com/entity/E_L-1Z6pbMUuEvXV5RpTMaQ
+Aylesbury|Buckinghamshire|United Kingdom,http://diffbot.com/entity/EAgduiF6IMye7snsbp2-aTQ
+Bakersfield|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Ballwin|Missouri|United States,http://diffbot.com/entity/EFhTDDUSXP6KRk-xLtZgMug
+Baltimore|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Bandra|Maharashtra|Bharat,http://diffbot.com/entity/EwNIcCcU6Pc24_fFTyNpCsA
+Bangkok|Bangkok|Thailand,http://diffbot.com/entity/EWGjJob53P8ikb82PyN6jmA
+Bansko|Blagoevgrad|Bulgaria,http://diffbot.com/entity/E2stnm8GTM8aP795PmOHkjQ
+Barcelona|Barcelona Province|Spain,http://diffbot.com/entity/ExjRTqvPeM_mj_0H8UgRhIQ
+Barranquilla|Atlántico Department|Colombia,http://diffbot.com/entity/E9iRr_MC9Nb28ASG3qRJ7QQ
+Bartonville|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Basel|Canton of Basel-Stadt|Switzerland,http://diffbot.com/entity/Eqaphc8y1MSKGxMILPzXMnA
+Battle Creek|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Baulkham Hills|New South Wales|Australia,http://diffbot.com/entity/ENpecWIHPMhuB195KfUy5Qg
+Beaumont|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Beaverton|Oregon|United States,http://diffbot.com/entity/ExyxiQjF8O3GSSV0-3YgzrQ
+Bedfordview|Gauteng|South Africa,http://diffbot.com/entity/Ejuxh_1TtOwG0bZ-8IDYsbw
+Bedminster|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Bedminster|Pennsylvania|United States,http://diffbot.com/entity/Ex3wPwcFXMVOKdTNpozja6w
+Beijing|Beijing|People's Republic of China,http://diffbot.com/entity/Ezb7EfMt_Nw6dG0UHCg6Rdg
+Bel Air|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Bella Vista|Arkansas|United States,http://diffbot.com/entity/EYemSQWXTP4mfogjeFRuQww
+Bella Vista|New South Wales|Australia,http://diffbot.com/entity/ENpecWIHPMhuB195KfUy5Qg
+Bengaluru|Karnataka|Bharat,http://diffbot.com/entity/EFJnKhpUfNx-F2v4bGRTx3w
+Bentonville|Arkansas|United States,http://diffbot.com/entity/EYemSQWXTP4mfogjeFRuQww
+Bergen op Zoom|North Brabant|Netherlands,http://diffbot.com/entity/EMHzq06c7PXyLXGnTPJTeOw
+Berkeley|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Berkshire|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Berlin|Berlin|Germany,http://diffbot.com/entity/ENW5__a6aPOmyptf_BT8zXg
+Bethesda|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Beverly Hills|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Bhubaneswar|Odisha|Bharat,http://diffbot.com/entity/EifJLyCSoMryn9pV8lepwwA
+Birmingham|Alabama|United States,http://diffbot.com/entity/EB0V6uu7AMAmX8qSb0A3mpw
+Birmingham|Birmingham District|United Kingdom,http://diffbot.com/entity/Ez6eUt3OMOCqo7Pn7uIcGAw
+Blue Ash|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Bogotá|Bogotá|Colombia,http://diffbot.com/entity/Ecq7qXh3pNiWGTrX4Yt5sYA
+Boinville-le-Gaillard|Yvelines|France,http://diffbot.com/entity/E8K-mbtqEO_6OS5osvtVMGQ
+Bois-Guillaume|Seine-Maritime|France,http://diffbot.com/entity/EFogbgVgdMqqejudhw46m6g
+Boise|Idaho|United States,http://diffbot.com/entity/EAA68JB9hNiqaxN7RozNNyQ
+Bondeno|Province of Ferrara|Italy,http://diffbot.com/entity/ECs_IWOmaMa2GnjqTjqdWDA
+Bonita Springs|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Bonn|North Rhine-Westphalia|Germany,http://diffbot.com/entity/Ez5YWNPjPMTCyNco9z65Y2g
+Booneville|Mississippi|United States,http://diffbot.com/entity/ESSNJbHZePNCK-kbIKXtzWQ
+Bordeaux|Gironde|France,http://diffbot.com/entity/E69Yz66h8Mf2iE2-M3s_29g
+Boston|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Boulder|Colorado|United States,http://diffbot.com/entity/E3mzQon9oO3yJ-NJ2JFoMBA
+Boulogne-Billancourt|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Boulogne-sur-Gesse|Haute-Garonne|France,http://diffbot.com/entity/EgYg4n7ZoPGqS8LZXH4EVMQ
+Boulogne|Guadeloupe|France,http://diffbot.com/entity/EVRh-c8pQNwepqawzXugK-Q
+Boxtel|North Brabant|Netherlands,http://diffbot.com/entity/EMHzq06c7PXyLXGnTPJTeOw
+Breda|North Brabant|Netherlands,http://diffbot.com/entity/EMHzq06c7PXyLXGnTPJTeOw
+Broderick|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Bromsgrove|Worcestershire|United Kingdom,http://diffbot.com/entity/Ex63_mYxIMQ-5ERXmUa7u8Q
+Browns Summit|North Carolina|United States,http://diffbot.com/entity/E0i5G2lPGOk-eosDVCXvOpw
+Bucharest|Bucharest|Romania,http://diffbot.com/entity/Ect3DxVWsOzG4PGExtE1V7A
+Buenos Aires|Buenos Aires Province|Argentina,http://diffbot.com/entity/ELPOSFLDzM7KBGacBn1sPIQ
+Buffalo|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Buford|Georgia|United States,http://diffbot.com/entity/E_L-1Z6pbMUuEvXV5RpTMaQ
+Burbank|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Burewala|Punjab|Pakistan,http://diffbot.com/entity/EIgtkEOlCPh6rtIhLPpIcpg
+Burkburnett|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Cairo|Cairo Governorate|Egypt,http://diffbot.com/entity/E4NuHOn-rO2GUKA7qm6LfBw
+Calgary|Alberta|Canada,http://diffbot.com/entity/EJMMoufn_NO2biOgz8ioI7Q
+California|Missouri|United States,http://diffbot.com/entity/EFhTDDUSXP6KRk-xLtZgMug
+Camarillo|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Cambridge|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Campinas|São Paulo|Brazil,http://diffbot.com/entity/EApAU77AYOESc66hOGB_mcg
+Campo Limpo Paulista|São Paulo|Brazil,http://diffbot.com/entity/EApAU77AYOESc66hOGB_mcg
+Cana|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Canton|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Carlsbad|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Carnaxide|Lisbon|Portugal,http://diffbot.com/entity/Ee7NlAnc9MBi-1cWS1Q8mOg
+Casper|Wyoming|United States,http://diffbot.com/entity/ED2zzIJTrP_6y-ld5ZLd3Bw
+Castle Rock|Colorado|United States,http://diffbot.com/entity/E3mzQon9oO3yJ-NJ2JFoMBA
+Chandigarh|Chandigarh|Bharat,http://diffbot.com/entity/EJQFjRLhcO0CFL0oojCuI5w
+Chandler|Arizona|United States,http://diffbot.com/entity/EkKWs_QfaM9i8ZUIhyb7xJQ
+Changzhou|Jiangsu|People's Republic of China,http://diffbot.com/entity/EJYXTeTcCOg6OCuZkCoffuA
+Charlotte|North Carolina|United States,http://diffbot.com/entity/E0i5G2lPGOk-eosDVCXvOpw
+Chartres-de-Bretagne|Ille-et-Vilaine|France,http://diffbot.com/entity/EILQ7r_2fOziK7EkX3rQldg
+Chaska|Minnesota|United States,http://diffbot.com/entity/E7zO5OahyNMCE-NMuOWWytA
+Chazelles-sur-Lyon|Loire Department|France,http://diffbot.com/entity/EgPuZVGh4On-vkT7n0ZXDpA
+Chennai|Tamil Nadu|Bharat,http://diffbot.com/entity/E_ID8x3UTPIW3789y0HaqXA
+Chesapeake|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Cheshunt|Hertfordshire|United Kingdom,http://diffbot.com/entity/EMYsCcWE7N3CkP5l-jhM3vw
+Chesterfield|Missouri|United States,http://diffbot.com/entity/EFhTDDUSXP6KRk-xLtZgMug
+Cheyenne|Wyoming|United States,http://diffbot.com/entity/ED2zzIJTrP_6y-ld5ZLd3Bw
+Chicago|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+China University of Geosciences|Hubei|People's Republic of China,http://diffbot.com/entity/EZbTa1Z9UN-WR83vHdGbplA
+Chorley|Lancashire|United Kingdom,http://diffbot.com/entity/E9sWAiCrPPnyCH-NBqHEHLA
+Chula Vista|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Cincinnati|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+City of Brussels|Brussels-Capital Region|Belgium,http://diffbot.com/entity/EC_YQrprVPz-6uuSKjT1PqQ
+City of Brussels|Flemish Brabant|Belgium,http://diffbot.com/entity/Eqq_wO98ZPB-ns2Sh4CVYVg
+Clamart|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Clermont-Ferrand|Puy-de-Dôme|France,http://diffbot.com/entity/Eevuap9ygPcOswLXqzpBsWw
+Cleveland|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Cochranville|Pennsylvania|United States,http://diffbot.com/entity/Ex3wPwcFXMVOKdTNpozja6w
+Cockeysville|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Colchester|Essex|United Kingdom,http://diffbot.com/entity/EfPYVRfB6MHm-yxsAhn3pYQ
+Colombo|Colombo District|Sri Lanka,http://diffbot.com/entity/EkcldARtDNQqSm7DAbMZL4w
+Columbia|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Columbia|Missouri|United States,http://diffbot.com/entity/EFhTDDUSXP6KRk-xLtZgMug
+Columbus|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Concord|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Concord|New Hampshire|United States,http://diffbot.com/entity/ERP5sN8H4P6eOAl-8oPiapw
+Copenhagen|Capital Region of Denmark|Denmark,http://diffbot.com/entity/EKZgPqQqBNnKBwF1OktgvkA
+Corbas|Rhône|France,http://diffbot.com/entity/E5WcghwT9Ptalp7SX4u6iUw
+Corinth|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Cornaredo|province of Milan|Italy,http://diffbot.com/entity/Ep3AAyGPuM72Z8kMXQx4q6g
+Corpus Christi|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Costa Mesa|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Courbevoie|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Cradley|Herefordshire|United Kingdom,http://diffbot.com/entity/Eh2rT9IjNNhePOA9y1UxkGg
+Cranbury|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Cumbum|Tamil Nadu|Bharat,http://diffbot.com/entity/E_ID8x3UTPIW3789y0HaqXA
+Cupertino|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Curitiba|Paraná|Brazil,http://diffbot.com/entity/Eot4pXwyjOI2XVEZhCEJVlA
+Cuttack|Odisha|Bharat,http://diffbot.com/entity/EifJLyCSoMryn9pV8lepwwA
+Cypress|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Dafni Athinon|Attica Region|Greece,http://diffbot.com/entity/E-Y5xyiNgOiujnnMMgAuEnw
+Dallas|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Davenport|Iowa|United States,http://diffbot.com/entity/EQZq87Ey9MISL3MhZDjSYlA
+Dearborn|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Deerfield|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Delhi|Delhi|Bharat,http://diffbot.com/entity/EO-YlOlgHN9Sb7pDLv8cQ5Q
+Delta|British Columbia|Canada,http://diffbot.com/entity/EK7roaZu1MJiAFUp-XSNukA
+Denizli|Denizli Province|Turkey,http://diffbot.com/entity/Ee2ZS-HNeMTeWo5wiAqkU1w
+Denver|Colorado|United States,http://diffbot.com/entity/E3mzQon9oO3yJ-NJ2JFoMBA
+Detroit|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Dhule|Maharashtra|Bharat,http://diffbot.com/entity/EwNIcCcU6Pc24_fFTyNpCsA
+Docklands|Victoria|Australia,http://diffbot.com/entity/EK32meHPoN6aIy6NtrSLHTQ
+Doha|Doha|Qatar,http://diffbot.com/entity/ELW2zJjqrMiasUW4MOD6d4Q
+Dongcheng|Shaanxi|People's Republic of China,http://diffbot.com/entity/E11UlcfpuMCKZe-FDGgDXRw
+Dubai|Emirate of Dubai|United Arab Emirates,http://diffbot.com/entity/EoeQS1CvmMYacnHkT7o65aA
+Dublin|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Durg|Chhattisgarh|Bharat,http://diffbot.com/entity/EQ0MdUxFGO36Av0aQMYgwiA
+Düsseldorf|North Rhine-Westphalia|Germany,http://diffbot.com/entity/Ez5YWNPjPMTCyNco9z65Y2g
+Earth|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+East Hanover|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+East Jakarta|Jakarta|Indonesia,http://diffbot.com/entity/EvNjeY5iAPMOz3G_LtmGtYQ
+Eden Prairie|Minnesota|United States,http://diffbot.com/entity/E7zO5OahyNMCE-NMuOWWytA
+Edinburgh|City of Edinburgh|United Kingdom,http://diffbot.com/entity/EH14A1oDtNnqOLa1gUZMcoQ
+Edison|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Eindhoven|North Brabant|Netherlands,http://diffbot.com/entity/EMHzq06c7PXyLXGnTPJTeOw
+El Segundo|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Elkhart|Indiana|United States,http://diffbot.com/entity/E9fEJJg2jMDSo3kJvOXjpBA
+Elkton|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Elstree and Borehamwood|Hertfordshire|United Kingdom,http://diffbot.com/entity/EMYsCcWE7N3CkP5l-jhM3vw
+Endicott|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Englewood|Colorado|United States,http://diffbot.com/entity/E3mzQon9oO3yJ-NJ2JFoMBA
+Espoo|Uusimaa|Finland,http://diffbot.com/entity/Ei62puiV-Oe64Y_LOmzfQEA
+Essen|North Rhine-Westphalia|Germany,http://diffbot.com/entity/Ez5YWNPjPMTCyNco9z65Y2g
+Eupen|Province of Liege|Belgium,http://diffbot.com/entity/ErNBRqEUvP_mGBnbXk9eEdg
+Fairfax|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Falls Church|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Farmington Hills|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Farmington|Connecticut|United States,http://diffbot.com/entity/EXqvNRSEjMhaRJJEv--6Img
+Faverolles|Indre|France,http://diffbot.com/entity/E-txhqHfeN2qHYY3XRHsRMg
+Fort Lauderdale|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Fort Lewis|Washington|United States,http://diffbot.com/entity/E42EHJBWPOQmnsbb4p9iMzg
+Fort Myers|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Fort Worth|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Frankfort|Kentucky|United States,http://diffbot.com/entity/EK-ftQ932N3u2dIzYFs8BWg
+Frankfurt|Hesse|Germany,http://diffbot.com/entity/EQTpcLcmpNByiI9oNF0cgSQ
+Franklin|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Fresno|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Frisco|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Gaithersburg|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Gallarate|Province of Varese|Italy,http://diffbot.com/entity/EK8JAPIM3MHipQS5gEqGZqg
+Galt|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Gambrills|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Gangneung|Gangwon Province|South Korea,http://diffbot.com/entity/EYVR7RTZkOvmsc-k-bOYdmQ
+George Town|Cayman Islands|None,http://diffbot.com/entity/EHaT3NYZUPNSdwyLAnifVAg
+Gerlingen|Baden-Württemberg|Germany,http://diffbot.com/entity/Ex4cm_uqvNWeeH5GCDcxC5A
+Ghent|East Flanders|Belgium,http://diffbot.com/entity/ENZ7FKCTSOqW5jaM40rPNbw
+Glen Allen|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Glen Burnie|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Gothenburg|Västra Götaland County|Sweden,http://diffbot.com/entity/EdmFJfzNoOT2aEA27VHxDaA
+Gracemere|Queensland|Australia,http://diffbot.com/entity/EPJ2cUeUUOQGdNDMYLB_sjg
+Grafton|Wisconsin|United States,http://diffbot.com/entity/E_QbhJVnhO3WrX3T9F5DfKg
+Grand Prairie|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Grand Rapids|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Greensboro|North Carolina|United States,http://diffbot.com/entity/E0i5G2lPGOk-eosDVCXvOpw
+Greenville|South Carolina|United States,http://diffbot.com/entity/EMvY5dy7KMDCsLfUB_HjBng
+Greenwich|Connecticut|United States,http://diffbot.com/entity/EXqvNRSEjMhaRJJEv--6Img
+Groningen|Groningen|Netherlands,http://diffbot.com/entity/EViRDFMIXOMC3HO1OynNA0A
+Grove|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Guandong|Hunan|People's Republic of China,http://diffbot.com/entity/EHVxu1wpXOJKzgjyTKhRKZQ
+Guangdong|Jilin|People's Republic of China,http://diffbot.com/entity/EfexnHTGLOgu_wdg7D9qx-g
+Guangzhou|Guangdong|People's Republic of China,http://diffbot.com/entity/EmPU1Sg4NPnGMrBOipAWu6w
+Guarulhos|São Paulo|Brazil,http://diffbot.com/entity/EApAU77AYOESc66hOGB_mcg
+Guildford|Surrey|United Kingdom,http://diffbot.com/entity/EtjOVkZlUNryQgUt_ftmKgw
+Gyeongju|North Gyeongsang|South Korea,http://diffbot.com/entity/EK3j1rQU7MGiYEDWE75CgNg
+Gyōda-shi|Saitama Prefecture|Japan,http://diffbot.com/entity/Ekt4cuBFcNvCI5tFsPi06fg
+Halifax|Nova Scotia|Canada,http://diffbot.com/entity/EKVH0w1EnMVSUmxSzj9RC0A
+Hallandale Beach|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Hammond|Louisiana|United States,http://diffbot.com/entity/EmcfTUpOCMH2-Oi_k9cnO-w
+Hampton|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Hangzhou|Zhejiang|People's Republic of China,http://diffbot.com/entity/Eru5njiTXN_OoblL1RQQupA
+Hanoi|Hanoi|Vietnam,http://diffbot.com/entity/E0inMEDIyMICCdHjhHUvN8w
+Hanover|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Harrison|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Hartford|Connecticut|United States,http://diffbot.com/entity/EXqvNRSEjMhaRJJEv--6Img
+Hartsfield|Georgia|United States,http://diffbot.com/entity/E_L-1Z6pbMUuEvXV5RpTMaQ
+Haryana|Uttar Pradesh|Bharat,http://diffbot.com/entity/E-8np8tjTMlWhKJ2QV78eRw
+Haskovo|Haskovo|Bulgaria,http://diffbot.com/entity/E8vmHOhpjMbqb1Ot4nGDkIQ
+Hayward|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Helendale|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Helendale|North Dakota|United States,http://diffbot.com/entity/E1qGT0LgBMhagSuajD9RlWg
+Henderson|Nevada|United States,http://diffbot.com/entity/E3V75tYm4ObOt1UP35jWxEQ
+Hillsboro|Oregon|United States,http://diffbot.com/entity/ExyxiQjF8O3GSSV0-3YgzrQ
+Hillsboro|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Hilton|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Hilversum|North Holland|Netherlands,http://diffbot.com/entity/EzxgKk1G1Me-Dy9V1HfV4zQ
+Ho Chi Minh City|Ho Chi Minh City|Vietnam,http://diffbot.com/entity/Ek0YoW5M_PQOkTFjJ6IRT4w
+Homewood|Alabama|United States,http://diffbot.com/entity/EB0V6uu7AMAmX8qSb0A3mpw
+Honolulu|Hawaii|United States,http://diffbot.com/entity/E8C57xBfCOsyYwfJ2yuuJEA
+Hoofddorp|North Holland|Netherlands,http://diffbot.com/entity/EzxgKk1G1Me-Dy9V1HfV4zQ
+Hopewell Junction|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Hopkins|Minnesota|United States,http://diffbot.com/entity/E7zO5OahyNMCE-NMuOWWytA
+Hosur|Tamil Nadu|Bharat,http://diffbot.com/entity/E_ID8x3UTPIW3789y0HaqXA
+Houston|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Hungerford|West Berkshire|United Kingdom,http://diffbot.com/entity/E_1BdYDw_N-GW3Sfr1EONxg
+Huntington Station|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Hyattsville|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Hyderabad|Andhra Pradesh|Bharat,http://diffbot.com/entity/EZmtIWdAXNcOWbmY1wVX9YQ
+Hyderabad|Telangana|Bharat,http://diffbot.com/entity/EAHBqmlZzOFag56Z3znDTjA
+Indianapolis|Indiana|United States,http://diffbot.com/entity/E9fEJJg2jMDSo3kJvOXjpBA
+Ingolstadt|Bavaria|Germany,http://diffbot.com/entity/EbHLhwxUqMeq48gOu321vBQ
+Inkom|Idaho|United States,http://diffbot.com/entity/EAA68JB9hNiqaxN7RozNNyQ
+Irvine|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Irving|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Iselin|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Issaquah|Washington|United States,http://diffbot.com/entity/E42EHJBWPOQmnsbb4p9iMzg
+Issy-les-Moulineaux|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Istanbul|Istanbul Province|Turkey,http://diffbot.com/entity/EXki84C5wMmObCjU8alwCug
+Itapira|São Paulo|Brazil,http://diffbot.com/entity/EApAU77AYOESc66hOGB_mcg
+Jacksonville|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Jakarta|Jakarta|Indonesia,http://diffbot.com/entity/EvNjeY5iAPMOz3G_LtmGtYQ
+Jamesburg|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Jeddah|Mecca Province|Saudi Arabia,http://diffbot.com/entity/EqSLc1cL-NV29-L0IBi_1_Q
+Jedovnice|South Moravian Region|Czech Republic,http://diffbot.com/entity/EAYYtj4tcOOq9JJ9boxGizw
+Jerusalem|Jerusalem District|Israel,http://diffbot.com/entity/EiQX2mT93MbKIaPNBSAOtUw
+Johannesburg|Gauteng|South Africa,http://diffbot.com/entity/Ejuxh_1TtOwG0bZ-8IDYsbw
+Johnston|Rhode Island|United States,http://diffbot.com/entity/E2qrSqUKWMUS4kXBvurlFeg
+Jonesboro|Arkansas|United States,http://diffbot.com/entity/EYemSQWXTP4mfogjeFRuQww
+Jorvas|Uusimaa|Finland,http://diffbot.com/entity/Ei62puiV-Oe64Y_LOmzfQEA
+Joué-lès-Tours|Indre-et-Loire|France,http://diffbot.com/entity/ES3ZlgU4wOry4RRCmhILSbg
+João Alfredo|Pernambuco|Brazil,http://diffbot.com/entity/ETUqpVrtyPUCCcfKELRi-dA
+Kansas City|Missouri|United States,http://diffbot.com/entity/EFhTDDUSXP6KRk-xLtZgMug
+Karachi|Sindh|Pakistan,http://diffbot.com/entity/EDAN7Ao6tN1eagZxYMerZOQ
+Karlin|Pardubice Region|Czech Republic,http://diffbot.com/entity/EXzWdyqiROl2xPioHK7zpKA
+Kathmandu|Province No. 3|Nepal,http://diffbot.com/entity/EZekhNunoOKOuV9F_hXaYIQ
+Kawasaki|Kanagawa Prefecture|Japan,http://diffbot.com/entity/E_iYWYdwlMfG_-u4b_Vtrxg
+Kellog|Krasnoyarsk Krai|Russia,http://diffbot.com/entity/E_JbrUQ02NT2DqIcLcSUpeg
+Kingman|Arizona|United States,http://diffbot.com/entity/EkKWs_QfaM9i8ZUIhyb7xJQ
+Kirkkonummi|Uusimaa|Finland,http://diffbot.com/entity/Ei62puiV-Oe64Y_LOmzfQEA
+Kirkland|Washington|United States,http://diffbot.com/entity/E42EHJBWPOQmnsbb4p9iMzg
+Kista|Stockholm County|Sweden,http://diffbot.com/entity/E8A3AEGxdP1a6iyUgXstZHA
+Knoxville|Tennessee|United States,http://diffbot.com/entity/ECt3AOVpaOGCPcVORLFAJ6g
+Kochi|Kerala|Bharat,http://diffbot.com/entity/E2tppWHC6PWGmYrV3qROqFQ
+Kolkata|West Bengal|Bharat,http://diffbot.com/entity/EGtWL_8-sPOupWEgIcr5yCQ
+Kong Yicun|Shandong|People's Republic of China,http://diffbot.com/entity/EOyxYTbCyMCaanPzMmA94mQ
+Kuala Lumpur|Kuala Lumpur|Malaysia,http://diffbot.com/entity/EoC8jZ2-sOTq_oEkAO-E7gQ
+Kyiv|Kyiv Oblast|Ukraine,http://diffbot.com/entity/EaI7N1ictOcuMhbYUqkG2UA
+La Fouillouse|Loire Department|France,http://diffbot.com/entity/EgPuZVGh4On-vkT7n0ZXDpA
+La Habra|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+La La|Maine-et-Loire|France,http://diffbot.com/entity/E9qIrBlKpPCK7Tp4uExBAwA
+La Mesa|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+La Rochelle|Charente-Maritime|France,http://diffbot.com/entity/EniUqAa8nPOeUPwxlbEXq7g
+La Vista|Nebraska|United States,http://diffbot.com/entity/EisUCtFb0OqWaxtW_4VtNNA
+Lackland Air Force Base|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Lacy Lakeview|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Lakeland|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Lakewood|Colorado|United States,http://diffbot.com/entity/E3mzQon9oO3yJ-NJ2JFoMBA
+Lancrăm|Alba County|Romania,http://diffbot.com/entity/EjvExBkw7P6WQ6XdEQT-oGw
+Lansing|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Laredo|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Las Vegas|Nevada|United States,http://diffbot.com/entity/E3V75tYm4ObOt1UP35jWxEQ
+Le Havre|Seine-Maritime|France,http://diffbot.com/entity/EFogbgVgdMqqejudhw46m6g
+Le Palais|Morbihan|France,http://diffbot.com/entity/E2GUCo68kNM-Dzwts0TngsQ
+Le Plessis-Robinson|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Le Vaud|Canton of Vaud|Switzerland,http://diffbot.com/entity/Ez3Qn7UfON1Ke5NtROWiBGQ
+Leawood|Kansas|United States,http://diffbot.com/entity/EvbDlHz5ZPIu7-XYXTVPxhA
+Leinfelden-Echterdingen|Baden-Württemberg|Germany,http://diffbot.com/entity/Ex4cm_uqvNWeeH5GCDcxC5A
+Lenexa|Kansas|United States,http://diffbot.com/entity/EvbDlHz5ZPIu7-XYXTVPxhA
+Lentilly|Rhône|France,http://diffbot.com/entity/E5WcghwT9Ptalp7SX4u6iUw
+Leuven|Flemish Brabant|Belgium,http://diffbot.com/entity/Eqq_wO98ZPB-ns2Sh4CVYVg
+Leverkusen|North Rhine-Westphalia|Germany,http://diffbot.com/entity/Ez5YWNPjPMTCyNco9z65Y2g
+Lezennes|Nord|France,http://diffbot.com/entity/ELJAtiRORNfmwrcLQMr5HLA
+Liberty|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Lijnden|Gelderland|Netherlands,http://diffbot.com/entity/Eq_UD04LKPXWDpleU7k3lHg
+Lille|Nord|France,http://diffbot.com/entity/ELJAtiRORNfmwrcLQMr5HLA
+Limoges|Haute-Vienne|France,http://diffbot.com/entity/EhZW29pEIPw-ur8JOW8mRgw
+Linhares|Espírito Santo|Brazil,http://diffbot.com/entity/EKfE5o3OHMbODFOCIO0khjg
+Linthicum|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Liskeard|Cornwall|United Kingdom,http://diffbot.com/entity/EzyxY9LeGN4u0NGKnaaJmjg
+Liège|Province of Liege|Belgium,http://diffbot.com/entity/ErNBRqEUvP_mGBnbXk9eEdg
+Ljubljana|Central Slovenia Statistical Region|Slovenia,http://diffbot.com/entity/En2ulXKWhOlaqLEPJ1EezIA
+Locust Valley|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Loiching|Bavaria|Germany,http://diffbot.com/entity/EbHLhwxUqMeq48gOu321vBQ
+London|Greater London|United Kingdom,http://diffbot.com/entity/EABKerFXFPvCiSPXJD_ajpw
+Long Beach|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Los Angeles|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Louisville|Kentucky|United States,http://diffbot.com/entity/EK-ftQ932N3u2dIzYFs8BWg
+Ludwigshafen|Rhineland-Palatinate|Germany,http://diffbot.com/entity/EEQva7CKcORCvP2eKU7fheQ
+Luxembourg|Luxembourg Canton|Luxembourg,http://diffbot.com/entity/EV6ZsvEmoNcqYX0o9jDyqdg
+Lyon|Rhône|France,http://diffbot.com/entity/E5WcghwT9Ptalp7SX4u6iUw
+Madame|Karnataka|Bharat,http://diffbot.com/entity/EFJnKhpUfNx-F2v4bGRTx3w
+Madrid|Madrid Province|Spain,http://diffbot.com/entity/EGw3VVdeYMHaLExhxZ7Vt8Q
+Madurai|Tamil Nadu|Bharat,http://diffbot.com/entity/E_ID8x3UTPIW3789y0HaqXA
+Maitland|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Makati|Metro Manila|Republic of the Philippines,http://diffbot.com/entity/EJJme0Z2KNpuL5yoVHbvUXA
+Manassas|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Manchester|Missouri|United States,http://diffbot.com/entity/EFhTDDUSXP6KRk-xLtZgMug
+Manchester|Salford|United Kingdom,http://diffbot.com/entity/EzJoPnHQbOqesnruEsfndSg
+Maple Heights|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Mapo-ri|Gyeonggi Province|South Korea,http://diffbot.com/entity/E5FILJbBHPeWJIe-l7ypMdw
+Marietta|Georgia|United States,http://diffbot.com/entity/E_L-1Z6pbMUuEvXV5RpTMaQ
+Markham|Ontario|Canada,http://diffbot.com/entity/EC9vI81odMNyoFrSH6W2f3Q
+Marlborough|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Marmande|Lot-et-Garonne|France,http://diffbot.com/entity/EFtn9iJH8PcuE-EJ_wjnlsA
+Marseille|Bouches-du-Rhône|France,http://diffbot.com/entity/ERnheV_9BOkS-SSi0407prA
+Maryland Heights|Missouri|United States,http://diffbot.com/entity/EFhTDDUSXP6KRk-xLtZgMug
+Marysville|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Massy|Essonne|France,http://diffbot.com/entity/ETo8ywnTwPVyKPsOM38iR-Q
+McKenney|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+McLean|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Mechanicsburg|Pennsylvania|United States,http://diffbot.com/entity/Ex3wPwcFXMVOKdTNpozja6w
+Melbourne|Victoria|Australia,http://diffbot.com/entity/EK32meHPoN6aIy6NtrSLHTQ
+Memphis|Tennessee|United States,http://diffbot.com/entity/ECt3AOVpaOGCPcVORLFAJ6g
+Menlo Park|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Mexico City|Ciudad de México|Mexico,http://diffbot.com/entity/EImhkfUuvOGyddHANTBSstA
+Meyzieu|Rhône|France,http://diffbot.com/entity/E5WcghwT9Ptalp7SX4u6iUw
+Miami|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Middelburg|Zeeland|Netherlands,http://diffbot.com/entity/E64TbOWK_NZ-p-G1NkAOoZw
+Middletown|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Middletown|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Midland|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Milan|province of Milan|Italy,http://diffbot.com/entity/Ep3AAyGPuM72Z8kMXQx4q6g
+Millburn|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Millington|Tennessee|United States,http://diffbot.com/entity/ECt3AOVpaOGCPcVORLFAJ6g
+Milwaukee|Wisconsin|United States,http://diffbot.com/entity/E_QbhJVnhO3WrX3T9F5DfKg
+Minhang|Jiangsu|People's Republic of China,http://diffbot.com/entity/EJYXTeTcCOg6OCuZkCoffuA
+Minneapolis|Minnesota|United States,http://diffbot.com/entity/E7zO5OahyNMCE-NMuOWWytA
+Minnetonka|Minnesota|United States,http://diffbot.com/entity/E7zO5OahyNMCE-NMuOWWytA
+Minsk|Minsk|Belarus,http://diffbot.com/entity/EjFKuT9D3OSaPMTsbzVuY8g
+Mississauga|Ontario|Canada,http://diffbot.com/entity/EC9vI81odMNyoFrSH6W2f3Q
+Moline|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Mondeville|Calvados|France,http://diffbot.com/entity/Ex9ISW57nOnWiwBm-Wc3d5w
+Monroe Township|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Monroe|Louisiana|United States,http://diffbot.com/entity/EmcfTUpOCMH2-Oi_k9cnO-w
+Montigny-le-Bretonneux|Yvelines|France,http://diffbot.com/entity/E8K-mbtqEO_6OS5osvtVMGQ
+Montreal|Quebec|Canada,http://diffbot.com/entity/EiPoKCGvsP-mpZJNkWXLWMw
+Montrouge|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Moreno Valley|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Moscow|Moscow|Russia,http://diffbot.com/entity/EMOQ5QubFOuua_09cMKwfzw
+Mount Laurel|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Mount Royal|Quebec|Canada,http://diffbot.com/entity/EiPoKCGvsP-mpZJNkWXLWMw
+Mountain View|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Mumbai|Maharashtra|Bharat,http://diffbot.com/entity/EwNIcCcU6Pc24_fFTyNpCsA
+Munich|Bavaria|Germany,http://diffbot.com/entity/EbHLhwxUqMeq48gOu321vBQ
+Málaga|Málaga Province|Spain,http://diffbot.com/entity/EroAWkq0yMcCcq19y82ooCA
+Mâcon|Saône-et-Loire|France,http://diffbot.com/entity/ExY9ad3ovOKGdOSuiST0q_g
+Nagpur|Maharashtra|Bharat,http://diffbot.com/entity/EwNIcCcU6Pc24_fFTyNpCsA
+Nanning|Guangxi|People's Republic of China,http://diffbot.com/entity/ENLLG9zdsOWKPHtxsbFwkBw
+Nanterre|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Napa|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Nashville|Tennessee|United States,http://diffbot.com/entity/ECt3AOVpaOGCPcVORLFAJ6g
+Natchitoches|Louisiana|United States,http://diffbot.com/entity/EmcfTUpOCMH2-Oi_k9cnO-w
+Natick|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Neckarsulm|Baden-Württemberg|Germany,http://diffbot.com/entity/Ex4cm_uqvNWeeH5GCDcxC5A
+Neuilly-sur-Seine|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Neuss|North Rhine-Westphalia|Germany,http://diffbot.com/entity/Ez5YWNPjPMTCyNco9z65Y2g
+New Brunswick|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+New Orleans|Louisiana|United States,http://diffbot.com/entity/EmcfTUpOCMH2-Oi_k9cnO-w
+New Taipei|New Taipei|Taiwan,http://diffbot.com/entity/ECucdkh7GMpqNGVKestcAjQ
+New York City|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Newark|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Newburgh|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Newbury|West Berkshire|United Kingdom,http://diffbot.com/entity/E_1BdYDw_N-GW3Sfr1EONxg
+Newmarket|Ontario|Canada,http://diffbot.com/entity/EC9vI81odMNyoFrSH6W2f3Q
+Newport Beach|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Newport|Rhode Island|United States,http://diffbot.com/entity/E2qrSqUKWMUS4kXBvurlFeg
+Newton Centre|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Newton|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+New|Uttarakhand|Bharat,http://diffbot.com/entity/EwNzq2s3jMCyhYGs0EEqx2A
+Niotaze|Kansas|United States,http://diffbot.com/entity/EvbDlHz5ZPIu7-XYXTVPxhA
+Nizhny Novgorod|Nizhny Novgorod Oblast|Russia,http://diffbot.com/entity/EyN27XULLMkSvsdfyPejozQ
+Norfolk|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+North Canton|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+North Castle|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+North Island|Southland Region|New Zealand,http://diffbot.com/entity/En_GA_kueNLi0BOlRELQdBA
+North Las Vegas|Nevada|United States,http://diffbot.com/entity/E3V75tYm4ObOt1UP35jWxEQ
+Northbrook|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Northfield|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Norwalk|Connecticut|United States,http://diffbot.com/entity/EXqvNRSEjMhaRJJEv--6Img
+Oak Brook|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Oberhaching|Bavaria|Germany,http://diffbot.com/entity/EbHLhwxUqMeq48gOu321vBQ
+Oklahoma City|Oklahoma|United States,http://diffbot.com/entity/Eor-GBYwuOlqmzAqtPXDL_w
+Omaha|Nebraska|United States,http://diffbot.com/entity/EisUCtFb0OqWaxtW_4VtNNA
+Ontario|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Orange|Connecticut|United States,http://diffbot.com/entity/EXqvNRSEjMhaRJJEv--6Img
+Orlando|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Osaka|Osaka Prefecture|Japan,http://diffbot.com/entity/E4Jk91BoxPhmprc5hiw950w
+Oslo|Oslo|Norway,http://diffbot.com/entity/EUFavZOjHPFq2OBR-nnZU2w
+Ottawa|Ontario|Canada,http://diffbot.com/entity/EC9vI81odMNyoFrSH6W2f3Q
+Oud-Turnhout|Antwerp|Belgium,http://diffbot.com/entity/EYAKasizJPPeinq_z0ie2pw
+Oxford|Mississippi|United States,http://diffbot.com/entity/ESSNJbHZePNCK-kbIKXtzWQ
+Palm Beach Gardens|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Palo Alto|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Paris|Paris|France,http://diffbot.com/entity/EAKTRl2QUPhKIGhFIvkHsng
+Parsippany-Troy Hills|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Patna|Bihar|Bharat,http://diffbot.com/entity/EzuCE4I5cMY6rxmpNvbD5gw
+Peabody|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Pederneiras|São Paulo|Brazil,http://diffbot.com/entity/EApAU77AYOESc66hOGB_mcg
+Peoria|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Philadelphia|Pennsylvania|United States,http://diffbot.com/entity/Ex3wPwcFXMVOKdTNpozja6w
+Phoenix|Arizona|United States,http://diffbot.com/entity/EkKWs_QfaM9i8ZUIhyb7xJQ
+Pimpri Nirmal|Maharashtra|Bharat,http://diffbot.com/entity/EwNIcCcU6Pc24_fFTyNpCsA
+Pineville|Louisiana|United States,http://diffbot.com/entity/EmcfTUpOCMH2-Oi_k9cnO-w
+Pittsburgh|Pennsylvania|United States,http://diffbot.com/entity/Ex3wPwcFXMVOKdTNpozja6w
+Plainsboro|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Plano|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Plymouth Meeting|Pennsylvania|United States,http://diffbot.com/entity/Ex3wPwcFXMVOKdTNpozja6w
+Plymouth|Devon|United Kingdom,http://diffbot.com/entity/EAZU7Gh1HOsmn48UNIy-K5w
+Polokwane|Limpopo|South Africa,http://diffbot.com/entity/ERHd4eJadO6eQLsA7I0UOPQ
+Pontiac|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Portland|Oregon|United States,http://diffbot.com/entity/ExyxiQjF8O3GSSV0-3YgzrQ
+Porto Real|Rio de Janeiro|Brazil,http://diffbot.com/entity/E52E2bEiJM3mAjGcpG9C4SQ
+Prague|Prague|Czech Republic,http://diffbot.com/entity/EOzyfGkJJNjy9C_12VIOYCA
+Psychiko|Attica Region|Greece,http://diffbot.com/entity/E-Y5xyiNgOiujnnMMgAuEnw
+Puchong|Guangdong|People's Republic of China,http://diffbot.com/entity/EmPU1Sg4NPnGMrBOipAWu6w
+Pulheim|North Rhine-Westphalia|Germany,http://diffbot.com/entity/Ez5YWNPjPMTCyNco9z65Y2g
+Pune|Maharashtra|Bharat,http://diffbot.com/entity/EwNIcCcU6Pc24_fFTyNpCsA
+Puteaux|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Qingdao|Shandong|People's Republic of China,http://diffbot.com/entity/EOyxYTbCyMCaanPzMmA94mQ
+Raleigh|North Carolina|United States,http://diffbot.com/entity/E0i5G2lPGOk-eosDVCXvOpw
+Rapid City|South Dakota|United States,http://diffbot.com/entity/EmQeCB7u-PiSN5883y-RPxQ
+Reading|West Berkshire|United Kingdom,http://diffbot.com/entity/E_1BdYDw_N-GW3Sfr1EONxg
+Redmond|Washington|United States,http://diffbot.com/entity/E42EHJBWPOQmnsbb4p9iMzg
+Redwood City|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Reno|Nevada|United States,http://diffbot.com/entity/E3V75tYm4ObOt1UP35jWxEQ
+Reston|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Reutte|Tyrol|Austria,http://diffbot.com/entity/E755OdsrANDmuVNOsuMlQyw
+Richards Bay|KwaZulu-Natal|South Africa,http://diffbot.com/entity/ELfpEyQPRN1y-Aw63w3p0Ug
+Richardson|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Richmond|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Riga|Riga|Latvia,http://diffbot.com/entity/E_huM4Y4APIWJZKdhawRI6g
+Ringoes|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Rio de Janeiro|Rio de Janeiro|Brazil,http://diffbot.com/entity/E52E2bEiJM3mAjGcpG9C4SQ
+Riverside|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Riyadh|Riyadh Province|Saudi Arabia,http://diffbot.com/entity/EMIhLEcfrOJ27yeiF0WJpYA
+Rochester|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Rockville|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Roissy-en-France|Val-d'Oise|France,http://diffbot.com/entity/EJfqSh73RM5m0pIiqtVGF-w
+Rome|Province of Rome|Italy,http://diffbot.com/entity/EOD9OGmqfP42ZZ5frmlO8aw
+Rosebery|New South Wales|Australia,http://diffbot.com/entity/ENpecWIHPMhuB195KfUy5Qg
+Rosemont|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Roseville|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Roseville|Minnesota|United States,http://diffbot.com/entity/E7zO5OahyNMCE-NMuOWWytA
+Rosh HaAyin|Central District|Israel,http://diffbot.com/entity/E_bJWA7KuM96ocb68PGSuIw
+Rostov-on-Don|Rostov Oblast|Russia,http://diffbot.com/entity/Em3h0LG26O3-GWPys8b0iyw
+Rotterdam|South Holland|Netherlands,http://diffbot.com/entity/EZO_SGK0QNHm3c6Ac74xzRw
+Rouillac|Charente|France,http://diffbot.com/entity/EfNHEtLR3Nma_wS8bL8gmKA
+Round Rock|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+Rueil-Malmaison|Hauts-de-Seine|France,http://diffbot.com/entity/EjLZ92vwiNTypkEdCgdbC9Q
+Rüsselsheim am Main|Hesse|Germany,http://diffbot.com/entity/EQTpcLcmpNByiI9oNF0cgSQ
+Sacramento|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Saint Paul|Minnesota|United States,http://diffbot.com/entity/E7zO5OahyNMCE-NMuOWWytA
+Saint Peter Port|Guernsey|Guernsey,http://diffbot.com/entity/EPBzjHoOSMyaAs-m-QjZznA
+Saint Petersburg|Saint Petersburg|Russia,http://diffbot.com/entity/EOlLacnOqNhurmkTvLHyYkA
+Saint-Denis|Seine-Saint-Denis|France,http://diffbot.com/entity/EpiGiKmg_NbiA1j2-udDXSA
+Saint-Jacques-de-la-Lande|Ille-et-Vilaine|France,http://diffbot.com/entity/EILQ7r_2fOziK7EkX3rQldg
+Saint-Ouen-sur-Seine|Seine-Saint-Denis|France,http://diffbot.com/entity/EpiGiKmg_NbiA1j2-udDXSA
+Saint-Priest|Rhône|France,http://diffbot.com/entity/E5WcghwT9Ptalp7SX4u6iUw
+Saint-Sever|Landes|France,http://diffbot.com/entity/EWQGOO8ZVO8WPmZ43e_kHiA
+Saint-Étienne|Loire Department|France,http://diffbot.com/entity/EgPuZVGh4On-vkT7n0ZXDpA
+Salt Lake City|Utah|United States,http://diffbot.com/entity/EyFoBYDRKPK--sRoBV9Cpfw
+San Antonio|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+San Bruno|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+San Carlos|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+San Diego|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+San Francisco|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+San Jose|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+San Mateo|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+San Ramon|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Sandton|Gauteng|South Africa,http://diffbot.com/entity/Ejuxh_1TtOwG0bZ-8IDYsbw
+Sandy Springs|Georgia|United States,http://diffbot.com/entity/E_L-1Z6pbMUuEvXV5RpTMaQ
+Santa Barbara|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Santa Clara|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Santa Monica|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Santiago de Querétaro|Querétaro|Mexico,http://diffbot.com/entity/E0vuZPcxsO9uqF54eBHUlOQ
+Santiago|Santiago Metropolitan Region|Chile,http://diffbot.com/entity/Eib9JUwRCNRewht0FVGi3iA
+Schiphol|North Holland|Netherlands,http://diffbot.com/entity/EzxgKk1G1Me-Dy9V1HfV4zQ
+Scottsdale|Arizona|United States,http://diffbot.com/entity/EkKWs_QfaM9i8ZUIhyb7xJQ
+Seattle|Washington|United States,http://diffbot.com/entity/E42EHJBWPOQmnsbb4p9iMzg
+Secaucus|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Seoul|Seoul|South Korea,http://diffbot.com/entity/E5pX_2e6eO2WXA5BWGzh-qw
+Shanghai|Shanghai|People's Republic of China,http://diffbot.com/entity/ECX1A0qmAOfuwlb6oXKRH-A
+Shangyu District|Zhejiang|People's Republic of China,http://diffbot.com/entity/Eru5njiTXN_OoblL1RQQupA
+Sharjah|Emirate of Sharjah|United Arab Emirates,http://diffbot.com/entity/EtoPNsON7N0W3QU_4RsahPQ
+Sheffield|Rotherham|United Kingdom,http://diffbot.com/entity/E0NKUXAABMrSlQNHzWpJHcQ
+Shenzhen|Guangdong|People's Republic of China,http://diffbot.com/entity/EmPU1Sg4NPnGMrBOipAWu6w
+Shunyi District|Beijing|People's Republic of China,http://diffbot.com/entity/Ezb7EfMt_Nw6dG0UHCg6Rdg
+Silvassa|Dadra and Nagar Haveli district|Bharat,http://diffbot.com/entity/EwBQFoumsNMiN3pkw1Vo-Og
+Silver Spring|Maryland|United States,http://diffbot.com/entity/EglcJEUJCMkavBvSi16gKjA
+Sindelfingen|Baden-Württemberg|Germany,http://diffbot.com/entity/Ex4cm_uqvNWeeH5GCDcxC5A
+Singapore|Singapore|Singapore,http://diffbot.com/entity/ENqbxMVFbNpS8D8DkPAuTOA
+Sioux Falls|South Dakota|United States,http://diffbot.com/entity/EmQeCB7u-PiSN5883y-RPxQ
+Skillman|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Sofia|Sofia City|Bulgaria,http://diffbot.com/entity/ENzcTB6nxNnqBDOObiZe2kA
+Sollentuna parish|Stockholm County|Sweden,http://diffbot.com/entity/E8A3AEGxdP1a6iyUgXstZHA
+Somerset|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Sorgues|Vaucluse|France,http://diffbot.com/entity/Ey3PyKDPCPyOPy978G7T4YQ
+South Burlington|Vermont|United States,http://diffbot.com/entity/EoQ01AyORNyuYlNx6tpIGUA
+Southeast Arcadia|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Southfield|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Springfield|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Springfield|Missouri|United States,http://diffbot.com/entity/EFhTDDUSXP6KRk-xLtZgMug
+St. Louis|Missouri|United States,http://diffbot.com/entity/EFhTDDUSXP6KRk-xLtZgMug
+St. Moritz|Canton of the Grisons|Switzerland,http://diffbot.com/entity/EziV5fliPONiLjhsGW-97ng
+Stamford|Connecticut|United States,http://diffbot.com/entity/EXqvNRSEjMhaRJJEv--6Img
+Stein|Canton of Aargau|Switzerland,http://diffbot.com/entity/El233tpA1PFeV249k2MVDpw
+Stirling|South Australia|Australia,http://diffbot.com/entity/Exkalq7f3McaOMSXpCzo58A
+Stockholm|Stockholm County|Sweden,http://diffbot.com/entity/E8A3AEGxdP1a6iyUgXstZHA
+Stoneham|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Strasbourg|Bas-Rhin|France,http://diffbot.com/entity/E05IHy5TkOmiUiyZ68CmZzA
+Stuttgart|Baden-Württemberg|Germany,http://diffbot.com/entity/Ex4cm_uqvNWeeH5GCDcxC5A
+Suffolk|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Sunnyvale|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Surabaya|East Java|Indonesia,http://diffbot.com/entity/EuIB8PTn5PQC08IHR_wv_sA
+Suwon|Gyeonggi Province|South Korea,http://diffbot.com/entity/E5FILJbBHPeWJIe-l7ypMdw
+Sydney|New South Wales|Australia,http://diffbot.com/entity/ENpecWIHPMhuB195KfUy5Qg
+Syracuse|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+São Paulo|São Paulo|Brazil,http://diffbot.com/entity/EApAU77AYOESc66hOGB_mcg
+Tacoma|Washington|United States,http://diffbot.com/entity/E42EHJBWPOQmnsbb4p9iMzg
+Taguig|Metro Manila|Republic of the Philippines,http://diffbot.com/entity/EJJme0Z2KNpuL5yoVHbvUXA
+Taipei|Taipei|Taiwan,http://diffbot.com/entity/Eo-XwHKs7MnSLjnkhbmnJuA
+Tampa|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Tazewell|Virginia|United States,http://diffbot.com/entity/EIq1PftjrND-Nofzr7rGJbA
+Tempe|Arizona|United States,http://diffbot.com/entity/EkKWs_QfaM9i8ZUIhyb7xJQ
+Texas City|Texas|United States,http://diffbot.com/entity/EkoIuXpjvM6eoD4DCh1PbPA
+The Hague|South Holland|Netherlands,http://diffbot.com/entity/EZO_SGK0QNHm3c6Ac74xzRw
+Tinton Falls|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Toronto|Ontario|Canada,http://diffbot.com/entity/EC9vI81odMNyoFrSH6W2f3Q
+Torrance|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Toulouse|Haute-Garonne|France,http://diffbot.com/entity/EgYg4n7ZoPGqS8LZXH4EVMQ
+Tours|Indre-et-Loire|France,http://diffbot.com/entity/ES3ZlgU4wOry4RRCmhILSbg
+Tower Lakes|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Tremblay-en-France|Seine-Saint-Denis|France,http://diffbot.com/entity/EpiGiKmg_NbiA1j2-udDXSA
+Tucson|Arizona|United States,http://diffbot.com/entity/EkKWs_QfaM9i8ZUIhyb7xJQ
+Tulsa|Oklahoma|United States,http://diffbot.com/entity/Eor-GBYwuOlqmzAqtPXDL_w
+Turin|Metropolitan City of Turin|Italy,http://diffbot.com/entity/E-nlyheCaPLSAXq17Odvxqg
+Tustin|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Uffholtz|Haut-Rhin|France,http://diffbot.com/entity/E4yGp-nNTOsiZ_AfV9ZUtBg
+Unterföhring|Bavaria|Germany,http://diffbot.com/entity/EbHLhwxUqMeq48gOu321vBQ
+Valley Stream|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Vaughan|Ontario|Canada,http://diffbot.com/entity/EC9vI81odMNyoFrSH6W2f3Q
+Venesmes|Cher Department|France,http://diffbot.com/entity/E978wDTNlMeq9EefRyUWwYg
+Versailles|Yvelines|France,http://diffbot.com/entity/E8K-mbtqEO_6OS5osvtVMGQ
+Vevey|Canton of Vaud|Switzerland,http://diffbot.com/entity/Ez3Qn7UfON1Ke5NtROWiBGQ
+Victoria|Central and Western District|Hong Kong,http://diffbot.com/entity/Edc-XLthuOAeztxkrMlm7nA
+Villahermosa|Tabasco|Mexico,http://diffbot.com/entity/EPF4JaPSGP52t_pe2dRm0Jg
+Villeneuve-d'Ascq|Nord|France,http://diffbot.com/entity/ELJAtiRORNfmwrcLQMr5HLA
+Villeneuve|Alpes-de-Haute-Provence|France,http://diffbot.com/entity/EOAzLYaB5OhWpZsMf7nU_vw
+Visakhapatnam|Andhra Pradesh|Bharat,http://diffbot.com/entity/EZmtIWdAXNcOWbmY1wVX9YQ
+Vlaardingen|South Holland|Netherlands,http://diffbot.com/entity/EZO_SGK0QNHm3c6Ac74xzRw
+Voluntari|Ilfov County|Romania,http://diffbot.com/entity/EXHP3N_YFN6qSu-yLY1P-Rg
+Västerås|Västmanland County|Sweden,http://diffbot.com/entity/E2n4N8oH4OD2CjlHcBnS1wA
+Vélizy-Villacoublay|Yvelines|France,http://diffbot.com/entity/E8K-mbtqEO_6OS5osvtVMGQ
+Waltham|Lincolnshire|United Kingdom,http://diffbot.com/entity/EuuA-T7eVNu6dVu3cvN0JQA
+Waltham|Massachusetts|United States,http://diffbot.com/entity/E0VAbhEeRNsSvhHIpmhd3Xw
+Warrenville|Illinois|United States,http://diffbot.com/entity/EbCHmKRdnPNWDRqTZHroFbA
+Warsaw|Masovian Voivodeship|Poland,http://diffbot.com/entity/EztFOHp06NdCl7RqGo4p-6Q
+Washington|Washington|United States,http://diffbot.com/entity/Ep2MLLdkjO_C-R6NA7cOlcQ
+Watford|Hertfordshire|United Kingdom,http://diffbot.com/entity/EMYsCcWE7N3CkP5l-jhM3vw
+Waverly|Michigan|United States,http://diffbot.com/entity/E2eIrTt0jPUmGmuV6N2O3KQ
+Waverly|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Wayne|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Wayzata|Minnesota|United States,http://diffbot.com/entity/E7zO5OahyNMCE-NMuOWWytA
+Welwyn Garden City|Hertfordshire|United Kingdom,http://diffbot.com/entity/EMYsCcWE7N3CkP5l-jhM3vw
+West Palm Beach|Florida|United States,http://diffbot.com/entity/E5csTBRvPP-eYFCUFXqXNLQ
+Westerville|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Westfield|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+White Plains|New York|United States,http://diffbot.com/entity/E1NxI_KXaMbiP5g2aM9MRdw
+Wilmington|Delaware|United States,http://diffbot.com/entity/EtPcIV_OSOfqSl27C0Lmucw
+Wilmington|North Carolina|United States,http://diffbot.com/entity/E0i5G2lPGOk-eosDVCXvOpw
+Winchester|Ohio|United States,http://diffbot.com/entity/ELRFDwK0EPuWAvRk34RlNIw
+Windsor|New Jersey|United States,http://diffbot.com/entity/E-MZeHlkrP1ylg4133kTu-g
+Winston-Salem|North Carolina|United States,http://diffbot.com/entity/E0i5G2lPGOk-eosDVCXvOpw
+Wolfsburg|Lower Saxony|Germany,http://diffbot.com/entity/EImY_OVUDPcODttSWAoDyPg
+Woodland|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Woodside|California|United States,http://diffbot.com/entity/El0_8ehooNxOPT36Y4RdV9w
+Woonsocket|Rhode Island|United States,http://diffbot.com/entity/E2qrSqUKWMUS4kXBvurlFeg
+Worcester|Western Cape|South Africa,http://diffbot.com/entity/E7kKhnuVLOIK-6tQhkJoXIQ
+Wuxi|Jiangsu|People's Republic of China,http://diffbot.com/entity/EJYXTeTcCOg6OCuZkCoffuA
+Wuzhen Xizha Scenic Zone|Zhejiang|People's Republic of China,http://diffbot.com/entity/Eru5njiTXN_OoblL1RQQupA
+Yokohama|Kanagawa Prefecture|Japan,http://diffbot.com/entity/E_iYWYdwlMfG_-u4b_Vtrxg
+Zaandam|North Holland|Netherlands,http://diffbot.com/entity/EzxgKk1G1Me-Dy9V1HfV4zQ
+Zevenaar|Gelderland|Netherlands,http://diffbot.com/entity/Eq_UD04LKPXWDpleU7k3lHg
+Zurich|Canton of Zürich|Switzerland,http://diffbot.com/entity/E17wCwQuWPYiZqWeb_4McPg
+Zwickau|Saxony|Germany,http://diffbot.com/entity/EiOwuUVUDPJGQwruJ9QYoiA
+bucuresti|Bucharest|Romania,http://diffbot.com/entity/Ect3DxVWsOzG4PGExtE1V7A
+district of Malaysia|Kedah|Malaysia,http://diffbot.com/entity/EoC-KnwRsOCus6-qvtIfOow
+ward area of Tokyo|Tokyo|Japan,http://diffbot.com/entity/Ek5p6QvdqPHyRN8qQli1AVQ
+بیما|Himachal Pradesh|Bharat,http://diffbot.com/entity/E4i_zKRT_Or-dcZNDT_pIpw
+湊|Chiba Prefecture|Japan,http://diffbot.com/entity/ETBmGLKiiOvSOMbnDlH24PQ
+서초동|Seoul|South Korea,http://diffbot.com/entity/E5pX_2e6eO2WXA5BWGzh-qw

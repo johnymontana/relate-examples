@@ -8,6 +8,11 @@ dependencies = [
     "pytest>=8",
 ]
 
+[dependency-groups]
+# Only for examples/02-wasm-text2cypher/harness/fetch.py, run by hand and online.
+# A plain `uv sync` does not install it: `uv run --group fetch ...` does.
+fetch = ["neo4j==6.1.0"]
+
 [tool.uv]
 package = false
 # Lock for macOS and Linux (CI) only.
