@@ -79,15 +79,15 @@ hybrid: 25 elements, 12 chosen by search
   property:naics-code.level                      hop   uses of guidance:naics-by-name
   property:naics-code.name                       hop   uses of guidance:naics-by-name
   property:organization.founding-date            seed  vector 0.630 · alias 'founded'
-  property:organization.full-name                seed  vector 0.647 · word 'name'
+  property:organization.full-name                seed  vector 0.647 · word 'names'
   property:organization.name                     seed  vector 0.667 · finder of node:organization · uses of guidance:names-are-exact
   property:organization.uri                      hop   finder of node:organization
   property:person.name                           seed  alias 'name' (ambiguous, owner chosen) · finder of node:person · uses of guidance:names-are-exact
   property:person.uri                            hop   finder of node:person
   property:technology.name                       seed  alias 'name' (ambiguous, owner chosen) · finder of node:technology
   guidance:dates-and-precision                   hop   used-by of property:organization.founding-date
-  guidance:naics-by-name                         seed  word 'name'
-  guidance:names-are-exact                       seed  word 'name'
+  guidance:naics-by-name                         seed  word 'names'
+  guidance:names-are-exact                       seed  word 'names'
   cookbook:competitors-undirected                hop   used-by of property:organization.name
   cookbook:investor-portfolio                    hop   used-by of node:person
   gold (5): ranked recall at 5, 10, 20: vector  40.0  80.0  80.0 | alias  40.0  40.0  60.0 | combined  40.0  40.0 100.0
@@ -157,7 +157,7 @@ hybrid: 25 elements, 9 chosen by search
 
 ## shared-technology-tesla-toyota: Which technologies do both Tesla and Toyota Motor use?
 hybrid: 25 elements, 11 chosen by search
-  node:cpc-class                                 seed  word 'technology' · end of relationship:has-cpc-class
+  node:cpc-class                                 seed  word 'technologies' · end of relationship:has-cpc-class
   node:industry-category                         seed  vector 0.604 · end of relationship:has-category
   node:organization                              hop   end of relationship:has-category · end of relationship:uses-technology
   node:patent                                    seed  vector 0.601 · end of relationship:has-cpc-class · owner of property:patent.name
@@ -165,7 +165,7 @@ hybrid: 25 elements, 11 chosen by search
   relationship:applied-for                       hop   between of node:organization
   relationship:assigned                          hop   between of node:organization
   relationship:has-category                      seed  vector 0.621
-  relationship:has-cpc-class                     seed  word 'technology'
+  relationship:has-cpc-class                     seed  word 'technologies'
   relationship:has-customer                      hop   uses of cookbook:suppliers-both-edges
   relationship:has-supplier                      hop   uses of cookbook:suppliers-both-edges
   relationship:uses-technology                   seed  vector 0.665 · alias 'technologies'
@@ -175,8 +175,8 @@ hybrid: 25 elements, 11 chosen by search
   property:organization.uri                      hop   finder of node:organization
   property:patent.name                           seed  vector 0.601
   property:patent.uri                            hop   finder of node:patent
-  property:technology.categories                 seed  vector 0.681 · word 'technology'
-  property:technology.name                       seed  vector 0.656 · word 'technology' · finder of node:technology
+  property:technology.categories                 seed  vector 0.681 · word 'technologies'
+  property:technology.name                       seed  vector 0.656 · word 'technologies' · finder of node:technology
   guidance:noisy-links                           hop   used-by of relationship:uses-technology
   guidance:patents-applicant-and-owner           hop   used-by of node:patent
   guidance:two-industry-taxonomies               hop   used-by of node:industry-category · used-by of relationship:has-category
@@ -235,7 +235,7 @@ hybrid: 38 elements, 15 chosen by search
 ## articles-nestle: How many news articles mention Nestlé?
 hybrid: 18 elements, 10 chosen by search
   node:article                                   seed  vector 0.767 · alias 'news article' · end of relationship:has-chunk · end of relationship:mentions · owner of property:article.date · owner of property:article.page-url · owner of property:article.site-name · owner of property:article.title
-  node:chunk                                     seed  vector 0.647 · word 'new' · end of relationship:has-chunk · uses of cookbook:news-by-meaning
+  node:chunk                                     seed  vector 0.647 · word 'news' · end of relationship:has-chunk · uses of cookbook:news-by-meaning
   node:organization                              hop   end of relationship:mentions
   relationship:has-chunk                         seed  vector 0.645 · uses of cookbook:news-by-meaning
   relationship:mentions                          seed  vector 0.688 · alias 'mentions' · uses of cookbook:news-by-meaning
@@ -248,10 +248,10 @@ hybrid: 18 elements, 10 chosen by search
   property:chunk.id                              hop   finder of node:chunk
   property:organization.name                     hop   finder of node:organization
   property:organization.uri                      hop   finder of node:organization
-  guidance:article-dates-are-zoned               seed  word 'article'
+  guidance:article-dates-are-zoned               seed  word 'articles'
   guidance:direction-carries-meaning             hop   used-by of relationship:mentions
   guidance:vector-search-in-the-pattern          hop   used-by of node:chunk · used-by of relationship:has-chunk · used-by of relationship:mentions
-  cookbook:news-by-meaning                       seed  word 'new'
+  cookbook:news-by-meaning                       seed  word 'news'
   gold (4): ranked recall at 5, 10, 20: vector  50.0  50.0  75.0 | alias  50.0  50.0  50.0 | combined  50.0  50.0  75.0
   alias selection:      16 elements hold 4 of 4 gold
   vector selection:     18 elements hold 4 of 4 gold
@@ -271,16 +271,16 @@ hybrid: 24 elements, 11 chosen by search
   property:investor.uri                          hop   finder of node:investor
   property:organization.name                     hop   finder of node:organization
   property:organization.uri                      hop   finder of node:organization
-  property:patent.application-date               seed  word 'filing'
+  property:patent.application-date               seed  word 'filings'
   property:patent.status                         seed  vector 0.628
   property:patent.uri                            hop   finder of node:patent
   property:sec-filing.document-url               seed  vector 0.650
-  property:sec-filing.filing-date                seed  vector 0.647 · word 'filing'
-  property:sec-filing.form-type                  seed  vector 0.660 · word 'filing'
+  property:sec-filing.filing-date                seed  vector 0.647 · word 'filings'
+  property:sec-filing.form-type                  seed  vector 0.660 · word 'filings'
   property:sec-filing.id                         seed  vector 0.663 · finder of node:sec-filing
   property:sec-filing.period-of-report           seed  vector 0.642
   guidance:annual-report-forms                   hop   used-by of property:sec-filing.filing-date · used-by of property:sec-filing.form-type · used-by of property:sec-filing.period-of-report
-  guidance:no-filings-is-not-no-reports          seed  word 'filing'
+  guidance:no-filings-is-not-no-reports          seed  word 'filings'
   guidance:received-versus-made                  seed  word 'made'
   cookbook:annual-reports                        hop   used-by of property:sec-filing.document-url · used-by of property:sec-filing.filing-date · used-by of property:sec-filing.form-type · used-by of property:sec-filing.period-of-report · used-by of relationship:filed
   gold (4): ranked recall at 5, 10, 20: vector  50.0  50.0  75.0 | alias  50.0  50.0  50.0 | combined  50.0  50.0  75.0
@@ -300,7 +300,7 @@ hybrid: 23 elements, 12 chosen by search
   relationship:has-ceo                           seed  vector 0.687 · between of node:organization
   property:naics-code.level                      hop   uses of guidance:naics-by-name
   property:naics-code.name                       hop   uses of guidance:naics-by-name
-  property:organization.full-name                seed  vector 0.702 · word 'name'
+  property:organization.full-name                seed  vector 0.702 · word 'names'
   property:organization.is-non-profit            seed  vector 0.688
   property:organization.name                     seed  vector 0.752 · alias 'name' (ambiguous, owner chosen) · finder of node:organization · uses of guidance:names-are-exact
   property:organization.nb-employees             seed  vector 0.695
@@ -309,8 +309,8 @@ hybrid: 23 elements, 12 chosen by search
   property:person.name                           seed  alias 'name' (ambiguous, owner chosen) · finder of node:person · uses of guidance:names-are-exact
   property:person.uri                            hop   finder of node:person
   guidance:full-text-search-rules                hop   used-by of node:organization · used-by of node:person
-  guidance:naics-by-name                         seed  word 'name'
-  guidance:names-are-exact                       seed  word 'name'
+  guidance:naics-by-name                         seed  word 'names'
+  guidance:names-are-exact                       seed  word 'names'
   cookbook:competitors-undirected                hop   used-by of property:organization.name
   cookbook:name-full-text-search                 hop   used-by of node:organization · used-by of property:organization.name · used-by of relationship:has-ceo
   gold (4): ranked recall at 5, 10, 20: vector  50.0  50.0  75.0 | alias 100.0 100.0 100.0 | combined 100.0 100.0 100.0
@@ -464,7 +464,7 @@ hybrid: 21 elements, 9 chosen by search
   property:person.uri                            hop   finder of node:person
   guidance:full-text-search-rules                hop   used-by of node:organization
   guidance:names-are-exact                       hop   used-by of node:organization · used-by of property:organization.name
-  guidance:supplier-customer-union               seed  word 'customer'
+  guidance:supplier-customer-union               seed  word 'customers'
   cookbook:name-full-text-search                 hop   used-by of node:organization · used-by of property:organization.name · used-by of relationship:has-ceo
   cookbook:suppliers-both-edges                  hop   used-by of property:organization.name · used-by of relationship:has-customer · used-by of relationship:has-supplier
   gold (4): ranked recall at 5, 10, 20: vector  75.0 100.0 100.0 | alias  50.0  50.0  50.0 | combined  75.0 100.0 100.0
@@ -494,7 +494,7 @@ hybrid: 22 elements, 10 chosen by search
   guidance:noisy-links                           hop   used-by of relationship:has-competitor · used-by of relationship:has-partner · used-by of relationship:has-supplier · used-by of relationship:uses-technology
   guidance:two-industry-taxonomies               hop   used-by of node:industry-category · used-by of relationship:has-category
   guidance:undirected-company-links              hop   used-by of relationship:has-competitor · used-by of relationship:has-partner
-  cookbook:competitors-undirected                seed  word 'competitor'
+  cookbook:competitors-undirected                seed  word 'competitors'
   cookbook:patents-by-cpc-prefix                 seed  vector 0.704
   gold (3): ranked recall at 5, 10, 20: vector  33.3  33.3 100.0 | alias  33.3  33.3  33.3 | combined  33.3  33.3 100.0
   alias selection:       7 elements hold 3 of 3 gold
@@ -548,11 +548,11 @@ hybrid: 26 elements, 14 chosen by search
   relationship:has-ceo                           hop   between of node:organization
   relationship:has-investment                    seed  vector 0.697 · alias 'funding rounds' · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   relationship:invested-in                       seed  vector 0.719 · alias 'invested in' · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
-  property:investment.amount                     seed  word 'round' · uses of cookbook:funding-rounds-and-investors
-  property:investment.currency                   seed  word 'round' · uses of cookbook:funding-rounds-and-investors
-  property:investment.date                       seed  vector 0.649 · word 'round'
-  property:investment.id                         seed  word 'round' · finder of node:investment
-  property:investment.series                     seed  vector 0.643 · word 'round' · uses of cookbook:funding-rounds-and-investors
+  property:investment.amount                     seed  word 'rounds' · uses of cookbook:funding-rounds-and-investors
+  property:investment.currency                   seed  word 'rounds' · uses of cookbook:funding-rounds-and-investors
+  property:investment.date                       seed  vector 0.649 · word 'rounds'
+  property:investment.id                         seed  word 'rounds' · finder of node:investment
+  property:investment.series                     seed  vector 0.643 · word 'rounds' · uses of cookbook:funding-rounds-and-investors
   property:investor.uri                          hop   finder of node:investor
   property:organization.name                     hop   finder of node:organization
   property:organization.total-investment-currency seed  vector 0.629 · word 'funding'
@@ -583,7 +583,7 @@ hybrid: 31 elements, 15 chosen by search
   relationship:has-competitor                    hop   uses of guidance:undirected-company-links
   relationship:has-investment                    seed  vector 0.619 · between of node:organization
   relationship:has-partner                       hop   uses of guidance:undirected-company-links
-  relationship:has-subsidiary                    seed  vector 0.626 · word 'company' · uses of cookbook:parent-company
+  relationship:has-subsidiary                    seed  vector 0.626 · word 'companies' · uses of cookbook:parent-company
   relationship:invested-in                       seed  vector 0.639 · alias 'invested in'
   relationship:reported                          hop   between of node:organization
   property:annual-revenue.id                     hop   finder of node:annual-revenue
@@ -592,17 +592,17 @@ hybrid: 31 elements, 15 chosen by search
   property:investor.uri                          hop   finder of node:investor
   property:naics-code.code                       hop   finder of node:naics-code
   property:naics-code.name                       seed  vector 0.619
-  property:organization.importance               seed  word 'company' · uses of guidance:stubs-are-not-companies-with-data
-  property:organization.is-public                seed  word 'company'
-  property:organization.name                     seed  vector 0.675 · word 'company' · finder of node:organization · uses of cookbook:parent-company
-  property:organization.nb-employees             seed  word 'company'
+  property:organization.importance               seed  word 'companies' · uses of guidance:stubs-are-not-companies-with-data
+  property:organization.is-public                seed  word 'companies'
+  property:organization.name                     seed  vector 0.675 · word 'companies' · finder of node:organization · uses of cookbook:parent-company
+  property:organization.nb-employees             seed  word 'companies'
   property:organization.stock-exchange           seed  vector 0.626
   property:organization.uri                      hop   finder of node:organization
   guidance:names-are-exact                       hop   used-by of node:organization · used-by of property:organization.name
-  guidance:stubs-are-not-companies-with-data     seed  word 'company'
-  guidance:undirected-company-links              seed  word 'company'
+  guidance:stubs-are-not-companies-with-data     seed  word 'companies'
+  guidance:undirected-company-links              seed  word 'companies'
   cookbook:name-full-text-search                 hop   used-by of node:organization · used-by of property:organization.name
-  cookbook:parent-company                        seed  word 'company'
+  cookbook:parent-company                        seed  word 'companies'
   gold (6): ranked recall at 5, 10, 20: vector  33.3  66.7  83.3 | alias  33.3  33.3  33.3 | combined  50.0  66.7  83.3
   alias selection:      20 elements hold 6 of 6 gold
   vector selection:     32 elements hold 6 of 6 gold
@@ -620,28 +620,28 @@ hybrid: 32 elements, 19 chosen by search
   relationship:has-competitor                    hop   uses of guidance:undirected-company-links
   relationship:has-investment                    seed  vector 0.635 · word 'received' · uses of guidance:received-versus-made
   relationship:has-partner                       hop   uses of guidance:undirected-company-links
-  relationship:has-subsidiary                    seed  word 'company' · uses of cookbook:parent-company
+  relationship:has-subsidiary                    seed  word 'companies' · uses of cookbook:parent-company
   relationship:invested-in                       hop   uses of guidance:received-versus-made
   relationship:reported                          seed  vector 0.632
   property:annual-revenue.id                     seed  vector 0.635 · finder of node:annual-revenue
   property:investment.id                         hop   finder of node:investment
   property:investor.uri                          hop   finder of node:investor
-  property:organization.importance               seed  word 'company' · uses of guidance:stubs-are-not-companies-with-data
-  property:organization.is-public                seed  word 'company'
-  property:organization.name                     seed  vector 0.636 · word 'company' · finder of node:organization · uses of cookbook:parent-company
-  property:organization.nb-employees             seed  word 'company'
+  property:organization.importance               seed  word 'companies' · uses of guidance:stubs-are-not-companies-with-data
+  property:organization.is-public                seed  word 'companies'
+  property:organization.name                     seed  vector 0.636 · word 'companies' · finder of node:organization · uses of cookbook:parent-company
+  property:organization.nb-employees             seed  word 'companies'
   property:organization.revenue-currency         seed  vector 0.636
   property:organization.total-investment-currency seed  vector 0.632
   property:organization.total-investment-value   seed  vector 0.623
   property:organization.uri                      hop   finder of node:organization
-  property:patent.granted-date                   seed  word 'grant'
-  property:patent.patent-number                  seed  word 'grant'
+  property:patent.granted-date                   seed  word 'grants'
+  property:patent.patent-number                  seed  word 'grants'
   property:patent.uri                            hop   finder of node:patent
   guidance:received-versus-made                  seed  word 'received'
-  guidance:stubs-are-not-companies-with-data     seed  word 'company'
-  guidance:undirected-company-links              seed  word 'company'
+  guidance:stubs-are-not-companies-with-data     seed  word 'companies'
+  guidance:undirected-company-links              seed  word 'companies'
   cookbook:name-full-text-search                 hop   used-by of node:organization · used-by of property:organization.name
-  cookbook:parent-company                        seed  word 'company'
+  cookbook:parent-company                        seed  word 'companies'
   gold (7): ranked recall at 5, 10, 20: vector  28.6  28.6  42.9 | alias  14.3  14.3  14.3 | combined  42.9  42.9  42.9
   alias selection:      26 elements hold 6 of 7 gold; missing property:investment.series
   vector selection:     17 elements hold 4 of 7 gold; missing node:investor, relationship:invested-in, property:investment.series
@@ -685,17 +685,17 @@ hybrid: 30 elements, 17 chosen by search
   node:investor                                  hop   uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   node:organization                              hop   end of relationship:has-investment · owner of property:organization.capitalization-value · owner of property:organization.ipo-date · owner of property:organization.revenue-currency · owner of property:organization.revenue-value · owner of property:organization.total-investment-value
   node:technology                                seed  alias 'platform'
-  relationship:has-investment                    seed  word 'round' · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
+  relationship:has-investment                    seed  word 'rounds' · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   relationship:invested-in                       hop   uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   relationship:reported                          hop   between of node:organization
   relationship:uses-technology                   hop   between of node:organization
   property:annual-revenue.id                     hop   finder of node:annual-revenue
   property:annual-revenue.value                  seed  vector 0.632
-  property:investment.amount                     seed  word 'round' · uses of cookbook:funding-rounds-and-investors
-  property:investment.currency                   seed  word 'round' · uses of cookbook:funding-rounds-and-investors
-  property:investment.date                       seed  word 'round'
-  property:investment.id                         seed  word 'round' · finder of node:investment
-  property:investment.series                     seed  vector 0.637 · word 'round' · uses of cookbook:funding-rounds-and-investors
+  property:investment.amount                     seed  word 'rounds' · uses of cookbook:funding-rounds-and-investors
+  property:investment.currency                   seed  word 'rounds' · uses of cookbook:funding-rounds-and-investors
+  property:investment.date                       seed  word 'rounds'
+  property:investment.id                         seed  word 'rounds' · finder of node:investment
+  property:investment.series                     seed  vector 0.637 · word 'rounds' · uses of cookbook:funding-rounds-and-investors
   property:investor.uri                          hop   finder of node:investor
   property:organization.capitalization-value     seed  vector 0.632
   property:organization.ipo-date                 seed  vector 0.693 · alias 'ipo'
@@ -707,8 +707,8 @@ hybrid: 30 elements, 17 chosen by search
   property:technology.name                       hop   finder of node:technology
   guidance:dates-and-precision                   hop   used-by of property:organization.ipo-date
   guidance:direction-carries-meaning             hop   used-by of relationship:has-investment
-  guidance:funding-round-is-a-node               seed  word 'round'
-  cookbook:funding-rounds-and-investors          seed  word 'round'
+  guidance:funding-round-is-a-node               seed  word 'rounds'
+  cookbook:funding-rounds-and-investors          seed  word 'rounds'
   cookbook:investor-portfolio                    hop   used-by of node:investment · used-by of relationship:has-investment
   gold (7): ranked recall at 5, 10, 20: vector  14.3  14.3  57.1 | alias  14.3  14.3  14.3 | combined  14.3  28.6  57.1
   alias selection:      22 elements hold 7 of 7 gold
@@ -717,26 +717,26 @@ hybrid: 30 elements, 17 chosen by search
 
 ## granted-patents-siemens: How many of Siemens' patents have been granted?
 hybrid: 20 elements, 14 chosen by search
-  node:cpc-class                                 seed  vector 0.644 · word 'patent' · end of relationship:has-cpc-class
+  node:cpc-class                                 seed  vector 0.644 · word 'patents' · end of relationship:has-cpc-class
   node:organization                              hop   end of relationship:applied-for · end of relationship:assigned
   node:patent                                    seed  alias 'patent' · end of relationship:applied-for · end of relationship:assigned · end of relationship:has-cpc-class · owner of property:patent.abstract · owner of property:patent.granted-date · owner of property:patent.patent-number · owner of property:patent.status · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of guidance:patents-applicant-and-owner
   relationship:applied-for                       seed  vector 0.652 · alias 'patents' · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:assigned                          seed  vector 0.657 · alias 'patents' · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:cites                             hop   uses of cookbook:most-cited-patents · uses of guidance:patent-citations
-  relationship:has-cpc-class                     seed  vector 0.689 · word 'patent' · uses of cookbook:patents-by-cpc-prefix
+  relationship:has-cpc-class                     seed  vector 0.689 · word 'patents' · uses of cookbook:patents-by-cpc-prefix
   property:cpc-class.code                        hop   finder of node:cpc-class · uses of cookbook:patents-by-cpc-prefix
   property:organization.name                     hop   finder of node:organization
   property:organization.uri                      hop   finder of node:organization
   property:patent.abstract                       seed  vector 0.650
   property:patent.granted-date                   seed  vector 0.672 · word 'granted'
-  property:patent.patent-number                  seed  vector 0.672 · word 'patent' · uses of cookbook:patents-applicant-not-owner
+  property:patent.patent-number                  seed  vector 0.672 · word 'patents' · uses of cookbook:patents-applicant-not-owner
   property:patent.status                         seed  vector 0.682 · alias 'granted'
   property:patent.uri                            hop   finder of node:patent
-  guidance:patent-citations                      seed  word 'patent'
-  guidance:patents-applicant-and-owner           seed  word 'patent'
-  cookbook:most-cited-patents                    seed  word 'patent'
-  cookbook:patents-applicant-not-owner           seed  word 'patent'
-  cookbook:patents-by-cpc-prefix                 seed  word 'patent'
+  guidance:patent-citations                      seed  word 'patents'
+  guidance:patents-applicant-and-owner           seed  word 'patents'
+  cookbook:most-cited-patents                    seed  word 'patents'
+  cookbook:patents-applicant-not-owner           seed  word 'patents'
+  cookbook:patents-by-cpc-prefix                 seed  word 'patents'
   gold (6): ranked recall at 5, 10, 20: vector  33.3  50.0  83.3 | alias  66.7  66.7  66.7 | combined  66.7  66.7  83.3
   alias selection:      19 elements hold 6 of 6 gold
   vector selection:     18 elements hold 6 of 6 gold
@@ -803,9 +803,9 @@ hybrid: 28 elements, 12 chosen by search
   property:person.name                           hop   finder of node:person · uses of guidance:names-are-exact
   property:person.uri                            hop   finder of node:person
   guidance:names-are-exact                       seed  word 'name'
-  guidance:stubs-are-not-companies-with-data     seed  word 'company'
-  guidance:undirected-company-links              seed  word 'company'
-  cookbook:parent-company                        seed  word 'company'
+  guidance:stubs-are-not-companies-with-data     seed  word 'companies'
+  guidance:undirected-company-links              seed  word 'companies'
+  cookbook:parent-company                        seed  word 'companies'
   cookbook:where-headquartered                   seed  vector 0.744
   gold (4): ranked recall at 5, 10, 20: vector 100.0 100.0 100.0 | alias  75.0  75.0 100.0 | combined  75.0  75.0 100.0
   alias selection:      21 elements hold 4 of 4 gold
@@ -857,14 +857,14 @@ hybrid: 31 elements, 19 chosen by search
   relationship:filed                             hop   uses of cookbook:annual-reports · uses of guidance:no-filings-is-not-no-reports
   relationship:has-competitor                    hop   uses of guidance:undirected-company-links
   relationship:has-partner                       hop   uses of guidance:undirected-company-links
-  relationship:has-subsidiary                    seed  word 'company' · uses of cookbook:parent-company
+  relationship:has-subsidiary                    seed  word 'companies' · uses of cookbook:parent-company
   relationship:reported                          seed  vector 0.689 · word 'revenue' · uses of cookbook:revenue-over-time
   property:annual-revenue.currency               seed  vector 0.668 · word 'revenue' · uses of cookbook:revenue-over-time
   property:annual-revenue.id                     seed  vector 0.669 · finder of node:annual-revenue
   property:annual-revenue.value                  seed  vector 0.681 · uses of cookbook:revenue-over-time
   property:annual-revenue.year                   hop   uses of cookbook:revenue-over-time
-  property:organization.importance               seed  word 'company' · uses of guidance:stubs-are-not-companies-with-data
-  property:organization.name                     seed  word 'company' · finder of node:organization · uses of cookbook:parent-company
+  property:organization.importance               seed  word 'companies' · uses of guidance:stubs-are-not-companies-with-data
+  property:organization.name                     seed  word 'companies' · finder of node:organization · uses of cookbook:parent-company
   property:organization.revenue-currency         seed  vector 0.709 · word 'revenue' · uses of cookbook:revenue-ranking-one-currency
   property:organization.revenue-value            seed  vector 0.716 · alias 'revenue' · uses of cookbook:revenue-ranking-one-currency
   property:organization.total-investment-currency seed  vector 0.641
@@ -876,10 +876,10 @@ hybrid: 31 elements, 19 chosen by search
   property:sec-filing.period-of-report           hop   uses of cookbook:annual-reports · uses of guidance:annual-report-forms
   guidance:annual-report-forms                   seed  word 'report'
   guidance:no-filings-is-not-no-reports          seed  word 'report'
-  guidance:stubs-are-not-companies-with-data     seed  word 'company'
-  guidance:undirected-company-links              seed  word 'company'
+  guidance:stubs-are-not-companies-with-data     seed  word 'companies'
+  guidance:undirected-company-links              seed  word 'companies'
   cookbook:annual-reports                        seed  word 'report'
-  cookbook:parent-company                        seed  word 'company'
+  cookbook:parent-company                        seed  word 'companies'
   cookbook:revenue-over-time                     seed  word 'revenue'
   cookbook:revenue-ranking-one-currency          seed  word 'revenue'
   gold (4): ranked recall at 5, 10, 20: vector  50.0  75.0 100.0 | alias  50.0  50.0  50.0 | combined  75.0 100.0 100.0
@@ -901,8 +901,8 @@ hybrid: 28 elements, 17 chosen by search
   property:annual-revenue.value                  seed  vector 0.701 · alias 'amount' · uses of guidance:money-has-a-currency
   property:investment.amount                     seed  vector 0.687 · alias 'amount' · uses of cookbook:funding-rounds-and-investors · uses of guidance:money-has-a-currency
   property:investment.currency                   seed  vector 0.704 · alias 'currency' · uses of cookbook:funding-rounds-and-investors
-  property:investment.id                         seed  word 'round' · finder of node:investment
-  property:investment.series                     seed  word 'round' · uses of cookbook:funding-rounds-and-investors
+  property:investment.id                         seed  word 'rounds' · finder of node:investment
+  property:investment.series                     seed  word 'rounds' · uses of cookbook:funding-rounds-and-investors
   property:investor.uri                          hop   finder of node:investor
   property:organization.capitalization-currency  seed  word 'currency'
   property:organization.capitalization-value     hop   uses of guidance:money-has-a-currency
@@ -1002,16 +1002,16 @@ hybrid: 25 elements, 14 chosen by search
   property:cpc-class.code                        hop   finder of node:cpc-class
   property:industry-category.level               seed  vector 0.686
   property:industry-category.uri                 hop   finder of node:industry-category
-  property:naics-code.code                       seed  vector 0.686 · word 'naic' · finder of node:naics-code
+  property:naics-code.code                       seed  vector 0.686 · word 'naics' · finder of node:naics-code
   property:naics-code.level                      seed  vector 0.753 · uses of cookbook:naics-subsectors · uses of guidance:naics-by-name
   property:naics-code.name                       seed  vector 0.755 · word 'sector' · uses of cookbook:naics-subsectors · uses of guidance:naics-by-name
   property:organization.name                     hop   finder of node:organization
   property:organization.uri                      hop   finder of node:organization
   property:patent.uri                            hop   finder of node:patent
-  guidance:naics-by-name                         seed  word 'naic'
-  guidance:naics-closed-upward                   seed  word 'naic'
+  guidance:naics-by-name                         seed  word 'naics'
+  guidance:naics-closed-upward                   seed  word 'naics'
   guidance:two-industry-taxonomies               hop   used-by of node:industry-category · used-by of node:naics-code · used-by of relationship:classified-as · used-by of relationship:has-category
-  cookbook:naics-subsectors                      seed  word 'naic'
+  cookbook:naics-subsectors                      seed  word 'naics'
   cookbook:name-full-text-search                 hop   used-by of node:organization
   gold (5): ranked recall at 5, 10, 20: vector  80.0  80.0 100.0 | alias  60.0  60.0  60.0 | combined  60.0 100.0 100.0
   alias selection:      24 elements hold 5 of 5 gold
@@ -1042,10 +1042,10 @@ hybrid: 27 elements, 13 chosen by search
   property:organization.uri                      hop   finder of node:organization
   property:person.name                           hop   finder of node:person · uses of guidance:names-are-exact
   property:person.uri                            hop   finder of node:person
-  guidance:naics-by-name                         seed  word 'naic'
-  guidance:naics-closed-upward                   seed  word 'naic'
+  guidance:naics-by-name                         seed  word 'naics'
+  guidance:naics-closed-upward                   seed  word 'naics'
   guidance:names-are-exact                       seed  word 'name'
-  cookbook:naics-subsectors                      seed  word 'naic'
+  cookbook:naics-subsectors                      seed  word 'naics'
   cookbook:patents-by-cpc-prefix                 hop   used-by of property:cpc-class.code
   gold (5): ranked recall at 5, 10, 20: vector  80.0 100.0 100.0 | alias  80.0  80.0  80.0 | combined  80.0  80.0 100.0
   alias selection:      23 elements hold 5 of 5 gold
@@ -1129,26 +1129,26 @@ hybrid: 31 elements, 19 chosen by search
 
 ## patents-count-microsoft: How many patents does Microsoft have?
 hybrid: 20 elements, 15 chosen by search
-  node:cpc-class                                 seed  word 'patent' · end of relationship:has-cpc-class
+  node:cpc-class                                 seed  word 'patents' · end of relationship:has-cpc-class
   node:organization                              hop   end of relationship:applied-for · end of relationship:assigned
   node:patent                                    seed  vector 0.683 · alias 'patent' · end of relationship:applied-for · end of relationship:assigned · end of relationship:has-cpc-class · owner of property:patent.abstract · owner of property:patent.application-number · owner of property:patent.patent-number · owner of property:patent.status · owner of property:patent.uri · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of guidance:patents-applicant-and-owner
   relationship:applied-for                       seed  alias 'patents' · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:assigned                          seed  vector 0.677 · alias 'patents' · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:cites                             hop   uses of cookbook:most-cited-patents · uses of guidance:patent-citations
-  relationship:has-cpc-class                     seed  vector 0.692 · word 'patent' · uses of cookbook:patents-by-cpc-prefix
+  relationship:has-cpc-class                     seed  vector 0.692 · word 'patents' · uses of cookbook:patents-by-cpc-prefix
   property:cpc-class.code                        hop   finder of node:cpc-class · uses of cookbook:patents-by-cpc-prefix
   property:organization.name                     hop   finder of node:organization
   property:organization.uri                      hop   finder of node:organization
   property:patent.abstract                       seed  vector 0.678
   property:patent.application-number             seed  vector 0.696
-  property:patent.patent-number                  seed  vector 0.704 · word 'patent' · uses of cookbook:patents-applicant-not-owner
+  property:patent.patent-number                  seed  vector 0.704 · word 'patents' · uses of cookbook:patents-applicant-not-owner
   property:patent.status                         seed  vector 0.678
   property:patent.uri                            seed  vector 0.664 · finder of node:patent
-  guidance:patent-citations                      seed  word 'patent'
-  guidance:patents-applicant-and-owner           seed  word 'patent'
-  cookbook:most-cited-patents                    seed  word 'patent'
-  cookbook:patents-applicant-not-owner           seed  word 'patent'
-  cookbook:patents-by-cpc-prefix                 seed  word 'patent'
+  guidance:patent-citations                      seed  word 'patents'
+  guidance:patents-applicant-and-owner           seed  word 'patents'
+  cookbook:most-cited-patents                    seed  word 'patents'
+  cookbook:patents-applicant-not-owner           seed  word 'patents'
+  cookbook:patents-by-cpc-prefix                 seed  word 'patents'
   gold (5): ranked recall at 5, 10, 20: vector  20.0  60.0  60.0 | alias  60.0  60.0  60.0 | combined  60.0  60.0  60.0
   alias selection:      17 elements hold 5 of 5 gold
   vector selection:     18 elements hold 5 of 5 gold
@@ -1156,13 +1156,13 @@ hybrid: 20 elements, 15 chosen by search
 
 ## patents-fujitsu-applicants: Which organizations other than Fujitsu applied for patents that Fujitsu owns?
 hybrid: 22 elements, 18 chosen by search
-  node:cpc-class                                 seed  vector 0.664 · word 'patent' · end of relationship:has-cpc-class
+  node:cpc-class                                 seed  vector 0.664 · word 'patents' · end of relationship:has-cpc-class
   node:organization                              seed  alias 'organization' · end of relationship:applied-for · end of relationship:assigned · end of relationship:has-subsidiary · owner of property:organization.name · owner of property:organization.stock-exchange
   node:patent                                    seed  alias 'patent' · end of relationship:applied-for · end of relationship:assigned · end of relationship:has-cpc-class · owner of property:patent.abstract · owner of property:patent.application-date · owner of property:patent.patent-number · owner of property:patent.uri · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of guidance:patents-applicant-and-owner
   relationship:applied-for                       seed  vector 0.695 · alias 'applied for' · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:assigned                          seed  vector 0.713 · alias 'patents' · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:cites                             hop   uses of cookbook:most-cited-patents · uses of guidance:patent-citations
-  relationship:has-cpc-class                     seed  vector 0.678 · word 'patent' · uses of cookbook:patents-by-cpc-prefix
+  relationship:has-cpc-class                     seed  vector 0.678 · word 'patents' · uses of cookbook:patents-by-cpc-prefix
   relationship:has-subsidiary                    seed  alias 'owns'
   property:cpc-class.code                        hop   finder of node:cpc-class · uses of cookbook:patents-by-cpc-prefix
   property:organization.name                     seed  vector 0.690 · finder of node:organization
@@ -1170,14 +1170,14 @@ hybrid: 22 elements, 18 chosen by search
   property:organization.uri                      hop   finder of node:organization
   property:patent.abstract                       seed  vector 0.681
   property:patent.application-date               seed  word 'applied'
-  property:patent.patent-number                  seed  word 'patent' · uses of cookbook:patents-applicant-not-owner
+  property:patent.patent-number                  seed  word 'patents' · uses of cookbook:patents-applicant-not-owner
   property:patent.uri                            seed  vector 0.676 · finder of node:patent
   guidance:direction-carries-meaning             hop   used-by of relationship:has-subsidiary
-  guidance:patent-citations                      seed  word 'patent'
-  guidance:patents-applicant-and-owner           seed  word 'patent'
-  cookbook:most-cited-patents                    seed  word 'patent'
-  cookbook:patents-applicant-not-owner           seed  word 'patent'
-  cookbook:patents-by-cpc-prefix                 seed  word 'patent'
+  guidance:patent-citations                      seed  word 'patents'
+  guidance:patents-applicant-and-owner           seed  word 'patents'
+  cookbook:most-cited-patents                    seed  word 'patents'
+  cookbook:patents-applicant-not-owner           seed  word 'patents'
+  cookbook:patents-by-cpc-prefix                 seed  word 'patents'
   gold (5): ranked recall at 5, 10, 20: vector  60.0  80.0 100.0 | alias  80.0  80.0  80.0 | combined  80.0 100.0 100.0
   alias selection:      20 elements hold 5 of 5 gold
   vector selection:     17 elements hold 5 of 5 gold
@@ -1185,25 +1185,25 @@ hybrid: 22 elements, 18 chosen by search
 
 ## citing-walmart-patents: How many different patents cite at least one of Walmart's patents?
 hybrid: 19 elements, 15 chosen by search
-  node:cpc-class                                 seed  word 'patent' · end of relationship:has-cpc-class
+  node:cpc-class                                 seed  word 'patents' · end of relationship:has-cpc-class
   node:organization                              hop   end of relationship:applied-for · end of relationship:assigned
   node:patent                                    seed  vector 0.682 · alias 'patent' · end of relationship:applied-for · end of relationship:assigned · end of relationship:cites · end of relationship:has-cpc-class · owner of property:patent.abstract · owner of property:patent.application-number · owner of property:patent.patent-number · owner of property:patent.uri · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of guidance:patents-applicant-and-owner
   relationship:applied-for                       seed  alias 'patents' · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:assigned                          seed  vector 0.659 · alias 'patents' · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:cites                             seed  vector 0.701 · alias 'cites' · uses of cookbook:most-cited-patents · uses of guidance:patent-citations
-  relationship:has-cpc-class                     seed  vector 0.681 · word 'patent' · uses of cookbook:patents-by-cpc-prefix
+  relationship:has-cpc-class                     seed  vector 0.681 · word 'patents' · uses of cookbook:patents-by-cpc-prefix
   property:cpc-class.code                        hop   finder of node:cpc-class · uses of cookbook:patents-by-cpc-prefix
   property:organization.name                     hop   finder of node:organization
   property:organization.uri                      hop   finder of node:organization
   property:patent.abstract                       seed  vector 0.650
   property:patent.application-number             seed  vector 0.639
-  property:patent.patent-number                  seed  vector 0.673 · word 'patent' · uses of cookbook:patents-applicant-not-owner
+  property:patent.patent-number                  seed  vector 0.673 · word 'patents' · uses of cookbook:patents-applicant-not-owner
   property:patent.uri                            seed  vector 0.654 · finder of node:patent
-  guidance:patent-citations                      seed  vector 0.749 · word 'patent'
-  guidance:patents-applicant-and-owner           seed  word 'patent'
-  cookbook:most-cited-patents                    seed  word 'patent'
-  cookbook:patents-applicant-not-owner           seed  word 'patent'
-  cookbook:patents-by-cpc-prefix                 seed  word 'patent'
+  guidance:patent-citations                      seed  vector 0.749 · word 'patents'
+  guidance:patents-applicant-and-owner           seed  word 'patents'
+  cookbook:most-cited-patents                    seed  word 'patents'
+  cookbook:patents-applicant-not-owner           seed  word 'patents'
+  cookbook:patents-by-cpc-prefix                 seed  word 'patents'
   gold (6): ranked recall at 5, 10, 20: vector  50.0  66.7  66.7 | alias  66.7  66.7  66.7 | combined  66.7  66.7  66.7
   alias selection:      17 elements hold 6 of 6 gold
   vector selection:     18 elements hold 6 of 6 gold
@@ -1212,7 +1212,7 @@ hybrid: 19 elements, 15 chosen by search
 ## most-citing-bp-patent: Which of BP's patents cites the most other patents? Give its number, its title and how many other patents it cites.
 hybrid: 30 elements, 18 chosen by search
   node:article                                   hop   owner of property:article.title
-  node:cpc-class                                 seed  vector 0.689 · word 'patent' · end of relationship:has-cpc-class · owner of property:cpc-class.name
+  node:cpc-class                                 seed  vector 0.689 · word 'patents' · end of relationship:has-cpc-class · owner of property:cpc-class.name
   node:naics-code                                hop   owner of property:naics-code.name
   node:organization                              hop   end of relationship:applied-for · end of relationship:assigned
   node:patent                                    seed  vector 0.701 · alias 'patent' · end of relationship:applied-for · end of relationship:assigned · end of relationship:cites · end of relationship:has-cpc-class · owner of property:patent.abstract · owner of property:patent.application-number · owner of property:patent.name · owner of property:patent.patent-number · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of guidance:patents-applicant-and-owner
@@ -1233,14 +1233,14 @@ hybrid: 30 elements, 18 chosen by search
   property:patent.abstract                       seed  vector 0.713
   property:patent.application-number             seed  vector 0.695 · word 'number'
   property:patent.name                           seed  alias 'title'
-  property:patent.patent-number                  seed  vector 0.710 · word 'patent' · uses of cookbook:patents-applicant-not-owner
+  property:patent.patent-number                  seed  vector 0.710 · word 'patents' · uses of cookbook:patents-applicant-not-owner
   property:patent.uri                            hop   finder of node:patent
   guidance:cpc-by-prefix                         hop   used-by of property:cpc-class.name
-  guidance:patent-citations                      seed  word 'patent'
-  guidance:patents-applicant-and-owner           seed  word 'patent'
+  guidance:patent-citations                      seed  word 'patents'
+  guidance:patents-applicant-and-owner           seed  word 'patents'
   cookbook:most-cited-patents                    seed  word 'most'
-  cookbook:patents-applicant-not-owner           seed  word 'patent'
-  cookbook:patents-by-cpc-prefix                 seed  word 'patent'
+  cookbook:patents-applicant-not-owner           seed  word 'patents'
+  cookbook:patents-by-cpc-prefix                 seed  word 'patents'
   gold (8): ranked recall at 5, 10, 20: vector  37.5  62.5  75.0 | alias  37.5  62.5  62.5 | combined  37.5  62.5  75.0
   alias selection:      29 elements hold 8 of 8 gold
   vector selection:     18 elements hold 7 of 8 gold; missing property:patent.name
@@ -1345,7 +1345,7 @@ hybrid: 38 elements, 15 chosen by search
   relationship:cites                             hop   uses of cookbook:most-cited-patents
   relationship:classified-as                     hop   uses of guidance:two-industry-taxonomies
   relationship:has-category                      hop   uses of guidance:two-industry-taxonomies
-  relationship:has-chunk                         seed  word 'passage' · uses of cookbook:news-by-meaning
+  relationship:has-chunk                         seed  word 'passages' · uses of cookbook:news-by-meaning
   relationship:has-cpc-class                     hop   between of node:patent
   relationship:has-customer                      hop   uses of guidance:supplier-customer-union
   relationship:has-supplier                      hop   uses of guidance:supplier-customer-union
@@ -1355,7 +1355,7 @@ hybrid: 38 elements, 15 chosen by search
   property:article.uri                           hop   finder of node:article
   property:chunk.embedding                       hop   finder of node:chunk · uses of cookbook:news-by-meaning
   property:chunk.id                              hop   finder of node:chunk
-  property:chunk.text                            seed  word 'passage'
+  property:chunk.text                            seed  word 'passages'
   property:cpc-class.code                        hop   finder of node:cpc-class
   property:cpc-class.name                        seed  alias 'title'
   property:industry-category.uri                 hop   finder of node:industry-category
@@ -1370,7 +1370,7 @@ hybrid: 38 elements, 15 chosen by search
   guidance:supplier-customer-union               seed  word 'union'
   guidance:two-industry-taxonomies               seed  word 'two'
   cookbook:most-cited-patents                    seed  word 'most'
-  cookbook:news-by-meaning                       seed  word 'new'
+  cookbook:news-by-meaning                       seed  word 'news'
   gold (9): ranked recall at 5, 10, 20: vector  33.3  33.3  77.8 | alias  33.3  44.4  44.4 | combined  33.3  44.4  66.7
   alias selection:      38 elements hold 9 of 9 gold
   vector selection:     10 elements hold 5 of 9 gold; missing relationship:has-chunk, node:chunk, property:chunk.text, property:chunk.embedding
@@ -1389,7 +1389,7 @@ hybrid: 38 elements, 18 chosen by search
   relationship:assigned                          hop   between of node:organization
   relationship:classified-as                     hop   between of node:organization
   relationship:has-category                      seed  vector 0.601
-  relationship:has-chunk                         seed  word 'passage' · uses of cookbook:news-by-meaning
+  relationship:has-chunk                         seed  word 'passages' · uses of cookbook:news-by-meaning
   relationship:has-competitor                    seed  vector 0.699 · alias 'competitors' · uses of cookbook:competitors-undirected
   relationship:has-cpc-class                     hop   between of node:patent
   relationship:mentions                          seed  vector 0.607 · alias 'news about' · uses of cookbook:news-by-meaning
@@ -1399,7 +1399,7 @@ hybrid: 38 elements, 18 chosen by search
   property:article.uri                           hop   finder of node:article
   property:chunk.embedding                       hop   finder of node:chunk · uses of cookbook:news-by-meaning
   property:chunk.id                              hop   finder of node:chunk
-  property:chunk.text                            seed  word 'passage'
+  property:chunk.text                            seed  word 'passages'
   property:cpc-class.code                        hop   finder of node:cpc-class
   property:cpc-class.name                        seed  alias 'title'
   property:industry-category.name                seed  vector 0.601
@@ -1414,8 +1414,8 @@ hybrid: 38 elements, 18 chosen by search
   guidance:article-dates-are-zoned               seed  word 'article'
   guidance:cpc-by-prefix                         hop   used-by of property:cpc-class.name
   guidance:vector-search-in-the-pattern          hop   used-by of node:chunk · used-by of relationship:has-chunk · used-by of relationship:mentions
-  cookbook:competitors-undirected                seed  word 'competitor'
-  cookbook:news-by-meaning                       seed  word 'new'
+  cookbook:competitors-undirected                seed  word 'competitors'
+  cookbook:news-by-meaning                       seed  word 'news'
   gold (10): ranked recall at 5, 10, 20: vector  20.0  20.0  40.0 | alias  40.0  50.0  50.0 | combined  40.0  50.0  50.0
   alias selection:      32 elements hold 10 of 10 gold
   vector selection:     23 elements hold 5 of 10 gold; missing property:article.title, relationship:has-chunk, node:chunk, property:chunk.text, property:chunk.embedding

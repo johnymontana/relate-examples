@@ -766,8 +766,12 @@ export function mount(root, ctx) {
         return c.x - r < -1 || c.y - r < -1 || c.x + r > box.width + 1 || c.y + r > box.height + 1;
       }).map((/** @type {any} */ n) => n.id);
       const light = lighting();
+      // circles that touch or overlap (centres closer than their radii), for a browser test: the document's positions leave room
+      const circles = nvl.getNodes().map((/** @type {any} */ n) => ({ id: String(n.id), x: n.clientPosition?.x ?? 0, y: n.clientPosition?.y ?? 0, r: (n.size ?? 0) * scale / dpr }));
+      /** @type {string[]} */ const touching = [];
+      circles.forEach((c, i) => circles.slice(i + 1).forEach((d) => { if (Math.hypot(c.x - d.x, c.y - d.y) < c.r + d.r) touching.push(`${c.id} ${d.id}`); }));
       return {
-        outside,
+        outside, touching,
         box: { width: Math.round(box.width), height: Math.round(box.height) },
         portrait,
         camera: { scale, pan: nvl.getPan() },

@@ -594,13 +594,13 @@ async function runOffline(page, ctx, open, watch) {
   await page.fill('[data-testid="question"]', fq.question);
   await page.click('[data-testid="ask"]');
   await page.waitForFunction(() => /** @type {any} */ (window).ex02.store().ask?.phase === 'done' && !/** @type {any} */ (window).ex02.store().busy, null, { timeout: WAIT_MS });
-  const sw = chats(from);
-  const swG = sw.find((c) => c.variant === 'grounded')?.body?.messages?.[0]?.content;
-  const swS = sw.find((c) => c.variant === 'schema')?.body?.messages?.[0]?.content;
+  const lyr = chats(from);
+  const lyrG = lyr.find((c) => c.variant === 'grounded')?.body?.messages?.[0]?.content;
+  const lyrS = lyr.find((c) => c.variant === 'schema')?.body?.messages?.[0]?.content;
   const { doc: ontology } = openDocument();
   const without = groundedPrompt(ontology, { layers: layersFor({ grounded: 'full' }, ['cookbook']) }).text;
   const whole = groundedPrompt(ontology).text;
-  say(`a layer switched off in the dialog (worked examples): the next grounded request carries the prompt without them, ${without.length} of ${whole.length} characters, byte for byte; the schema side's is as before: ${check(swG === without && without !== whole && swS === asked.find((c) => c.variant === 'schema')?.body?.messages?.[0]?.content, 'a layer switch does not reach the request')}`);
+  say(`a layer switched off in the dialog (worked examples): the next grounded request carries the prompt without them, ${without.length} of ${whole.length} characters, byte for byte; the schema side's is as before: ${check(lyrG === without && without !== whole && lyrS === asked.find((c) => c.variant === 'schema')?.body?.messages?.[0]?.content, 'a layer switch does not reach the request')}`);
   await page.click('[data-testid="prompt-anatomy"]');
   await page.waitForSelector('[data-testid="prompt-dialog"]');
   await page.click('[data-testid="layer-cookbook"]', { force: true });

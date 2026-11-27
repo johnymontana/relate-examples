@@ -386,7 +386,7 @@ news-toyota-rivals-batteries
 the events of one ask, in order: start prompt:grounded reply:grounded lint:grounded run:grounded score:grounded prompt:schema reply:schema lint:schema run:schema score:schema compare done
 correct: grounded 42 of 43 (ran 43), schema only 33 of 43 (ran 43)
 focused, customers-goldman-sachs: retrieval hybrid (with a vector: true), 21 elements (9 by search), the prompt focused 6191 tokens; grounded reply stale (prompt), run not-run; schema reply ok yes
-  selected: node:organization (vector 0.669, alias 'organization'); relationship:has-category (vector 0.644); relationship:has-ceo (vector 0.647); relationship:has-customer (vector 0.666, alias 'customers'); relationship:has-subsidiary (vector 0.693); relationship:has-supplier (vector 0.652); property:organization.name (vector 0.691); property:organization.stock-exchange (vector 0.675); guidance:supplier-customer-union (word 'customer')
+  selected: node:organization (vector 0.669, alias 'organization'); relationship:has-category (vector 0.644); relationship:has-ceo (vector 0.647); relationship:has-customer (vector 0.666, alias 'customers'); relationship:has-subsidiary (vector 0.693); relationship:has-supplier (vector 0.652); property:organization.name (vector 0.691); property:organization.stock-exchange (vector 0.675); guidance:supplier-customer-union (word 'customers')
 
 ## Ordinary failures, each a stated outcome
 

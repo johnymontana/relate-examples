@@ -70,9 +70,9 @@ every recorded answer (gpt-6.2-sol.json), drawn from its rows:
   board-size-ibm                   schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
   founders-meta                    schema 6 nodes, 7 relationships | grounded 6 nodes, 7 relationships | both name 6
   ceo-of-two                       schema 3 nodes, 4 relationships | grounded 3 nodes, 4 relationships | both name 3
-  shared-board-apple-disney        schema 2 nodes, 0 relationships | grounded 3 nodes, 2 relationships | both name 2
+  shared-board-apple-disney        schema 2 nodes, 0 relationships | grounded 4 nodes, 10 relationships | both name 2
   shared-technology-tesla-toyota   schema 14 nodes, 0 relationships | grounded 16 nodes, 34 relationships | both name 14
-  founded-boeing                   schema nothing to draw | grounded 1 node, 0 relationships | both name 0
+  founded-boeing                   schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
   articles-nestle                  schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
   filings-alphabet                 schema nothing to draw | grounded 1 node, 0 relationships | both name 0
   boards-three-or-more             schema 13 nodes, 0 relationships | grounded 13 nodes, 0 relationships | both name 13
@@ -80,9 +80,9 @@ every recorded answer (gpt-6.2-sol.json), drawn from its rows:
   chain-above-youtube              schema 3 nodes, 5 relationships | grounded 3 nodes, 5 relationships | both name 3
   predecessor-yum                  schema 2 nodes, 2 relationships | grounded 2 nodes, 2 relationships | both name 2
   successor-merrill-lynch          schema 2 nodes, 5 relationships | grounded 2 nodes, 5 relationships | both name 2
-  customers-goldman-sachs          schema 5 nodes, 15 relationships | grounded 8 nodes, 9 relationships | both name 4
+  customers-goldman-sachs          schema 5 nodes, 15 relationships | grounded 9 nodes, 23 relationships | both name 5
   competitors-count-microsoft      schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
-  partners-nike                    schema 7 nodes, 45 relationships | grounded 14 nodes, 85 relationships | both name 7
+  partners-nike                    schema 7 nodes, 45 relationships | grounded 15 nodes, 108 relationships | both name 7
   investors-people-google          schema 5 nodes, 1 relationship | grounded 5 nodes, 1 relationship | both name 5
   portfolio-count-nvidia           schema nothing to draw | grounded nothing to draw | both name 0
   grants-energy-department         schema nothing to draw | grounded 8 nodes, 23 relationships (1 note) | both name 0
@@ -93,9 +93,9 @@ every recorded answer (gpt-6.2-sol.json), drawn from its rows:
   listed-tokyo                     schema nothing to draw | grounded 11 nodes, 49 relationships | both name 0
   headcount-top-three              schema 3 nodes, 8 relationships | grounded 3 nodes, 8 relationships | both name 3
   revenue-over-300-billion         schema 7 nodes, 61 relationships | grounded 7 nodes, 61 relationships | both name 7
-  funding-total-alibaba            schema 1 node, 0 relationships | grounded nothing to draw | both name 0
+  funding-total-alibaba            schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
   head-office-meta                 schema 1 node, 0 relationships | grounded 2 nodes, 1 relationship | both name 1
-  head-office-ups                  schema nothing to draw | grounded 4 nodes, 5 relationships | both name 0
+  head-office-ups                  schema nothing to draw | grounded 5 nodes, 7 relationships | both name 0
   naics-retail-count               schema 2 nodes, 0 relationships | grounded 2 nodes, 0 relationships | both name 2
   naics-sector-of-513210           schema nothing to draw | grounded 2 nodes, 0 relationships | both name 0
   revenue-2020-microsoft           schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
@@ -105,33 +105,37 @@ every recorded answer (gpt-6.2-sol.json), drawn from its rows:
   citing-walmart-patents           schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
   most-citing-bp-patent            schema 3 nodes, 6 relationships | grounded 3 nodes, 6 relationships | both name 3
   word-bank-count                  schema nothing to draw | grounded nothing to draw | both name 0
-  ceo-costco                       schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  ceo-costco                       schema 1 node, 0 relationships | grounded 2 nodes, 2 relationships | both name 1
   ceo-hyundai                      schema 2 nodes, 1 relationship | grounded 2 nodes, 1 relationship | both name 2
   news-boeing-labour               schema 4 nodes, 2 relationships | grounded 5 nodes, 4 relationships | both name 4
   news-toyota-rivals-batteries     schema 9 nodes, 20 relationships | grounded 10 nodes, 33 relationships | both name 9
 
-pictures: 71 of the entities rows name, 15 that name none (each says why), 0 of nodes returned
-every node drawn is keyed by its type's key, in its type's display colour: 266 of 266 yes
-every relationship drawn is one the store holds, from its start to its end (the first 6 of each picture, counted again by their ends' keys): 172 of 172 yes
-questions whose two pictures share an entity, keyed alike on both sides: 31 of the 31 where both sides drew one
+pictures: 73 of the entities rows name, 13 that name none (each says why), 0 of nodes returned
+every node drawn is keyed by its type's key, in its type's display colour: 273 of 273 yes
+every relationship drawn is one the store holds, from its start to its end (the first 6 of each picture, counted again by their ends' keys): 179 of 179 yes
+questions whose two pictures share an entity, keyed alike on both sides: 33 of the 33 where both sides drew one
+an entity the query names only inside a full-text SEARCH is drawn too: Goldman Sachs is in the grounded picture (found through organization_name_fulltext) as in the schema-only one: grounded yes, schema-only yes yes
 what a picture with nothing to draw says:
   The query returned no rows, so there is nothing to draw.
-  This result names no entity: foundingDate is a value that no node is found by. A table says it better than a graph.
   This result names no entity: its column companies is worked out (a count, a sum, an expression). A table says it better than a graph.
   This result names no entity: its column company_count is worked out (a count, a sum, an expression). A table says it better than a graph.
   This result names no entity: its column filing_count is worked out (a count, a sum, an expression). A table says it better than a graph.
   This result names no entity: its column organizationCount is worked out (a count, a sum, an expression). A table says it better than a graph.
   This result names no entity: its column organizations is worked out (a count, a sum, an expression). A table says it better than a graph.
   This result names no entity: its column total is worked out (a count, a sum, an expression). A table says it better than a graph.
-  This result names no entity: its column totalRaised is worked out (a count, a sum, an expression), and currency is a value that no node is found by. A table says it better than a graph.
   This result names no entity: its column totalRaisedUSD is worked out (a count, a sum, an expression). A table says it better than a graph.
 what a picture says it left out:
-  AnnualRevenue.year does not pick out one node: '2021' matches 60 or more, so it is not drawn.
-  Investment.series does not pick out one node: 'Grant' matches 60 or more, so it is not drawn.
-  Investment.series does not pick out one node: 'Post Ipo Debt' matches 60 or more, so it is not drawn.
+  AnnualRevenue.year does not pick out one node: '2021' matches 154, so it is not drawn.
+  Investment.series does not pick out one node: 'Grant' matches 82, so it is not drawn.
+  Investment.series does not pick out one node: 'Post Ipo Debt' matches 182, so it is not drawn.
 
 a node's neighbours, a few at a time:
+  after expansion 1: 7 of 7 relationships drawn are held by the store, from start to end yes
+  after expansion 2: 12 of 12 relationships drawn are held by the store, from start to end yes
+  after expansion 3: 17 of 17 relationships drawn are held by the store, from start to end yes
   ceo-microsoft, grounded: Microsoft (Organization) has 466 relationships; three expansions show 5, 10, 15 of them, the picture 7, 12, 16 nodes yes
   shown on until the picture is full: 60 nodes (the limit 60), 65 of 466 relationships shown, and it says so yes
 
-reads the pictures made through the engine's guarded query: 186, refused or writing: 0 yes
+a caption with several values (Investment.series, 20 different, the commonest on over 60 rounds): the notes name 2 of them with the counts the store gives, 2 of 2 equal yes
+
+reads the pictures made through the engine's guarded query: 298, refused or writing: 0 yes

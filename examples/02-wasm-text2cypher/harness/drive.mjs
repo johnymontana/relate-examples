@@ -135,6 +135,17 @@ try {
     }
   };
 
+  /** A bare `null` the page printed between its blocks (a missing child handed to a DOM call that prints it): the text nodes of a block that read exactly "null". */
+  const strayNull = async () => page.evaluate(() => {
+    const found = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const p = n.parentElement;
+      if (n.textContent?.trim() === 'null' && p && ['DIV', 'SECTION', 'P', 'LI', 'UL', 'DL', 'DETAILS'].includes(p.tagName)) found.push(`${p.tagName}.${p.className}`);
+    }
+    return found;
+  });
+
   /**
    * The Ask view's two additions (NOTES D41, D42), compared with what harness/ask-view.mjs computed
    * (out/ask-view.json): inside the two prompts (its parts, its switches under each provider, what removing a
@@ -205,16 +216,6 @@ try {
     say('');
     say('## results as a graph (D42)');
     /** @type {string[]} */ const problems = [];
-    /** A bare `null` the page printed between its blocks (a missing child handed to a DOM call that prints it): the text nodes of a block that read exactly "null". */
-    const strayNull = async () => page.evaluate(() => {
-      const found = [];
-      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-        const p = n.parentElement;
-        if (n.textContent?.trim() === 'null' && p && ['DIV', 'SECTION', 'P', 'LI', 'UL', 'DL', 'DETAILS'].includes(p.tagName)) found.push(`${p.tagName}.${p.className}`);
-      }
-      return found;
-    });
     /**
      * Whether a picture's captions can be read: no two caption boxes overlap, none is cut down to a few letters, and none runs outside
      * the picture's panel (NVL puts each caption where its circle is, the page cuts it to the room beside it).
@@ -514,9 +515,9 @@ try {
     const phone = await page.evaluate(() => {
       const s = /** @type {any} */ (window).ex02.ontologyStats();
       const heights = [...document.querySelectorAll('[data-testid="onto-label"] .nl-tag')].map((t) => t.getBoundingClientRect().height);
-      return { portrait: s.portrait, outside: s.outside, box: s.box, least: Math.min(...heights), scroll: document.documentElement.scrollWidth };
+      return { portrait: s.portrait, outside: s.outside, touching: s.touching, box: s.box, least: Math.min(...heights), scroll: document.documentElement.scrollWidth };
     });
-    say(`at 390 pixels wide: the picture is ${phone.box.width} by ${phone.box.height}, narrowed and stretched (${phone.portrait}), ${phone.outside.length} types outside it, the smallest label ${phone.least >= 12 ? 'at least 12' : 'UNDER 12'} pixels tall, no sideways scroll: ${check(phone.portrait && !phone.outside.length && phone.least >= 12 && phone.scroll <= 390, 'the picture at a phone\'s width')}`);
+    say(`at 390 pixels wide: the picture is ${phone.box.width} by ${phone.box.height}, narrowed and stretched (${phone.portrait}), ${phone.outside.length} types outside it, ${phone.touching.length} circles touching another, the smallest label ${phone.least >= 12 ? 'at least 12' : 'UNDER 12'} pixels tall, no sideways scroll: ${check(phone.portrait && !phone.outside.length && !phone.touching.length && phone.least >= 12 && phone.scroll <= 390, 'the picture at a phone\'s width')}`);
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.waitForTimeout(300);
     await page.evaluate(() => /** @type {any} */ (window).ex02.openEntry('node:organization'));
@@ -770,7 +771,7 @@ try {
     const picture = await page.evaluate(() => /** @type {any} */ (window).ex02.ontologyStats());
     const nodeTypes = Object.keys(doc.nodes).length;
     const relTypes = Object.keys(doc.relationships).length;
-    say(`NVL holds ${picture.nodes} node types and ${picture.relationships} relationship types (the document has ${nodeTypes} and ${relTypes}), ${picture.outside.length} outside its panel: ${check(picture.nodes === nodeTypes && picture.relationships === relTypes && picture.outside.length === 0, 'NVL holds every type of the document, inside its panel')}`);
+    say(`NVL holds ${picture.nodes} node types and ${picture.relationships} relationship types (the document has ${nodeTypes} and ${relTypes}), ${picture.outside.length} outside its panel, ${picture.touching.length} circles touching another: ${check(picture.nodes === nodeTypes && picture.relationships === relTypes && picture.outside.length === 0 && picture.touching.length === 0, 'NVL holds every type of the document, inside its panel')}`);
     const relItem = page.locator('[data-testid="onto-index-item"][data-ref^="relationship:"]').first();
     const relRef = await relItem.getAttribute('data-ref');
     await relItem.click();

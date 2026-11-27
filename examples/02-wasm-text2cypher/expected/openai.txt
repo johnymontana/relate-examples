@@ -44,6 +44,7 @@ customers-goldman-sachs: 2 chat requests, in order grounded, schema: yes
   the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
 the switch to the focused prompt: "One question sends about 3,100 tokens to the schema side and, to the grounded side, the structure plus the meaning of what retrieval selects: about 5,000 to 6,000 tokens, shown on the side once it is made. These are the page's estimates, which run high."
   ceo-microsoft: the grounded request's system message is the focused prompt (22 elements retrieved, hybrid): yes; verdicts correct, correct
+a layer switched off in the dialog (worked examples): the next grounded request carries the prompt without them, 61609 of 68344 characters, byte for byte; the schema side's is as before: yes
 
 ## every failure a stated outcome, with what to do, and never judged a wrong answer
 
@@ -119,6 +120,6 @@ an ask with no key held: failed; grounded "Not run: the ask stopped before this 
 
 ## in all
 
-requests to api.openai.com (less those whose connection the mock dropped, which the browser may send again): GET /v1/models 5, POST /v1/chat/completions 24, after CORS preflights (some); each with the key in its Authorization header: yes
+requests to api.openai.com (less those whose connection the mock dropped, which the browser may send again): GET /v1/models 5, POST /v1/chat/completions 26, after CORS preflights (some); each with the key in its Authorization header: yes
 requests to any other host: none: yes
 CSP violations after the probe: none: yes
