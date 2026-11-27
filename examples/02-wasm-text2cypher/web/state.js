@@ -22,6 +22,11 @@
  *   busy       true while an ask runs
  *   data       the loaded inputs (documents, questions, manifest), once they are in, else null
  *   theme      'light' | 'dark' | null (null: the system's)
+ *   search     the Ontology view's search: {text, state, mode, source, reason, result, error}, or null
+ *   lit        what the Ontology view's picture lights: 'search', 'ask' (what the last ask's queries
+ *              used) or null (the model alone)
+ *   layersOff  the grounded prompt's layers switched off for a live model's next ask (D41); the
+ *              recording ignores them
  */
 
 /**

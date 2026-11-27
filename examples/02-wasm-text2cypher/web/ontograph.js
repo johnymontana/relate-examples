@@ -79,8 +79,18 @@ export function words(text) {
   return String(text).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9]+/g) ?? [];
 }
 
-/** A word with a plural folded away, so 'suppliers' meets 'supplier'. @param {string} w */
-const fold = (w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+/**
+ * A word with a plural folded away, so 'suppliers' meets 'supplier' and 'companies' meets 'company'
+ * (a plural in -ies is a -y word: before D19's revision 'companies' folded to 'companie' and met
+ * nothing). Both sides of a comparison are folded, so a word that only looks plural ('series' to
+ * 'sery') still meets itself.
+ * @param {string} w
+ */
+export const fold = (w) => (w.length > 4 && w.endsWith('ies') ? `${w.slice(0, -3)}y`
+  : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+
+/** The plural the full-text index may hold for a singular word: 'company' -> 'companies', 'supplier' -> 'suppliers'. @param {string} w */
+const pluralOf = (w) => (w.length > 3 && /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`);
 
 /**
  * A text's content words, in order, each once.
@@ -100,7 +110,7 @@ export function terms(text) {
   const out = new Set();
   for (const w of contentWords(text)) {
     out.add(w);
-    if (w.endsWith('s')) { if (fold(w) !== w) out.add(fold(w)); } else out.add(`${w}s`);
+    if (w.endsWith('s')) { if (fold(w) !== w) out.add(fold(w)); } else out.add(pluralOf(w));
   }
   return [...out].join(' ');
 }
@@ -373,15 +383,22 @@ export async function vectorsFor(file, texts) {
  *              (1 + cosine) / 2 (P28)
  *   margin     a schema seed must also be within this much of the best schema hit: when one element
  *              stands out (a ticker symbol: 0.76 against 0.65) the others are noise
- *   textK      how many full-text hits the search returns
+ *   textK      how many full-text hits the search returns (every content word of the question
+ *              shares them, each with its plural or singular form: 12 let a common word such as
+ *              'company' push a rarer one's hit out)
  *   notes, recipes  at most this many guidance notes and cookbook entries in the slice. They are
  *              question-like text, which the model puts close to many questions, so one is a
  *              vector seed only at `noteFloor` or above; the rest come in through the elements
  *              they use
  *   ambiguous  how many elements may share a phrase before the phrase alone no longer counts
  *              ('name' is the name of a dozen properties)
+ *   nearest    when neither search finds a seed (no word of the question names an element, and
+ *              nothing is as close as `floor`), the nearest this many node types, relationship
+ *              types and properties by meaning are the seeds anyway, within `margin` of the best,
+ *              marked `below` the floor: a question worded far from the ontology then still gets
+ *              the parts nearest it, not nothing
  */
-export const DEFAULTS = Object.freeze({ fetch: 60, k: 8, textK: 12, floor: 0.6, noteFloor: 0.7, margin: 0.15, notes: 3, recipes: 2, ambiguous: 4 });
+export const DEFAULTS = Object.freeze({ fetch: 60, k: 8, textK: 16, floor: 0.6, noteFloor: 0.7, margin: 0.15, notes: 3, recipes: 2, ambiguous: 4, nearest: 3 });
 
 /**
  * The seeds: one statement, two searches, each list ranked on its own. The vector index finds the
@@ -472,7 +489,7 @@ export function seedRows(exec, { question, vector = null, words: useWords = true
 }
 
 /**
- * @typedef {{by: 'vector', score: number} | {by: 'alias', phrase: string, whole: boolean, ambiguous?: boolean} | {by: 'hop', role: string, from: string}} Why
+ * @typedef {{by: 'vector', score: number, below?: boolean} | {by: 'alias', phrase: string, whole: boolean, ambiguous?: boolean} | {by: 'hop', role: string, from: string}} Why
  * @typedef {{rrf: number, why: Why[], seed: boolean}} Chosen
  */
 
@@ -503,7 +520,8 @@ function aliasSeeds(rows, question, { byRef, shared }, ambiguous, owners) {
     if (whole.length) hits.push({ ref: r.ref, rank: r.rank, phrase: whole[0], whole: true, ambiguous: (shared.get(whole[0]) ?? 0) > ambiguous });
     else {
       const word = el.phrases.flatMap((p) => words(p).map(fold)).find((w) => qWords.has(w) && !STOP.has(w));
-      if (word) hits.push({ ref: r.ref, rank: r.rank, phrase: word, whole: false, ambiguous: false });
+      // the visitor's own word is shown (news), not the folded one that matched (new)
+      if (word) hits.push({ ref: r.ref, rank: r.rank, phrase: words(question).find((w) => fold(w) === word) ?? word, whole: false, ambiguous: false });
     }
   }
   for (const h of hits) {
@@ -547,6 +565,28 @@ function vectorSeeds(rows, byRef, o, taken) {
       notes[g]++;
     }
     out.set(r.ref, { rrf: 1 / (60 + r.rank), why: [{ by: 'vector', score: round(score) }] });
+  }
+  return out;
+}
+
+/**
+ * The fallback when neither search found a seed: the `nearest` node types, relationship types and
+ * properties by meaning, whatever their score, within `margin` of the best of them, each marked
+ * `below` the floor. One more SEEDS statement, with the floor at 0 and the words off.
+ * @param {(statement: string, params?: Record<string, any>) => {rows: Array<Record<string, any>>}} exec
+ * @param {{question: string, vector?: number[]|null}} input @param {Map<string, Element>} byRef @param {typeof DEFAULTS} o
+ * @returns {Map<string, {rrf: number, why: Why[]}>}
+ */
+function nearestSeeds(exec, input, byRef, o) {
+  /** @type {Map<string, {rrf: number, why: Why[]}>} */ const out = new Map();
+  if (!input.vector || !(o.nearest > 0)) return out;
+  const rows = seedRows(exec, { question: input.question, vector: input.vector, words: false, fetch: o.fetch, floor: 0 })
+    .filter((r) => { const k = byRef.get(r.ref)?.kind; return k === 'node' || k === 'relationship' || k === 'property'; })
+    .sort((a, b) => a.rank - b.rank);
+  const best = rows[0]?.score ?? 0;
+  for (const r of rows.slice(0, o.nearest)) {
+    if (/** @type {number} */ (r.score) < best - o.margin) break;
+    out.set(r.ref, { rrf: 1 / (60 + r.rank), why: [{ by: 'vector', score: round(/** @type {number} */ (r.score)), below: true }] });
   }
   return out;
 }
@@ -662,6 +702,8 @@ export function retrieve(exec, els, input) {
       const s = seeds.get(ref) ?? { rrf: 0, why: [] };
       seeds.set(ref, { rrf: s.rrf + c.rrf, why: [...c.why, ...s.why] });
     }
+    // nothing found by either search: the nearest schema elements by meaning, below the floor, rather than nothing
+    if (!seeds.size) for (const [ref, c] of nearestSeeds(exec, input, byRef, o)) seeds.set(ref, c);
     all = grow(exec, els, byRef, seeds, o, all);
   }
   const rank = (/** @type {any} */ w) => (w.by === 'vector' ? 0 : w.by === 'alias' ? 1 : 2);

@@ -53,7 +53,9 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { start } from '../../../lib/serve.mjs';
 import { OPENAI_TIMEOUT_MS } from '../web/page-providers.js';
-import { REPLY_SCHEMA, REPLY_SCHEMA_NAME } from '../web/prompts.js';
+import { layersFor } from '../web/anatomy.js';
+import { REPLY_SCHEMA, REPLY_SCHEMA_NAME, groundedPrompt } from '../web/prompts.js';
+import { openDocument } from './companies.mjs';
 import { costOf } from './prices.mjs';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -580,6 +582,30 @@ async function runOffline(page, ctx, open, watch) {
   say(`the switch to the focused prompt: ${JSON.stringify(focusedLine)}`);
   say(`  ${fq.id}: the grounded request's system message is the ${fst.sides.grounded.prompt.name} prompt (${fst.retrieval?.elements?.length ?? 0} elements retrieved, ${fst.retrieval?.mode}): ${check(fst.choice.grounded === 'focused' && fst.sides.grounded.prompt.name === 'focused' && fg?.body?.messages?.[0]?.content === fst.sides.grounded.prompt.text && fst.sides.schema.prompt.name === 'schema-only', 'the switch sends the focused prompt to the grounded side')}; verdicts ${fst.sides.grounded.score?.verdict}, ${fst.sides.schema.score?.verdict}`);
   await page.click('[data-testid="openai-prompt-full"]');
+
+  // a layer's switch reaches the request: worked examples switched off in the dialog, the next grounded request's system
+  // message is the prompt the harness builds without them, byte for byte (the schema side is unchanged)
+  await page.click('[data-testid="prompt-anatomy"]');
+  await page.waitForSelector('[data-testid="prompt-dialog"]');
+  await page.click('[data-testid="layer-cookbook"]', { force: true });
+  await page.waitForFunction(() => /** @type {any} */ (window).ex02.store().layersOff.join() === 'cookbook');
+  await page.keyboard.press('Escape');
+  from = calls.length;
+  await page.fill('[data-testid="question"]', fq.question);
+  await page.click('[data-testid="ask"]');
+  await page.waitForFunction(() => /** @type {any} */ (window).ex02.store().ask?.phase === 'done' && !/** @type {any} */ (window).ex02.store().busy, null, { timeout: WAIT_MS });
+  const sw = chats(from);
+  const swG = sw.find((c) => c.variant === 'grounded')?.body?.messages?.[0]?.content;
+  const swS = sw.find((c) => c.variant === 'schema')?.body?.messages?.[0]?.content;
+  const { doc: ontology } = openDocument();
+  const without = groundedPrompt(ontology, { layers: layersFor({ grounded: 'full' }, ['cookbook']) }).text;
+  const whole = groundedPrompt(ontology).text;
+  say(`a layer switched off in the dialog (worked examples): the next grounded request carries the prompt without them, ${without.length} of ${whole.length} characters, byte for byte; the schema side's is as before: ${check(swG === without && without !== whole && swS === asked.find((c) => c.variant === 'schema')?.body?.messages?.[0]?.content, 'a layer switch does not reach the request')}`);
+  await page.click('[data-testid="prompt-anatomy"]');
+  await page.waitForSelector('[data-testid="prompt-dialog"]');
+  await page.click('[data-testid="layer-cookbook"]', { force: true });
+  await page.waitForFunction(() => /** @type {any} */ (window).ex02.store().layersOff.length === 0);
+  await page.keyboard.press('Escape');
 
   // ---- failures ---------------------------------------------------------------------------------------------------------
   say('', '## every failure a stated outcome, with what to do, and never judged a wrong answer', '');

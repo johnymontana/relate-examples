@@ -5,7 +5,7 @@ elements: 168 (node 17, property 83, relationship 26, guidance 26, cookbook 16);
 edges: HAS_PROPERTY 83, FROM 26, TO 26, USES 152
 in the store: FROM 26, HAS_PROPERTY 83, TO 26, USES 152
 probe: a zero vector and NO_WORDS find nothing (0 rows); node:organization's own vector alone: 5 vector rows, itself first (score 1.000); 'organization' alone: 1 full-text rows: as expected
-defaults: 8 schema elements from the 60 nearest at a floor of 0.6 (cosine 0.20), within 0.15 of the best, notes and entries as seeds from 0.7 (cosine 0.40), at most 3 guidance notes and 2 cookbook entries in all, 12 full-text hits, a phrase shared by more than 4 elements is ambiguous
+defaults: 8 schema elements from the 60 nearest at a floor of 0.6 (cosine 0.20), within 0.15 of the best, notes and entries as seeds from 0.7 (cosine 0.40), at most 3 guidance notes and 2 cookbook entries in all, 16 full-text hits, a phrase shared by more than 4 elements is ambiguous; with no seed from either search, the 3 nearest schema elements by meaning, within the margin
 
 ## ceo-microsoft: Who is the chief executive of Microsoft?
 hybrid: 22 elements, 9 chosen by search
@@ -64,18 +64,20 @@ hybrid: 20 elements, 8 chosen by search
   combined selection:   20 elements hold 4 of 4 gold
 
 ## founders-meta: List the names of the people who founded Meta Platforms.
-hybrid: 23 elements, 11 chosen by search
+hybrid: 25 elements, 12 chosen by search
   node:article                                   hop   owner of property:article.site-name
   node:organization                              hop   end of relationship:founded-by · end of relationship:uses-technology · owner of property:organization.founding-date · owner of property:organization.full-name · owner of property:organization.name · uses of guidance:names-are-exact
   node:person                                    seed  vector 0.632 · alias 'people' · end of relationship:founded-by · owner of property:person.name · uses of guidance:names-are-exact
   node:technology                                seed  vector 0.641 · alias 'platform' · end of relationship:uses-technology · owner of property:technology.name
-  relationship:founded-by                        seed  vector 0.694 · between of node:organization
+  relationship:founded-by                        seed  vector 0.694 · word 'founded'
   relationship:has-board-member                  hop   between of node:organization
   relationship:has-ceo                           hop   between of node:organization
   relationship:mentions                          hop   between of node:article
   relationship:uses-technology                   seed  vector 0.640 · between of node:organization
   property:article.site-name                     seed  vector 0.631
   property:article.uri                           hop   finder of node:article
+  property:naics-code.level                      hop   uses of guidance:naics-by-name
+  property:naics-code.name                       hop   uses of guidance:naics-by-name
   property:organization.founding-date            seed  vector 0.630 · alias 'founded'
   property:organization.full-name                seed  vector 0.647 · word 'name'
   property:organization.name                     seed  vector 0.667 · finder of node:organization · uses of guidance:names-are-exact
@@ -84,14 +86,14 @@ hybrid: 23 elements, 11 chosen by search
   property:person.uri                            hop   finder of node:person
   property:technology.name                       seed  alias 'name' (ambiguous, owner chosen) · finder of node:technology
   guidance:dates-and-precision                   hop   used-by of property:organization.founding-date
-  guidance:full-text-search-rules                hop   used-by of node:person
+  guidance:naics-by-name                         seed  word 'name'
   guidance:names-are-exact                       seed  word 'name'
   cookbook:competitors-undirected                hop   used-by of property:organization.name
   cookbook:investor-portfolio                    hop   used-by of node:person
   gold (5): ranked recall at 5, 10, 20: vector  40.0  80.0  80.0 | alias  40.0  40.0  60.0 | combined  40.0  40.0 100.0
-  alias selection:      18 elements hold 5 of 5 gold
+  alias selection:      20 elements hold 5 of 5 gold
   vector selection:     23 elements hold 5 of 5 gold
-  combined selection:   23 elements hold 5 of 5 gold
+  combined selection:   25 elements hold 5 of 5 gold
 
 ## ceo-of-two: Which person is the chief executive of more than one organization, and which organizations does that person lead?
 hybrid: 21 elements, 10 chosen by search
@@ -154,34 +156,36 @@ hybrid: 25 elements, 9 chosen by search
   combined selection:   25 elements hold 5 of 5 gold
 
 ## shared-technology-tesla-toyota: Which technologies do both Tesla and Toyota Motor use?
-hybrid: 23 elements, 10 chosen by search
+hybrid: 25 elements, 11 chosen by search
+  node:cpc-class                                 seed  word 'technology' · end of relationship:has-cpc-class
   node:industry-category                         seed  vector 0.604 · end of relationship:has-category
   node:organization                              hop   end of relationship:has-category · end of relationship:uses-technology
-  node:patent                                    seed  vector 0.601 · owner of property:patent.name
-  node:technology                                seed  vector 0.690 · end of relationship:uses-technology · owner of property:technology.categories · owner of property:technology.name
+  node:patent                                    seed  vector 0.601 · end of relationship:has-cpc-class · owner of property:patent.name
+  node:technology                                seed  vector 0.690 · alias 'technology' · end of relationship:uses-technology · owner of property:technology.categories · owner of property:technology.name
   relationship:applied-for                       hop   between of node:organization
   relationship:assigned                          hop   between of node:organization
   relationship:has-category                      seed  vector 0.621
-  relationship:has-competitor                    hop   uses of cookbook:competitors-undirected
+  relationship:has-cpc-class                     seed  word 'technology'
   relationship:has-customer                      hop   uses of cookbook:suppliers-both-edges
   relationship:has-supplier                      hop   uses of cookbook:suppliers-both-edges
   relationship:uses-technology                   seed  vector 0.665 · alias 'technologies'
+  property:cpc-class.code                        hop   finder of node:cpc-class
   property:industry-category.uri                 hop   finder of node:industry-category
-  property:organization.name                     hop   finder of node:organization · uses of cookbook:competitors-undirected · uses of cookbook:suppliers-both-edges
+  property:organization.name                     hop   finder of node:organization · uses of cookbook:suppliers-both-edges
   property:organization.uri                      hop   finder of node:organization
   property:patent.name                           seed  vector 0.601
   property:patent.uri                            hop   finder of node:patent
-  property:technology.categories                 seed  vector 0.681
-  property:technology.name                       seed  vector 0.656 · finder of node:technology
+  property:technology.categories                 seed  vector 0.681 · word 'technology'
+  property:technology.name                       seed  vector 0.656 · word 'technology' · finder of node:technology
   guidance:noisy-links                           hop   used-by of relationship:uses-technology
   guidance:patents-applicant-and-owner           hop   used-by of node:patent
   guidance:two-industry-taxonomies               hop   used-by of node:industry-category · used-by of relationship:has-category
-  cookbook:competitors-undirected                seed  vector 0.723
+  cookbook:patents-by-cpc-prefix                 hop   used-by of relationship:has-cpc-class
   cookbook:suppliers-both-edges                  seed  word 'both'
-  gold (5): ranked recall at 5, 10, 20: vector  60.0  60.0  80.0 | alias  20.0  20.0  20.0 | combined  60.0  60.0  80.0
-  alias selection:      10 elements hold 5 of 5 gold
+  gold (5): ranked recall at 5, 10, 20: vector  60.0  60.0  80.0 | alias  40.0  40.0  40.0 | combined  60.0  60.0  80.0
+  alias selection:      19 elements hold 5 of 5 gold
   vector selection:     21 elements hold 5 of 5 gold
-  combined selection:   23 elements hold 5 of 5 gold
+  combined selection:   25 elements hold 5 of 5 gold
 
 ## founded-boeing: On what date was Boeing founded?
 hybrid: 38 elements, 15 chosen by search
@@ -285,7 +289,7 @@ hybrid: 24 elements, 11 chosen by search
   combined selection:   24 elements hold 4 of 4 gold
 
 ## boards-three-or-more: Which people sit on the boards of at least three organizations? List their names.
-hybrid: 21 elements, 11 chosen by search
+hybrid: 23 elements, 12 chosen by search
   node:organization                              seed  vector 0.722 · alias 'organization' · end of relationship:assigned · end of relationship:has-board-member · end of relationship:has-ceo · owner of property:organization.full-name · owner of property:organization.is-non-profit · owner of property:organization.name · owner of property:organization.nb-employees · uses of guidance:names-are-exact
   node:patent                                    hop   end of relationship:assigned
   node:person                                    seed  alias 'people' · end of relationship:has-board-member · end of relationship:has-ceo · owner of property:person.name · uses of guidance:names-are-exact
@@ -294,6 +298,8 @@ hybrid: 21 elements, 11 chosen by search
   relationship:founded-by                        hop   between of node:organization
   relationship:has-board-member                  seed  vector 0.755 · alias 'sits on the board'
   relationship:has-ceo                           seed  vector 0.687 · between of node:organization
+  property:naics-code.level                      hop   uses of guidance:naics-by-name
+  property:naics-code.name                       hop   uses of guidance:naics-by-name
   property:organization.full-name                seed  vector 0.702 · word 'name'
   property:organization.is-non-profit            seed  vector 0.688
   property:organization.name                     seed  vector 0.752 · alias 'name' (ambiguous, owner chosen) · finder of node:organization · uses of guidance:names-are-exact
@@ -302,15 +308,15 @@ hybrid: 21 elements, 11 chosen by search
   property:patent.uri                            hop   finder of node:patent
   property:person.name                           seed  alias 'name' (ambiguous, owner chosen) · finder of node:person · uses of guidance:names-are-exact
   property:person.uri                            hop   finder of node:person
-  guidance:direction-carries-meaning             hop   used-by of relationship:has-board-member · used-by of relationship:has-ceo
   guidance:full-text-search-rules                hop   used-by of node:organization · used-by of node:person
+  guidance:naics-by-name                         seed  word 'name'
   guidance:names-are-exact                       seed  word 'name'
   cookbook:competitors-undirected                hop   used-by of property:organization.name
   cookbook:name-full-text-search                 hop   used-by of node:organization · used-by of property:organization.name · used-by of relationship:has-ceo
   gold (4): ranked recall at 5, 10, 20: vector  50.0  50.0  75.0 | alias 100.0 100.0 100.0 | combined 100.0 100.0 100.0
-  alias selection:      15 elements hold 4 of 4 gold
+  alias selection:      17 elements hold 4 of 4 gold
   vector selection:     27 elements hold 4 of 4 gold
-  combined selection:   21 elements hold 4 of 4 gold
+  combined selection:   23 elements hold 4 of 4 gold
 
 ## boards-arnault: On which organizations' boards does Bernard Arnault sit?
 hybrid: 21 elements, 6 chosen by search
@@ -370,7 +376,7 @@ hybrid: 22 elements, 10 chosen by search
   combined selection:   22 elements hold 3 of 3 gold
 
 ## predecessor-yum: Which organization does the data name as the predecessor of Yum! Brands?
-hybrid: 26 elements, 11 chosen by search
+hybrid: 27 elements, 12 chosen by search
   node:naics-code                                hop   owner of property:naics-code.name
   node:organization                              seed  vector 0.669 · alias 'organization' · end of relationship:has-subsidiary · end of relationship:predecessor · end of relationship:uses-technology · owner of property:organization.full-name · owner of property:organization.importance · owner of property:organization.name · owner of property:organization.stock-exchange · uses of guidance:names-are-exact · uses of guidance:stubs-are-not-companies-with-data
   node:person                                    hop   uses of guidance:names-are-exact
@@ -383,7 +389,8 @@ hybrid: 26 elements, 11 chosen by search
   relationship:predecessor                       seed  alias 'predecessor'
   relationship:uses-technology                   seed  vector 0.655
   property:naics-code.code                       hop   finder of node:naics-code
-  property:naics-code.name                       seed  vector 0.649
+  property:naics-code.level                      hop   uses of guidance:naics-by-name
+  property:naics-code.name                       seed  vector 0.649 · uses of guidance:naics-by-name
   property:organization.full-name                seed  vector 0.668 · word 'name'
   property:organization.importance               seed  vector 0.649 · uses of guidance:stubs-are-not-companies-with-data
   property:organization.name                     seed  vector 0.740 · alias 'brand' · finder of node:organization · uses of guidance:names-are-exact
@@ -392,15 +399,15 @@ hybrid: 26 elements, 11 chosen by search
   property:person.name                           hop   finder of node:person · uses of guidance:names-are-exact
   property:person.uri                            hop   finder of node:person
   property:technology.name                       hop   finder of node:technology
-  guidance:direction-carries-meaning             hop   used-by of relationship:has-subsidiary · used-by of relationship:predecessor
+  guidance:naics-by-name                         seed  word 'name'
   guidance:names-are-exact                       seed  word 'name'
   guidance:stubs-are-not-companies-with-data     seed  word 'data'
   cookbook:competitors-undirected                hop   used-by of property:organization.name
   cookbook:name-full-text-search                 hop   used-by of node:organization · used-by of property:organization.name
   gold (3): ranked recall at 5, 10, 20: vector  66.7  66.7 100.0 | alias  66.7 100.0 100.0 | combined  66.7 100.0 100.0
-  alias selection:      17 elements hold 3 of 3 gold
+  alias selection:      19 elements hold 3 of 3 gold
   vector selection:     21 elements hold 2 of 3 gold; missing relationship:predecessor
-  combined selection:   26 elements hold 3 of 3 gold
+  combined selection:   27 elements hold 3 of 3 gold
 
 ## successor-merrill-lynch: Which organization succeeded Merrill Lynch?
 hybrid: 28 elements, 10 chosen by search
@@ -531,8 +538,8 @@ hybrid: 29 elements, 10 chosen by search
   combined selection:   29 elements hold 3 of 3 gold
 
 ## investors-people-google: Which people invested in Google's funding rounds?
-hybrid: 26 elements, 13 chosen by search
-  node:investment                                seed  vector 0.680 · alias 'funding round' · end of relationship:has-investment · end of relationship:invested-in · owner of property:investment.currency · owner of property:investment.date · owner of property:investment.id · owner of property:investment.series · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
+hybrid: 26 elements, 14 chosen by search
+  node:investment                                seed  vector 0.680 · alias 'funding round' · end of relationship:has-investment · end of relationship:invested-in · owner of property:investment.amount · owner of property:investment.currency · owner of property:investment.date · owner of property:investment.id · owner of property:investment.series · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   node:investor                                  seed  vector 0.708 · end of relationship:invested-in · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   node:organization                              hop   end of relationship:has-investment · owner of property:organization.total-investment-currency · owner of property:organization.total-investment-value
   node:person                                    seed  alias 'people'
@@ -541,7 +548,7 @@ hybrid: 26 elements, 13 chosen by search
   relationship:has-ceo                           hop   between of node:organization
   relationship:has-investment                    seed  vector 0.697 · alias 'funding rounds' · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   relationship:invested-in                       seed  vector 0.719 · alias 'invested in' · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
-  property:investment.amount                     hop   uses of cookbook:funding-rounds-and-investors
+  property:investment.amount                     seed  word 'round' · uses of cookbook:funding-rounds-and-investors
   property:investment.currency                   seed  word 'round' · uses of cookbook:funding-rounds-and-investors
   property:investment.date                       seed  vector 0.649 · word 'round'
   property:investment.id                         seed  word 'round' · finder of node:investment
@@ -553,8 +560,8 @@ hybrid: 26 elements, 13 chosen by search
   property:organization.uri                      hop   finder of node:organization
   property:person.name                           hop   finder of node:person
   property:person.uri                            hop   finder of node:person
-  guidance:direction-carries-meaning             hop   used-by of relationship:has-investment
   guidance:funding-round-is-a-node               seed  word 'funding'
+  guidance:money-has-a-currency                  hop   used-by of property:investment.amount · used-by of property:organization.total-investment-value
   guidance:received-versus-made                  hop   used-by of node:investor · used-by of relationship:has-investment · used-by of relationship:invested-in
   cookbook:funding-rounds-and-investors          seed  word 'funding'
   cookbook:investor-portfolio                    hop   used-by of node:investment · used-by of node:investor · used-by of node:person · used-by of relationship:has-investment · used-by of relationship:invested-in
@@ -564,17 +571,19 @@ hybrid: 26 elements, 13 chosen by search
   combined selection:   26 elements hold 8 of 8 gold
 
 ## portfolio-count-nvidia: How many different companies has Nvidia invested in?
-hybrid: 27 elements, 10 chosen by search
+hybrid: 31 elements, 15 chosen by search
   node:annual-revenue                            seed  vector 0.623
   node:industry-category                         hop   end of relationship:has-category
   node:investment                                hop   end of relationship:has-investment · end of relationship:invested-in
   node:investor                                  hop   end of relationship:invested-in
   node:naics-code                                hop   owner of property:naics-code.name
-  node:organization                              hop   end of relationship:has-category · end of relationship:has-investment · end of relationship:has-subsidiary · owner of property:organization.importance · owner of property:organization.name · owner of property:organization.stock-exchange · uses of guidance:stubs-are-not-companies-with-data
+  node:organization                              seed  alias 'company' · end of relationship:has-category · end of relationship:has-investment · end of relationship:has-subsidiary · owner of property:organization.importance · owner of property:organization.is-public · owner of property:organization.name · owner of property:organization.nb-employees · owner of property:organization.stock-exchange · uses of guidance:stubs-are-not-companies-with-data
   relationship:classified-as                     hop   between of node:organization
   relationship:has-category                      seed  vector 0.625
+  relationship:has-competitor                    hop   uses of guidance:undirected-company-links
   relationship:has-investment                    seed  vector 0.619 · between of node:organization
-  relationship:has-subsidiary                    seed  vector 0.626
+  relationship:has-partner                       hop   uses of guidance:undirected-company-links
+  relationship:has-subsidiary                    seed  vector 0.626 · word 'company' · uses of cookbook:parent-company
   relationship:invested-in                       seed  vector 0.639 · alias 'invested in'
   relationship:reported                          hop   between of node:organization
   property:annual-revenue.id                     hop   finder of node:annual-revenue
@@ -583,37 +592,44 @@ hybrid: 27 elements, 10 chosen by search
   property:investor.uri                          hop   finder of node:investor
   property:naics-code.code                       hop   finder of node:naics-code
   property:naics-code.name                       seed  vector 0.619
-  property:organization.importance               seed  word 'companie' · uses of guidance:stubs-are-not-companies-with-data
-  property:organization.name                     seed  vector 0.675 · finder of node:organization
+  property:organization.importance               seed  word 'company' · uses of guidance:stubs-are-not-companies-with-data
+  property:organization.is-public                seed  word 'company'
+  property:organization.name                     seed  vector 0.675 · word 'company' · finder of node:organization · uses of cookbook:parent-company
+  property:organization.nb-employees             seed  word 'company'
   property:organization.stock-exchange           seed  vector 0.626
   property:organization.uri                      hop   finder of node:organization
-  guidance:funding-round-is-a-node               hop   used-by of relationship:has-investment · used-by of relationship:invested-in
-  guidance:nulls-sort-first-descending           hop   used-by of property:organization.importance
-  guidance:stubs-are-not-companies-with-data     seed  word 'companie'
-  cookbook:funding-rounds-and-investors          hop   used-by of relationship:has-investment · used-by of relationship:invested-in
-  cookbook:investor-portfolio                    hop   used-by of relationship:has-investment · used-by of relationship:invested-in
-  gold (6): ranked recall at 5, 10, 20: vector  33.3  66.7  83.3 | alias  16.7  16.7  16.7 | combined  33.3  66.7  83.3
-  alias selection:      15 elements hold 6 of 6 gold
+  guidance:names-are-exact                       hop   used-by of node:organization · used-by of property:organization.name
+  guidance:stubs-are-not-companies-with-data     seed  word 'company'
+  guidance:undirected-company-links              seed  word 'company'
+  cookbook:name-full-text-search                 hop   used-by of node:organization · used-by of property:organization.name
+  cookbook:parent-company                        seed  word 'company'
+  gold (6): ranked recall at 5, 10, 20: vector  33.3  66.7  83.3 | alias  33.3  33.3  33.3 | combined  50.0  66.7  83.3
+  alias selection:      20 elements hold 6 of 6 gold
   vector selection:     32 elements hold 6 of 6 gold
-  combined selection:   27 elements hold 6 of 6 gold
+  combined selection:   31 elements hold 6 of 6 gold
 
 ## grants-energy-department: Which companies received grants from the US Department of Energy?
-hybrid: 27 elements, 13 chosen by search
+hybrid: 32 elements, 19 chosen by search
   node:annual-revenue                            seed  vector 0.638 · end of relationship:reported · owner of property:annual-revenue.id
   node:investment                                hop   end of relationship:has-investment
   node:investor                                  hop   uses of guidance:received-versus-made
-  node:organization                              hop   end of relationship:has-investment · end of relationship:reported · owner of property:organization.importance · owner of property:organization.name · owner of property:organization.revenue-currency · owner of property:organization.total-investment-currency · owner of property:organization.total-investment-value · uses of guidance:stubs-are-not-companies-with-data
+  node:organization                              seed  alias 'company' · end of relationship:has-investment · end of relationship:has-subsidiary · end of relationship:reported · owner of property:organization.importance · owner of property:organization.is-public · owner of property:organization.name · owner of property:organization.nb-employees · owner of property:organization.revenue-currency · owner of property:organization.total-investment-currency · owner of property:organization.total-investment-value · uses of guidance:stubs-are-not-companies-with-data
   node:patent                                    hop   owner of property:patent.granted-date · owner of property:patent.patent-number
   relationship:applied-for                       hop   between of node:organization
   relationship:assigned                          hop   between of node:organization
+  relationship:has-competitor                    hop   uses of guidance:undirected-company-links
   relationship:has-investment                    seed  vector 0.635 · word 'received' · uses of guidance:received-versus-made
+  relationship:has-partner                       hop   uses of guidance:undirected-company-links
+  relationship:has-subsidiary                    seed  word 'company' · uses of cookbook:parent-company
   relationship:invested-in                       hop   uses of guidance:received-versus-made
   relationship:reported                          seed  vector 0.632
   property:annual-revenue.id                     seed  vector 0.635 · finder of node:annual-revenue
   property:investment.id                         hop   finder of node:investment
   property:investor.uri                          hop   finder of node:investor
-  property:organization.importance               seed  word 'companie' · uses of guidance:stubs-are-not-companies-with-data
-  property:organization.name                     seed  vector 0.636 · finder of node:organization
+  property:organization.importance               seed  word 'company' · uses of guidance:stubs-are-not-companies-with-data
+  property:organization.is-public                seed  word 'company'
+  property:organization.name                     seed  vector 0.636 · word 'company' · finder of node:organization · uses of cookbook:parent-company
+  property:organization.nb-employees             seed  word 'company'
   property:organization.revenue-currency         seed  vector 0.636
   property:organization.total-investment-currency seed  vector 0.632
   property:organization.total-investment-value   seed  vector 0.623
@@ -621,15 +637,15 @@ hybrid: 27 elements, 13 chosen by search
   property:patent.granted-date                   seed  word 'grant'
   property:patent.patent-number                  seed  word 'grant'
   property:patent.uri                            hop   finder of node:patent
-  guidance:direction-carries-meaning             hop   used-by of relationship:has-investment
   guidance:received-versus-made                  seed  word 'received'
-  guidance:stubs-are-not-companies-with-data     seed  word 'companie'
-  cookbook:funding-rounds-and-investors          hop   used-by of relationship:has-investment
-  cookbook:investor-portfolio                    hop   used-by of relationship:has-investment
-  gold (7): ranked recall at 5, 10, 20: vector  28.6  28.6  42.9 | alias   0.0   0.0   0.0 | combined  28.6  28.6  42.9
-  alias selection:      21 elements hold 6 of 7 gold; missing property:investment.series
+  guidance:stubs-are-not-companies-with-data     seed  word 'company'
+  guidance:undirected-company-links              seed  word 'company'
+  cookbook:name-full-text-search                 hop   used-by of node:organization · used-by of property:organization.name
+  cookbook:parent-company                        seed  word 'company'
+  gold (7): ranked recall at 5, 10, 20: vector  28.6  28.6  42.9 | alias  14.3  14.3  14.3 | combined  42.9  42.9  42.9
+  alias selection:      26 elements hold 6 of 7 gold; missing property:investment.series
   vector selection:     17 elements hold 4 of 7 gold; missing node:investor, relationship:invested-in, property:investment.series
-  combined selection:   27 elements hold 6 of 7 gold; missing property:investment.series
+  combined selection:   32 elements hold 6 of 7 gold; missing property:investment.series
 
 ## annual-report-filers: How many organizations have filed an annual report with the SEC?
 hybrid: 24 elements, 15 chosen by search
@@ -640,7 +656,7 @@ hybrid: 24 elements, 15 chosen by search
   relationship:applied-for                       seed  word 'filed'
   relationship:assigned                          hop   between of node:organization
   relationship:filed                             seed  vector 0.770 · alias 'filed' · uses of cookbook:annual-reports · uses of guidance:no-filings-is-not-no-reports
-  relationship:reported                          seed  vector 0.715 · between of node:organization
+  relationship:reported                          seed  vector 0.715 · word 'annual'
   property:annual-revenue.id                     hop   finder of node:annual-revenue
   property:organization.name                     hop   finder of node:organization
   property:organization.revenue-value            seed  word 'annual'
@@ -656,7 +672,7 @@ hybrid: 24 elements, 15 chosen by search
   guidance:no-filings-is-not-no-reports          seed  word 'report'
   guidance:revenue-now-versus-by-year            hop   used-by of node:annual-revenue · used-by of property:organization.revenue-value · used-by of relationship:reported
   cookbook:annual-reports                        seed  alias 'annual reports'
-  cookbook:name-full-text-search                 hop   used-by of node:organization
+  cookbook:revenue-over-time                     hop   used-by of node:annual-revenue · used-by of relationship:reported
   gold (4): ranked recall at 5, 10, 20: vector  50.0  75.0 100.0 | alias  75.0  75.0  75.0 | combined  75.0 100.0 100.0
   alias selection:      24 elements hold 4 of 4 gold
   vector selection:     18 elements hold 4 of 4 gold
@@ -707,7 +723,7 @@ hybrid: 20 elements, 14 chosen by search
   relationship:applied-for                       seed  vector 0.652 · alias 'patents' · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:assigned                          seed  vector 0.657 · alias 'patents' · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:cites                             hop   uses of cookbook:most-cited-patents · uses of guidance:patent-citations
-  relationship:has-cpc-class                     seed  vector 0.689 · uses of cookbook:patents-by-cpc-prefix
+  relationship:has-cpc-class                     seed  vector 0.689 · word 'patent' · uses of cookbook:patents-by-cpc-prefix
   property:cpc-class.code                        hop   finder of node:cpc-class · uses of cookbook:patents-by-cpc-prefix
   property:organization.name                     hop   finder of node:organization
   property:organization.uri                      hop   finder of node:organization
@@ -727,11 +743,11 @@ hybrid: 20 elements, 14 chosen by search
   combined selection:   20 elements hold 6 of 6 gold
 
 ## ticker-ba-nyse: Which company trades under the ticker BA on the New York Stock Exchange?
-hybrid: 26 elements, 13 chosen by search
+hybrid: 28 elements, 17 chosen by search
   node:article                                   seed  alias 'news' · end of relationship:mentions
   node:chunk                                     seed  word 'new' · uses of cookbook:news-by-meaning
   node:naics-code                                hop   end of relationship:classified-as
-  node:organization                              hop   end of relationship:classified-as · end of relationship:has-subsidiary · end of relationship:mentions · owner of property:organization.capitalization-currency · owner of property:organization.is-public · owner of property:organization.name · owner of property:organization.stock-exchange · owner of property:organization.stock-symbol
+  node:organization                              seed  alias 'company' · end of relationship:classified-as · end of relationship:has-subsidiary · end of relationship:mentions · owner of property:organization.capitalization-currency · owner of property:organization.importance · owner of property:organization.is-public · owner of property:organization.name · owner of property:organization.nb-employees · owner of property:organization.stock-exchange · owner of property:organization.stock-symbol · uses of guidance:stubs-are-not-companies-with-data
   relationship:classified-as                     seed  word 'under'
   relationship:has-chunk                         hop   uses of cookbook:news-by-meaning
   relationship:has-competitor                    hop   uses of guidance:undirected-company-links
@@ -744,28 +760,32 @@ hybrid: 26 elements, 13 chosen by search
   property:chunk.id                              hop   finder of node:chunk
   property:naics-code.code                       hop   finder of node:naics-code
   property:organization.capitalization-currency  seed  vector 0.655
+  property:organization.importance               seed  word 'company' · uses of guidance:stubs-are-not-companies-with-data
   property:organization.is-public                seed  vector 0.660 · word 'company'
   property:organization.name                     seed  vector 0.668 · word 'company' · finder of node:organization · uses of cookbook:parent-company
+  property:organization.nb-employees             seed  word 'company'
   property:organization.stock-exchange           seed  vector 0.804 · alias 'stock exchange'
   property:organization.stock-symbol             seed  vector 0.779 · alias 'ticker'
   property:organization.uri                      hop   finder of node:organization
   guidance:direction-carries-meaning             hop   used-by of relationship:has-subsidiary · used-by of relationship:mentions
+  guidance:stubs-are-not-companies-with-data     seed  word 'company'
   guidance:undirected-company-links              seed  word 'company'
-  guidance:vector-search-in-the-pattern          hop   used-by of node:chunk · used-by of relationship:mentions
   cookbook:news-by-meaning                       seed  word 'new'
   cookbook:parent-company                        seed  word 'company'
   gold (4): ranked recall at 5, 10, 20: vector  75.0 100.0 100.0 | alias  75.0  75.0  75.0 | combined 100.0 100.0 100.0
-  alias selection:      25 elements hold 4 of 4 gold
+  alias selection:      27 elements hold 4 of 4 gold
   vector selection:     17 elements hold 4 of 4 gold
-  combined selection:   26 elements hold 4 of 4 gold
+  combined selection:   28 elements hold 4 of 4 gold
 
 ## listed-tokyo: Which companies are listed on the Tokyo Stock Exchange? Give each company's name and ticker.
-hybrid: 26 elements, 11 chosen by search
+hybrid: 28 elements, 12 chosen by search
   node:organization                              seed  vector 0.685 · owner of property:organization.capitalization-currency · owner of property:organization.full-name · owner of property:organization.is-public · owner of property:organization.name · owner of property:organization.stock-exchange · owner of property:organization.stock-symbol · uses of guidance:names-are-exact · uses of guidance:stubs-are-not-companies-with-data
   node:person                                    hop   uses of guidance:names-are-exact
   relationship:founded-by                        hop   between of node:organization
   relationship:has-board-member                  hop   between of node:organization
   relationship:has-ceo                           hop   between of node:organization
+  relationship:has-competitor                    hop   uses of guidance:undirected-company-links
+  relationship:has-partner                       hop   uses of guidance:undirected-company-links
   relationship:has-subsidiary                    hop   uses of cookbook:parent-company
   relationship:in-city                           hop   uses of cookbook:where-headquartered
   property:in-city.address                       hop   uses of cookbook:where-headquartered
@@ -782,15 +802,15 @@ hybrid: 26 elements, 11 chosen by search
   property:organization.uri                      hop   finder of node:organization
   property:person.name                           hop   finder of node:person · uses of guidance:names-are-exact
   property:person.uri                            hop   finder of node:person
-  guidance:full-text-search-rules                hop   used-by of node:organization
-  guidance:names-are-exact                       seed  vector 0.705 · word 'name'
-  guidance:stubs-are-not-companies-with-data     seed  word 'companie'
+  guidance:names-are-exact                       seed  word 'name'
+  guidance:stubs-are-not-companies-with-data     seed  word 'company'
+  guidance:undirected-company-links              seed  word 'company'
   cookbook:parent-company                        seed  word 'company'
   cookbook:where-headquartered                   seed  vector 0.744
   gold (4): ranked recall at 5, 10, 20: vector 100.0 100.0 100.0 | alias  75.0  75.0 100.0 | combined  75.0  75.0 100.0
-  alias selection:      18 elements hold 4 of 4 gold
+  alias selection:      21 elements hold 4 of 4 gold
   vector selection:     24 elements hold 4 of 4 gold
-  combined selection:   26 elements hold 4 of 4 gold
+  combined selection:   28 elements hold 4 of 4 gold
 
 ## headcount-top-three: Which three organizations have the largest headcount, and how many employees does each have?
 hybrid: 30 elements, 9 chosen by search
@@ -830,18 +850,21 @@ hybrid: 30 elements, 9 chosen by search
   combined selection:   30 elements hold 3 of 3 gold
 
 ## revenue-over-300-billion: Which companies, with their revenue stated in US dollars, report more than 300 billion?
-hybrid: 26 elements, 15 chosen by search
+hybrid: 31 elements, 19 chosen by search
   node:annual-revenue                            seed  vector 0.726 · word 'revenue' · end of relationship:reported · owner of property:annual-revenue.currency · owner of property:annual-revenue.id · owner of property:annual-revenue.value · uses of cookbook:revenue-over-time
-  node:organization                              hop   end of relationship:reported · owner of property:organization.importance · owner of property:organization.revenue-currency · owner of property:organization.revenue-value · owner of property:organization.total-investment-currency · uses of guidance:stubs-are-not-companies-with-data
+  node:organization                              hop   end of relationship:has-subsidiary · end of relationship:reported · owner of property:organization.importance · owner of property:organization.name · owner of property:organization.revenue-currency · owner of property:organization.revenue-value · owner of property:organization.total-investment-currency · uses of guidance:stubs-are-not-companies-with-data
   node:sec-filing                                hop   uses of guidance:no-filings-is-not-no-reports
   relationship:filed                             hop   uses of cookbook:annual-reports · uses of guidance:no-filings-is-not-no-reports
+  relationship:has-competitor                    hop   uses of guidance:undirected-company-links
+  relationship:has-partner                       hop   uses of guidance:undirected-company-links
+  relationship:has-subsidiary                    seed  word 'company' · uses of cookbook:parent-company
   relationship:reported                          seed  vector 0.689 · word 'revenue' · uses of cookbook:revenue-over-time
   property:annual-revenue.currency               seed  vector 0.668 · word 'revenue' · uses of cookbook:revenue-over-time
   property:annual-revenue.id                     seed  vector 0.669 · finder of node:annual-revenue
   property:annual-revenue.value                  seed  vector 0.681 · uses of cookbook:revenue-over-time
   property:annual-revenue.year                   hop   uses of cookbook:revenue-over-time
-  property:organization.importance               seed  word 'companie' · uses of guidance:stubs-are-not-companies-with-data
-  property:organization.name                     hop   finder of node:organization
+  property:organization.importance               seed  word 'company' · uses of guidance:stubs-are-not-companies-with-data
+  property:organization.name                     seed  word 'company' · finder of node:organization · uses of cookbook:parent-company
   property:organization.revenue-currency         seed  vector 0.709 · word 'revenue' · uses of cookbook:revenue-ranking-one-currency
   property:organization.revenue-value            seed  vector 0.716 · alias 'revenue' · uses of cookbook:revenue-ranking-one-currency
   property:organization.total-investment-currency seed  vector 0.641
@@ -853,36 +876,39 @@ hybrid: 26 elements, 15 chosen by search
   property:sec-filing.period-of-report           hop   uses of cookbook:annual-reports · uses of guidance:annual-report-forms
   guidance:annual-report-forms                   seed  word 'report'
   guidance:no-filings-is-not-no-reports          seed  word 'report'
-  guidance:stubs-are-not-companies-with-data     seed  word 'companie'
+  guidance:stubs-are-not-companies-with-data     seed  word 'company'
+  guidance:undirected-company-links              seed  word 'company'
   cookbook:annual-reports                        seed  word 'report'
+  cookbook:parent-company                        seed  word 'company'
   cookbook:revenue-over-time                     seed  word 'revenue'
   cookbook:revenue-ranking-one-currency          seed  word 'revenue'
-  gold (4): ranked recall at 5, 10, 20: vector  50.0  75.0 100.0 | alias  25.0  25.0  25.0 | combined  50.0  75.0 100.0
-  alias selection:      25 elements hold 4 of 4 gold
+  gold (4): ranked recall at 5, 10, 20: vector  50.0  75.0 100.0 | alias  50.0  50.0  50.0 | combined  75.0 100.0 100.0
+  alias selection:      30 elements hold 4 of 4 gold
   vector selection:     20 elements hold 4 of 4 gold
-  combined selection:   26 elements hold 4 of 4 gold
+  combined selection:   31 elements hold 4 of 4 gold
 
 ## funding-total-alibaba: How much money has Alibaba Group raised in its funding rounds? Give the total for each currency in which an amount is recorded.
-hybrid: 27 elements, 14 chosen by search
+hybrid: 28 elements, 17 chosen by search
   node:annual-revenue                            hop   owner of property:annual-revenue.currency · owner of property:annual-revenue.value
-  node:investment                                seed  alias 'funding round' · end of relationship:has-investment · owner of property:investment.amount · owner of property:investment.currency · owner of property:investment.series · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
+  node:investment                                seed  alias 'funding round' · end of relationship:has-investment · owner of property:investment.amount · owner of property:investment.currency · owner of property:investment.id · owner of property:investment.series · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   node:investor                                  hop   uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
-  node:organization                              hop   end of relationship:has-investment · owner of property:organization.revenue-currency · owner of property:organization.revenue-value · owner of property:organization.total-investment-currency · owner of property:organization.total-investment-value
+  node:organization                              hop   end of relationship:has-investment · owner of property:organization.capitalization-currency · owner of property:organization.revenue-currency · owner of property:organization.revenue-value · owner of property:organization.total-investment-currency · owner of property:organization.total-investment-value
   relationship:has-investment                    seed  alias 'funding rounds' · uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   relationship:invested-in                       hop   uses of cookbook:funding-rounds-and-investors · uses of guidance:funding-round-is-a-node
   relationship:reported                          hop   between of node:organization
   property:annual-revenue.currency               seed  vector 0.694 · alias 'currency'
   property:annual-revenue.id                     hop   finder of node:annual-revenue
-  property:annual-revenue.value                  seed  vector 0.701 · uses of guidance:money-has-a-currency
+  property:annual-revenue.value                  seed  vector 0.701 · alias 'amount' · uses of guidance:money-has-a-currency
   property:investment.amount                     seed  vector 0.687 · alias 'amount' · uses of cookbook:funding-rounds-and-investors · uses of guidance:money-has-a-currency
   property:investment.currency                   seed  vector 0.704 · alias 'currency' · uses of cookbook:funding-rounds-and-investors
-  property:investment.id                         hop   finder of node:investment
+  property:investment.id                         seed  word 'round' · finder of node:investment
   property:investment.series                     seed  word 'round' · uses of cookbook:funding-rounds-and-investors
   property:investor.uri                          hop   finder of node:investor
+  property:organization.capitalization-currency  seed  word 'currency'
   property:organization.capitalization-value     hop   uses of guidance:money-has-a-currency
   property:organization.name                     hop   finder of node:organization
-  property:organization.revenue-currency         seed  vector 0.685 · word 'currency'
-  property:organization.revenue-value            seed  vector 0.695 · uses of guidance:money-has-a-currency
+  property:organization.revenue-currency         seed  vector 0.685 · word 'currency' · uses of cookbook:revenue-ranking-one-currency
+  property:organization.revenue-value            seed  vector 0.695 · uses of cookbook:revenue-ranking-one-currency · uses of guidance:money-has-a-currency
   property:organization.total-investment-currency seed  vector 0.698 · word 'total'
   property:organization.total-investment-value   seed  vector 0.711 · word 'total' · uses of guidance:money-has-a-currency
   property:organization.uri                      hop   finder of node:organization
@@ -890,11 +916,11 @@ hybrid: 27 elements, 14 chosen by search
   guidance:funding-round-is-a-node               seed  word 'funding'
   guidance:money-has-a-currency                  seed  word 'money'
   cookbook:funding-rounds-and-investors          seed  word 'funding'
-  cookbook:investor-portfolio                    hop   used-by of node:investment · used-by of relationship:has-investment
+  cookbook:revenue-ranking-one-currency          seed  word 'currency'
   gold (6): ranked recall at 5, 10, 20: vector  16.7  50.0  66.7 | alias  66.7  66.7  66.7 | combined  66.7  66.7  66.7
-  alias selection:      27 elements hold 6 of 6 gold
+  alias selection:      28 elements hold 6 of 6 gold
   vector selection:     28 elements hold 6 of 6 gold
-  combined selection:   27 elements hold 6 of 6 gold
+  combined selection:   28 elements hold 6 of 6 gold
 
 ## head-office-meta: In which city is Meta Platforms headquartered?
 hybrid: 26 elements, 9 chosen by search
@@ -993,11 +1019,11 @@ hybrid: 25 elements, 14 chosen by search
   combined selection:   25 elements hold 5 of 5 gold
 
 ## naics-sector-of-513210: Which NAICS sector does the code 513210 roll up to? Give the sector's code and name.
-hybrid: 26 elements, 12 chosen by search
+hybrid: 27 elements, 13 chosen by search
   node:cpc-class                                 hop   owner of property:cpc-class.code
   node:industry-category                         hop   owner of property:industry-category.level
   node:naics-code                                seed  vector 0.746 · alias 'naics' · end of relationship:broader · end of relationship:classified-as · owner of property:naics-code.code · owner of property:naics-code.level · owner of property:naics-code.name · uses of cookbook:naics-subsectors · uses of guidance:naics-closed-upward
-  node:organization                              hop   end of relationship:classified-as · uses of guidance:names-are-exact
+  node:organization                              hop   end of relationship:classified-as · owner of property:organization.full-name · uses of guidance:names-are-exact
   node:person                                    hop   uses of guidance:names-are-exact
   relationship:broader                           seed  vector 0.696 · alias 'rolls up to' · uses of cookbook:naics-subsectors · uses of guidance:naics-closed-upward
   relationship:classified-as                     seed  vector 0.737 · alias 'sector' · uses of cookbook:naics-subsectors · uses of guidance:naics-closed-upward
@@ -1011,6 +1037,7 @@ hybrid: 26 elements, 12 chosen by search
   property:naics-code.code                       seed  vector 0.811 · alias 'code' · finder of node:naics-code
   property:naics-code.level                      seed  vector 0.753 · uses of cookbook:naics-subsectors · uses of guidance:naics-by-name
   property:naics-code.name                       seed  vector 0.786 · alias 'name' (ambiguous, owner chosen) · uses of cookbook:naics-subsectors · uses of guidance:naics-by-name
+  property:organization.full-name                seed  word 'name'
   property:organization.name                     hop   finder of node:organization · uses of guidance:names-are-exact
   property:organization.uri                      hop   finder of node:organization
   property:person.name                           hop   finder of node:person · uses of guidance:names-are-exact
@@ -1021,61 +1048,65 @@ hybrid: 26 elements, 12 chosen by search
   cookbook:naics-subsectors                      seed  word 'naic'
   cookbook:patents-by-cpc-prefix                 hop   used-by of property:cpc-class.code
   gold (5): ranked recall at 5, 10, 20: vector  80.0 100.0 100.0 | alias  80.0  80.0  80.0 | combined  80.0  80.0 100.0
-  alias selection:      22 elements hold 5 of 5 gold
+  alias selection:      23 elements hold 5 of 5 gold
   vector selection:     20 elements hold 5 of 5 gold
-  combined selection:   26 elements hold 5 of 5 gold
+  combined selection:   27 elements hold 5 of 5 gold
 
 ## revenue-2020-microsoft: What was Microsoft's revenue in fiscal year 2020, and in which currency?
-hybrid: 26 elements, 14 chosen by search
-  node:annual-revenue                            seed  vector 0.692 · word 'revenue' · end of relationship:reported · owner of property:annual-revenue.currency · owner of property:annual-revenue.id · owner of property:annual-revenue.value · owner of property:annual-revenue.year · uses of guidance:revenue-now-versus-by-year
+hybrid: 30 elements, 17 chosen by search
+  node:annual-revenue                            seed  vector 0.692 · word 'revenue' · end of relationship:reported · owner of property:annual-revenue.currency · owner of property:annual-revenue.id · owner of property:annual-revenue.value · owner of property:annual-revenue.year · uses of cookbook:revenue-over-time · uses of guidance:revenue-now-versus-by-year
   node:investment                                hop   owner of property:investment.currency
-  node:organization                              hop   end of relationship:reported · owner of property:organization.capitalization-currency · owner of property:organization.revenue-currency · owner of property:organization.revenue-value · owner of property:organization.total-investment-currency
+  node:organization                              hop   end of relationship:reported · owner of property:organization.capitalization-currency · owner of property:organization.founding-date · owner of property:organization.revenue-currency · owner of property:organization.revenue-value · owner of property:organization.total-investment-currency
   node:sec-filing                                hop   owner of property:sec-filing.period-of-report
   relationship:filed                             hop   between of node:organization
   relationship:has-investment                    hop   between of node:organization
-  relationship:reported                          seed  vector 0.643 · word 'revenue' · uses of guidance:revenue-now-versus-by-year
-  property:annual-revenue.currency               seed  vector 0.716 · alias 'currency'
+  relationship:reported                          seed  vector 0.643 · word 'revenue' · uses of cookbook:revenue-over-time · uses of guidance:revenue-now-versus-by-year
+  property:annual-revenue.currency               seed  vector 0.716 · alias 'currency' · uses of cookbook:revenue-over-time
   property:annual-revenue.id                     seed  vector 0.688 · finder of node:annual-revenue
-  property:annual-revenue.value                  seed  vector 0.693
-  property:annual-revenue.year                   seed  vector 0.640 · alias 'fiscal year' · uses of guidance:revenue-now-versus-by-year
+  property:annual-revenue.value                  seed  vector 0.693 · alias 'revenue' · uses of cookbook:revenue-over-time · uses of guidance:money-has-a-currency
+  property:annual-revenue.year                   seed  vector 0.640 · alias 'fiscal year' · uses of cookbook:revenue-over-time · uses of guidance:revenue-now-versus-by-year
+  property:investment.amount                     hop   uses of guidance:money-has-a-currency
   property:investment.currency                   seed  alias 'currency'
   property:investment.id                         hop   finder of node:investment
   property:organization.capitalization-currency  seed  word 'currency'
+  property:organization.capitalization-value     hop   uses of guidance:money-has-a-currency
+  property:organization.founding-date            seed  word 'year'
   property:organization.name                     hop   finder of node:organization
   property:organization.revenue-currency         seed  vector 0.695 · word 'revenue' · uses of cookbook:revenue-ranking-one-currency
-  property:organization.revenue-value            seed  vector 0.699 · alias 'revenue' · uses of cookbook:revenue-ranking-one-currency · uses of guidance:revenue-now-versus-by-year
+  property:organization.revenue-value            seed  vector 0.699 · alias 'revenue' · uses of cookbook:revenue-ranking-one-currency · uses of guidance:money-has-a-currency · uses of guidance:revenue-now-versus-by-year
   property:organization.total-investment-currency seed  word 'currency'
+  property:organization.total-investment-value   hop   uses of guidance:money-has-a-currency
   property:organization.uri                      hop   finder of node:organization
   property:sec-filing.id                         hop   finder of node:sec-filing
   property:sec-filing.period-of-report           seed  word 'fiscal'
   guidance:annual-report-forms                   hop   used-by of property:sec-filing.period-of-report
-  guidance:money-has-a-currency                  hop   used-by of property:annual-revenue.value · used-by of property:organization.revenue-value
+  guidance:money-has-a-currency                  seed  word 'currency'
   guidance:revenue-now-versus-by-year            seed  word 'revenue'
-  cookbook:revenue-over-time                     hop   used-by of node:annual-revenue · used-by of property:annual-revenue.currency · used-by of property:annual-revenue.value · used-by of property:annual-revenue.year · used-by of relationship:reported
+  cookbook:revenue-over-time                     seed  word 'revenue'
   cookbook:revenue-ranking-one-currency          seed  word 'revenue'
   gold (7): ranked recall at 5, 10, 20: vector  42.9  71.4  71.4 | alias  42.9  42.9  42.9 | combined  42.9  71.4  71.4
-  alias selection:      25 elements hold 6 of 7 gold; missing property:annual-revenue.value
+  alias selection:      30 elements hold 7 of 7 gold
   vector selection:     16 elements hold 7 of 7 gold
-  combined selection:   26 elements hold 7 of 7 gold
+  combined selection:   30 elements hold 7 of 7 gold
 
 ## revenue-peak-year-intel: In which year did Intel report its highest revenue in US dollars, and how much was it?
-hybrid: 30 elements, 17 chosen by search
+hybrid: 31 elements, 19 chosen by search
   node:annual-revenue                            seed  vector 0.656 · word 'revenue' · end of relationship:reported · owner of property:annual-revenue.currency · owner of property:annual-revenue.id · owner of property:annual-revenue.value · owner of property:annual-revenue.year · uses of cookbook:revenue-over-time · uses of guidance:revenue-now-versus-by-year
   node:organization                              hop   end of relationship:reported · owner of property:organization.founding-date · owner of property:organization.revenue-currency · owner of property:organization.revenue-value · owner of property:organization.total-investment-currency
   node:patent                                    hop   owner of property:patent.importance
-  node:sec-filing                                hop   owner of property:sec-filing.period-of-report · uses of guidance:no-filings-is-not-no-reports
+  node:sec-filing                                seed  word 'report' · owner of property:sec-filing.period-of-report · uses of guidance:no-filings-is-not-no-reports
   relationship:applied-for                       hop   between of node:organization
   relationship:assigned                          hop   between of node:organization
   relationship:filed                             hop   uses of cookbook:annual-reports · uses of guidance:no-filings-is-not-no-reports
   relationship:reported                          seed  word 'revenue' · uses of cookbook:revenue-over-time · uses of guidance:revenue-now-versus-by-year
   property:annual-revenue.currency               seed  vector 0.660 · word 'revenue' · uses of cookbook:revenue-over-time
   property:annual-revenue.id                     seed  vector 0.644 · finder of node:annual-revenue
-  property:annual-revenue.value                  seed  vector 0.657 · uses of cookbook:revenue-over-time
+  property:annual-revenue.value                  seed  vector 0.657 · alias 'revenue' · uses of cookbook:revenue-over-time
   property:annual-revenue.year                   seed  alias 'year' · uses of cookbook:revenue-over-time · uses of guidance:revenue-now-versus-by-year
   property:organization.founding-date            seed  word 'year'
   property:organization.name                     hop   finder of node:organization
-  property:organization.revenue-currency         seed  vector 0.636
-  property:organization.revenue-value            seed  vector 0.638 · alias 'revenue' · uses of guidance:revenue-now-versus-by-year
+  property:organization.revenue-currency         seed  vector 0.636 · word 'revenue' · uses of cookbook:revenue-ranking-one-currency
+  property:organization.revenue-value            seed  vector 0.638 · alias 'revenue' · uses of cookbook:revenue-ranking-one-currency · uses of guidance:revenue-now-versus-by-year
   property:organization.total-investment-currency seed  vector 0.616
   property:organization.uri                      hop   finder of node:organization
   property:patent.importance                     seed  vector 0.610
@@ -1090,10 +1121,11 @@ hybrid: 30 elements, 17 chosen by search
   guidance:revenue-now-versus-by-year            seed  word 'revenue'
   cookbook:annual-reports                        seed  word 'report'
   cookbook:revenue-over-time                     seed  word 'revenue'
+  cookbook:revenue-ranking-one-currency          seed  word 'revenue'
   gold (7): ranked recall at 5, 10, 20: vector  42.9  57.1  71.4 | alias  28.6  28.6  28.6 | combined  57.1  57.1  71.4
-  alias selection:      23 elements hold 7 of 7 gold
+  alias selection:      25 elements hold 7 of 7 gold
   vector selection:     22 elements hold 7 of 7 gold
-  combined selection:   30 elements hold 7 of 7 gold
+  combined selection:   31 elements hold 7 of 7 gold
 
 ## patents-count-microsoft: How many patents does Microsoft have?
 hybrid: 20 elements, 15 chosen by search
@@ -1123,14 +1155,15 @@ hybrid: 20 elements, 15 chosen by search
   combined selection:   20 elements hold 5 of 5 gold
 
 ## patents-fujitsu-applicants: Which organizations other than Fujitsu applied for patents that Fujitsu owns?
-hybrid: 21 elements, 17 chosen by search
+hybrid: 22 elements, 18 chosen by search
   node:cpc-class                                 seed  vector 0.664 · word 'patent' · end of relationship:has-cpc-class
-  node:organization                              seed  alias 'organization' · end of relationship:applied-for · end of relationship:assigned · owner of property:organization.name · owner of property:organization.stock-exchange
+  node:organization                              seed  alias 'organization' · end of relationship:applied-for · end of relationship:assigned · end of relationship:has-subsidiary · owner of property:organization.name · owner of property:organization.stock-exchange
   node:patent                                    seed  alias 'patent' · end of relationship:applied-for · end of relationship:assigned · end of relationship:has-cpc-class · owner of property:patent.abstract · owner of property:patent.application-date · owner of property:patent.patent-number · owner of property:patent.uri · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of guidance:patents-applicant-and-owner
   relationship:applied-for                       seed  vector 0.695 · alias 'applied for' · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:assigned                          seed  vector 0.713 · alias 'patents' · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:cites                             hop   uses of cookbook:most-cited-patents · uses of guidance:patent-citations
-  relationship:has-cpc-class                     seed  vector 0.678 · uses of cookbook:patents-by-cpc-prefix
+  relationship:has-cpc-class                     seed  vector 0.678 · word 'patent' · uses of cookbook:patents-by-cpc-prefix
+  relationship:has-subsidiary                    seed  alias 'owns'
   property:cpc-class.code                        hop   finder of node:cpc-class · uses of cookbook:patents-by-cpc-prefix
   property:organization.name                     seed  vector 0.690 · finder of node:organization
   property:organization.stock-exchange           seed  vector 0.661
@@ -1139,16 +1172,16 @@ hybrid: 21 elements, 17 chosen by search
   property:patent.application-date               seed  word 'applied'
   property:patent.patent-number                  seed  word 'patent' · uses of cookbook:patents-applicant-not-owner
   property:patent.uri                            seed  vector 0.676 · finder of node:patent
-  guidance:full-text-search-rules                hop   used-by of node:organization
+  guidance:direction-carries-meaning             hop   used-by of relationship:has-subsidiary
   guidance:patent-citations                      seed  word 'patent'
   guidance:patents-applicant-and-owner           seed  word 'patent'
   cookbook:most-cited-patents                    seed  word 'patent'
   cookbook:patents-applicant-not-owner           seed  word 'patent'
   cookbook:patents-by-cpc-prefix                 seed  word 'patent'
   gold (5): ranked recall at 5, 10, 20: vector  60.0  80.0 100.0 | alias  80.0  80.0  80.0 | combined  80.0 100.0 100.0
-  alias selection:      19 elements hold 5 of 5 gold
+  alias selection:      20 elements hold 5 of 5 gold
   vector selection:     17 elements hold 5 of 5 gold
-  combined selection:   21 elements hold 5 of 5 gold
+  combined selection:   22 elements hold 5 of 5 gold
 
 ## citing-walmart-patents: How many different patents cite at least one of Walmart's patents?
 hybrid: 19 elements, 15 chosen by search
@@ -1177,47 +1210,58 @@ hybrid: 19 elements, 15 chosen by search
   combined selection:   19 elements hold 6 of 6 gold
 
 ## most-citing-bp-patent: Which of BP's patents cites the most other patents? Give its number, its title and how many other patents it cites.
-hybrid: 25 elements, 15 chosen by search
+hybrid: 30 elements, 18 chosen by search
   node:article                                   hop   owner of property:article.title
-  node:cpc-class                                 seed  vector 0.689 · end of relationship:has-cpc-class · owner of property:cpc-class.name
+  node:cpc-class                                 seed  vector 0.689 · word 'patent' · end of relationship:has-cpc-class · owner of property:cpc-class.name
+  node:naics-code                                hop   owner of property:naics-code.name
   node:organization                              hop   end of relationship:applied-for · end of relationship:assigned
-  node:patent                                    seed  vector 0.701 · alias 'patent' · end of relationship:applied-for · end of relationship:assigned · end of relationship:cites · end of relationship:has-cpc-class · owner of property:patent.abstract · owner of property:patent.application-number · owner of property:patent.name · owner of property:patent.patent-number · uses of cookbook:most-cited-patents · uses of guidance:patents-applicant-and-owner
-  relationship:applied-for                       seed  alias 'patents' · uses of guidance:patents-applicant-and-owner
-  relationship:assigned                          seed  vector 0.694 · alias 'patents' · uses of cookbook:most-cited-patents · uses of guidance:patents-applicant-and-owner
+  node:patent                                    seed  vector 0.701 · alias 'patent' · end of relationship:applied-for · end of relationship:assigned · end of relationship:cites · end of relationship:has-cpc-class · owner of property:patent.abstract · owner of property:patent.application-number · owner of property:patent.name · owner of property:patent.patent-number · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of guidance:patents-applicant-and-owner
+  relationship:applied-for                       seed  alias 'patents' · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
+  relationship:assigned                          seed  vector 0.694 · alias 'patents' · uses of cookbook:most-cited-patents · uses of cookbook:patents-applicant-not-owner · uses of cookbook:patents-by-cpc-prefix · uses of guidance:patents-applicant-and-owner
   relationship:cites                             seed  vector 0.753 · alias 'cites' · uses of cookbook:most-cited-patents · uses of guidance:patent-citations
-  relationship:has-cpc-class                     seed  vector 0.727 · between of node:patent
+  relationship:classified-as                     hop   between of node:organization
+  relationship:has-cpc-class                     seed  vector 0.727 · uses of cookbook:patents-by-cpc-prefix
   relationship:mentions                          hop   between of node:article
   property:article.title                         seed  alias 'title'
   property:article.uri                           hop   finder of node:article
-  property:cpc-class.code                        hop   finder of node:cpc-class
+  property:cpc-class.code                        hop   finder of node:cpc-class · uses of cookbook:patents-by-cpc-prefix
   property:cpc-class.name                        seed  alias 'title'
+  property:naics-code.code                       hop   finder of node:naics-code
+  property:naics-code.name                       seed  alias 'title'
   property:organization.name                     hop   finder of node:organization
   property:organization.uri                      hop   finder of node:organization
   property:patent.abstract                       seed  vector 0.713
   property:patent.application-number             seed  vector 0.695 · word 'number'
   property:patent.name                           seed  alias 'title'
-  property:patent.patent-number                  seed  vector 0.710 · word 'patent'
+  property:patent.patent-number                  seed  vector 0.710 · word 'patent' · uses of cookbook:patents-applicant-not-owner
   property:patent.uri                            hop   finder of node:patent
   guidance:cpc-by-prefix                         hop   used-by of property:cpc-class.name
   guidance:patent-citations                      seed  word 'patent'
   guidance:patents-applicant-and-owner           seed  word 'patent'
   cookbook:most-cited-patents                    seed  word 'most'
-  cookbook:patents-applicant-not-owner           hop   used-by of node:patent · used-by of property:patent.patent-number · used-by of relationship:applied-for · used-by of relationship:assigned
+  cookbook:patents-applicant-not-owner           seed  word 'patent'
+  cookbook:patents-by-cpc-prefix                 seed  word 'patent'
   gold (8): ranked recall at 5, 10, 20: vector  37.5  62.5  75.0 | alias  37.5  62.5  62.5 | combined  37.5  62.5  75.0
-  alias selection:      24 elements hold 8 of 8 gold
+  alias selection:      29 elements hold 8 of 8 gold
   vector selection:     18 elements hold 7 of 8 gold; missing property:patent.name
-  combined selection:   25 elements hold 8 of 8 gold
+  combined selection:   30 elements hold 8 of 8 gold
 
 ## word-bank-count: How many organizations have the word 'Bank' in their name?
-hybrid: 21 elements, 10 chosen by search
-  node:organization                              seed  alias 'organization' · owner of property:organization.full-name · owner of property:organization.is-non-profit · owner of property:organization.name · owner of property:organization.nb-employees · owner of property:organization.revenue-currency · owner of property:organization.stock-exchange · owner of property:organization.summary · owner of property:organization.total-investment-currency · uses of guidance:names-are-exact
+hybrid: 27 elements, 13 chosen by search
+  node:article                                   hop   owner of property:article.site-name
+  node:organization                              seed  alias 'organization' · owner of property:organization.full-name · owner of property:organization.is-non-profit · owner of property:organization.name · owner of property:organization.nb-employees · owner of property:organization.revenue-currency · owner of property:organization.stock-exchange · owner of property:organization.summary · owner of property:organization.total-investment-currency · uses of cookbook:name-full-text-search · uses of guidance:names-are-exact
   node:person                                    hop   uses of guidance:names-are-exact
   relationship:founded-by                        hop   between of node:organization
   relationship:has-board-member                  hop   between of node:organization
-  relationship:has-ceo                           hop   between of node:organization
+  relationship:has-ceo                           hop   uses of cookbook:name-full-text-search
+  relationship:mentions                          hop   between of node:article
+  property:article.site-name                     seed  word 'name'
+  property:article.uri                           hop   finder of node:article
+  property:naics-code.level                      hop   uses of guidance:naics-by-name
+  property:naics-code.name                       hop   uses of guidance:naics-by-name
   property:organization.full-name                seed  vector 0.725 · word 'name'
   property:organization.is-non-profit            seed  vector 0.702
-  property:organization.name                     seed  vector 0.775 · alias 'name' (ambiguous, owner chosen) · finder of node:organization · uses of guidance:names-are-exact
+  property:organization.name                     seed  vector 0.775 · alias 'name' (ambiguous, owner chosen) · finder of node:organization · uses of cookbook:name-full-text-search · uses of guidance:names-are-exact
   property:organization.nb-employees             seed  vector 0.709
   property:organization.revenue-currency         seed  vector 0.707
   property:organization.stock-exchange           seed  vector 0.701
@@ -1227,14 +1271,14 @@ hybrid: 21 elements, 10 chosen by search
   property:person.name                           hop   finder of node:person · uses of guidance:names-are-exact
   property:person.uri                            hop   finder of node:person
   guidance:full-text-search-rules                hop   used-by of node:organization
+  guidance:naics-by-name                         seed  word 'name'
   guidance:names-are-exact                       seed  word 'name'
-  guidance:stubs-are-not-companies-with-data     hop   used-by of node:organization
   cookbook:competitors-undirected                hop   used-by of property:organization.name
-  cookbook:name-full-text-search                 hop   used-by of node:organization · used-by of property:organization.name
+  cookbook:name-full-text-search                 seed  word 'name'
   gold (1): ranked recall at 5, 10, 20: vector   0.0 100.0 100.0 | alias 100.0 100.0 100.0 | combined 100.0 100.0 100.0
-  alias selection:      15 elements hold 1 of 1 gold
+  alias selection:      21 elements hold 1 of 1 gold
   vector selection:     16 elements hold 1 of 1 gold
-  combined selection:   21 elements hold 1 of 1 gold
+  combined selection:   27 elements hold 1 of 1 gold
 
 ## ceo-costco: Who is the chief executive of Costco?
 hybrid: 19 elements, 8 chosen by search
@@ -1288,24 +1332,24 @@ hybrid: 18 elements, 8 chosen by search
   combined selection:   18 elements hold 4 of 4 gold
 
 ## news-boeing-labour: What does the news say about strikes and union talks at Boeing? Give the two most relevant passages with their article titles.
-hybrid: 37 elements, 13 chosen by search
-  node:article                                   seed  vector 0.673 · alias 'article' · end of relationship:mentions · owner of property:article.title
-  node:chunk                                     seed  alias 'passage' · owner of property:chunk.text · uses of cookbook:news-by-meaning
+hybrid: 38 elements, 15 chosen by search
+  node:article                                   seed  vector 0.673 · alias 'article' · end of relationship:has-chunk · end of relationship:mentions · owner of property:article.title
+  node:chunk                                     seed  alias 'passage' · end of relationship:has-chunk · owner of property:chunk.text · uses of cookbook:news-by-meaning
   node:cpc-class                                 hop   owner of property:cpc-class.name
   node:industry-category                         hop   uses of guidance:two-industry-taxonomies
   node:naics-code                                hop   owner of property:naics-code.name · uses of guidance:two-industry-taxonomies
-  node:organization                              hop   end of relationship:mentions
+  node:organization                              hop   end of relationship:mentions · owner of property:organization.importance
   node:patent                                    hop   owner of property:patent.name · uses of cookbook:most-cited-patents
   relationship:applied-for                       hop   between of node:organization
   relationship:assigned                          hop   uses of cookbook:most-cited-patents
   relationship:cites                             hop   uses of cookbook:most-cited-patents
   relationship:classified-as                     hop   uses of guidance:two-industry-taxonomies
   relationship:has-category                      hop   uses of guidance:two-industry-taxonomies
-  relationship:has-chunk                         hop   uses of cookbook:news-by-meaning
+  relationship:has-chunk                         seed  word 'passage' · uses of cookbook:news-by-meaning
   relationship:has-cpc-class                     hop   between of node:patent
   relationship:has-customer                      hop   uses of guidance:supplier-customer-union
   relationship:has-supplier                      hop   uses of guidance:supplier-customer-union
-  relationship:mentions                          seed  vector 0.633 · uses of cookbook:news-by-meaning
+  relationship:mentions                          seed  vector 0.633 · alias 'about' · uses of cookbook:news-by-meaning
   property:article.date                          hop   uses of guidance:article-dates-are-zoned
   property:article.title                         seed  vector 0.608 · alias 'title' · uses of cookbook:news-by-meaning
   property:article.uri                           hop   finder of node:article
@@ -1317,6 +1361,7 @@ hybrid: 37 elements, 13 chosen by search
   property:industry-category.uri                 hop   finder of node:industry-category
   property:naics-code.code                       hop   finder of node:naics-code
   property:naics-code.name                       seed  alias 'title'
+  property:organization.importance               seed  word 'most'
   property:organization.name                     hop   finder of node:organization
   property:organization.uri                      hop   finder of node:organization
   property:patent.name                           seed  alias 'title'
@@ -1327,9 +1372,9 @@ hybrid: 37 elements, 13 chosen by search
   cookbook:most-cited-patents                    seed  word 'most'
   cookbook:news-by-meaning                       seed  word 'new'
   gold (9): ranked recall at 5, 10, 20: vector  33.3  33.3  77.8 | alias  33.3  44.4  44.4 | combined  33.3  44.4  66.7
-  alias selection:      33 elements hold 7 of 9 gold; missing node:organization, property:organization.name
+  alias selection:      38 elements hold 9 of 9 gold
   vector selection:     10 elements hold 5 of 9 gold; missing relationship:has-chunk, node:chunk, property:chunk.text, property:chunk.embedding
-  combined selection:   37 elements hold 9 of 9 gold
+  combined selection:   38 elements hold 9 of 9 gold
 
 ## news-toyota-rivals-batteries: In the news about Toyota Motor's competitors, which three passages best match 'rising battery costs for electric vehicles'? Give the competitor, the article title and the passage.
 hybrid: 38 elements, 18 chosen by search
@@ -1347,7 +1392,7 @@ hybrid: 38 elements, 18 chosen by search
   relationship:has-chunk                         seed  word 'passage' · uses of cookbook:news-by-meaning
   relationship:has-competitor                    seed  vector 0.699 · alias 'competitors' · uses of cookbook:competitors-undirected
   relationship:has-cpc-class                     hop   between of node:patent
-  relationship:mentions                          seed  vector 0.607 · uses of cookbook:news-by-meaning
+  relationship:mentions                          seed  vector 0.607 · alias 'news about' · uses of cookbook:news-by-meaning
   property:article.date                          hop   uses of guidance:article-dates-are-zoned
   property:article.page-url                      seed  vector 0.603
   property:article.title                         seed  alias 'title' · uses of cookbook:news-by-meaning
@@ -1385,52 +1430,52 @@ then the vector hits it lacks). Then the three selections retrieve makes, each a
 question                        n    v@5  v@10  v@20 |   a@5  a@10  a@20 |   c@5  c@10  c@20 || alias:size got | vector | both
 ceo-microsoft                   5   60.0  60.0 100.0 |  40.0  40.0  40.0 |  60.0  60.0 100.0 ||  14  5 |  22  5 |  22  5
 board-size-ibm                  4   75.0 100.0 100.0 |  50.0  50.0  50.0 | 100.0 100.0 100.0 ||  13  4 |  20  4 |  20  4
-founders-meta                   5   40.0  80.0  80.0 |  40.0  40.0  60.0 |  40.0  40.0 100.0 ||  18  5 |  23  5 |  23  5
+founders-meta                   5   40.0  80.0  80.0 |  40.0  40.0  60.0 |  40.0  40.0 100.0 ||  20  5 |  23  5 |  25  5
 ceo-of-two                      5   80.0  80.0  80.0 |  60.0  60.0  60.0 |  80.0  80.0  80.0 ||  14  5 |  32  5 |  21  5
 shared-board-apple-disney       5   40.0  60.0  80.0 |  40.0  40.0  40.0 |  60.0  80.0  80.0 ||  16  5 |  30  5 |  25  5
-shared-technology-tesla-toyota  5   60.0  60.0  80.0 |  20.0  20.0  20.0 |  60.0  60.0  80.0 ||  10  5 |  21  5 |  23  5
+shared-technology-tesla-toyota  5   60.0  60.0  80.0 |  40.0  40.0  40.0 |  60.0  60.0  80.0 ||  19  5 |  21  5 |  25  5
 founded-boeing                  3   66.7  66.7  66.7 |  33.3  33.3  33.3 |  33.3  66.7  66.7 ||  35  3 |  24  3 |  38  3
 articles-nestle                 4   50.0  50.0  75.0 |  50.0  50.0  50.0 |  50.0  50.0  75.0 ||  16  4 |  18  4 |  18  4
 filings-alphabet                4   50.0  50.0  75.0 |  50.0  50.0  50.0 |  50.0  50.0  75.0 ||  21  4 |  18  4 |  24  4
-boards-three-or-more            4   50.0  50.0  75.0 | 100.0 100.0 100.0 | 100.0 100.0 100.0 ||  15  4 |  27  4 |  21  4
+boards-three-or-more            4   50.0  50.0  75.0 | 100.0 100.0 100.0 | 100.0 100.0 100.0 ||  17  4 |  27  4 |  23  4
 boards-arnault                  5   20.0  40.0  80.0 |  40.0  40.0  40.0 |  40.0  60.0  80.0 ||  13  5 |  21  5 |  21  5
 chain-above-youtube             3  100.0 100.0 100.0 |  33.3  33.3  33.3 | 100.0 100.0 100.0 ||  13  2 |  22  3 |  22  3
-predecessor-yum                 3   66.7  66.7 100.0 |  66.7 100.0 100.0 |  66.7 100.0 100.0 ||  17  3 |  21  2 |  26  3
+predecessor-yum                 3   66.7  66.7 100.0 |  66.7 100.0 100.0 |  66.7 100.0 100.0 ||  19  3 |  21  2 |  27  3
 successor-merrill-lynch         3   33.3  33.3 100.0 |  66.7  66.7  66.7 |  66.7  66.7 100.0 ||   8  3 |  27  2 |  28  3
 customers-goldman-sachs         4   75.0 100.0 100.0 |  50.0  50.0  50.0 |  75.0 100.0 100.0 ||  10  4 |  27  4 |  21  4
 competitors-count-microsoft     3   33.3  33.3 100.0 |  33.3  33.3  33.3 |  33.3  33.3 100.0 ||   7  3 |  22  3 |  22  3
 partners-nike                   3   66.7 100.0 100.0 |  66.7  66.7  66.7 | 100.0 100.0 100.0 ||   8  3 |  29  3 |  29  3
 investors-people-google         8   50.0  50.0  75.0 |  50.0  50.0  50.0 |  62.5  62.5  87.5 ||  26  8 |  26  8 |  26  8
-portfolio-count-nvidia          6   33.3  66.7  83.3 |  16.7  16.7  16.7 |  33.3  66.7  83.3 ||  15  6 |  32  6 |  27  6
-grants-energy-department        7   28.6  28.6  42.9 |   0.0   0.0   0.0 |  28.6  28.6  42.9 ||  21  6 |  17  4 |  27  6
+portfolio-count-nvidia          6   33.3  66.7  83.3 |  33.3  33.3  33.3 |  50.0  66.7  83.3 ||  20  6 |  32  6 |  31  6
+grants-energy-department        7   28.6  28.6  42.9 |  14.3  14.3  14.3 |  42.9  42.9  42.9 ||  26  6 |  17  4 |  32  6
 annual-report-filers            4   50.0  75.0 100.0 |  75.0  75.0  75.0 |  75.0 100.0 100.0 ||  24  4 |  18  4 |  24  4
 post-ipo-debt-meta              7   14.3  14.3  57.1 |  14.3  14.3  14.3 |  14.3  28.6  57.1 ||  22  7 |  21  5 |  30  7
 granted-patents-siemens         6   33.3  50.0  83.3 |  66.7  66.7  66.7 |  66.7  66.7  83.3 ||  19  6 |  18  6 |  20  6
-ticker-ba-nyse                  4   75.0 100.0 100.0 |  75.0  75.0  75.0 | 100.0 100.0 100.0 ||  25  4 |  17  4 |  26  4
-listed-tokyo                    4  100.0 100.0 100.0 |  75.0  75.0 100.0 |  75.0  75.0 100.0 ||  18  4 |  24  4 |  26  4
+ticker-ba-nyse                  4   75.0 100.0 100.0 |  75.0  75.0  75.0 | 100.0 100.0 100.0 ||  27  4 |  17  4 |  28  4
+listed-tokyo                    4  100.0 100.0 100.0 |  75.0  75.0 100.0 |  75.0  75.0 100.0 ||  21  4 |  24  4 |  28  4
 headcount-top-three             3   33.3 100.0 100.0 |  66.7  66.7  66.7 |  66.7 100.0 100.0 ||   8  3 |  34  3 |  30  3
-revenue-over-300-billion        4   50.0  75.0 100.0 |  25.0  25.0  25.0 |  50.0  75.0 100.0 ||  25  4 |  20  4 |  26  4
-funding-total-alibaba           6   16.7  50.0  66.7 |  66.7  66.7  66.7 |  66.7  66.7  66.7 ||  27  6 |  28  6 |  27  6
+revenue-over-300-billion        4   50.0  75.0 100.0 |  50.0  50.0  50.0 |  75.0 100.0 100.0 ||  30  4 |  20  4 |  31  4
+funding-total-alibaba           6   16.7  50.0  66.7 |  66.7  66.7  66.7 |  66.7  66.7  66.7 ||  28  6 |  28  6 |  28  6
 head-office-meta                6   50.0  50.0 100.0 |  33.3  33.3  33.3 |  50.0  50.0 100.0 ||  19  6 |  24  5 |  26  6
 head-office-ups                 8   25.0  50.0  87.5 |  37.5  37.5  37.5 |  37.5  50.0  87.5 ||  17  8 |  21  7 |  24  8
 naics-retail-count              5   80.0  80.0 100.0 |  60.0  60.0  60.0 |  60.0 100.0 100.0 ||  24  5 |  17  5 |  25  5
-naics-sector-of-513210          5   80.0 100.0 100.0 |  80.0  80.0  80.0 |  80.0  80.0 100.0 ||  22  5 |  20  5 |  26  5
-revenue-2020-microsoft          7   42.9  71.4  71.4 |  42.9  42.9  42.9 |  42.9  71.4  71.4 ||  25  6 |  16  7 |  26  7
-revenue-peak-year-intel         7   42.9  57.1  71.4 |  28.6  28.6  28.6 |  57.1  57.1  71.4 ||  23  7 |  22  7 |  30  7
+naics-sector-of-513210          5   80.0 100.0 100.0 |  80.0  80.0  80.0 |  80.0  80.0 100.0 ||  23  5 |  20  5 |  27  5
+revenue-2020-microsoft          7   42.9  71.4  71.4 |  42.9  42.9  42.9 |  42.9  71.4  71.4 ||  30  7 |  16  7 |  30  7
+revenue-peak-year-intel         7   42.9  57.1  71.4 |  28.6  28.6  28.6 |  57.1  57.1  71.4 ||  25  7 |  22  7 |  31  7
 patents-count-microsoft         5   20.0  60.0  60.0 |  60.0  60.0  60.0 |  60.0  60.0  60.0 ||  17  5 |  18  5 |  20  5
-patents-fujitsu-applicants      5   60.0  80.0 100.0 |  80.0  80.0  80.0 |  80.0 100.0 100.0 ||  19  5 |  17  5 |  21  5
+patents-fujitsu-applicants      5   60.0  80.0 100.0 |  80.0  80.0  80.0 |  80.0 100.0 100.0 ||  20  5 |  17  5 |  22  5
 citing-walmart-patents          6   50.0  66.7  66.7 |  66.7  66.7  66.7 |  66.7  66.7  66.7 ||  17  6 |  18  6 |  19  6
-most-citing-bp-patent           8   37.5  62.5  75.0 |  37.5  62.5  62.5 |  37.5  62.5  75.0 ||  24  8 |  18  7 |  25  8
-word-bank-count                 1    0.0 100.0 100.0 | 100.0 100.0 100.0 | 100.0 100.0 100.0 ||  15  1 |  16  1 |  21  1
+most-citing-bp-patent           8   37.5  62.5  75.0 |  37.5  62.5  62.5 |  37.5  62.5  75.0 ||  29  8 |  18  7 |  30  8
+word-bank-count                 1    0.0 100.0 100.0 | 100.0 100.0 100.0 | 100.0 100.0 100.0 ||  21  1 |  16  1 |  27  1
 ceo-costco                      4   25.0  50.0 100.0 |  50.0  50.0  50.0 |  50.0  50.0 100.0 ||  14  4 |  20  4 |  19  4
 ceo-hyundai                     4   50.0  50.0  75.0 |  50.0  50.0  50.0 |  50.0  50.0  75.0 ||  14  4 |  18  4 |  18  4
-news-boeing-labour              9   33.3  33.3  77.8 |  33.3  44.4  44.4 |  33.3  44.4  66.7 ||  33  7 |  10  5 |  37  9
+news-boeing-labour              9   33.3  33.3  77.8 |  33.3  44.4  44.4 |  33.3  44.4  66.7 ||  38  9 |  10  5 |  38  9
 news-toyota-rivals-batteries   10   20.0  20.0  40.0 |  40.0  50.0  50.0 |  40.0  50.0  50.0 ||  32 10 |  23  5 |  38 10
 
-mean over 43 questions: ranked recall at 5, 10, 20: vector  48.1  64.4  84.3 | alias  50.5  52.3  53.4 | combined  60.4  70.0  85.6
-  the alias match alone      212 of 217 gold elements (97.7%), every one for 39 of 43, 18.4 elements per question (7.2 chosen by search)
+mean over 43 questions: ranked recall at 5, 10, 20: vector  48.1  64.4  84.3 | alias  52.2  54.1  55.1 | combined  61.7  70.9  85.6
+  the alias match alone      215 of 217 gold elements (99.1%), every one for 41 of 43, 19.9 elements per question (8.6 chosen by search)
   the vector search alone    198 of 217 gold elements (91.2%), every one for 34 of 43, 21.8 elements per question (9.2 chosen by search)
-  the combination (shipped)  216 of 217 gold elements (99.5%), every one for 42 of 43, 24.8 elements per question (11.8 chosen by search)
+  the combination (shipped)  216 of 217 gold elements (99.5%), every one for 42 of 43, 25.9 elements per question (12.8 chosen by search)
 the combination keeps every element the alias match alone selects: yes
 
 # Paraphrases (data/paraphrases.json): questions reworded away from the ontology's words

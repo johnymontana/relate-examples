@@ -227,12 +227,29 @@ diffed+=(recorded.txt)
 node_section session harness/session.mjs --out out
 diffed+=(session.txt)
 
+# ---- the Ontology view's Explore section -> out/explore.txt ----------------------------------------------------------
+# web/ontology.js's entries (every element each names opens one), web/profile.js through the engine's `profile` op on
+# every node type, relationship type and vocabulary (each figure against the manifest, the constraints, the one_of lists,
+# the declared ranges and end counts), web/uses.js against every gold query's element list and on the recording, and the
+# example searches through the engine's `retrieve` (D36 to D39). Also writes out/explore.json (not diffed) for drive.mjs.
+node_section explore harness/explore.mjs --out out
+diffed+=(explore.txt)
+
+# ---- the Ask view: inside the two prompts, a result as a graph -> out/ask-view.txt --------------------------------
+# web/anatomy.js on the three prompts (each division joined again is the prompt the session sends; a layer switched off
+# removes exactly its segments; what a focused prompt kept; the ablations of data/eval/summary.txt against results.json),
+# and web/resultgraph.js on fixtures and on every recorded answer, every read through the engine's guarded query (D41,
+# D42). Also writes out/ask-view.json (not diffed) for drive.mjs.
+node_section ask-view harness/ask-view.mjs --out out
+diffed+=(ask-view.txt)
+
 # ---- browser: headless Chromium against dist/ at the Pages sub-path, production CSP -> out/browser.txt ------
 # npm run build, then harness/drive.mjs serves dist/ with lib/serve.mjs and drives the page with ?test=1 and the
 # recorded answers: the boot with no console error or CSP violation, the store's counts equal the manifest's, every
 # one of the 43 known questions asked and compared with out/session-asks.json (query, rows, verdict, differences),
 # the chips, the Ask box, the prompt and retrieval dialogs, the Ontology view and an entry opened from a difference,
-# the in-browser provider offered or unavailable with no model loaded, and every storage name `ex02`.
+# the Explore section against out/explore.json (the figures beside each entry, the searches, what each query used),
+# inside the two prompts and results drawn as graphs against out/ask-view.json, the in-browser provider offered or unavailable with no model loaded, and every storage name `ex02`.
 if check_browser; then
   if ! npm run --silent build > out/build.err 2>&1; then
     tail -n 20 out/build.err >&2

@@ -132,7 +132,8 @@ export function compareRuns({ schema, grounded }, doc) {
     nameParts.push(`${what}: ${parts.join('; ')}`);
     nameRefs.push(...refs);
   }
-  if (nameParts.length) push('names', nameParts.join('. '), nameRefs);
+  // one sentence: "relationship types: …; properties: …" (the page capitalises its first letter)
+  if (nameParts.length) push('names', nameParts.join('; '), nameRefs);
 
   // outcome and rows
   const rs = ran(schema);

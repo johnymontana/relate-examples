@@ -23,6 +23,9 @@
 #   vocabulary (what coded values mean), ranges (bounds and units) and a cookbook of worked queries for
 #   Relate 1.3.0. They name elements as node:<id>, relationship:<id>, property:<node or
 #   relationship>.<property> and index:<node>.<index>.
+# - extensions.display.custom.relate-examples gives each node type its theme (the colour family the
+#   page's legend names) and its caption: the property (by id) a node of that type is labelled by
+#   when the page draws a result as a graph.
 schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
 version: "1.0.0"
 id: companies
@@ -279,7 +282,7 @@ nodes:
       organization-name-exists: {type: EXISTS, properties: [name], name: organization_name_exists}
       organization-summary-exists: {type: EXISTS, properties: [summary], name: organization_summary_exists}
     extensions:
-      display: {x: 0, y: 0, colour: "#0A6190", custom: {relate-examples: {theme: "company core"}}}
+      display: {x: 0, y: 0, colour: "#0A6190", custom: {relate-examples: {theme: "company core", caption: name}}}
       indexes:
         organization-name-fulltext: {type: FULLTEXT, labels: [Organization], properties: [name], name: organization_name_fulltext}
         organization-importance-range: {type: RANGE, labels: [Organization], properties: [importance], name: organization_importance_range}
@@ -330,7 +333,7 @@ nodes:
       person-uri-key: {type: KEY, properties: [uri], name: person_uri_key}
       person-name-exists: {type: EXISTS, properties: [name], name: person_name_exists}
     extensions:
-      display: {x: -340, y: -250, colour: "#8FE3E8", custom: {relate-examples: {theme: "people"}}}
+      display: {x: -340, y: -250, colour: "#8FE3E8", custom: {relate-examples: {theme: "people", caption: name}}}
       indexes:
         person-name-fulltext: {type: FULLTEXT, labels: [Person], properties: [name], name: person_name_fulltext}
   # ---- money
@@ -357,7 +360,7 @@ nodes:
     constraints:
       investor-uri-key: {type: KEY, properties: [uri], name: investor_uri_key}
     extensions:
-      display: {x: -560, y: -60, colour: "#C7E5B1", custom: {relate-examples: {theme: "money"}}}
+      display: {x: -560, y: -60, colour: "#C7E5B1", custom: {relate-examples: {theme: "money", caption: uri}}}
   investment:
     description: >-
       One funding round or financing event an organization received: an equity round, a bond issue
@@ -421,7 +424,7 @@ nodes:
       investment-id-key: {type: KEY, properties: [id], name: investment_id_key}
       investment-series-exists: {type: EXISTS, properties: [series], name: investment_series_exists}
     extensions:
-      display: {x: -380, y: 70, colour: "#8FCB62", custom: {relate-examples: {theme: "money"}}}
+      display: {x: -380, y: 70, colour: "#8FCB62", custom: {relate-examples: {theme: "money", caption: series}}}
       indexes:
         investment-date-range: {type: RANGE, labels: [Investment], properties: [date], name: investment_date_range}
         investment-amount-range: {type: RANGE, labels: [Investment], properties: [amount], name: investment_amount_range}
@@ -473,7 +476,7 @@ nodes:
       annual-revenue-value-exists: {type: EXISTS, properties: [value], name: annual_revenue_value_exists}
       annual-revenue-currency-exists: {type: EXISTS, properties: [currency], name: annual_revenue_currency_exists}
     extensions:
-      display: {x: -400, y: 260, colour: "#66A455", custom: {relate-examples: {theme: "money"}}}
+      display: {x: -400, y: 260, colour: "#66A455", custom: {relate-examples: {theme: "money", caption: year}}}
       indexes:
         annual-revenue-year-range: {type: RANGE, labels: [AnnualRevenue], properties: [year], name: annual_revenue_year_range}
         annual-revenue-value-range: {type: RANGE, labels: [AnnualRevenue], properties: [value], name: annual_revenue_value_range}
@@ -535,7 +538,7 @@ nodes:
       sec-filing-filing-date-exists: {type: EXISTS, properties: [filing-date], name: sec_filing_filing_date_exists}
       sec-filing-document-url-exists: {type: EXISTS, properties: [document-url], name: sec_filing_document_url_exists}
     extensions:
-      display: {x: -300, y: 400, colour: "#3D7B46", custom: {relate-examples: {theme: "money"}}}
+      display: {x: -220, y: 410, colour: "#3D7B46", custom: {relate-examples: {theme: "money", caption: form-type}}}
       indexes:
         sec-filing-filing-date-range: {type: RANGE, labels: [SECFiling], properties: [filing-date], name: sec_filing_filing_date_range}
   # ---- places
@@ -558,7 +561,7 @@ nodes:
     constraints:
       place-id-key: {type: KEY, properties: [id], name: place_id_key}
     extensions:
-      display: {x: 440, y: 230, colour: "#95B2A6", custom: {relate-examples: {theme: "places"}}}
+      display: {x: 440, y: 230, colour: "#95B2A6", custom: {relate-examples: {theme: "places", caption: id}}}
   city:
     description: >-
       A city where an organization has an office (IN_CITY), with its region (IN_REGION, exactly one)
@@ -601,7 +604,7 @@ nodes:
       city-location-exists: {type: EXISTS, properties: [location], name: city_location_exists}
       city-location-type: {type: PROPERTY_TYPE, properties: [location], name: city_location_type}
     extensions:
-      display: {x: 250, y: 290, colour: "#145439", custom: {relate-examples: {theme: "places"}}}
+      display: {x: 250, y: 290, colour: "#145439", custom: {relate-examples: {theme: "places", caption: name}}}
       indexes:
         city-location-point:
           type: POINT
@@ -640,7 +643,7 @@ nodes:
       region-id-key: {type: KEY, properties: [id], name: region_id_key}
       region-name-exists: {type: EXISTS, properties: [name], name: region_name_exists}
     extensions:
-      display: {x: 270, y: 490, colour: "#5A8774", custom: {relate-examples: {theme: "places"}}}
+      display: {x: 270, y: 490, colour: "#5A8774", custom: {relate-examples: {theme: "places", caption: name}}}
   country:
     description: >-
       A country that an office's city or region lies in (59). Names are the source's, and some are
@@ -683,7 +686,7 @@ nodes:
       country-uri-key: {type: KEY, properties: [uri], name: country_uri_key}
       country-name-exists: {type: EXISTS, properties: [name], name: country_name_exists}
     extensions:
-      display: {x: 490, y: 430, colour: "#0C4333", custom: {relate-examples: {theme: "places"}}}
+      display: {x: 490, y: 430, colour: "#0C4333", custom: {relate-examples: {theme: "places", caption: name}}}
   # ---- industry
   industry-category:
     description: >-
@@ -724,7 +727,7 @@ nodes:
       industry-category-name-exists: {type: EXISTS, properties: [name], name: industry_category_name_exists}
       industry-category-level-exists: {type: EXISTS, properties: [level], name: industry_category_level_exists}
     extensions:
-      display: {x: 60, y: 400, colour: "#002B43", custom: {relate-examples: {theme: "industry"}}}
+      display: {x: 60, y: 400, colour: "#002B43", custom: {relate-examples: {theme: "industry", caption: name}}}
   naics-code:
     description: >-
       A code of the North American Industry Classification System. Codes form a tree through
@@ -768,7 +771,7 @@ nodes:
       naics-code-name-exists: {type: EXISTS, properties: [name], name: naics_code_name_exists}
       naics-code-level-exists: {type: EXISTS, properties: [level], name: naics_code_level_exists}
     extensions:
-      display: {x: -110, y: 500, colour: "#4D6B7B", custom: {relate-examples: {theme: "industry"}}}
+      display: {x: -110, y: 500, colour: "#4D6B7B", custom: {relate-examples: {theme: "industry", caption: name}}}
   # ---- patents
   patent:
     description: >-
@@ -857,7 +860,7 @@ nodes:
       patent-application-date-type: {type: PROPERTY_TYPE, properties: [application-date], name: patent_application_date_type}
       patent-granted-date-type: {type: PROPERTY_TYPE, properties: [granted-date], name: patent_granted_date_type}
     extensions:
-      display: {x: 390, y: 0, colour: "#A9C6D3", custom: {relate-examples: {theme: "patents"}}}
+      display: {x: 390, y: 0, colour: "#A9C6D3", custom: {relate-examples: {theme: "patents", caption: name}}}
       indexes:
         patent-application-date-range: {type: RANGE, labels: [Patent], properties: [application-date], name: patent_application_date_range}
         patent-granted-date-range: {type: RANGE, labels: [Patent], properties: [granted-date], name: patent_granted_date_range}
@@ -892,7 +895,7 @@ nodes:
       cpc-class-code-key: {type: KEY, properties: [code], name: cpc_class_code_key}
       cpc-class-name-exists: {type: EXISTS, properties: [name], name: cpc_class_name_exists}
     extensions:
-      display: {x: 630, y: 20, colour: "#D4E3E9", custom: {relate-examples: {theme: "patents"}}}
+      display: {x: 630, y: 20, colour: "#D4E3E9", custom: {relate-examples: {theme: "patents", caption: code}}}
   # ---- technology
   technology:
     description: >-
@@ -923,7 +926,7 @@ nodes:
       technology-name-key: {type: KEY, properties: [name], name: technology_name_key}
       technology-categories-exists: {type: EXISTS, properties: [categories], name: technology_categories_exists}
     extensions:
-      display: {x: 0, y: -350, colour: "#4CA2BC", custom: {relate-examples: {theme: "technology"}}}
+      display: {x: 0, y: -350, colour: "#4CA2BC", custom: {relate-examples: {theme: "technology", caption: name}}}
   # ---- news
   article:
     description: >-
@@ -993,7 +996,7 @@ nodes:
       article-site-name-exists: {type: EXISTS, properties: [site-name], name: article_site_name_exists}
       article-sentiment-exists: {type: EXISTS, properties: [sentiment], name: article_sentiment_exists}
     extensions:
-      display: {x: 340, y: -250, colour: "#17506C", custom: {relate-examples: {theme: "news"}}}
+      display: {x: 340, y: -250, colour: "#17506C", custom: {relate-examples: {theme: "news", caption: title}}}
       indexes:
         article-date-range: {type: RANGE, labels: [Article], properties: [date], name: article_date_range}
   chunk:
@@ -1056,7 +1059,7 @@ nodes:
       chunk-embedding-exists: {type: EXISTS, properties: [embedding], name: chunk_embedding_exists}
       chunk-embedding-type: {type: PROPERTY_TYPE, properties: [embedding], name: chunk_embedding_type}
     extensions:
-      display: {x: 570, y: -340, colour: "#7F9FAE", custom: {relate-examples: {theme: "news"}}}
+      display: {x: 570, y: -340, colour: "#7F9FAE", custom: {relate-examples: {theme: "news", caption: text}}}
       indexes:
         chunk-embedding-vector:
           type: VECTOR
@@ -2609,6 +2612,7 @@ extensions:
             "5": "National industry: six (541511)."
         - element: property:cpc-class.code
           note: The first letter is the CPC section.
+          by: first-character
           values:
             A: Human necessities
             B: Performing operations; transporting

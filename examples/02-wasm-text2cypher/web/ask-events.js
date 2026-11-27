@@ -11,7 +11,7 @@
  *   failAsk(state, error)    ->  the AskState of an ask that stopped before it could run (a provider that was not ready, a lost worker); a side with no run reads as not run, never as a failure of the engine
  *   stageText(side)          ->  one line for a side's progress, as the page shows it
  *
- * AskState = {seq, question, questionId, known, provider, choice, phase: 'running' | 'done' | 'failed',
+ * AskState = {seq, question, questionId, known, provider, asker, choice, phase: 'running' | 'done' | 'failed',
  *   error, retrieval, sides: {schema: SideState, grounded: SideState}, differences, started: boolean}
  * SideState = {variant, stage, prompt, reply, findings, vector, run, score}
  *   stage: 'queued' (the other side goes first: D3), 'writing' (the prompt is out, no reply yet),
@@ -32,6 +32,8 @@ export function startAsk({ question, questionId = null, providerId, choice, seq 
     questionId,
     known: false,
     provider: { id: providerId, kind: '' },
+    /** The page's provider that asked (page-providers.js id); `provider` becomes the transport's own on 'start'. */
+    asker: providerId,
     choice,
     phase: 'running',
     error: null,

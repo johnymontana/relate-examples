@@ -9,6 +9,8 @@
  *   engineFinding(query, exec)       Promise<Finding|null>: Relate's own EXPLAIN says it cannot plan it
  *   lintAll(query, doc, {exec})      Promise<Finding[]>: lint, plus engineFinding when exec is given
  *   analyse(query, doc)              {findings, usage}: the same pass, with what the query uses (compare.js)
+ *   shape(query)                     its patterns' variables and links, the entities it names by a literal,
+ *                                    and what each column of its RETURN is (web/resultgraph.js)
  *   RULES                            {rule id: what it checks}
  *
  * A Finding is {rule, message, at: {start, end, line, column, text}, element, related}: `at` is the place
@@ -29,7 +31,7 @@
  *
  * Shared by the page, the engine worker and the Node harness. It imports only ontology.js.
  */
-import { nodeLabel, relationshipSignature } from './ontology.js';
+import { nodeLabel, relationshipSignature, undirectedIds } from './ontology.js';
 
 /** The rules, in the order the harness reports them. */
 export const RULES = Object.freeze({
@@ -117,14 +119,8 @@ function buildIndex(doc) {
   }
   for (const [label, info] of labels) for (const c of info.carries) labels.get(c)?.carriers.add(label);
 
-  // the relationships whose description or a guidance rule says "without direction"
-  /** @type {Set<string>} */
-  const undirectedIds = new Set();
-  for (const [id, rel] of Object.entries(map(doc.relationships))) if (/without direction/i.test(String(rel.description ?? ''))) undirectedIds.add(id);
-  for (const g of own.guidance ?? []) {
-    if (!/without direction/i.test(String(g.rule ?? ''))) continue;
-    for (const e of g.elements ?? []) if (String(e).startsWith('relationship:')) undirectedIds.add(String(e).slice('relationship:'.length));
-  }
+  // the relationships whose description or a guidance rule says "without direction" (ontology.js, which the Ontology view reads too)
+  const undirected = undirectedIds(doc);
 
   for (const [id, rel] of Object.entries(map(doc.relationships))) {
     const [type, from, to] = relationshipSignature(doc, id);
@@ -132,7 +128,7 @@ function buildIndex(doc) {
     /** @type {TypeInfo} */
     const info = prior ?? { id, rel, ends: [], props: new Map(), undirected: false };
     info.ends.push({ from, to });
-    info.undirected ||= undirectedIds.has(id);
+    info.undirected ||= undirected.has(id);
     for (const [propId, prop] of Object.entries(map(rel.properties))) {
       const name = prop.name ?? propId;
       /** @type {Decl} */
@@ -499,6 +495,164 @@ function readChains(s) {
     i = end;
   }
   return chains;
+}
+
+// ---- the query's shape: its patterns and what its columns are --------------------------------------------
+
+const CLAUSE_WORD = /\b(RETURN|WITH|ORDER\s+BY|SKIP|LIMIT|WHERE|MATCH|OPTIONAL\s+MATCH|UNWIND|CALL|UNION|SEARCH)\b/giu;
+
+/**
+ * The top-level clauses of a masked query (outside every bracket), as {word, start, end}: `end` is where
+ * the next top-level clause starts.
+ * @param {string} s
+ */
+function topClauses(s) {
+  /** @type {number[]} */ const depth = [];
+  let d = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '(' || c === '[' || c === '{') d++;
+    depth.push(d);
+    if (c === ')' || c === ']' || c === '}') d = Math.max(0, d - 1);
+  }
+  /** @type {Array<{word: string, start: number, body: number, end: number}>} */ const out = [];
+  for (const m of s.matchAll(CLAUSE_WORD)) {
+    const at = m.index ?? 0;
+    if (depth[at] !== 0) continue;
+    out.push({ word: m[1].toUpperCase().replace(/\s+/g, ' '), start: at, body: at + m[0].length, end: s.length });
+  }
+  for (let i = 0; i + 1 < out.length; i++) out[i].end = out[i + 1].start;
+  return out;
+}
+
+/** The comma-separated items of a projection's text, at bracket depth 0, each with its offset in `t`. @param {string} t */
+function projectionItems(t) {
+  /** @type {Array<{text: string, at: number}>} */ const out = [];
+  let d = 0;
+  let from = 0;
+  for (let i = 0; i <= t.length; i++) {
+    const c = t[i];
+    if (c === '(' || c === '[' || c === '{') d++;
+    else if (c === ')' || c === ']' || c === '}') d--;
+    if (i === t.length || (c === ',' && d === 0)) {
+      const raw = t.slice(from, i);
+      const text = raw.trim();
+      if (text) out.push({ text, at: from + raw.indexOf(text) });
+      from = i + 1;
+    }
+  }
+  return out;
+}
+
+const ITEM_AS = new RegExp(`^([\\s\\S]*?)\\s+AS\\s+(\`[^\`]+\`|${'[\\p{L}_][\\p{L}\\p{N}_]*'})\\s*$`, 'iu');
+const ITEM_VAR = /^(`[^`]+`|[\p{L}_][\p{L}\p{N}_]*)$/u;
+const ITEM_PROP = /^(`[^`]+`|[\p{L}_][\p{L}\p{N}_]*)\s*\.\s*(`[^`]+`|[\p{L}_][\p{L}\p{N}_]*)$/u;
+const ITEM_COLLECT = /^collect\s*\(\s*(?:DISTINCT\s+)?([\s\S]+?)\s*\)$/iu;
+
+/**
+ * What a query matches and what its columns are, as far as a reader of its text can tell: the
+ * variables its node patterns name with their labels, the links between named variables (adjacent in a
+ * pattern), and each column of its final RETURN traced to a variable or a variable's property, through
+ * the WITHs before it (`WITH o.name AS name RETURN name` is o's name). `collect(v.p)` is a list of them.
+ * Not a parser: a column it cannot trace has neither `variable` nor `property`, and a query with UNION
+ * gives no columns (each branch may differ). `anchors` are the entities the query names by a literal: a
+ * node pattern's inline map (`(:Organization {name: 'Microsoft'})`, its variable `@<offset>` when it has
+ * none) or a `v.p = '…'` comparison; `searches` are those it finds through a full-text index with a literal. The result graph (web/resultgraph.js) reads it.
+ * @param {string} query
+ * @returns {{variables: Record<string, string[]>, links: Array<{from: string, to: string, types: string[], direction: 'out' | 'in' | 'both', varLength: boolean}>,
+ *   anchors: Array<{variable: string, property: string, value: string}>,
+ *   searches: Array<{variable: string, index: string, value: string, limit: number | null}>,
+ *   columns: Array<{column: string, variable: string | null, property: string | null, list: boolean}>, union: boolean}}
+ */
+export function shape(query) {
+  const q = String(query ?? '');
+  const { text: s, lits } = mask(q);
+  const chains = readChains(s);
+  /** @type {Record<string, string[]>} */ const variables = {};
+  /** @type {Array<{from: string, to: string, types: string[], direction: 'out' | 'in' | 'both', varLength: boolean}>} */ const links = [];
+  /** @type {Array<{variable: string, property: string, value: string}>} */ const anchors = [];
+  // a node pattern with no variable is named by where it starts (`@41`), which no Cypher name can be
+  const varOf = (/** @type {NodeP} */ n) => n.variable ?? `@${n.start}`;
+  /** The string literal starting at `at` in the query, or null. @param {number} at */
+  const literalAt = (at) => ((q[at] === "'" || q[at] === '"') ? lits.get(at)?.value ?? null : null);
+  for (const c of chains) {
+    for (const n of c.nodes) {
+      if (n.unsure) continue;
+      const v = varOf(n);
+      const set = new Set(variables[v] ?? []);
+      for (const l of n.labels) set.add(l.name);
+      variables[v] = [...set].sort();
+      for (const e of n.entries) {
+        const value = literalAt(e.valStart);
+        if (value !== null && e.valEnd === lits.get(e.valStart)?.end) anchors.push({ variable: v, property: e.key, value });
+      }
+    }
+    c.rels.forEach((r, i) => {
+      if (r.unsure || c.nodes[i].unsure || c.nodes[i + 1].unsure) return;
+      links.push({ from: varOf(c.nodes[i]), to: varOf(c.nodes[i + 1]), types: r.types.map((t) => t.name), direction: r.direction, varLength: r.varLength });
+    });
+  }
+  // `v.p = 'literal'` in a WHERE: the query names that entity too
+  for (const m of s.matchAll(new RegExp(`(?<![\\p{L}\\p{N}_.\`$])(${NAME})\\.(\`[^\`]+\`|${NAME})\\s*=\\s*(?=['"_])`, 'gu'))) {
+    const at = (m.index ?? 0) + m[0].length;
+    const value = literalAt(at);
+    if (value !== null && variables[m[1]]) anchors.push({ variable: m[1], property: m[2].replace(/^`|`$/g, ''), value });
+  }
+  // `SEARCH v IN (FULLTEXT INDEX name FOR 'literal' LIMIT n)`: the query finds that entity through an index
+  /** @type {Array<{variable: string, index: string, value: string, limit: number | null}>} */ const searches = [];
+  for (const m of s.matchAll(new RegExp(`\\bSEARCH\\s+(${NAME})\\s+IN\\s*\\(\\s*FULLTEXT\\s+INDEX\\s+(${NAME})\\s+FOR\\s*(?=['"])`, 'giu'))) {
+    const at = (m.index ?? 0) + m[0].length;
+    const value = literalAt(at);
+    const end = lits.get(at)?.end;
+    const limit = end === undefined ? null : /^\s*LIMIT\s+(\d+)\b/i.exec(s.slice(end))?.[1];
+    if (value !== null) searches.push({ variable: m[1], index: m[2], value, limit: limit ? Number(limit) : null });
+  }
+  const clauses = topClauses(s);
+  const union = clauses.some((c) => c.word === 'UNION');
+  /** @type {Map<string, {variable: string | null, property: string | null, list: boolean}>} */
+  let env = new Map();
+  const name = (/** @type {string} */ t) => t.replace(/^`|`$/g, '');
+  /** @param {string} expr @returns {{variable: string | null, property: string | null, list: boolean}} */
+  const trace = (expr) => {
+    const e = expr.trim();
+    const col = ITEM_COLLECT.exec(e);
+    if (col) { const inner = trace(col[1]); return inner.variable && !inner.list ? { ...inner, list: true } : { variable: null, property: null, list: false }; }
+    const p = ITEM_PROP.exec(e);
+    if (p) {
+      const base = env.get(name(p[1]));
+      // a property of a name a WITH bound to a variable is that variable's property; of anything else, untraced
+      if (base && base.variable && !base.property && !base.list) return { variable: base.variable, property: name(p[2]), list: false };
+      if (!base && variables[name(p[1])]) return { variable: name(p[1]), property: name(p[2]), list: false };
+      return { variable: null, property: null, list: false };
+    }
+    const v = ITEM_VAR.exec(e);
+    if (v) return env.get(name(v[1])) ?? (variables[name(v[1])] ? { variable: name(v[1]), property: null, list: false } : { variable: null, property: null, list: false });
+    return { variable: null, property: null, list: false };
+  };
+  /** @type {Array<{column: string, variable: string | null, property: string | null, list: boolean}>} */ let columns = [];
+  for (const c of clauses) {
+    if (c.word !== 'WITH' && c.word !== 'RETURN') continue;
+    const distinct = /^\s*DISTINCT\b/i.exec(s.slice(c.body, c.end));
+    const from = c.body + (distinct ? distinct[0].length : 0);
+    const items = projectionItems(s.slice(from, c.end));
+    /** @type {Map<string, {variable: string | null, property: string | null, list: boolean}>} */ const next = new Map();
+    /** @type {typeof columns} */ const cols = [];
+    for (const { text: item, at } of items) {
+      if (item === '*') { for (const [k, v] of env) next.set(k, v); continue; }
+      const m = ITEM_AS.exec(item);
+      const expr = m ? m[1] : item;
+      // a column's name is its alias, or the expression as written (read from the query: strings are masked in `s`)
+      const column = m ? name(m[2]) : String(query).slice(from + at, from + at + item.length);
+      const t = trace(expr);
+      next.set(column, t);
+      cols.push({ column, ...t });
+    }
+    env = next;
+    if (c.word === 'RETURN') columns = cols;
+  }
+  const seen = new Set();
+  const uniqueAnchors = anchors.filter((a) => { const k = `${a.variable}\u0000${a.property}\u0000${a.value}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  return { variables, links, anchors: uniqueAnchors, searches, columns: union ? [] : columns, union };
 }
 
 // ---- the rules ---------------------------------------------------------------------------------------
@@ -963,6 +1117,42 @@ export function analyse(query, doc) {
   findings.sort((p, q) => p.at.start - q.at.start || (p.rule < q.rule ? -1 : p.rule > q.rule ? 1 : 0) || (p.message < q.message ? -1 : 1));
   const unique = findings.filter((f, i) => i === 0 || f.rule !== findings[i - 1].rule || f.at.start !== findings[i - 1].at.start || f.message !== findings[i - 1].message);
 
+  // what a rebound name read before it was rebound: `RETURN ceo.name AS ceo` reads Person.name. The rules
+  // above leave a rebound name alone (D22); only `usage.reboundReads` reports these, for web/uses.js
+  /** @type {Set<string>} */
+  const reboundReads = new Set();
+  /** @type {Map<string, number>} */
+  const firstAs = new Map();
+  // a name is rebound once the projection that names it ends: every item of one RETURN or WITH reads the names before it
+  for (const m of s.matchAll(BOUND)) {
+    if (firstAs.has(m[1])) continue;
+    const after = (m.index ?? 0) + m[0].length;
+    const next = /\b(?:WITH|RETURN|MATCH|OPTIONAL|UNWIND|CALL|ORDER|WHERE|SKIP|LIMIT|UNION)\b/i.exec(s.slice(after));
+    firstAs.set(m[1], next ? after + next.index : s.length);
+  }
+  for (const v of rebound) {
+    if (unsureVars.has(v)) continue;
+    const cut = /** @type {number} */ (firstAs.get(v));
+    /** @type {Set<string>} */ const ls = new Set();
+    /** @type {Set<string>} */ const ts = new Set();
+    for (const c of chains) {
+      for (const n of c.nodes) if (n.variable === v && n.start < cut) for (const l of n.labels) ls.add(l.name);
+      for (const r of c.rels) if (r.variable === v && r.start < cut) for (const t of r.types) ts.add(t.name);
+    }
+    /** @type {Map<string, Decl[]> | null} */ let allowed = null;
+    if (ls.size && !ts.size && [...ls].every((l) => ix.labels.has(l))) allowed = propsOfLabels(ix, ls);
+    else if (ts.size && !ls.size && [...ts].every((t) => ix.types.has(t))) {
+      allowed = new Map();
+      for (const t of ts) for (const d of /** @type {TypeInfo} */ (ix.types.get(t)).props.values()) allowed.set(d.name, [...(allowed.get(d.name) ?? []), d]);
+    }
+    if (!allowed) continue;
+    for (const m of s.matchAll(ACCESS)) {
+      const start = m.index ?? 0;
+      if (m[1] !== v || start >= cut || /^\s*\(/.test(s.slice(start + m[0].length, start + m[0].length + 4))) continue;
+      for (const d of allowed.get(unquote(m[2])) ?? []) reboundReads.add(d.ref);
+    }
+  }
+
   /** @type {Set<string>} */
   const props = new Set();
   for (const a of accesses) for (const d of a.decls) props.add(d.ref);
@@ -977,6 +1167,7 @@ export function analyse(query, doc) {
       labels: sorted(usedLabels).map((l) => ({ name: l, declared: ix.labels.has(l), element: refOfLabel(l) ?? suggest(l, labelEntries)?.ref ?? null })),
       types: sorted(usedTypes).map((t) => ({ name: t, declared: ix.types.has(t), element: refOfType(t) ?? suggest(t, typeEntries)?.ref ?? null })),
       properties: sorted(props),
+      reboundReads: sorted([...reboundReads].filter((r) => !props.has(r))),
       directions: sorted(directions.keys()).map((t) => ({ type: t, element: refOfType(t), directed: /** @type {Set<string>} */ (directions.get(t)).has('directed'), undirected: /** @type {Set<string>} */ (directions.get(t)).has('undirected') })),
       currency,
       vocabulary,

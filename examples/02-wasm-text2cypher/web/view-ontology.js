@@ -1,28 +1,46 @@
 // @ts-check
 /**
- * view-ontology.js (NOTES D28): the Ontology view, first version. The companies model drawn with NVL from the
- * document's own extensions.display (where each node type sits, in its colour; sized by how many the
- * store holds), with an index of every node and relationship type beside it, and the entry the store's
- * `entry` names: its description, aliases, reference, labels, ends, properties (types, constraints,
- * indexes, vocabularies, patterns, ranges) and the rules and worked examples that name it.
+ * view-ontology.js (NOTES D28, D36 to D40): the Ontology view's Explore section, where a visitor comes to
+ * understand the model, with the document shown beside the data it describes.
  *
- *   mount(root, ctx)  ->  {show()}: NVL starts on the first show (it needs the panel's size)
+ *   mount(root, ctx)  ->  {show(), stats()}: NVL starts on the first show (it needs the panel's size)
  *
- * Every word comes from web/ontology.js (picture, entry), a function of the document. Selecting in
- * the picture, the index or a link sets the store's `entry` through ctx.actions.openEntry, so the
- * Ask view's links land here the same way. The picture uses NVL's `free` layout, so a node stays
- * where the document puts it (03's N7), and NVL works in device pixels (03's N6): positions and the
- * camera are multiplied by the pixel ratio. NVL draws to a canvas; a test reads its state back
- * through stats().
+ * What it draws, each part a function of the document (web/ontology.js, web/explore.js) or of what the
+ * engine answered:
+ *   - a search over the ontology by meaning (the engine's `retrieve`, the focused prompt's retrieval):
+ *     example searches as chips, what was found and why, lit on the picture (D39);
+ *   - the picture (NVL): node types where the document's extensions.display puts them, in its colours,
+ *     sized by how many the tables hold, labelled under each circle by an NVL html overlay (D40), narrowed
+ *     and stretched when the panel is taller than wide; what it lights (a search's elements, or what the last
+ *     ask's two queries used, each side marked by a letter, a use against the rules by "!", retrieval's
+ *     selection by "R": D39) and a legend for everything it encodes;
+ *   - the entry the store's `entry` names (D36): everything the document says of it, and beside it what
+ *     the store holds of it, counted by Relate when it opens (the engine's `profile`, D37), each figure's
+ *     query a click away;
+ *   - an index of every entry, for the keyboard.
+ *
+ * Selecting in the picture, the index, a search hit or a link sets the store's `entry` through
+ * ctx.actions.openEntry, so the Ask view's links land here the same way, and the picture selects what
+ * the entry is drawn as. NVL uses its `free` layout, so a node stays where it is put (03's N7), and works
+ * in device pixels (03's N6). NVL draws to a canvas; a test reads its state back through stats().
  */
-import { fmt, h, plural } from './dom.js';
-import { entry, picture } from './ontology.js';
+import { cypherBlock, fmt, h, plural } from './dom.js';
+import { SEARCH_EXAMPLES, askOverlay, carriedWords, endWords, rangeWords, searchView } from './explore.js';
+import { MODEL } from './ontograph.js';
+import { displayName, entry, index as entryIndex, picture, themes } from './ontology.js';
 
 const NODE_MIN = 40;
 const NODE_MAX = 76;
+/** A label on the picture reads at this size on screen, whatever the zoom, between these bounds (CSS pixels). */
+const LABEL_PX = { least: 10.5, most: 13, perZoom: 22 };
+/** A label longer than this many characters goes on two lines, between its words. */
+const LONG_LABEL = 13;
+/** How a portrait panel narrows and stretches the document's layout (D40). */
+const PORTRAIT = { x: 0.6, y: 1.7 };
+const EMBEDDER = MODEL.id.split('/')[1];
+const EMBEDDER_MB = Math.round(Object.values(MODEL.files).reduce((n, f) => n + f.bytes, 0) / 1e6);
 
-/** A relationship type's caption on a line is cut to the line (03's N1): keep the type whole elsewhere. */
-const KIND_WORDS = /** @type {Record<string, string>} */ ({ node: 'Node type', relationship: 'Relationship type' });
+const KIND_WORDS = /** @type {Record<string, string>} */ ({ node: 'Node type', relationship: 'Relationship type', vocabulary: 'Vocabulary', guidance: 'Rule for a query writer', cookbook: 'Worked example' });
 
 /** The graph's colours, read from the page's CSS (so they follow the theme). */
 function palette() {
@@ -33,56 +51,88 @@ function palette() {
 
 /**
  * Where a camera should be to show these nodes whole, as example 03 frames its picture: their box,
- * radii included, fitted into the panel with a margin, never magnified past `most`.
+ * radii and labels included, fitted into the panel with a margin, never magnified past `most`.
  * @param {Array<{x: number, y: number, size: number}>} held layout units @param {{width: number, height: number}} box CSS pixels
  * @param {number} dpr @param {{margin?: number, most?: number}} [limits]
  */
-function frameOf(held, box, dpr, { margin = 28, most = 1.4 } = {}) {
+function frameOf(held, box, dpr, { margin = 26, most = 1.4 } = {}) {
   if (!held.length || box.width < 10 || box.height < 10) return null;
   let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
   for (const n of held) {
     const r = n.size * dpr;
-    x0 = Math.min(x0, n.x - r); y0 = Math.min(y0, n.y - r); x1 = Math.max(x1, n.x + r); y1 = Math.max(y1, n.y + r);
+    // a label hangs under its circle
+    x0 = Math.min(x0, n.x - r * 1.5); y0 = Math.min(y0, n.y - r); x1 = Math.max(x1, n.x + r * 1.5); y1 = Math.max(y1, n.y + r * 1.7);
   }
   const fit = dpr * Math.min((box.width - 2 * margin) / Math.max(1, x1 - x0), (box.height - 2 * margin) / Math.max(1, y1 - y0));
   return { scale: Math.min(fit, most), x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
 }
 
+/** @param {string} s */
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
 /**
  * @param {HTMLElement} root
- * @param {{store: any, actions: any, doc: any, counts: Record<string, number>, loadNvl: () => Promise<any>,
+ * @param {{store: any, actions: any, doc: any, counts: Record<string, number>, loadNvl: () => Promise<any>, profile: (ref: string) => Promise<any>,
  *   validate: () => Promise<{sdk: string, counts: Record<string, number>, issues: any[]} | null>, documentUrl: string}} ctx
  */
 export function mount(root, ctx) {
   const { store, actions, doc } = ctx;
   const pic = picture(doc, ctx.counts);
-  const byRef = new Map(pic.nodes.map((n) => [n.ref, n]));
+  const all = entryIndex(doc);
   const maxCount = Math.max(1, ...pic.nodes.map((n) => n.count ?? 1));
   const sizeOf = (/** @type {number | null} */ c) => Math.round(NODE_MIN + (NODE_MAX - NODE_MIN) * Math.log10((c ?? 1) + 1) / Math.log10(maxCount + 1));
+  const defaultRef = 'node:organization';
 
   // ---- the frame ----------------------------------------------------------------------------------
 
   const status = h('p', { class: 'note onto-status', testid: 'onto-status' }, 'Checking the document with the Ontology Graph Spec SDK…');
   const head = h('div', { class: 'onto-head' },
     h('h1', null, 'The ontology'),
-    h('p', { class: 'lede' }, `The companies model, written down as an Ontology Graph Spec 1.1 document: ${plural(pic.nodes.length, 'node type')} and ${plural(pic.rels.length, 'relationship type')}, each with what it means, what people call it, the values it takes and the rules a query writer should follow. The same document builds the store, grounds the prompt, drives the linter and explains every difference on the Ask view.`),
+    h('p', { class: 'lede' }, `The companies model, written down as an Ontology Graph Spec 1.1 document: ${plural(pic.nodes.length, 'node type')} and ${plural(pic.rels.length, 'relationship type')}, each with what it means, what people call it, the values it takes and the rules a query writer should follow. The same document builds the store, grounds the prompt and drives the linter. Open any part of it to read what the document says beside what the store in this tab holds.`),
     h('p', { class: 'onto-links' }, h('a', { href: ctx.documentUrl, target: '_blank', rel: 'noopener', testid: 'onto-document' }, 'Read the document (YAML)'), status));
-  const graph = h('div', { class: 'onto-graph', testid: 'onto-graph', role: 'img', 'aria-label': 'The ontology drawn as a graph: node types as circles, relationship types as arrows. Use the index below it, or the keyboard, to open one.' });
+
+  // the search
+  const searchInput = /** @type {HTMLInputElement} */ (h('input', { type: 'search', id: 'onto-q', testid: 'onto-search-input', autocomplete: 'off', spellcheck: 'false', placeholder: 'funding, who owns a company, where is it based…', 'aria-describedby': 'onto-search-status' }));
+  const searchGo = h('button', { type: 'submit', class: 'primary', testid: 'onto-search-go' }, 'Search');
+  const searchStatus = h('p', { class: 'note small onto-search-status', id: 'onto-search-status', testid: 'onto-search-status', 'aria-live': 'polite' });
+  const searchChips = h('div', { class: 'chips', role: 'list', 'aria-label': 'Example searches' },
+    SEARCH_EXAMPLES.map((t) => h('button', { type: 'button', class: 'chip', role: 'listitem', testid: 'onto-search-chip', dataset: { text: t }, on: { click: () => { searchInput.value = t; actions.search(t); } } }, t)));
+  const searchForm = h('form', { class: 'onto-search', role: 'search', testid: 'onto-search', 'aria-label': 'Search the ontology' },
+    h('label', { class: 'field-label', for: 'onto-q' }, 'Search the ontology by meaning'),
+    h('div', { class: 'onto-search-row' }, searchInput, searchGo),
+    h('div', { class: 'suggest' }, h('span', { class: 'kicker' }, 'Try'), searchChips),
+    searchStatus);
+  searchForm.addEventListener('submit', (e) => { e.preventDefault(); if (searchInput.value.trim()) actions.search(searchInput.value); });
+
+  // the picture
+  const graph = h('div', { class: 'onto-graph', testid: 'onto-graph', role: 'img', 'aria-label': 'The ontology drawn as a graph: node types as circles, relationship types as arrows. The index and the search below it open every part with the keyboard.' });
   const tip = h('div', { class: 'tip', hidden: true });
   const zoom = h('div', { class: 'zoom' },
     h('button', { type: 'button', class: 'icon', 'aria-label': 'Zoom in', title: 'Zoom in', on: { click: () => zoomBy(1.25) } }, '+'),
     h('button', { type: 'button', class: 'icon', 'aria-label': 'Zoom out', title: 'Zoom out', on: { click: () => zoomBy(0.8) } }, '−'),
     h('button', { type: 'button', class: 'icon fit', 'aria-label': 'Fit the picture', title: 'Fit', on: { click: () => fit(true) } }, 'fit'));
+  const litText = h('p', { class: 'onto-lit-text', testid: 'onto-lit-text' });
+  const clear = h('button', { type: 'button', class: 'link', testid: 'onto-clear', on: { click: () => actions.clearLit() } }, 'Show the whole model');
+  const litBar = h('div', { class: 'onto-lit', testid: 'onto-lit', hidden: true }, litText, clear);
   const stage = h('div', { class: 'onto-stage' }, graph, tip,
-    h('div', { class: 'onto-foot' }, h('p', { class: 'onto-legend' }, 'Circles are node types, sized by how many the store holds; arrows are relationship types; thin lines lead to a shared label. Drag to move, click to open.'), zoom));
-  const index = h('nav', { class: 'onto-index', testid: 'onto-index', 'aria-label': 'Every node and relationship type' },
-    h('h2', null, 'Node types'),
-    h('div', { class: 'chips' }, pic.nodes.map((n) => h('button', { type: 'button', class: 'chip type-chip', dataset: { ref: n.ref }, testid: 'onto-index-item', on: { click: () => actions.openEntry(n.ref) } },
-      h('i', { class: 'sw', style: `background:${n.colour ?? 'var(--g-node)'}` }), `:${n.label}`))),
-    h('h2', null, 'Relationship types'),
-    h('div', { class: 'chips' }, pic.rels.map((r) => h('button', { type: 'button', class: 'chip type-chip mono', dataset: { ref: r.ref }, testid: 'onto-index-item', on: { click: () => actions.openEntry(r.ref) } }, `:${r.type}`))));
-  const detail = h('aside', { class: 'onto-detail', testid: 'onto-entry', 'aria-live': 'polite', tabindex: '-1' });
-  root.append(head, h('div', { class: 'onto-main' }, h('div', { class: 'onto-left' }, stage, index), detail));
+    h('div', { class: 'onto-foot' }, h('p', { class: 'onto-hint' }, 'Drag to move a type, click one to open it.'), zoom));
+  const legend = h('section', { class: 'onto-legend', testid: 'onto-legend', 'aria-label': 'What the picture shows' });
+  const panel = h('section', { class: 'onto-panel', testid: 'onto-panel', 'aria-live': 'polite', hidden: true });
+
+  // the index
+  const chip = (/** @type {string} */ ref, /** @type {string} */ text, /** @type {string | null} */ colour) => h('button', { type: 'button', class: 'chip type-chip', dataset: { ref }, testid: 'onto-index-item', on: { click: () => actions.openEntry(ref) } },
+    colour !== undefined ? h('i', { class: 'sw', style: `background:${colour ?? 'var(--g-node)'}` }) : null, text);
+  const group = (/** @type {string} */ title, /** @type {string[]} */ refs, /** @type {boolean} */ open, /** @type {(r: string) => HTMLElement} */ make) => h('details', { class: 'onto-index-group', open: open ? true : null },
+    h('summary', null, title, h('span', { class: 'count' }, String(refs.length))), h('div', { class: 'chips' }, refs.map(make)));
+  const index = h('nav', { class: 'onto-index', testid: 'onto-index', 'aria-label': 'Every part of the ontology' },
+    h('h2', null, 'Every part of the document'),
+    group('Node types', all.nodes, true, (r) => chip(r, displayName(doc, r), pic.nodes.find((n) => n.ref === r)?.colour ?? null)),
+    group('Relationship types', all.relationships, true, (r) => { const b = chip(r, displayName(doc, r), /** @type {any} */ (undefined)); b.classList.add('mono'); return b; }),
+    group('Vocabularies', all.vocabularies, false, (r) => chip(r, displayName(doc, r).replace(/^values of /, ''), /** @type {any} */ (undefined))),
+    group('Rules for a query writer', all.guidance, false, (r) => chip(r, displayName(doc, r), /** @type {any} */ (undefined))),
+    group('Worked examples', all.cookbook, false, (r) => chip(r, displayName(doc, r), /** @type {any} */ (undefined))));
+  const detail = h('aside', { class: 'onto-detail', testid: 'onto-entry', 'aria-live': 'polite', 'aria-label': 'The open entry', tabindex: '-1' });
+  root.append(head, h('div', { class: 'onto-main' }, h('div', { class: 'onto-left' }, searchForm, litBar, stage, panel, legend, index), detail));
 
   // ---- the picture (NVL) --------------------------------------------------------------------------
 
@@ -91,23 +141,88 @@ export function mount(root, ctx) {
   let colors = palette();
   const dpr = Math.max(1, window.devicePixelRatio || 1);
   let handsOff = false;
+  /**
+   * When its panel is taller than wide (a phone), the picture is narrowed and stretched (PORTRAIT): the
+   * document's layout keeps every neighbour where it was, and the circles and labels come out larger
+   * than a plain fit to the width would draw them. A quarter turn was tried: it put labels side by side
+   * that the layout stacks, and they overlapped.
+   */
+  let portrait = false;
+  const at = (/** @type {{x: number, y: number}} */ n) => (portrait ? { x: n.x * PORTRAIT.x * dpr, y: n.y * PORTRAIT.y * dpr } : { x: n.x * dpr, y: n.y * dpr });
+
+  /** Each node type's label, an NVL html overlay under its circle: never hyphenated, in the page's type (D40). */
+  /** @type {Map<string, {el: HTMLElement, name: HTMLElement, marks: HTMLElement, loops: HTMLElement}>} */ const labels = new Map();
+  for (const n of pic.nodes) {
+    // a long label goes on two lines, between the words of its name (Industry / Category), never inside one
+    const words = n.label.replace(/([a-z])([A-Z])/g, '$1\u0000$2').split('\u0000');
+    const name = h('span', { class: 'nl-name' }, n.label.length > LONG_LABEL && words.length > 1 ? words.flatMap((w, i) => (i ? [h('br'), w] : [w])) : n.label);
+    const marks = h('span', { class: 'nl-marks' });
+    // a relationship type that starts and ends at this node type draws as a loop on top of its own circle: when it is lit it is marked here instead
+    const loops = h('span', { class: 'nl-loops', testid: 'onto-loops' });
+    const el = h('div', { class: 'nl', dataset: { ref: n.ref }, testid: 'onto-label', 'aria-hidden': 'true' }, h('span', { class: 'nl-tag' }, name, marks), loops);
+    labels.set(n.ref, { el, name, marks, loops });
+  }
 
   const options = () => ({
     layout: 'free', renderer: 'canvas', initialZoom: 1, minZoom: 0.15, maxZoom: 4, disableTelemetry: true, disableWebWorkers: true,
     styling: { defaultRelationshipColor: colors.edge, selectedBorderColor: colors.hl, selectedInnerBorderColor: colors.gap, dropShadowColor: colors.hl,
       disabledItemColor: colors.disabled, disabledItemFontColor: colors.disabledFont },
   });
-  const selectedRef = () => entry(doc, store.get().entry ?? 'node:organization', ctx.counts)?.ref ?? null;
+
+  /** What the current entry is drawn as on the picture. */
+  const selectedRefs = () => new Set(/** @type {any} */ (entry(doc, store.get().entry ?? defaultRef, ctx.counts))?.drawn ?? []);
+
+  /**
+   * What the picture lights now: null (the model alone), or {refs, marks} where `marks` gives each lit
+   * type its letters (a search lights without letters).
+   */
+  function lighting() {
+    const s = store.get();
+    if (s.lit === 'search' && s.search?.state === 'done' && s.search.result) {
+      const v = searchView(s.search.result, doc);
+      return { kind: 'search', refs: new Set(v.lit), marks: /** @type {Map<string, string>} */ (new Map()), view: v };
+    }
+    if (s.lit === 'ask' && s.ask) {
+      const o = askOverlay(s.ask, doc);
+      /** @type {Map<string, string>} */ const marks = new Map();
+      for (const [ref, m] of Object.entries(o.marks)) {
+        const letters = [m.schema ? 'A' : '', m.grounded ? 'B' : '', m.misused.length ? '!' : '', m.retrieved ? 'R' : ''].filter(Boolean);
+        if (letters.length) marks.set(ref, letters.join(' '));
+      }
+      return { kind: 'ask', refs: new Set(marks.keys()), marks, overlay: o };
+    }
+    return null;
+  }
+
   function specs() {
-    const sel = selectedRef();
+    const sel = selectedRefs();
     const near = new Set();
-    if (sel?.startsWith('node:')) for (const r of pic.rels) if (r.from === sel || r.to === sel) near.add(r.ref);
-    // a hub's many arrows would print their types over each other: its entry lists them, and the picture names only the one selected
-    const crowded = near.size > 6;
-    const nodes = pic.nodes.map((n) => ({ id: n.ref, color: n.colour ?? colors.node, size: sizeOf(n.count), pinned: true, selected: n.ref === sel, captionSize: 1, captionAlign: 'bottom', captions: [{ value: n.label, styles: ['bold'] }] }));
+    for (const r of pic.rels) if (sel.has(r.from) || sel.has(r.to)) near.add(r.ref);
+    const light = lighting();
+    // a hub's many arrows would print their types over each other: its entry lists them, and the picture names only the ones selected or lit
+    const crowded = !light && near.size > 6;
+    for (const n of pic.nodes) {
+      const l = /** @type {any} */ (labels.get(n.ref));
+      const off = !!light && !light.refs.has(n.ref);
+      l.el.classList.toggle('off', off);
+      l.el.classList.toggle('on', sel.has(n.ref));
+      l.marks.textContent = light?.marks.get(n.ref) ?? '';
+      l.marks.hidden = !l.marks.textContent;
+      const chips = light ? pic.rels.filter((r) => r.from === n.ref && r.to === n.ref && light.marks.has(r.ref)).map((r) => `${r.type} ${light.marks.get(r.ref)}`) : [];
+      l.loops.replaceChildren(...chips.map((c) => h('span', { class: 'nl-loop', testid: 'onto-loop' }, c)));
+    }
+    const nodes = pic.nodes.map((n) => ({ id: n.ref, color: n.colour ?? colors.node, size: sizeOf(n.count), pinned: true, selected: sel.has(n.ref),
+      disabled: !!light && !light.refs.has(n.ref), captions: [], html: /** @type {any} */ (labels.get(n.ref)).el }));
     const rels = [
-      ...pic.rels.map((r) => ({ id: r.ref, from: r.from, to: r.to, captions: crowded && r.ref !== sel ? [] : [{ value: r.type }], captionSize: 2, color: r.ref === sel || near.has(r.ref) ? colors.hl : colors.edge, width: r.ref === sel ? 3 : near.has(r.ref) ? 2 : 1.2, selected: r.ref === sel })),
-      ...pic.roles.map((r) => ({ id: r.key, from: r.from, to: r.to, captions: [{ value: r.how === 'implied' ? 'is a' : 'may be' }], captionSize: 1, color: colors.role, width: 0.6 })),
+      ...pic.rels.map((r) => {
+        const on = sel.has(r.ref);
+        const off = !!light && !light.refs.has(r.ref);
+        const marks = light?.marks.get(r.ref);
+        const named = light ? !off && !(light.kind === 'ask' && r.from === r.to && marks) : !(crowded && !on);
+        return { id: r.ref, from: r.from, to: r.to, captions: named ? [{ value: marks ? `${r.type} · ${marks}` : r.type, styles: marks?.includes('!') ? ['bold'] : [] }] : [], captionSize: light ? 3 : 2,
+          color: on || (!light && near.has(r.ref)) ? colors.hl : colors.edge, width: on ? 3 : !light && near.has(r.ref) ? 2 : light && !off ? 2 : 1.2, selected: on, disabled: off };
+      }),
+      ...pic.roles.map((r) => ({ id: r.key, from: r.from, to: r.to, captions: [{ value: r.how === 'implied' ? 'is a' : 'may be' }], captionSize: 1, color: colors.role, width: 0.6, disabled: !!light })),
     ];
     return { nodes, rels };
   }
@@ -115,28 +230,44 @@ export function mount(root, ctx) {
     if (!nvl) return;
     const { nodes, rels } = specs();
     nvl.addAndUpdateElementsInGraph(nodes, rels);
-    if (moved) nvl.setNodePositions(pic.nodes.map((n) => ({ id: n.ref, x: n.x * dpr, y: n.y * dpr })));
+    if (moved) nvl.setNodePositions(pic.nodes.map((n) => ({ id: n.ref, ...at(n) })));
+  }
+  /**
+   * The labels read at one size on screen at any zoom, between LABEL_PX's bounds. NVL scales an html
+   * overlay by the camera's scale itself, whatever the pixel ratio (D40).
+   * @param {number} scale the camera's (NVL's getScale lags a frame behind setZoomAndPan)
+   */
+  function labelSize(scale) {
+    if (!nvl) return;
+    const z = scale;
+    const px = Math.max(LABEL_PX.least, Math.min(LABEL_PX.most, LABEL_PX.perZoom * z));
+    graph.style.setProperty('--nl-size', `${(px / Math.max(0.05, z)).toFixed(2)}px`);
   }
   /** @param {boolean} [force] */
   function fit(force = false) {
     if (!nvl || (handsOff && !force)) return;
     if (force) handsOff = false;
-    const f = frameOf(pic.nodes.map((n) => ({ x: n.x * dpr, y: n.y * dpr, size: sizeOf(n.count) })), graph.getBoundingClientRect(), dpr);
-    if (f) nvl.setZoomAndPan(f.scale, f.x, f.y);
+    const box = graph.getBoundingClientRect();
+    const tall = box.height > box.width * 1.15;
+    if (tall !== portrait) { portrait = tall; sync(true); }
+    const f = frameOf(pic.nodes.map((n) => ({ ...at(n), size: sizeOf(n.count) })), box, dpr);
+    if (f) { nvl.setZoomAndPan(f.scale, f.x, f.y); labelSize(f.scale); }
   }
   /** @param {number} k */
   function zoomBy(k) {
     if (!nvl) return;
     handsOff = true;
     const p = nvl.getPan();
-    nvl.setZoomAndPan(Math.min(4, Math.max(0.15, nvl.getScale() * k)), p.x, p.y);
+    const to = Math.min(4, Math.max(0.15, nvl.getScale() * k));
+    nvl.setZoomAndPan(to, p.x, p.y);
+    labelSize(to);
   }
   /** @param {string} ref @returns {[string, string] | null} */
   function tipFor(ref) {
-    const e = entry(doc, ref, ctx.counts);
+    const e = /** @type {any} */ (entry(doc, ref, ctx.counts));
     if (!e) return null;
     const first = (/** @type {string} */ t) => { const m = /^.*?[.:](?=\s|$)/.exec(t ?? ''); return m ? m[0].replace(/:$/, '.') : t ?? ''; };
-    return [e.kind === 'relationship' ? /** @type {any} */ (e).pattern : `${e.title}${e.count !== null ? ` · ${fmt(e.count)}` : ''}`, first(e.description)];
+    return [e.kind === 'relationship' ? e.pattern : `${e.title}${e.count !== null ? ` · ${fmt(e.count)}` : ''}`, first(e.description)];
   }
 
   async function startPicture() {
@@ -163,99 +294,354 @@ export function mount(root, ctx) {
       tip.replaceChildren(h('div', { class: 'tip-kind' }, t[0]), h('div', null, t[1]));
       tip.hidden = false;
       const box = stage.getBoundingClientRect();
-      tip.style.left = `${Math.min(Math.max(8, ev.clientX - box.left - 140), box.width - 290)}px`;
+      tip.style.left = `${Math.min(Math.max(8, ev.clientX - box.left - 140), Math.max(8, box.width - 290))}px`;
       const y = ev.clientY - box.top;
       if (y + 120 > box.height) { tip.style.top = ''; tip.style.bottom = `${box.height - y + 14}px`; } else { tip.style.bottom = ''; tip.style.top = `${y + 18}px`; }
     });
     graph.addEventListener('pointerleave', () => { tip.hidden = true; });
     graph.addEventListener('pointerdown', () => { handsOff = true; }, { passive: true });
+    portrait = graph.getBoundingClientRect().height > graph.getBoundingClientRect().width * 1.15;
     sync(true);
     fit(true);
     new ResizeObserver(() => fit()).observe(graph);
   }
 
+  // ---- the legend ---------------------------------------------------------------------------------
+
+  function drawLegend() {
+    const light = lighting();
+    const items = [
+      h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-circle' })), h('span', null, h('b', null, 'A circle'), ' is a node type, labelled under it, sized by how many the store holds.')),
+      h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-arrow' })), h('span', null, h('b', null, 'An arrow'), ' is a relationship type, from where it starts to where it ends, named on the line. A node type with many, such as Organization, names them in its entry, and the picture names the ones selected or lit.')),
+      h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-role' })), h('span', null, h('b', null, 'A thin line'), ' marked “is a” or “may be” joins a node type to a shared label it always or sometimes carries.')),
+      h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-ring' })), h('span', null, h('b', null, 'A ring'), ' marks what the open entry is drawn as.')),
+    ];
+    if (light?.kind === 'search') items.push(h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-circle lg-off' })), h('span', null, h('b', null, 'Greyed'), ': not found by this search; the rest was found, or reached from a hit.')));
+    if (light?.kind === 'ask') {
+      items.push(
+        h('li', null, h('span', { class: 'lg-key' }, h('span', { class: 'lg-mark' }, 'A'), h('span', { class: 'lg-mark' }, 'B')), h('span', null, h('b', null, 'A'), ' marks what the schema-only query used, ', h('b', null, 'B'), ' what the grounded query used; greyed, what neither used.')),
+        h('li', null, h('span', { class: 'lg-key' }, h('span', { class: 'lg-mark bad' }, '!')), h('span', null, h('b', null, '!'), ' marks a part a query used against the document\'s rules (the list below says how).')));
+      if (light.overlay?.retrieval) items.push(h('li', null, h('span', { class: 'lg-key' }, h('span', { class: 'lg-mark' }, 'R')), h('span', null, h('b', null, 'R'), ' marks what retrieval gave the focused prompt.')));
+    }
+    const swatches = themes(doc).map((t) => h('li', { class: 'lg-theme' }, h('span', { class: 'lg-sws' }, t.nodes.map((n) => h('i', { class: 'sw', style: `background:${n.colour ?? 'var(--g-node)'}`, title: `:${n.label}` }))), h('span', null, t.theme)));
+    legend.replaceChildren(h('h2', null, 'What the picture shows'), h('ul', { class: 'lg-list' }, items),
+      h('p', { class: 'lg-colours-title' }, 'Colours are the document\'s own, one family for each part of the model:'), h('ul', { class: 'lg-themes' }, swatches));
+  }
+
+  // ---- what is lit: a search's answer, or what an ask's queries used ------------------------------------
+
+  /** @param {string} ref @param {string} [text] @param {string} [cls] */
+  const link = (ref, text, cls = 'entry-link') => h('button', { type: 'button', class: `${cls}${/^(guidance|cookbook|vocabulary):/.test(ref) && cls === 'entry-link' ? ' prose' : ''}`, dataset: { ref }, on: { click: () => actions.openEntry(ref) } }, text ?? displayName(doc, ref));
+  const outside = (/** @type {string} */ url) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, url.replace(/^https?:\/\//, ''));
+
+  function drawSearchStatus() {
+    const s = store.get().search;
+    const e = store.get().embedder;
+    searchStatus.dataset.mode = s?.mode ?? '';
+    searchStatus.dataset.source = s?.source ?? '';
+    searchStatus.dataset.state = s?.state ?? 'idle';
+    searchStatus.classList.toggle('warn', s?.state === 'done' && s.mode === 'words');
+    for (const b of searchChips.querySelectorAll('.chip')) b.classList.toggle('active', /** @type {HTMLElement} */ (b).dataset.text === s?.text);
+    if (!s) { searchStatus.textContent = 'Words a person might use, or a whole question: it finds the parts of the model by what they are called and by what they mean, as the focused prompt\'s retrieval does.'; return; }
+    if (s.state === 'running') {
+      const fetching = e?.state === 'loading' && e.total > 0 && e.loaded < e.total;
+      searchStatus.textContent = e?.text === s.text ? (fetching ? `Embedding your words in this tab: fetching ${EMBEDDER} once, ${fmt(Math.round(e.loaded / 1e6))} of ${EMBEDDER_MB} MB…` : `Embedding your words in this tab with ${EMBEDDER}…`) : 'Searching…';
+      return;
+    }
+    if (s.state === 'failed') { searchStatus.textContent = `The search failed: ${s.error}`; return; }
+    const v = searchView(s.result, doc);
+    const how = s.mode === 'hybrid'
+      ? `by its words and by its meaning (${s.source === 'tab' ? `its vector was made in this tab by ${EMBEDDER}` : 'its vector came with the page'})`
+      : `by its words alone, because ${s.reason ?? 'there is no vector for it'}. A search worded away from the ontology's names may find little this way`;
+    searchStatus.textContent = v.total ? `${plural(v.total, 'part')} of the model for “${s.text}”, found ${how}.${v.below ? ' Nothing is called by these words or close in meaning, so these are the nearest by meaning.' : ''}`
+      : `Nothing found for “${s.text}”, searched ${how}.`;
+  }
+
+  function drawPanel() {
+    const s = store.get();
+    const light = lighting();
+    litBar.hidden = !light && !(s.lit === 'search' && s.search);
+    litBar.dataset.lit = s.lit ?? '';
+    panel.replaceChildren();
+    panel.hidden = true;
+    if (s.lit === 'search' && s.search) {
+      litText.textContent = s.search.state === 'done' ? `Lit: what the search for “${s.search.text}” found.` : `Searching for “${s.search.text}”…`;
+      if (light?.kind !== 'search') return;
+      const v = light.view;
+      panel.hidden = false;
+      panel.dataset.kind = 'search';
+      panel.append(h('h2', null, `Found for “${s.search.text}”`));
+      if (!v.groups.length) panel.append(h('p', { class: 'note' }, 'Nothing: no part of the model is called by these words, and the meaning search was not available.'));
+      for (const g of v.groups) {
+        panel.append(h('section', { class: 'found', testid: 'onto-search-group', dataset: { group: g.id } }, h('h3', null, g.title, h('span', { class: 'count' }, String(g.items.length))),
+          h('ul', null, g.items.map((it) => h('li', { testid: 'onto-search-item', dataset: { ref: it.ref } }, link(it.ref, it.name),
+            h('span', { class: 'why' }, it.why.slice(0, 2).join(' · ') + (it.why.length > 2 ? ` · and ${it.why.length - 2} more` : '')))))));
+      }
+      return;
+    }
+    if (light?.kind === 'ask') {
+      const o = light.overlay;
+      litText.replaceChildren('Lit: what the two queries for ', h('q', null, o.question), ' used. ', h('span', { class: 'lg-mark' }, 'A'), ' schema only, ', h('span', { class: 'lg-mark' }, 'B'), ' grounded.');
+      panel.hidden = false;
+      panel.dataset.kind = 'ask';
+      const a = new Set(o.sides.schema?.refs ?? []);
+      const b = new Set(o.sides.grounded?.refs ?? []);
+      const chips = (/** @type {string[]} */ refs) => h('ul', { class: 'used' }, refs.map((r) => h('li', { testid: 'onto-uses-item', dataset: { ref: r } }, link(r))));
+      const groups = [
+        ['both', 'Both queries used', [...a].filter((r) => b.has(r))],
+        ['schema', 'Only the schema-only query (A) used', [...a].filter((r) => !b.has(r))],
+        ['grounded', 'Only the grounded query (B) used', [...b].filter((r) => !a.has(r))],
+      ];
+      panel.append(h('h2', null, 'What each query used'));
+      if (!o.sides.schema && !o.sides.grounded) panel.append(h('p', { class: 'note' }, 'Neither side wrote a query to read.'));
+      for (const [id, title, refs] of /** @type {Array<[string, string, string[]]>} */ (groups)) {
+        if (refs.length) panel.append(h('section', { class: 'found', testid: 'onto-uses-group', dataset: { group: id } }, h('h3', null, title, h('span', { class: 'count' }, String(refs.length))), chips(refs)));
+      }
+      const misused = /** @type {Array<{v: string, m: any}>} */ ([]);
+      for (const v of ['schema', 'grounded']) for (const m of o.sides[v]?.misused ?? []) misused.push({ v, m });
+      panel.append(h('section', { class: 'found', testid: 'onto-misused', dataset: { count: String(misused.length) } }, h('h3', null, 'Used against the document\'s rules', h('span', { class: 'count' }, String(misused.length))),
+        misused.length ? h('ul', { class: 'misused' }, misused.map(({ v, m }) => h('li', { testid: 'onto-misused-item', dataset: { ref: m.ref, side: v, rule: m.rule } },
+          h('span', { class: 'lg-mark bad', title: v === 'schema' ? 'the schema-only query' : 'the grounded query' }, v === 'schema' ? 'A' : 'B'), h('span', { class: 'mis-text' }, cap(m.message), ' ', link(m.ref)))))
+          : h('p', { class: 'note small' }, 'Nothing: the linter found no use against the document in either query.')));
+      if (o.retrieval) {
+        panel.append(h('section', { class: 'found', testid: 'onto-retrieved', dataset: { count: String(o.retrieval.length) } }, h('h3', null, 'What retrieval gave the focused prompt (R)', h('span', { class: 'count' }, String(o.retrieval.length))),
+          h('ul', null, o.retrieval.map((/** @type {any} */ e) => h('li', { testid: 'onto-retrieved-item', dataset: { ref: e.ref, score: e.score === null ? '' : String(e.score) } }, link(e.ref, e.name), h('span', { class: 'why' }, e.why.slice(0, 2).join(' · ')))))));
+      }
+      return;
+    }
+    litText.textContent = '';
+  }
+
   // ---- the entry ----------------------------------------------------------------------------------
 
-  /** @param {string} ref @param {string} text @param {string} [cls] */
-  const link = (ref, text, cls = 'entry-link') => h('button', { type: 'button', class: cls, dataset: { ref }, on: { click: () => actions.openEntry(ref) } }, text);
-  const outside = (/** @type {string} */ url) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, url.replace(/^https?:\/\//, ''));
+  /** The profile shown now, and the entry it belongs to. @type {{ref: string, slots: Map<string, HTMLElement>} | null} */
+  let showing = null;
+
+  /** The words a profile's slot shows while Relate has not counted it yet. */
+  const pending = () => {
+    const e = store.get().engine;
+    const p = store.get().progress;
+    if (e?.phase === 'failed') return 'Not available: the store failed to build.';
+    if (e?.phase !== 'complete') {
+      const frac = p ? Math.round(100 * Math.min(1, ((p.step - 1) + (p.rows ? p.done / p.rows : 1)) / p.steps)) : 0;
+      return `Not counted yet: the store in this tab is still loading (${frac}%). The figures appear when it is in.`;
+    }
+    return 'Counting in the store…';
+  };
+
+  /** A statement behind a figure, to read. @param {any} st */
+  const queryBlock = (st) => h('div', { class: 'fig-q' }, h('p', { class: 'note small' }, cap(st.what), Object.keys(st.params ?? {}).length ? ` (parameters: ${Object.entries(st.params).map(([k, v]) => `$${k} = ${Array.isArray(v) ? `a list of ${v.length}` : JSON.stringify(v)}`).join(', ')})` : ''), cypherBlock(st.cypher));
+  /** @param {any} profile @param {string[]} keys */
+  const queries = (profile, keys) => {
+    const sts = profile.statements.filter((/** @type {any} */ s) => keys.includes(s.key));
+    return sts.length ? h('details', { class: 'fig-query', testid: 'onto-query' }, h('summary', null, sts.length === 1 ? 'The query behind this' : `The ${sts.length} queries behind this`), ...sts.map(queryBlock)) : null;
+  };
+
+  /** A bar of how many carry a property, with the number in words beside it. @param {number} part @param {number} whole */
+  const meter = (part, whole) => h('span', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.round((100 * part) / Math.max(1, whole))}%` }));
+
+  /**
+   * A property's figures from the store.
+   * @param {any} f a web/profile.js property figure @param {any} p the entry's property @param {any} profile
+   */
+  function propertyFigures(f, p, profile) {
+    const box = h('div', { class: 'fig', testid: 'onto-figure', dataset: { carried: String(f.carried ?? ''), of: String(f.of ?? '') } });
+    if (f.error) { box.append(h('p', { class: 'note small bad' }, `Not counted: ${f.error}`)); return box; }
+    const r = rangeWords(f);
+    const line = h('p', { class: 'fig-line' }, h('span', { class: 'k' }, 'In the store'), meter(f.carried, f.of ?? f.carried),
+      h('span', { class: 'fig-words', testid: 'onto-figure-words' }, `${carriedWords(f)} carry it${f.distinct !== undefined ? ` · ${f.distinct === f.carried && f.carried > 1 ? 'every value different' : `${fmt(f.distinct)} distinct`}` : ''}${r ? ` · ${r}` : ''}`));
+    box.append(line);
+    if (f.declared) {
+      box.append(h('p', { class: `fig-declared ${f.declared.within ? 'ok' : 'bad'}`, testid: 'onto-figure-range', dataset: { within: String(f.declared.within) } },
+        h('span', { class: 'mark', 'aria-hidden': 'true' }, f.declared.within ? '✓' : '✗'),
+        `${f.declared.within ? 'Within' : 'Outside'} the range the document records, ${f.declared.min ?? '…'} to ${f.declared.max ?? '…'}${f.declared.unit ? ` (${f.declared.unit})` : ''}. ${f.declared.within ? 'The document read these from this slice, so this shows the document still describes it, not a limit the data was held to.' : 'The document no longer describes this slice.'}`));
+    }
+    const listed = f.values && !(f.distinct === f.carried && f.carried > TOP_LIST_UNIQUE);
+    if (listed) {
+      const shown = f.rule ? f.values : f.values.slice(0, 8);
+      const vs = h('ul', { class: 'fig-values', testid: 'onto-values' }, shown.slice(0, f.rule ? 12 : 8).map((/** @type {any} */ v) => {
+        const bad = f.rule === 'one_of' && v.listed === false;
+        return h('li', { class: bad ? 'bad' : null, testid: 'onto-value', dataset: { value: v.value ?? '', n: String(v.n), listed: v.listed === undefined ? '' : String(v.listed) } },
+          bad ? h('span', { class: 'mark', 'aria-hidden': 'true' }, '!') : null, h('code', null, v.value ?? 'null'), h('span', { class: 'n' }, fmt(v.n)), bad ? h('span', { class: 'sr' }, ' (not one of the allowed values)') : null);
+      }));
+      box.append(vs);
+      if (shown.length > 12) box.append(h('p', { class: 'note small' }, `and ${plural(shown.length - 12, 'more value')}: `, p.vocabulary ? link(p.vocabulary.ref, 'every value, with its meaning and count') : 'see the query below'));
+    }
+    if (f.unlisted && !f.unlisted.error) {
+      const none = !f.unlisted.nodes;
+      const words = f.rule === 'one_of'
+        ? (none ? `Every value is one of the document's ${fmt(f.listedCount)}.` : `${plural(f.unlisted.nodes, 'node')} (${plural(f.unlisted.distinct, 'value')}) hold a value the document does not allow.`)
+        : (none ? (f.by ? 'Every value starts with a character the vocabulary explains.' : `Every value has its meaning in the vocabulary.`)
+          : `${plural(f.unlisted.distinct, f.by ? 'first character' : 'value')} of the store ${f.unlisted.distinct === 1 ? 'is' : 'are'} not explained in the vocabulary${f.unlisted.distinct === f.distinct ? '' : ''}.`);
+      box.append(h('p', { class: `fig-declared ${none ? 'ok' : f.rule === 'one_of' ? 'bad' : 'neutral'}`, testid: 'onto-figure-unlisted', dataset: { nodes: String(f.unlisted.nodes), rule: f.rule } },
+        h('span', { class: 'mark', 'aria-hidden': 'true' }, none ? '✓' : f.rule === 'one_of' ? '✗' : 'i'), words));
+    }
+    const q = queries(profile, f.queries);
+    if (q) box.append(q);
+    return box;
+  }
 
   /** @param {any} p @param {string | null} focus */
   function propertyRow(p, focus) {
+    const badge = (/** @type {string} */ cls, /** @type {string} */ text, /** @type {string} */ title) => h('span', { class: `badge ${cls}`, title }, text);
     const badges = h('span', { class: 'badges' },
-      p.constraints.map((/** @type {string} */ c) => h('span', { class: `badge b-${c.split(' ')[0].toLowerCase().replace(/[^a-z]/g, '')}` }, c)),
-      p.indexes.map((/** @type {any} */ ix) => h('span', { class: 'badge b-index', title: ix.name }, `${ix.type.toLowerCase()} index`)));
+      p.key ? badge('b-key', 'key', 'Every node has it, and no two share a value: the store finds a node by it') : null,
+      p.required && !p.key ? badge('b-required', 'required', 'Every node has it (an EXISTS constraint)') : null,
+      p.unique && !p.key ? badge('b-unique', 'unique', 'No two share a value (a UNIQUE constraint)') : null,
+      p.constraints.filter((/** @type {string} */ c) => /\(/.test(c)).map((/** @type {string} */ c) => badge('b-other', c.toLowerCase(), c)),
+      p.indexes.map((/** @type {any} */ ix) => badge('b-index', ix.type === 'RANGE' ? 'range index' : ix.type === 'FULLTEXT' ? 'full-text index' : ix.type === 'VECTOR' ? 'vector index' : `${ix.type.toLowerCase()} index`, `Indexed: ${ix.name}`)));
     const body = h('div', { class: 'p-body' });
-    if (p.description) body.append(h('p', null, p.description));
-    if (p.aliases.length) body.append(h('p', { class: 'aliases' }, h('span', { class: 'k' }, 'Also called '), p.aliases.join(', ')));
-    if (p.pattern) body.append(h('p', null, h('span', { class: 'k' }, 'Pattern '), h('code', null, p.pattern)));
-    if (p.range) body.append(h('p', null, h('span', { class: 'k' }, 'Range '), `${p.range.min ?? '…'} to ${p.range.max ?? '…'}${p.range.unit ? ` ${p.range.unit}` : ''}${p.range.note ? `. ${p.range.note}` : ''}`));
-    if (p.vocabulary) {
-      const v = p.vocabulary;
-      const det = h('details', { class: 'vocab', open: focus === p.ref ? true : null },
-        h('summary', null, `${p.oneOf ? 'One of' : 'Values'}: ${plural(v.values.length, 'value')}${v.shared.length ? `, shared with ${v.shared.length} other ${v.shared.length === 1 ? 'property' : 'properties'}` : ''}`),
-        v.note ? h('p', { class: 'note small' }, v.note) : null,
-        h('dl', null, v.values.flatMap(([val, meaning]) => [h('dt', null, h('code', null, val)), h('dd', null, meaning)])));
-      body.append(det);
-    } else if (p.oneOf) {
-      body.append(h('p', null, h('span', { class: 'k' }, 'One of '), p.oneOf.map((/** @type {string} */ x, /** @type {number} */ i) => [i ? ', ' : '', h('code', null, x)]).flat()));
+    if (p.description) body.append(h('p', { class: 'p-desc' }, p.description));
+    const facts = h('dl', { class: 'p-facts' });
+    const fact = (/** @type {string} */ k, /** @type {any} */ v) => { if (v) facts.append(h('dt', null, k), h('dd', null, v)); };
+    fact('Also called', p.aliases.length ? p.aliases.join(', ') : null);
+    if (p.oneOf || p.vocabulary) {
+      const values = p.vocabulary ? p.vocabulary.values.map((/** @type {any} */ v) => v[0]) : p.oneOf;
+      const allowed = p.oneOf ? `one of ${plural(p.oneOf.length, 'value')}` : `${plural(values.length, 'value')} explained`;
+      fact(p.oneOf ? 'Must be' : 'Vocabulary', h('span', null, `${allowed}${p.vocabulary?.shared.length ? `, shared with ${p.vocabulary.shared.map((/** @type {string} */ r) => displayName(doc, r)).join(', ')}` : ''}: `,
+        h('span', { class: 'p-oneof' }, (p.oneOf ?? values).slice(0, 4).map((/** @type {string} */ x, /** @type {number} */ i) => [i ? ', ' : '', h('code', null, x)]).flat(), (p.oneOf ?? values).length > 4 ? ', …' : ''),
+        p.vocabulary ? [' ', link(p.vocabulary.ref, p.vocabulary.values.length ? 'what each means' : 'the vocabulary')] : null));
     }
-    if (p.reference) body.append(h('p', { class: 'small' }, h('span', { class: 'k' }, 'Reference '), outside(p.reference)));
-    return h('li', { class: `prop${focus === p.ref ? ' focus' : ''}`, dataset: { ref: p.ref }, testid: 'onto-property' },
+    fact('Pattern', p.pattern ? h('code', null, p.pattern) : null);
+    fact('Range', p.range ? `${p.range.min ?? '…'} to ${p.range.max ?? '…'}${p.range.unit ? ` ${p.range.unit}` : ''}${p.range.note ? `. ${p.range.note}` : ''}` : null);
+    fact('Reference', p.reference ? outside(p.reference) : null);
+    if (facts.childElementCount) body.append(facts);
+    const slot = h('div', { class: 'fig-slot', dataset: { ref: p.ref } }, h('p', { class: 'note small fig-pending' }, pending()));
+    const li = h('li', { class: `prop${focus === p.ref ? ' focus' : ''}`, dataset: { ref: p.ref }, testid: 'onto-property' },
       h('div', { class: 'p-head' }, h('code', { class: 'p-name' }, p.name), h('span', { class: 'p-type' }, `${p.type}${p.dimension ? `(${p.dimension})` : ''}`), badges),
-      body);
+      body, slot);
+    return { li, slot };
+  }
+
+  /** The rules and worked examples that name an entry. @param {any} e */
+  function namedBy(e) {
+    const out = [];
+    if (e.guidance?.length) {
+      out.push(h('h3', null, 'Rules for a query writer', h('span', { class: 'count' }, String(e.guidance.length))),
+        h('ul', { class: 'rules' }, e.guidance.map((/** @type {any} */ g) => h('li', { dataset: { ref: g.ref } }, h('span', null, `${g.rule} `), link(g.ref, 'open the rule', 'link open-rule')))));
+    }
+    if (e.cookbook?.length) {
+      out.push(h('h3', null, 'Worked examples', h('span', { class: 'count' }, String(e.cookbook.length))),
+        h('ul', { class: 'examples' }, e.cookbook.map((/** @type {any} */ c) => h('li', null, link(c.ref, c.question, 'entry-link q-entry'), c.teaches ? h('span', { class: 'note small' }, ` ${c.teaches}`) : null))));
+    }
+    return out;
+  }
+
+  /** The elements a rule, worked example or vocabulary is about, each a link. @param {any[]} els */
+  const aboutList = (els) => h('ul', { class: 'about' }, els.map((x) => h('li', null, x.known ? link(x.ref, x.name) : h('code', null, x.name))));
+
+  /** One end of a relationship type: what the document declares, what the store holds. @param {any} end @param {'from' | 'to'} side */
+  function endRow(end, side) {
+    const slot = h('td', { class: 'fig-slot', dataset: { ref: `end:${side}` } }, h('span', { class: 'note small fig-pending' }, pending()));
+    const tr = h('tr', { testid: 'onto-end', dataset: { side } },
+      h('th', { scope: 'row' }, 'Each ', link(end.ref, `:${end.label}`), side === 'from' ? ' going out' : ' coming in'),
+      h('td', null, end.declared ? end.declared.words : h('span', { class: 'dim' }, 'no count declared')),
+      slot);
+    return { tr, slot };
+  }
+
+  /** @param {any} end a profile end @param {any} profile */
+  function endFigures(end, profile) {
+    const box = h('div', { class: 'fig-end', dataset: { holds: end.holds === null ? '' : String(end.holds) } });
+    if (end.error) { box.append(h('span', { class: 'note small bad' }, `Not counted: ${end.error}`)); return box; }
+    box.append(h('span', { class: 'fig-words', testid: 'onto-end-words' }, `${endWords(end)}; ${fmt(end.none)} of ${fmt(end.nodes)} have none`));
+    if (end.distribution.length <= 6) box.append(h('span', { class: 'fig-dist note small' }, ` (${end.distribution.map((/** @type {any} */ d) => `${fmt(d.k)}: ${fmt(d.nodes)}`).join(', ')})`));
+    if (end.holds !== null) box.append(h('span', { class: `fig-holds ${end.holds ? 'ok' : 'bad'}` }, h('span', { class: 'mark', 'aria-hidden': 'true' }, end.holds ? '✓' : '✗'), end.holds ? ' holds' : ' does not hold'));
+    const q = queries(profile, [end.query]);
+    if (q) box.append(q);
+    return box;
   }
 
   function drawEntry() {
-    const ref = store.get().entry ?? 'node:organization';
+    const ref = store.get().entry ?? defaultRef;
     const e = /** @type {any} */ (entry(doc, ref, ctx.counts));
     detail.replaceChildren();
     detail.dataset.ref = e?.ref ?? '';
     detail.dataset.focus = e?.focus ?? '';
+    detail.dataset.kind = e?.kind ?? '';
+    showing = null;
     if (!e) {
       detail.append(h('p', { class: 'note' }, `The document has no entry ${ref}.`));
       return;
     }
+    /** @type {Map<string, HTMLElement>} */ const slots = new Map();
     const role = e.kind === 'node' && e.members.length;
+    const countSlot = h('span', { class: 'count', testid: 'onto-count' }, e.kind === 'node' || e.kind === 'relationship' ? (store.get().engine?.phase === 'complete' ? 'counting…' : 'waiting for the store') : '');
+    if (e.kind === 'node' || e.kind === 'relationship') slots.set('total', countSlot);
     detail.append(
       h('p', { class: 'kicker' }, role ? 'Shared label' : KIND_WORDS[e.kind]),
-      h('h2', { class: 'entry-title', testid: 'onto-entry-title' }, e.kind === 'node' && e.colour ? h('i', { class: 'sw big', style: `background:${e.colour}` }) : null, h('code', null, e.title),
-        e.count !== null ? h('span', { class: 'count' }, `${fmt(e.count)} in the store`) : null));
+      h('h2', { class: 'entry-title', testid: 'onto-entry-title' }, e.kind === 'node' && e.colour ? h('i', { class: 'sw big', style: `background:${e.colour}` }) : null,
+        e.kind === 'node' || e.kind === 'relationship' ? h('code', null, e.title) : h('span', { class: 'entry-words' }, cap(e.title)),
+        e.kind === 'node' || e.kind === 'relationship' ? countSlot : null));
     if (e.kind === 'relationship') {
       detail.append(h('p', { class: 'pattern' }, h('code', null, '('), link(e.from.ref, `:${e.from.label}`), h('code', null, `)-[:${e.type}]->(`), link(e.to.ref, `:${e.to.label}`), h('code', null, ')')));
-      const ends = [];
-      if (e.from.count) ends.push(`each :${e.from.label} has ${e.from.count} going out`);
-      if (e.to.count) ends.push(`each :${e.to.label} has ${e.to.count} coming in`);
-      if (ends.length) detail.append(h('p', { class: 'note small' }, `${ends.join('; ')}.`));
     }
     if (e.description) detail.append(h('p', { class: 'entry-desc' }, e.description));
-    const dl = h('dl', { class: 'facts' });
-    const fact = (/** @type {string} */ k, /** @type {any} */ v) => { if (v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)) dl.append(h('dt', null, k), h('dd', null, v)); };
-    fact('Also called', e.aliases.length ? h('span', { class: 'alias-list' }, e.aliases.map((/** @type {string} */ a) => h('span', { class: 'alias' }, a))) : null);
-    if (e.kind === 'node') {
-      fact('Label', h('code', null, `:${e.label}`));
-      if (e.labels.optional.length) fact('May also carry', e.labels.optional.map((/** @type {any} */ l) => (l.ref ? link(l.ref, `:${l.label}`) : h('code', null, `:${l.label}`))));
-      if (e.labels.implied.length) fact('Always also carries', e.labels.implied.map((/** @type {any} */ l) => (l.ref ? link(l.ref, `:${l.label}`) : h('code', null, `:${l.label}`))));
-      if (e.members.length) fact('Carried by', e.members.flatMap((/** @type {any} */ m, /** @type {number} */ i) => [i ? ', ' : '', link(m.ref, `:${m.label}`), ` (${m.how})`]));
-    }
-    fact('Reference', e.reference ? outside(e.reference) : null);
-    detail.append(dl);
-    if (e.kind === 'node' && e.relationships.length) {
-      detail.append(h('h3', null, 'Relationships'), h('ul', { class: 'rel-list' }, e.relationships.map((/** @type {any} */ r) => h('li', null,
-        h('code', null, r.direction === 'out' ? '-[' : '<-['), link(r.ref, `:${r.type}`), h('code', null, r.direction === 'out' ? ']->(' : ']-('), link(r.otherRef, `:${r.other}`), h('code', null, ')')))));
-    }
-    if (e.properties.length) {
-      detail.append(h('h3', null, `Properties `, h('span', { class: 'count' }, String(e.properties.length))),
-        h('ul', { class: 'props' }, e.properties.map((/** @type {any} */ p) => propertyRow(p, e.focus))));
+
+    if (e.kind === 'guidance') {
+      detail.append(h('h3', null, 'What it is about'), aboutList(e.elements));
+    } else if (e.kind === 'cookbook') {
+      detail.append(h('h3', null, 'The query'), cypherBlock(e.cypher), h('h3', null, 'What it uses'), aboutList(e.elements));
+    } else if (e.kind === 'vocabulary') {
+      detail.append(h('dl', { class: 'facts' }, h('dt', null, 'Of'), h('dd', null, e.elements.map((/** @type {any} */ x, /** @type {number} */ i) => [i ? ', ' : '', link(x.ref, x.name)]).flat()),
+        h('dt', null, 'The rule'), h('dd', null, e.oneOf ? `A value must be one of ${plural(e.oneOf.length, 'value')} (one_of); this vocabulary explains ${plural(e.values.length, 'of them', 'of them')}.` : 'No list of allowed values: the vocabulary explains what values mean.')));
+      const tbody = h('tbody');
+      for (const [val, meaning] of e.values) tbody.append(h('tr', { dataset: { value: val } }, h('td', null, h('code', null, val)), h('td', null, meaning), h('td', { class: 'num fig-slot', dataset: { value: val } }, '…')));
+      detail.append(h('h3', null, 'The values, beside the store'),
+        h('div', { class: 'table-wrap compact' }, h('table', { class: 'rows vocab-table', testid: 'onto-vocab' }, h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Value'), h('th', { scope: 'col' }, 'What it means'), h('th', { scope: 'col', class: 'num' }, 'In the store'))), tbody)));
+      if (e.by) detail.append(h('p', { class: 'note small', testid: 'onto-vocab-by' }, 'The store is counted by the first character of each value: a code such as G06N16/00 counts under G.'));
+      const rest = h('div', { class: 'fig-slot', dataset: { ref: 'vocab-rest' } }, h('p', { class: 'note small fig-pending' }, pending()));
+      slots.set('vocab-rest', rest);
+      detail.append(rest);
+      detail.append(...namedBy(e));
     } else {
-      detail.append(h('p', { class: 'note small' }, 'No properties.'));
+      const dl = h('dl', { class: 'facts' });
+      const fact = (/** @type {string} */ k, /** @type {any} */ v) => { if (v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)) dl.append(h('dt', null, k), h('dd', null, v)); };
+      fact('Also called', e.aliases.length ? h('span', { class: 'alias-list' }, e.aliases.map((/** @type {string} */ a) => h('span', { class: 'alias' }, a))) : null);
+      if (e.kind === 'node') {
+        fact('Label', h('code', null, `:${e.label}`));
+        if (e.labels.optional.length) fact('May also carry', e.labels.optional.map((/** @type {any} */ l) => (l.ref ? link(l.ref, `:${l.label}`) : h('code', null, `:${l.label}`))));
+        if (e.labels.implied.length) fact('Always also carries', e.labels.implied.map((/** @type {any} */ l) => (l.ref ? link(l.ref, `:${l.label}`) : h('code', null, `:${l.label}`))));
+        if (e.members.length) fact('Carried by', e.members.flatMap((/** @type {any} */ m, /** @type {number} */ i) => [i ? ', ' : '', link(m.ref, `:${m.label}`), ` (${m.how === 'implied' ? 'always' : 'sometimes'})`]));
+        fact('Key', e.key.length ? e.key.map((/** @type {any} */ k) => link(k.ref, k.name)) : null);
+        fact('Theme', e.theme);
+      }
+      fact('Reference', e.reference ? outside(e.reference) : null);
+      detail.append(dl);
+      if (e.kind === 'relationship') {
+        detail.append(h('div', { class: `direction ${e.direction.undirected ? 'undirected' : ''}`, testid: 'onto-direction', dataset: { undirected: String(e.direction.undirected) } },
+          h('p', { class: 'k' }, e.direction.undirected ? 'Match without direction' : 'Direction'), h('p', null, e.direction.words), h('code', null, e.direction.pattern)));
+        const tb = h('tbody');
+        for (const side of /** @type {const} */ (['from', 'to'])) { const r = endRow(e[side], side); tb.append(r.tr); slots.set(`end:${side}`, r.slot); }
+        detail.append(h('h3', null, 'How many, per node at each end'),
+          h('div', { class: 'table-wrap compact ends' }, h('table', { class: 'rows ends-table', testid: 'onto-ends' },
+            h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'End'), h('th', { scope: 'col' }, 'The document'), h('th', { scope: 'col' }, 'The store'))), tb)),
+          h('p', { class: 'note small' }, 'Typical is the median over every node at that end, those with none included.'));
+      }
+      if (e.kind === 'node' && e.relationships.length) {
+        detail.append(h('h3', null, 'Relationships', h('span', { class: 'count' }, String(e.relationships.length))), h('ul', { class: 'rel-list' }, e.relationships.map((/** @type {any} */ r) => h('li', null,
+          h('code', null, r.direction === 'out' ? '-[' : '<-['), link(r.ref, `:${r.type}`), h('code', null, r.direction === 'out' ? ']->(' : ']-('), link(r.otherRef, `:${r.other}`), h('code', null, ')')))));
+      }
+      if (e.properties.length) {
+        const list = h('ul', { class: 'props' });
+        for (const p of e.properties) { const r = propertyRow(p, e.focus); list.append(r.li); slots.set(p.ref, r.slot); }
+        detail.append(h('h3', null, 'Properties ', h('span', { class: 'count' }, String(e.properties.length))), list);
+      } else {
+        detail.append(h('p', { class: 'note small' }, 'No properties.'));
+      }
+      detail.append(...namedBy(e));
     }
-    if (e.guidance.length) {
-      detail.append(h('h3', null, 'Rules for a query writer'), h('ul', { class: 'rules' }, e.guidance.map((/** @type {any} */ g) => h('li', { dataset: { ref: g.ref } }, g.rule))));
-    }
-    if (e.cookbook.length) {
-      detail.append(h('h3', null, 'Worked examples'), ...e.cookbook.map((/** @type {any} */ c) => h('details', { class: 'example' },
-        h('summary', null, c.question), c.teaches ? h('p', { class: 'note small' }, c.teaches) : null, h('pre', { class: 'cypher' }, h('code', null, c.cypher)))));
+    if (e.kind === 'guidance' || e.kind === 'cookbook') {
+      if (e.kind === 'cookbook') detail.append(h('p', { class: 'note small' }, 'A worked example is one of the document\'s own queries; the grounded prompt carries it whole.'));
+    } else {
+      showing = { ref: e.ref, slots };
+      const mine = showing;
+      detail.dataset.profile = 'pending';
+      ctx.profile(e.ref).then((profile) => { if (showing === mine) fillProfile(e, profile, slots); }, (err) => {
+        if (showing !== mine) return;
+        detail.dataset.profile = 'failed';
+        for (const s of slots.values()) s.replaceChildren(h('span', { class: 'note small bad' }, `Not counted: ${String(err?.message ?? err)}`));
+      });
     }
     for (const b of index.querySelectorAll('.type-chip')) b.classList.toggle('active', /** @type {HTMLElement} */ (b).dataset.ref === e.ref);
     if (e.focus) {
@@ -263,6 +649,57 @@ export function mount(root, ctx) {
       const row = /** @type {HTMLElement | null} */ (detail.querySelector(`[data-ref="${CSS.escape(e.focus)}"]`));
       if (row && detail.scrollHeight > detail.clientHeight + 4) detail.scrollTop = Math.max(0, row.offsetTop - 80);
     } else detail.scrollTop = 0;
+  }
+
+  /** The store's figures, into the slots the entry drew. @param {any} e @param {any} profile @param {Map<string, HTMLElement>} slots */
+  function fillProfile(e, profile, slots) {
+    detail.dataset.profile = 'done';
+    const total = slots.get('total');
+    if (total) {
+      total.dataset.value = String(profile.total?.value ?? '');
+      total.textContent = profile.total?.error ? 'not counted' : `${fmt(profile.total.value)} in the store`;
+      total.title = profile.statements.find((/** @type {any} */ s) => s.key === 'total')?.cypher ?? '';
+    }
+    for (const f of profile.properties) {
+      const slot = slots.get(f.ref);
+      const p = e.properties?.find((/** @type {any} */ x) => x.ref === f.ref);
+      if (slot && p) slot.replaceChildren(propertyFigures(f, p, profile));
+    }
+    for (const side of /** @type {const} */ (['from', 'to'])) {
+      const slot = slots.get(`end:${side}`);
+      if (slot && profile.ends?.[side]) slot.replaceChildren(endFigures(profile.ends[side], profile));
+    }
+    if (e.kind === 'vocabulary') {
+      const f = profile.properties.find((/** @type {any} */ x) => x.ref === e.property.ref);
+      const counted = new Map((f?.values ?? []).map((/** @type {any} */ v) => [String(v.value), v.n]));
+      for (const td of detail.querySelectorAll('td.fig-slot[data-value]')) {
+        const value = /** @type {HTMLElement} */ (td).dataset.value ?? '';
+        // `missing` is the edges or nodes that lack the property: the holder's count less those that carry it
+        const n = value === 'missing' && counted.get(value) === undefined ? (typeof f?.of === 'number' ? f.of - f.carried : undefined) : counted.get(value);
+        td.textContent = n === undefined ? '—' : fmt(/** @type {number} */ (n));
+        /** @type {HTMLElement} */ (td).dataset.n = String(n ?? 0);
+      }
+      const rest = slots.get('vocab-rest');
+      if (rest && f) {
+        const extra = (f.values ?? []).filter((/** @type {any} */ v) => !e.values.some((/** @type {any} */ x) => x[0] === v.value));
+        const box = h('div', { class: 'fig', testid: 'onto-vocab-rest', dataset: { extra: String(extra.length) } });
+        box.append(h('p', { class: 'fig-line' }, h('span', { class: 'k' }, 'In the store'), h('span', { class: 'fig-words' }, `${carriedWords(f)} carry it${f.distinct === undefined ? '' : `, ${fmt(f.distinct)} distinct ${f.by ? 'codes' : f.distinct === 1 ? 'value' : 'values'}`}.`)));
+        if (extra.length) {
+          const one = e.oneOf ? 'Values the store holds that this vocabulary does not explain (the one_of allows them):' : 'Values the store holds that this vocabulary does not explain:';
+          box.append(h('p', { class: 'note small' }, one), h('ul', { class: 'fig-values' }, extra.slice(0, 16).map((/** @type {any} */ v) => h('li', null, h('code', null, v.value), h('span', { class: 'n' }, fmt(v.n))))),
+            ...(extra.length > 16 ? [h('p', { class: 'note small' }, `and ${plural(extra.length - 16, 'more value')}${f.values.length >= 60 ? ' (the first 60 values counted)' : ''}.`)] : []));
+        } else box.append(h('p', { class: 'fig-declared ok' }, h('span', { class: 'mark', 'aria-hidden': 'true' }, '✓'), 'Every value the store holds is one this vocabulary explains.'));
+        const q = queries(profile, f.queries);
+        if (q) box.append(q);
+        rest.replaceChildren(box);
+      }
+    }
+  }
+
+  /** The words of every slot still waiting, when the store's progress moves. */
+  function refreshPending() {
+    for (const el of detail.querySelectorAll('.fig-pending')) el.textContent = pending();
+    for (const el of detail.querySelectorAll('[data-testid="onto-count"]:not([data-value])')) el.textContent = store.get().engine?.phase === 'complete' ? 'counting…' : 'waiting for the store';
   }
 
   // ---- the document's own check -------------------------------------------------------------------
@@ -293,15 +730,26 @@ export function mount(root, ctx) {
     if (!store.get().entry || store.get().view !== 'ontology') return;
     detail.focus({ preventScroll: true });
     if (window.matchMedia('(max-width: 1079px)').matches) {
-      const row = /** @type {HTMLElement | null} */ (detail.querySelector('.focus, [data-focus], li[data-ref].focus'));
-      (row ?? detail).scrollIntoView({ block: 'start', behavior: store.get().still ? 'auto' : 'smooth' });
+      const row = /** @type {HTMLElement | null} */ (detail.querySelector('.prop.focus'));
+      const calm = store.get().still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (row ?? detail).scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
     }
   }
 
   let started = false;
   store.on(['entry'], () => { drawEntry(); sync(); reveal(); });
+  store.on(['search', 'lit', 'ask'], (/** @type {any} */ _s, /** @type {Set<string>} */ changed) => {
+    if (changed.has('search') || changed.has('lit')) drawSearchStatus();
+    if (changed.has('ask') && store.get().lit !== 'ask') return;
+    drawPanel(); drawLegend(); sync();
+  });
+  store.on(['embedder'], () => { if (store.get().search?.state === 'running') drawSearchStatus(); });
+  store.on(['engine', 'progress'], refreshPending);
   store.on(['theme'], () => { colors = palette(); if (nvl) { nvl.restart(options(), true); sync(true); fit(); } });
   drawEntry();
+  drawSearchStatus();
+  drawPanel();
+  drawLegend();
   return {
     show() {
       if (!started) { started = true; startPicture(); validate(); } else fit();
@@ -313,20 +761,28 @@ export function mount(root, ctx) {
       const box = graph.getBoundingClientRect();
       const scale = nvl.getScale();
       const outside = nvl.getNodes().filter((/** @type {any} */ n) => {
-        const r = (n.size ?? 0) * scale;
+        const r = (n.size ?? 0) * scale / dpr;
         const c = n.clientPosition ?? { x: -1, y: -1 };
         return c.x - r < -1 || c.y - r < -1 || c.x + r > box.width + 1 || c.y + r > box.height + 1;
       }).map((/** @type {any} */ n) => n.id);
+      const light = lighting();
       return {
         outside,
         box: { width: Math.round(box.width), height: Math.round(box.height) },
+        portrait,
         camera: { scale, pan: nvl.getPan() },
         ys: nvl.getNodes().map((/** @type {any} */ n) => [n.id, Math.round(n.clientPosition?.y ?? -1)]).sort((a, b) => a[1] - b[1]).filter((_x, i, a) => i === 0 || i === a.length - 1),
         nodes: nvl.getNodes().length,
         relationships: nvl.getRelationships().filter((/** @type {any} */ r) => !String(r.id).startsWith('role:')).length,
-        selected: [...nvl.getNodes().filter((/** @type {any} */ n) => n.selected).map((/** @type {any} */ n) => n.id), ...nvl.getRelationships().filter((/** @type {any} */ r) => r.selected).map((/** @type {any} */ r) => r.id)],
+        selected: [...nvl.getNodes().filter((/** @type {any} */ n) => n.selected).map((/** @type {any} */ n) => n.id), ...nvl.getRelationships().filter((/** @type {any} */ r) => r.selected).map((/** @type {any} */ r) => r.id)].sort(),
+        lit: light ? { kind: light.kind, on: [...nvl.getNodes(), ...nvl.getRelationships()].filter((/** @type {any} */ x) => !x.disabled && !String(x.id).startsWith('role:')).map((/** @type {any} */ x) => x.id).sort(),
+          marks: Object.fromEntries([...light.marks].sort(([a], [b]) => (a < b ? -1 : 1))) } : null,
+        captions: Object.fromEntries(pic.rels.map((r) => [r.ref, nvl.getRelationships().find((/** @type {any} */ x) => x.id === r.ref)?.captions?.[0]?.value ?? ''])),
       };
     },
     destroy() { for (const x of handlers) x.destroy(); nvl?.destroy(); },
   };
 }
+
+/** A text property with every value different is described by its count, not by a list of values seen once. */
+const TOP_LIST_UNIQUE = 1;

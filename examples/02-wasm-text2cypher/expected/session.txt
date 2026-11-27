@@ -9,7 +9,7 @@ store events: schema -> load -> deferred -> verify -> complete yes
 a query sent before the build answered: rows, 0 chunks, served while deferred (complete: false) yes
 status: {"version":"1.3.0","ontology":{"ready":true,"elements":168},"data":{"generation":1,"phase":"complete","ready":true,"complete":true,"rebuilds":0,"error":null}}
 checks {}: fails, unsupported: checks: reserved for the store checks (web/conformance.js), not yet served
-profile {}: fails, unsupported: profile: reserved for property profiles, not yet served
+profile {}: fails, bad-request: profile needs {ref}
 nosuch {}: fails, bad-request: unknown op nosuch
 query {"cypher":"RETURN $x AS x","params":{"x":null}}: fails, parameter: the parameter $x is null
 query {"cypher":""}: fails, bad-request: query needs {cypher}

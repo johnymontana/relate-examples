@@ -4,7 +4,7 @@
 companies, version 1.0.0: "Companies"
 schema https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
 schema is the published 1.1 URL: yes
-3041 lines, 149266 bytes
+3044 lines, 149769 bytes
 description: Organizations and what surrounds them, in a slice of Neo4j's companies2 demo database (Diffbot's knowledge graph with SEC filings, patents and news): the 150 most prominent organizations and the organizations and people that invested in them, their chief executives, board members and founders, funding rounds, yearly revenue, SEC filings, offices with their cities, regions and countries, two industry taxonomies (Diffbot categories and NAICS codes), patents with their citations and CPC classes, the technologies they use, and news articles split into chunks that are searchable by meaning. The document describes each element in plain words, with its direction, units, vocabularies and the traps a query writer meets, and its custom extension carries rules, value ranges and a cookbook of worked Cypher queries for Relate 1.3.0. Amounts are in the currency stored next to them, links between companies were extracted automatically and are noisy, and nothing is checked against any other source.
 
 ## The published JSON Schema (data/ontology-spec/, ajv)
@@ -24,10 +24,10 @@ wellConstrained    0 issues
 structuredImport   0 issues
 
 ## Round trips
-the SDK's JSON encoding: 283041 characters; the YAML source: 149262 characters
+the SDK's JSON encoding: 283845 characters; the YAML source: 149765 characters
 YAML to the SDK's JSON and back gives the same model: yes
-the SDK's own YAML (153461 characters) decodes to the same model: yes
-longhand 283041 characters, shorthand 282430 characters (611 fewer)
+the SDK's own YAML (153942 characters) decodes to the same model: yes
+longhand 283845 characters, shorthand 283234 characters (611 fewer)
 the SDK's default encoding is the longhand one: yes
 shorthand and back to longhand gives the longhand model: yes
 the shorthand model has the same validation result: yes

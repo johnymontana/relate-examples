@@ -17,12 +17,15 @@ import { stageText } from './ask-events.js';
 import { OPENAI_MEASURED, OPENAI_TIMEOUT_MS } from './page-providers.js';
 import { isEngineFailure, isNotJudged } from './session.js';
 import { cypherBlock, fmt, h, openDialog, passageLayout, passageList, plural, resultTable, tokens } from './dom.js';
+import { RULES, refName } from './lint.js';
 import { MODEL } from './ontograph.js';
+import { createResultGraph } from './view-graph.js';
+import { openPromptView, sideBar, withoutWords } from './view-prompt.js';
+import { FOCUSED_LAYERS, LAYERS } from './prompts.js';
 
 /** The embedding model's name as a visitor reads it, and its download in MB. */
 const EMBEDDER = MODEL.id.split('/')[1];
 const EMBEDDER_MB = Math.round(Object.values(MODEL.files).reduce((n, f) => n + f.bytes, 0) / 1e6);
-import { RULES, refName } from './lint.js';
 
 /** Rows drawn at first; the rest behind a button (the engine sends at most its row limit). */
 const ROWS_SHOWN = 50;
@@ -50,7 +53,7 @@ const REPLY_WORDS = /** @type {Record<string, string>} */ ({
   'bad-key': 'The provider refused the key',
   'no-quota': 'The account has no quota left',
   'rate-limit': 'Too many requests: try again shortly',
-  'unknown-model': 'The provider has no answer for this',
+  'unknown-model': 'The provider does not offer this model',
   network: 'The provider could not be reached',
   'bad-request': 'The provider refused the request',
   server: 'The provider failed',
@@ -110,7 +113,7 @@ function runWords(run) {
     case 'rows': return { text: run.truncated ? `Ran: ${fmt(run.total)} rows; the first ${fmt(run.rows.length)} were sent` : `Ran: ${plural(run.total ?? run.rows.length, 'row')}`, cls: 'ok' };
     case 'empty': return { text: 'Ran: no rows', cls: 'ok' };
     case 'wrote': return { text: 'It wrote to the store, which was built again before anything else read it', cls: 'bad' };
-    case 'refused': return { text: `The guard refused it: ${run.error ?? ''}`, cls: 'bad' };
+    case 'refused': return { text: `Not run: it would change the store (${run.error ?? ''})`, cls: 'bad' };
     case 'error': return { text: `Relate could not run it: ${run.error ?? ''}`, cls: 'bad' };
     case 'not-run':
       if (run.reason === 'write') return { text: 'Not run: it writes, and writes are refused', cls: 'bad' };
@@ -190,10 +193,11 @@ export function mount(root, ctx) {
     const radio = /** @type {HTMLInputElement} */ (h('input', { type: 'radio', name: 'provider', value: p.id, testid: `provider-${p.id}`, id: `provider-${p.id}` }));
     radio.addEventListener('change', () => { if (radio.checked) actions.setProvider(p.id); });
     radios[p.id] = radio;
+    // the name and its state on one line when they fit (the state wraps under the name when not), what it is under both
     providerBox.append(h('label', { class: 'provider', for: `provider-${p.id}`, dataset: { id: p.id } },
       radio,
-      h('span', { class: 'p-text' }, h('span', { class: 'p-label' }, p.label), h('span', { class: 'p-detail' }, p.detail)),
-      h('span', { class: 'p-state', testid: `provider-${p.id}-state` })));
+      h('span', { class: 'p-top' }, h('span', { class: 'p-label' }, p.label), h('span', { class: 'p-state', testid: `provider-${p.id}-state` })),
+      h('span', { class: 'p-detail' }, p.detail)));
   }
 
   function drawProviders() {
@@ -308,9 +312,11 @@ export function mount(root, ctx) {
         for (const [id, r] of Object.entries(modes)) { r.checked = st.prompt === id; r.disabled = busy; }
         const est = (/** @type {number} */ n) => tokens(n);
         const recWords = rec.schema && rec.grounded ? ` In the recording, OpenAI billed ${rec.model} about ${fmt(Math.round(rec.schema / 100) * 100)} and ${fmt(Math.round(rec.grounded / 100) * 100)} prompt tokens a question.` : '';
-        tokensLine.textContent = st.prompt === 'focused'
+        const off = store.get().layersOff.filter((/** @type {string} */ l) => (st.prompt === 'focused' ? FOCUSED_LAYERS : LAYERS).includes(l));
+        const less = off.length ? ` With ${withoutWords(off)} switched off, the grounded prompt is smaller: Inside the two prompts gives its size.` : '';
+        tokensLine.textContent = (st.prompt === 'focused'
           ? `One question sends ${est(sizes.schema ?? 0)} to the schema side and, to the grounded side, the structure plus the meaning of what retrieval selects: about 5,000 to 6,000 tokens, shown on the side once it is made. These are the page's estimates, which run high.`
-          : `One question sends ${est(sizes.schema ?? 0)} to the schema side and ${est(sizes.grounded ?? 0)} to the grounded side, by the page's estimate, which runs high.${recWords}`;
+          : `One question sends ${est(sizes.schema ?? 0)} to the schema side and ${est(sizes.grounded ?? 0)} to the grounded side, by the page's estimate, which runs high.${recWords}`) + less;
       },
     };
   }
@@ -345,7 +351,7 @@ export function mount(root, ctx) {
     let msg = '';
     let blocked = !text || !!s.busy || !p || !status?.available;
     if (p?.knownOnly && text && !known) {
-      msg = `Recorded answers cover the ${list.length} known questions only, and this is not one of them. Pick a suggested question, browse them all, or switch to a model to have queries written for your own.`;
+      msg = `The recorded answers cover the ${list.length} known questions only, and this is not one of them. Pick a suggested question, browse them all, or choose In your browser or OpenAI to have a model write queries for your own.`;
       blocked = true;
     } else if (known && text) {
       msg = `A known question: both answers are scored against its reference query.`;
@@ -356,7 +362,7 @@ export function mount(root, ctx) {
       msg = 'Paste an OpenAI API key below and check it to ask with OpenAI, or pick another provider.';
       blocked = true;
     }
-    if (p && status && !status.available) msg = `${p.label} is ${status.reason}.`;
+    if (p && status && !status.available) msg = /^checking/.test(status.reason ?? '') ? `${p.label}: ${status.reason}` : `${p.label} cannot be used here: ${String(status.reason ?? '').replace(/^unavailable: /, '')}.`;
     hint.textContent = msg;
     hint.dataset.state = (p?.knownOnly && text && !known) || (status?.available && status.needs) ? 'blocked' : '';
     askBtn.toggleAttribute('disabled', blocked);
@@ -367,6 +373,24 @@ export function mount(root, ctx) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!askBtn.hasAttribute('disabled')) form.requestSubmit(); }
   });
 
+  // what the two prompts are made of, and the layers a live model's next ask leaves out (D41)
+  const layersState = h('span', { class: 'note small layers-state', testid: 'layers-state', 'aria-live': 'polite' });
+  const promptLine = h('div', { class: 'prompt-line' },
+    h('button', { type: 'button', class: 'inside', testid: 'prompt-anatomy', on: { click: () => openPromptView(ctx) } },
+      h('span', { class: 'inside-bar', 'aria-hidden': 'true' }, h('i', { class: 'lay lay-instructions' }), h('i', { class: 'lay lay-structure' }), h('i', { class: 'lay lay-descriptions' }), h('i', { class: 'lay lay-vocabularies' }), h('i', { class: 'lay lay-guidance' }), h('i', { class: 'lay lay-cookbook' })),
+      'Inside the two prompts'),
+    layersState);
+  function drawLayersState() {
+    const s = store.get();
+    const p = ctx.providers.get(s.provider);
+    const live = !!p && p.id !== 'recorded';
+    const off = live ? s.layersOff.filter((/** @type {string} */ l) => (p.choice?.grounded === 'focused' ? FOCUSED_LAYERS : LAYERS).includes(l)) : [];
+    layersState.textContent = !live ? 'What grounding is made of, layer by layer.'
+      : off.length ? `The grounded side's next prompt leaves out: ${withoutWords(off)}.` : 'Switch layers of the grounded prompt off, and ask again.';
+    layersState.dataset.off = off.join(',');
+    layersState.classList.toggle('changed', off.length > 0);
+  }
+
   const form = h('form', { class: 'ask-box', testid: 'ask-form', autocomplete: 'off' },
     h('div', { class: 'ask-row' }, input, askBtn),
     hint,
@@ -374,7 +398,8 @@ export function mount(root, ctx) {
     h('div', { class: 'browse-row' }, browseBtn),
     browse,
     providerBox,
-    providerNote);
+    providerNote,
+    promptLine);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = input.value.trim();
@@ -436,6 +461,21 @@ export function mount(root, ctx) {
   results.append(empty, echo, failure, cols, diffs);
 
   /** @type {any} */ let drawn = { ask: null, schema: null, grounded: null, differences: undefined, retrieval: undefined, ready: null, embedder: undefined };
+
+  /** Each side's result as a graph (D42), and how the visitor last chose to see a side's rows. */
+  /** @type {Record<string, ReturnType<typeof createResultGraph>>} */ const graphs = {};
+  for (const v of /** @type {const} */ (['schema', 'grounded'])) {
+    const otherSide = v === 'schema' ? 'grounded' : 'schema';
+    graphs[v] = createResultGraph({ ctx, side: v, other: () => (store.get().ask ? graphs[otherSide].idsFor(store.get().ask.seq) : null), onDrawn: () => graphs[otherSide].refresh() });
+  }
+  /** @type {Record<string, string | null>} */ const viewChoice = { schema: null, grounded: null };
+  /** Make the other side's picture too, so what both answers name is marked. @param {'schema' | 'grounded'} v @param {any} a */
+  function pictureOther(v, a) {
+    const o = v === 'schema' ? 'grounded' : 'schema';
+    const os = a.sides[o];
+    if (!os.run || !['rows', 'empty'].includes(os.run.outcome) || !os.reply?.cypher) return;
+    graphs[o].picture(a.seq, os.run, os.reply.cypher).then(() => graphs[v].refresh(), () => {});
+  }
 
   function drawResults() {
     const s = store.get();
@@ -543,8 +583,11 @@ export function mount(root, ctx) {
     const prompt = h('div', { class: 'prompt-row', testid: `${v}-prompt` });
     if (s.prompt) {
       const name = s.prompt.name === 'schema-only' ? 'schema only' : s.prompt.name === 'focused' ? 'focused' : 'the whole ontology';
-      prompt.append(h('span', null, `Prompt: ${name}, ${tokens(s.prompt.tokens)}`),
-        h('button', { type: 'button', class: 'link', testid: `${v}-prompt-view`, on: { click: () => showPrompt(v, s.prompt) } }, 'view it'));
+      const all = a.choice?.grounded === 'focused' ? FOCUSED_LAYERS : LAYERS;
+      const off = v === 'grounded' && a.choice?.layers ? all.filter((l) => !a.choice.layers.includes(l)) : [];
+      prompt.append(...[h('span', null, `Prompt: ${name}, ${tokens(s.prompt.tokens)}`), sideBar(ctx, a, v),
+        off.length ? h('span', { class: 'without', testid: `${v}-without`, dataset: { off: off.join(',') } }, `without: ${withoutWords(off)}`) : null,
+        h('button', { type: 'button', class: 'link', testid: `${v}-prompt-view`, on: { click: () => openPromptView(ctx, { side: v }) } }, 'Inside the prompt')].filter((x) => x !== null));
       if (focused && a.retrieval) {
         prompt.append(h('button', { type: 'button', class: 'link', testid: 'retrieved', on: { click: () => showRetrieval(a) } },
           `${plural(a.retrieval.elements.length, 'element')} retrieved${a.retrieval.mode === 'words' ? ' by name' : a.retrieval.mode === 'failed' ? ' (retrieval failed)' : ''}`));
@@ -599,7 +642,7 @@ export function mount(root, ctx) {
           h('span', { class: 'f-msg' }, f.message),
           f.element ? entryButton(f.element) : null))));
       }
-      if (reply.contract?.length) query.append(h('p', { class: 'note small' }, `The reply's shape: ${reply.contract.join('; ')}.`));
+      if (reply.contract?.length) query.append(h('p', { class: 'note small' }, `Not as the instructions ask: ${reply.contract.join('; ')}.`));
     } else if (!reply) {
       query.append(h('div', { class: 'skeleton', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
     } else if (reply.text) {
@@ -612,20 +655,29 @@ export function mount(root, ctx) {
       rows.dataset.rows = String(s.run.rows.length);
       if (!s.run.rows.length) rows.append(h('p', { class: 'note' }, 'No rows.'));
       else {
-        // rows that carry a long text (a news passage) read as passages, with a plain table one click away (D31)
+        // rows that carry a long text (a news passage) read as passages (D31); a table and a graph (D42) are a click away
         const types = s.run.columnTypes ?? [];
         const layout = passageLayout(s.run.columns, s.run.rows, types);
-        let asTable = !layout;
+        const modes = [...(layout ? ['passages'] : []), 'table', 'graph'];
+        const WORDS = /** @type {Record<string, string>} */ ({ passages: 'Passages', table: 'Table', graph: 'Graph' });
+        let mode = viewChoice[v] && modes.includes(/** @type {string} */ (viewChoice[v])) ? /** @type {string} */ (viewChoice[v]) : modes[0];
         let n = ROWS_SHOWN;
+        const bodyBox = h('div', { class: 'result-body' });
+        const switcher = h('div', { class: 'view-switch', role: 'group', 'aria-label': 'Show the rows as', testid: `${v}-view` });
         const draw = () => {
+          rows.dataset.layout = mode;
+          switcher.replaceChildren(...modes.map((m) => h('button', { type: 'button', class: `vs${m === mode ? ' on' : ''}`, testid: `${v}-view-${m}`, 'aria-pressed': String(m === mode), on: { click: () => { mode = m; viewChoice[v] = m; draw(); } } }, WORDS[m])));
+          if (mode === 'graph') {
+            bodyBox.replaceChildren(graphs[v].el);
+            void graphs[v].draw(s.run, reply.cypher, a.seq);
+            pictureOther(v, a);
+            return;
+          }
           const shown = s.run.rows.slice(0, n);
-          rows.dataset.layout = asTable ? 'table' : 'passages';
-          rows.replaceChildren(asTable || !layout ? resultTable(s.run.columns, shown, types) : passageList(s.run.columns, shown, types, layout, { testid: `${v}-passages` }));
-          const links = h('div', { class: 'row-links' });
-          if (layout) links.append(h('button', { type: 'button', class: 'link', testid: `${v}-layout`, on: { click: () => { asTable = !asTable; draw(); } } }, asTable ? 'Show as passages' : 'Show as a table'));
-          if (s.run.rows.length > n) links.append(h('button', { type: 'button', class: 'link more-rows', on: { click: () => { n = s.run.rows.length; draw(); } } }, `Show all ${fmt(s.run.rows.length)} rows`));
-          if (links.childElementCount) rows.append(links);
+          bodyBox.replaceChildren(mode === 'table' || !layout ? resultTable(s.run.columns, shown, types) : passageList(s.run.columns, shown, types, layout, { testid: `${v}-passages` }));
+          if (s.run.rows.length > n) bodyBox.append(h('div', { class: 'row-links' }, h('button', { type: 'button', class: 'link more-rows', on: { click: () => { n = s.run.rows.length; draw(); } } }, `Show all ${fmt(s.run.rows.length)} rows`)));
         };
+        rows.append(switcher, bodyBox);
         draw();
       }
     }
@@ -634,7 +686,8 @@ export function mount(root, ctx) {
     if (s.score?.verdict === 'not-scored') {
       verdict.dataset.verdict = 'not-scored';
       // the outcome id in the reason's last brackets is what the status line above already says in words
-      verdict.append(h('span', { class: 'note small' }, `Not judged: ${String(s.score.reason).replace(/ \([a-z-]+\)$/, '')}.`));
+      const why = isEngineFailure(s.run) ? 'Relate stopped before the query could run, which says nothing about the query; ask again' : String(s.score.reason).replace(/ \([a-z-]+\)$/, '');
+      verdict.append(h('span', { class: 'note small' }, `Not judged: ${why}.`));
     } else if (s.score) {
       const ok = s.score.verdict === 'correct';
       verdict.dataset.verdict = s.score.verdict;
@@ -670,16 +723,24 @@ export function mount(root, ctx) {
     }, 1000);
   }
 
-  /** A button that opens an ontology entry. @param {string} ref @param {string} [text] */
-  function entryButton(ref, text) {
-    return h('button', { type: 'button', class: 'entry-link', testid: 'open-entry', dataset: { ref }, on: { click: () => actions.openEntry(ref) } }, text ?? refName(ref, doc));
+  /**
+   * A button that opens an ontology entry; `withUses` also lights what the ask's queries used on the
+   * picture (a difference's link: the entry is seen beside what each query reached for, D39).
+   * @param {string} ref @param {string} [text] @param {boolean} [withUses]
+   */
+  function entryButton(ref, text, withUses = false) {
+    return h('button', { type: 'button', class: 'entry-link', testid: 'open-entry', dataset: { ref }, on: { click: () => actions.openEntry(ref, withUses ? { lit: 'ask' } : {}) } }, text ?? refName(ref, doc));
   }
 
   /** @param {any} a */
   function drawDifferences(a) {
-    diffs.replaceChildren(h('h2', { id: 'diff-title' }, 'What the ontology changed'));
+    const wrote = ['schema', 'grounded'].some((v) => a.sides[v].reply?.cypher);
+    const seeUses = a.phase === 'done' && wrote
+      ? h('button', { type: 'button', class: 'see-uses', testid: 'see-on-ontology', on: { click: () => actions.showUses() } }, h('span', { 'aria-hidden': 'true', class: 'see-mark' }, 'A B'), 'See what each query used, on the ontology')
+      : null;
+    diffs.replaceChildren(h('div', { class: 'diff-head' }, h('h2', { id: 'diff-title' }, 'What the ontology changed'), seeUses));
     if (a.differences === null) {
-      diffs.append(h('p', { class: 'note', testid: 'differences-pending' }, a.phase === 'failed' ? 'Nothing to compare.' : 'Once both queries have run.'));
+      diffs.append(h('p', { class: 'note', testid: 'differences-pending' }, a.phase === 'failed' ? 'Nothing to compare: the ask stopped.' : 'The differences appear here once both queries have run.'));
       return;
     }
     const both = a.sides.schema.score?.verdict === 'correct' && a.sides.grounded.score?.verdict === 'correct';
@@ -697,32 +758,19 @@ export function mount(root, ctx) {
         'Both answers match the reference answer. The ontology did not change the result here.'));
       diffs.append(h('p', { class: 'note', testid: a.differences.length ? 'differences-secondary' : 'differences-none' }, a.differences.length
         ? `The two queries still differ in how they were written (${plural(a.differences.length, 'difference')}, below), but not in what they return.`
-        : 'The two queries also used the same parts of the model.'));
+        : 'The two queries also name the same labels, relationship types and properties.'));
     } else if (!a.differences.length) {
-      diffs.append(h('p', { class: 'note', testid: 'differences-none' }, 'Nothing: the two queries used the same parts of the model and returned the same rows.'));
+      diffs.append(h('p', { class: 'note', testid: 'differences-none' }, 'No difference: the two queries name the same labels, relationship types and properties, and return the same rows.'));
     }
     for (const d of a.differences) {
       const refs = [...new Set([d.element, ...(d.elements ?? [])].filter(Boolean))].slice(0, 4);
       ol.append(h('li', { class: `diff k-${d.kind}`, testid: 'difference', dataset: { kind: d.kind, element: d.element ?? '' } },
         h('span', { class: 'd-kind' }, KIND_WORDS[d.kind] ?? d.kind),
-        h('div', { class: 'd-body' }, h('p', null, cap(d.message)), refs.length ? h('p', { class: 'd-refs' }, 'In the ontology: ', ...refs.flatMap((r, i) => (i ? [' ', entryButton(r)] : [entryButton(r)]))) : null)));
+        h('div', { class: 'd-body' }, h('p', null, cap(d.message)), refs.length ? h('p', { class: 'd-refs' }, 'In the ontology: ', ...refs.flatMap((r, i) => (i ? [' ', entryButton(r, undefined, true)] : [entryButton(r, undefined, true)]))) : null)));
     }
     if (a.differences.length) diffs.append(ol);
   }
   const cap = (/** @type {string} */ s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-
-  /** @param {string} v @param {any} p */
-  function showPrompt(v, p) {
-    openDialog({
-      title: `The ${v === 'schema' ? 'schema-only' : p.name === 'focused' ? 'focused' : 'grounded'} prompt`,
-      testid: 'prompt-dialog',
-      wide: true,
-      body: [
-        h('p', { class: 'note' }, `${fmt(p.chars)} characters, ${tokens(p.tokens)} (estimated). ${p.name === 'schema-only' ? 'Made from the store\'s own description of itself.' : `Layers: ${p.layers.join(', ')}.`} The question follows it as the user message.`),
-        h('pre', { class: 'prompt-text', testid: 'prompt-text' }, p.text),
-      ],
-    });
-  }
 
   /** @param {any} a */
   function showRetrieval(a) {
@@ -753,13 +801,19 @@ export function mount(root, ctx) {
 
   root.append(h('div', { class: 'ask-top' }, intro, form), results);
   store.on(['ask', 'engine', 'embedder'], drawResults);
-  store.on(['provider', 'providers', 'busy'], () => { drawProviders(); updateHint(); });
+  store.on(['provider', 'providers', 'busy'], () => { drawProviders(); updateHint(); drawLayersState(); });
+  store.on(['layersOff'], () => { drawLayersState(); drawProviders(); });
   drawProviders();
   updateHint();
+  drawLayersState();
   drawResults();
   return {
     show() {},
     /** Put a question in the box (app.js, for ?ask=). @param {string} text */
     setQuestion(text) { input.value = text; updateHint(); },
+    /** A side's result graph, read back for the browser test. @param {'schema' | 'grounded'} v */
+    graphStats: (v) => graphs[v]?.stats() ?? null,
+    /** Open a node of a side's graph and show its neighbours once (the browser test). @param {'schema' | 'grounded'} v @param {string} id */
+    graphExpand: (v, id) => graphs[v]?.expandFor(id) ?? null,
   };
 }

@@ -1,6 +1,6 @@
 # Example 02's data store is built in memory from the ontology document, behind a write guard
 
-Status: accepted · Decided: 2026-11-26 (02's D8–D10, D13, D24, D25; P1–P3, P6, P33–P35) · Scope: example 02 · Supersedes ADR-0013
+Status: accepted · Decided: 2026-11-26, revised 2026-11-27 (02's D8–D10, D13, D24, D25, D37, D42 to D45; P1–P3, P6, P33–P38) · Scope: example 02 · Supersedes ADR-0013
 
 ADR-0013 kept example 02's store in memory, rebuilt on every visit, under a graph type derived from
 the ontology. Its reasons rested on a 38-node demo graph that loaded in milliseconds. That made two
@@ -36,6 +36,11 @@ rebuild now costs seconds and a write should usually be stopped before it runs:
 2. the engine's own plan (`EXPLAIN`, never run: P5) refuses an operator that writes (P34);
 3. if a statement's counters move anyway (P33), the store is built again in a fresh handle before
    the answer (`outcome: 'wrote'`).
+
+The queries the page builds itself go the same way: the Ontology view's figures (the engine's
+`profile` op, D37) and the Ask view's result graph (the entities a result names, the relationships
+between them and a node's neighbours, D42) are statements made from the document, each run through
+`query`, under the guard.
 
 Each step covers a gap in another. The query plan hides a subquery's body, which the linter reads.
 The linter misses `ALTER CURRENT GRAPH TYPE ADD`, which the query plan shows. `session.txt` pins the guard on

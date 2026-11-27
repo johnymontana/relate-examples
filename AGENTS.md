@@ -29,8 +29,14 @@ code cites. Read both before changing an example.
   are gpt-6.2-sol's, recorded (`data/recorded/`), WebLLM's (Qwen3.5) on WebGPU, or an OpenAI
   model's, called from the tab with a key the visitor pastes and holds in page memory only; vectors are
   all-MiniLM-L6-v2's, committed in `data/embeddings.json`. The page follows the Relate brand kit
-  (`data/brand/`) and draws the ontology with NVL. Rows `P1`…`P35` (P8 retired), `Y1`…`Y11`,
-  `W1`…`W6`, `T1`, `T2`, `O1`…`O6`, `B1`; ids `D3`…`D34` (D1, D2, D4 and D7 retired).
+  (`data/brand/`) and draws the ontology with NVL. Its Ontology view is where a visitor explores the
+  model: each entry of the document beside what the store holds of it (counted by Relate when it
+  opens, the engine's `profile` op), a search by meaning over the ontology (the focused prompt's
+  retrieval) and what each query of an ask used, lit on the picture. Its Ask view shows what each
+  prompt is made of, layer by layer, with switches that change a live model's next prompt, and draws
+  a result as a graph (NVL), every read through the engine's guard. Node captions come from the
+  document's `extensions.display.custom.relate-examples.caption`. Rows `P1`…`P37` (P8 retired),
+  `Y1`…`Y11`, `W1`…`W6`, `T1`, `T2`, `O1`…`O7`, `B1`, `V1`; ids `D3`…`D42` (D1, D2, D4 and D7 retired).
 - `examples/03-wasm-agent-memory/`: the Relate playground as an agent's memory. A scripted chat
   (no language model on the page) writes memories into Relate's WASM build, in memory under a graph
   type, and recalls them with one statement (vector and full-text search, then graph hops); NVL
@@ -112,9 +118,10 @@ While iterating on 01, run one section's harness directly from the example's dir
 run is quick enough to run whole; one Node section alone is `node harness/run.mjs --only scenarios`
 (or `statements`, `typed`, `probes`, `ontology`). Each of 02's sections runs alone the same way,
 `node harness/<name>.mjs --out out` (`probes`, `document`, `store`, `store-checks`, `prompts`,
-`questions --vectors data/embeddings.json`, `lint`, `retrieval`, `recorded`, `session`, ...; the
-list is in its `run.sh` and README). Its browser section, `node harness/drive.mjs --out
-out/browser.txt`, needs `npm run build` and the `session` section's `out/session-asks.json` first;
+`questions --vectors data/embeddings.json`, `lint`, `retrieval`, `recorded`, `session`, `explore`,
+`ask-view`, ...; the list is in its `run.sh` and README). Its browser section, `node harness/drive.mjs --out
+out/browser.txt`, needs `npm run build`, the `session` section's `out/session-asks.json`, the
+`explore` section's `out/explore.json` and the `ask-view` section's `out/ask-view.json` first;
 its OpenAI section, `node harness/openai.mjs --out out/openai.txt`, needs `npm run build` and openssl.
 Each section builds its own store, so iterate on one, not the whole run.
 
@@ -227,7 +234,8 @@ Each section builds its own store, so iterate on one, not the whole run.
 - **Example 02's vectors and recorded answers** (ADR-0020, ADR-0021; 02's D20, D21, T1): a text
   searched by meaning (an ontology element's text as `web/ontograph.js` `elements` writes it, a
   question, a paraphrase in `data/paraphrases.json`, a `search_text` in `data/questions.json` or in
-  a recording) needs its vector in `data/embeddings.json`; the run fails with
+  a recording, an example search in `web/explore.js` `SEARCH_EXAMPLES`) needs its vector in
+  `data/embeddings.json`; the run fails with
   `PIN: the embeddings: …` otherwise. The recording answers known questions only, so a new question
   also needs a recording before the page can answer it. After the ontology document, `web/prompts.js`,
   `data/companies.schema.json` or a question changes, in this order: re-record

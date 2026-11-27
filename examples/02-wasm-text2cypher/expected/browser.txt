@@ -65,13 +65,35 @@ results drawn as passages (a long text in a row), each field as the page words i
 
 ## the controls: a chip, the Ask box, a question the recording lacks, the prompt and the retrieval
 the third chip (customers-goldman-sachs) asks "Which organizations are customers of Goldman Sachs?": both sides drawn: yes
-the prompt dialogs open and close: schema: the whole prompt (about 3,100 tokens); grounded: the whole prompt (about 21,100 tokens)
+"Inside the prompt" opens and closes from each side, its text the side's prompt: schema: the prompt sent (about 3,100 tokens); grounded: the prompt sent (about 21,100 tokens)
 a known question typed in lower case, without its ?: Ask enabled true; asked as ceo-microsoft (known), question restored to its own text: yes
-a question the recording lacks: Ask disabled true; the page says: "Recorded answers cover the 43 known questions only, and this is not one of them. Pick a s…": yes
+a question the recording lacks: Ask disabled true; the page says: "The recorded answers cover the 43 known questions only, and this is not one of them. Pick…": yes
 the focused prompt, customers-goldman-sachs: retrieval hybrid, 21 elements (the harness: hybrid, 21); the button says "21 elements retrieved"; the dialog lists 21; the grounded reply is stale (the recording was made for the full prompt), the schema side rows
   its retrieval note says the question's vector came with the page: yes
 a question of one's own, focused, under ?test=1: retrieval words, and the grounded side says "Retrieved by the question's words only: there is no vector for it, because the embedding model is off under ?test=1. A question worded away from the …": yes
-news-boeing-labour: the grounded side's passages switch to a table and back: table (2 rows), then passages (2 rows): yes
+news-boeing-labour: the grounded side offers Passages, Table, Graph; its passages switch to a table and back: table (2 rows), then passages (2 rows): yes
+
+## inside the two prompts (D41)
+from the Ask box, with the recorded answers: the schema-only prompt in 2 parts, the grounded one in 8, each part's tokens and share the harness's: yes
+  the 6 switches are shown and disabled, saying why ("The recorded answers were given to the whole prompt, so its layers cannot be sw…"); the dialog says these are the prompts sent (true): yes
+  what removing each layer cost, as data/eval/summary.txt has it, on 6 layers: yes
+    Measured without it: gpt-6-luna 34 of 43 right (41 with it) · gpt-6.2-sol 43 of 43 right (42 with it)
+with OpenAI chosen the switches are live; worked examples switched off: the grounded prompt reads "about 18,900 tokens" (the harness: about 18,900 tokens), "without: worked examples", and the Ask box says "The grounded side's next prompt leaves out: worked examples.": yes
+  back to the recorded answers, the switch is kept for a live model and the recording ignores it ("What grounding is made of, layer by layer."): yes
+an ask whose grounded prompt left out the worked examples: its side says "without: worked examples", its prompt 18,924 tokens (the harness: 18,924), and the recording, made for the whole prompt, is not run (stale): yes
+the focused prompt (customers-goldman-sachs): its parts and what it kept (node 3 of 17, relationship 7 of 26, property 6 of 83, guidance 7 of 26, cookbook 3 of 16) are the harness's: yes
+  its aliases switch says the focused prompt never carries them: yes
+
+## results as a graph (D42)
+ceo-microsoft                  schema 2 nodes, 2 relationships | grounded 2 nodes, 2 relationships | both name 2
+customers-goldman-sachs        schema 5 nodes, 15 relationships | grounded 8 nodes, 9 relationships | both name 4
+competitors-count-microsoft    schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+word-bank-count                schema nothing to draw | grounded nothing to draw | both name 0
+grants-energy-department       schema no rows, no graph offered | grounded 8 nodes, 23 relationships, 1 note | both name 0
+news-boeing-labour             schema 4 nodes, 2 relationships | grounded 5 nodes, 4 relationships | both name 4
+every picture holds the harness's nodes (keyed by their type's key, captioned and coloured by the document), relationships, notes and reasons, marks what both sides name, and lists every node for the keyboard: yes
+ceo-microsoft, grounded: Microsoft opened from the keyboard list (it opens); its neighbours shown: 5 of 466, the picture 7 nodes (the harness: 5 of 466, 7); the panel says "5 of its 466 relationships shown." and offers "Show 5 more": yes
+at 390 pixels wide: the graph is 320 pixels wide with no sideways scroll, and the prompt view 354 wide, nothing wider inside it: yes
 
 ## the Ontology view
 the first entry, node:organization (:Organization): its description is the document's: yes; 23 properties listed
@@ -79,8 +101,28 @@ the first entry, node:organization (:Organization): its description is the docum
 NVL holds 17 node types and 26 relationship types (the document has 17 and 26), 0 outside its panel: yes
 a relationship type from the index, relationship:has-subsidiary: its description is the document's: yes
 the Ontology Graph Spec SDK's check of the document: Checked by the Ontology Graph Spec SDK 0.13.0: it decodes, with no core issue, and no issue in the stricter sets.: yes
-from a difference: property:person.uri opens node:person with property:person.uri marked, "A person connected to an anchor organization: its chief exe…" yes
-from a difference: relationship:has-competitor opens relationship:has-competitor, "The two organizations compete. Neither end is special: the …" yes
+from a difference: property:person.uri opens node:person with property:person.uri marked, "A person connected to an anchor organization: its chief exe…", and lights what the two queries used (ask) yes
+from a difference: relationship:has-competitor opens relationship:has-competitor, "The two organizations compete. Neither end is special: the …", and lights what the two queries used (ask) yes
+
+## the Ontology view: the picture, the entries beside the store, the search, what each query used
+labels: 17 node types labelled under their circles, each the label whole, none hyphenated (on two lines, between its words: IndustryCategory): yes
+the legend: 6 things the picture encodes, and the document's 8 colour families: yes
+every node and relationship type opened: the count, 83 property figures (how many carry it, distinct, range or lengths, values, the range and vocabulary checks, the queries behind them) and both ends of each relationship type read as harness/explore.mjs counted them: yes
+every vocabulary opened: each value's count in the store beside its meaning, as the harness counted it: 10 of 10 yes
+property:organization.stock-exchange opens :Organization with its row marked (property:organization.stock-exchange): yes
+guidance:names-are-exact: 4 elements it is about, each a link (the document lists 4); the picture selects 2; the first opens node:organization: yes
+cookbook:parent-company: 2 elements it is about, each a link (the document lists 2); the picture selects 2; the first opens relationship:has-subsidiary: yes
+search "funding": 20 parts in words 7, meaning 3, reached 10, 5 types lit, by words and meaning with the committed vector
+search "who owns a company": 23 parts in words 10, meaning 4, reached 9, 8 types lit, by words and meaning with the committed vector
+search "where is it based": 25 parts in words 1, meaning 7, reached 17, 8 types lit, by words and meaning with the committed vector
+search "patents and inventions": 21 parts in words 12, meaning 4, reached 5, 7 types lit, by words and meaning with the committed vector
+search "news about electric car batteries": 14 parts in words 4, reached 10, 5 types lit, by words and meaning with the committed vector
+  every example search shows what the harness's retrieval found, grouped as web/explore.js groups it, and the picture lights the same types: yes
+a typed search under ?test=1, "Which carmakers worry about what batteries cost?": words, 0 found (the harness: 0); the page says "Nothing found for “Which carmakers worry about what batteries cost?”, searched by its words alone, because the embedding model is off under…": yes
+"Show the whole model" clears what is lit: yes
+competitors-count-microsoft, from "See what each query used": both 3, only the schema-only query 1, only the grounded one 0; against the rules: schema directed-link relationship:has-competitor; marked on the picture node:organization A B, relationship:has-competitor A B !: yes
+the focused prompt (customers-goldman-sachs): what retrieval selected listed with its scores, 21 (the harness: 21), and marked R on the picture: yes
+at 390 pixels wide: the picture is 356 by 552, narrowed and stretched (true), 0 types outside it, the smallest label at least 12 pixels tall, no sideways scroll: yes
 
 ## the in-browser provider (no model is loaded)
 under ?test=1 the recorded provider is default, the in-browser one is unavailable and cannot be chosen (true), saying why: "turned off by ?test=1": yes

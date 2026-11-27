@@ -26,8 +26,9 @@
  * no committed vector: a question of the visitor's own asked with the focused prompt, or a model's
  * search_text. Under ?test=1 it is never started (D30).
  *
- * window.ex02 is the browser test's handle: {ready, store: () => state, ask(input), openEntry(ref),
- * showView(id), ontologyStats(), embedInTab(texts)}; `ready` resolves when the documents are in and
+ * window.ex02 is the browser test's handle: {ready, store: () => state, ask(input), openEntry(ref, opts?),
+ * search(text), showUses(), showView(id), ontologyStats(), graphStats(side), graphExpand(side, id), setLayer(layer, on),
+ * embedInTab(texts)}; `ready` resolves when the documents are in and
  * the session can ask. embedInTab runs the model in the tab on any texts, committed or not, for
  * `node harness/embed.mjs --page`; under ?test=1 it rejects.
  */
@@ -36,6 +37,7 @@ import { createOgs, VALIDATION_SETS } from '../../../lib/ogs.mjs';
 import { failAsk, reduceAsk, startAsk } from './ask-events.js';
 import { fmt, h } from './dom.js';
 import { createTabEmbedder, pageEmbed } from './embedder.js';
+import { layersFor } from './anatomy.js';
 import { createEngineClient } from './engine-client.js';
 import { webgpuStatus } from './llm.js';
 import { counts as countsOf } from './ontology.js';
@@ -88,6 +90,12 @@ const store = createStore({
   theme: /** @type {string | null} */ (null),
   still: TEST,
   boot: { state: 'loading', error: /** @type {string | null} */ (null) },
+  /** The Ontology view's search (D39): {text, state: 'running'|'done'|'failed', mode, source, reason, result, error}, or null. */
+  search: /** @type {any} */ (null),
+  /** What the Ontology view's picture lights: 'search' (the search's elements), 'ask' (what the last ask's queries used), or null. */
+  lit: /** @type {string | null} */ (null),
+  /** The grounded prompt's layers switched off for a live model's next ask (D41); the recording ignores them. */
+  layersOff: /** @type {string[]} */ ([]),
 });
 
 // ---- the theme -------------------------------------------------------------------------------------
@@ -197,6 +205,12 @@ function drawLoad() {
 // ---- the actions ------------------------------------------------------------------------------------
 
 /** @type {any} */ let session = null;
+/** The engine, once the build is on its way (an op sent before it would find no store). @type {any} */ let gatedEngine = null;
+/** The page's `embed` (web/embedder.js pageEmbed): committed vectors, then the model in the tab. @type {(text: string) => Promise<any>} */
+let embedForPage = async () => ({ vector: null, source: null, reason: 'the page is still starting' });
+let searchSeq = 0;
+/** Each entry's profile, once Relate has counted it (web/profile.js): ref -> Promise. A failure is not kept. @type {Map<string, Promise<any>>} */
+const profiles = new Map();
 /** @type {any} */ let providers = null;
 /** @type {ReturnType<typeof createTabEmbedder> | null} */ let tabEmbedder = null;
 let seq = 0;
@@ -219,7 +233,9 @@ const actions = {
     const p = providers.get(s.provider);
     if (!p) throw new Error(`no provider ${s.provider}`);
     const mySeq = ++seq;
-    const choice = input.choice ?? p.choice;
+    // a live model's grounded prompt leaves out the layers switched off (D41); the recording answers the whole prompt only
+    const off = p.id === 'recorded' ? [] : s.layersOff;
+    const choice = input.choice ?? (off.length ? { ...p.choice, layers: layersFor(p.choice, off) } : p.choice);
     store.set({ busy: true, ask: startAsk({ question: input.question, questionId: input.questionId ?? null, providerId: p.id, choice, seq: mySeq }) });
     try {
       if (!p.status().ready) {
@@ -245,6 +261,16 @@ const actions = {
       store.set({ busy: false });
     }
   },
+  /**
+   * Switch a layer of the grounded prompt on or off for a live model's next ask (D41). Structure stays.
+   * @param {string} layer @param {boolean} on
+   */
+  setLayer(layer, on) {
+    if (layer === 'structure' || store.get().busy) return;
+    const off = new Set(store.get().layersOff);
+    if (on) off.delete(layer); else off.add(layer);
+    store.set({ layersOff: [...off].sort() });
+  },
   /** @param {string} id */
   setProvider(id) {
     if (!providers?.get(id)) return;
@@ -261,9 +287,13 @@ const actions = {
     try { await p?.prepare(); } catch (e) { console.warn(first(e)); }
     refreshProviders();
   },
-  /** Open an ontology entry in the Ontology view. @param {string} ref */
-  openEntry(ref) {
-    store.set({ entry: ref });
+  /**
+   * Open an ontology entry in the Ontology view. `lit: 'ask'` also lights what the last ask's queries
+   * used (a difference's link does: the entry is seen beside what each query reached for).
+   * @param {string} ref @param {{lit?: string | null}} [opts]
+   */
+  openEntry(ref, opts = {}) {
+    store.set({ entry: ref, ...(opts.lit !== undefined && (opts.lit !== 'ask' || store.get().ask) ? { lit: opts.lit } : {}) });
     actions.showView('ontology');
     if (!TEST) {
       const url = new URL(location.href);
@@ -271,6 +301,36 @@ const actions = {
       url.searchParams.set('entry', ref);
       history.replaceState(null, '', url);
     }
+  },
+  /** The Ontology view's picture lights what the last ask's two queries used (D39). */
+  showUses() {
+    if (!store.get().ask) return;
+    store.set({ lit: 'ask' });
+    actions.showView('ontology');
+  },
+  /** The picture shows the model alone again. */
+  clearLit() { store.set({ lit: null }); },
+  /**
+   * Search the ontology by meaning (D39): the same retrieval the focused prompt uses, through the
+   * engine's `retrieve`, with the text's committed vector, else one made in this tab, else its words
+   * alone (and the reason). The picture lights what it found.
+   * @param {string} text
+   */
+  async search(text) {
+    const q = String(text ?? '').trim();
+    if (!q) return store.get().search;
+    await ready;
+    const mySeq = ++searchSeq;
+    store.set({ search: { text: q, state: 'running', mode: null, source: null, reason: null, result: null, error: null }, lit: 'search' });
+    /** @type {any} */ let got = { vector: null, source: null, reason: null };
+    try {
+      got = await embedForPage(q);
+      const res = await gatedEngine.call('retrieve', { question: q, vector: got.vector });
+      if (mySeq === searchSeq) store.set({ search: { text: q, state: 'done', mode: res.mode, source: got.source, reason: got.reason, result: res, error: null } });
+    } catch (e) {
+      if (mySeq === searchSeq) store.set({ search: { text: q, state: 'failed', mode: null, source: got.source, reason: got.reason, result: null, error: first(e) } });
+    }
+    return store.get().search;
   },
   /** @param {string} id */
   showView(id) {
@@ -307,9 +367,11 @@ async function boot() {
   drawLoad();
   showCurrent();
 
-  const [docText, schemaDoc, questions, recording, embeddings, manifest] = await Promise.all([
+  const [docText, schemaDoc, questions, recording, embeddings, manifest, evalSummary] = await Promise.all([
     fetchData('companies.ontology.yaml', 'text'), fetchData('companies.schema.json', 'json'), fetchData('questions.json', 'json'),
     fetchData(RECORDING, 'json'), fetchData('embeddings.json', 'json'), fetchData('tables/manifest.json', 'json'),
+    // the evaluation's layer ablations, quoted by the prompt view; without them it says less, and nothing else changes
+    fetchData('eval/summary.txt', 'text').catch(() => null),
   ]);
   // the document as lib/ogs.mjs parse reads it: YAML's core schema, one document (so the prompts hash as the recording's did)
   const doc = /** @type {Record<string, any>} */ (yaml.load(docText, { schema: yaml.CORE_SCHEMA }));
@@ -351,6 +413,8 @@ async function boot() {
   const embed = pageEmbed({ committed: committedVectors(embeddings), tab: tabEmbedder, offReason: 'the embedding model is off under ?test=1',
     onLive: (text) => store.set({ embedder: { ...store.get().embedder, text } }) });
   session = createSession({ doc, schemaDoc, questions, engine: gated, embed });
+  gatedEngine = gated;
+  embedForPage = embed;
   const browserModel = TEST ? null : createBrowserModel({ onStatus: () => refreshProviders() });
   providers = createProviders({ recording, browserModel, webgpu: TEST ? Promise.resolve({ ok: false, reason: 'turned off by ?test=1', adapter: '' }) : webgpuStatus(),
     test: TEST, model: readLocal(MODEL_KEY), onChange: () => refreshProviders(), onModel: (m) => writeLocal(MODEL_KEY, m) });
@@ -364,7 +428,7 @@ async function boot() {
   };
   const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: { model: String(recording?.model ?? ''), schema: billed('schema'), grounded: billed('grounded') } };
   ctx = {
-    store, actions, doc, questions, manifest, providers,
+    store, actions, doc, schemaDoc, questions, manifest, providers, evalSummary,
     counts: rowCounts,
     promptSizes,
     brand: (/** @type {string} */ f) => `${BRAND}${f}`,
@@ -372,6 +436,18 @@ async function boot() {
     manifestUrl: dataUrl('tables/manifest.json'),
     documentUrl: dataUrl('companies.ontology.yaml'),
     loadNvl: () => import('vendor:nvl'),
+    /** A read on the data store, under the engine's guard (the result graph's lookups and expansions, D42). @param {string} cypher @param {Record<string, any>} params */
+    query: (cypher, params) => gated.call('query', { cypher, params }),
+    /** What the store holds of an entry (the engine's `profile`), counted once per entry. @param {string} ref */
+    profile: (ref) => {
+      let p = profiles.get(ref);
+      if (!p) {
+        p = gated.call('profile', { ref });
+        profiles.set(ref, p);
+        p.catch(() => { if (profiles.get(ref) === p) profiles.delete(ref); });
+      }
+      return p;
+    },
     validate: async () => {
       const sdk = await import('@neo4j/ontology-graph-spec');
       const ogs = createOgs({ yaml, sdk, sdkVersion: SDK_VERSION });
@@ -399,9 +475,17 @@ async function boot() {
   ready,
   store: () => store.get(),
   ask: (/** @type {any} */ input) => actions.ask(input),
-  openEntry: (/** @type {string} */ ref) => actions.openEntry(ref),
+  openEntry: (/** @type {string} */ ref, /** @type {any} */ opts) => actions.openEntry(ref, opts),
+  search: (/** @type {string} */ text) => actions.search(text),
+  showUses: () => actions.showUses(),
   showView: (/** @type {string} */ id) => actions.showView(id),
   ontologyStats: () => mounted.ontology?.stats?.() ?? null,
+  /** A side's result graph, read back (D42). @param {'schema' | 'grounded'} v */
+  graphStats: (/** @type {'schema' | 'grounded'} */ v) => mounted.ask?.graphStats?.(v) ?? null,
+  /** Open a node of a side's graph and show its next neighbours. @param {'schema' | 'grounded'} v @param {string} id */
+  graphExpand: (/** @type {'schema' | 'grounded'} */ v, /** @type {string} */ id) => mounted.ask?.graphExpand?.(v, id) ?? null,
+  /** Switch a layer of the grounded prompt for a live model's next ask (D41). @param {string} layer @param {boolean} on */
+  setLayer: (/** @type {string} */ layer, /** @type {boolean} */ on) => actions.setLayer(layer, on),
   /** The model in the tab on these texts, whether or not they have a committed vector. @param {string[]} texts */
   embedInTab: async (texts) => {
     await ready;

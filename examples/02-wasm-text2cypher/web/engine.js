@@ -51,8 +51,11 @@
  *            linter's syntax check
  *   retrieve {question, vector?, words?}  ->  web/ontograph.js retrieve's result, on the ontology store;
  *            waits while a build is making it (a focused ask sent as the page starts)
- *   checks, profile   reserved for the store checks (web/conformance.js) and property profiles;
- *            today they fail with category 'unsupported'
+ *   profile  {ref}  ->  web/profile.js profileEntry's Profile: what the data store holds of one entry
+ *            of the document (a node type, a relationship type, a property's holder, a vocabulary's
+ *            property), every statement run as `query` runs a generated one, under the guard. It
+ *            waits until the store is complete, so a figure never counts a half-loaded table (D37)
+ *   checks   reserved for the store checks (web/conformance.js); today it fails with category 'unsupported'
  *
  * Progress  {store: 'ontology'|'data', step, steps, id, kind, phase, done, rows, generation}
  *           (runPlan's progress for the data store; one line for the ontology store)
@@ -109,6 +112,7 @@ import * as rw from '../../../lib/relate_wasm.mjs';
 import { lint } from './lint.js';
 import { loadPlan, runPlan } from './load.js';
 import { elements, retrieve, vectorsFor, writeOntology } from './ontograph.js';
+import { profileEntry } from './profile.js';
 
 export const RELATE = '1.3.0';
 /** Rows a query sends by default, and at most. */
@@ -457,6 +461,20 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
     return guarded(() => retrieve((s, p) => rw.exec(db, s, p), onto?.els ?? [], { question, vector, words: args?.words !== false }));
   }
 
+  /**
+   * One entry's profile (web/profile.js): its statements built from the document, each run through
+   * `query`, so the guard reads them as it reads a generated query. Waits for the complete store.
+   * @param {any} args
+   */
+  async function profileOp(args) {
+    const ref = String(args?.ref ?? '');
+    if (!ref) throw new EngineError('profile needs {ref}', 'bad-request');
+    if (!doc) throw new EngineError('no store: send build first', 'not-built');
+    await current('complete');
+    const d = /** @type {Record<string, any>} */ (doc);
+    return profileEntry(d, ref, (cypher, params) => query({ cypher, params }));
+  }
+
   /** @type {Record<string, (args: any) => any>} */
   const OPS_IMPL = {
     init,
@@ -466,7 +484,7 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
     explain,
     retrieve: retrieveOp,
     checks: () => { throw new EngineError('checks: reserved for the store checks (web/conformance.js), not yet served', 'unsupported'); },
-    profile: () => { throw new EngineError('profile: reserved for property profiles, not yet served', 'unsupported'); },
+    profile: profileOp,
   };
 
   /**
@@ -500,6 +518,11 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
         // These wait for the structured tables. Say so, so the client's timeout counts only the time the op runs (D25).
         post({ id, waiting: true });
         try { await current('ready'); } catch { /* the op reports it */ }
+        post({ id, started: true });
+      } else if (op === 'profile') {
+        // a profile counts the whole store: it waits for the last table, which is not time it runs (D25)
+        post({ id, waiting: true });
+        try { await current('complete'); } catch { /* the op reports it */ }
         post({ id, started: true });
       } else if (op === 'retrieve' && starting) {
         // this one waits for the ontology store, while a build makes it

@@ -114,12 +114,12 @@ const cosine = (/** @type {number} */ x) => (2 * x - 1).toFixed(2);
   if (!ok) { process.stderr.write('PIN: retrieval: the probe of the fused SEARCH statement changed (NOTES P28 to P30)\n'); process.exitCode = 1; }
   L.push(`probe: a zero vector and NO_WORDS find nothing (${both.length} rows); ${own.ref}'s own vector alone: ${vecOnly.length} vector rows, itself first (score ${Number(best?.score).toFixed(3)}); 'organization' alone: ${wordsOnly.length} full-text rows: ${ok ? 'as expected' : 'CHANGED'}`);
 }
-L.push(`defaults: ${DEFAULTS.k} schema elements from the ${DEFAULTS.fetch} nearest at a floor of ${DEFAULTS.floor} (cosine ${cosine(DEFAULTS.floor)}), within ${DEFAULTS.margin} of the best, notes and entries as seeds from ${DEFAULTS.noteFloor} (cosine ${cosine(DEFAULTS.noteFloor)}), at most ${DEFAULTS.notes} guidance notes and ${DEFAULTS.recipes} cookbook entries in all, ${DEFAULTS.textK} full-text hits, a phrase shared by more than ${DEFAULTS.ambiguous} elements is ambiguous`);
+L.push(`defaults: ${DEFAULTS.k} schema elements from the ${DEFAULTS.fetch} nearest at a floor of ${DEFAULTS.floor} (cosine ${cosine(DEFAULTS.floor)}), within ${DEFAULTS.margin} of the best, notes and entries as seeds from ${DEFAULTS.noteFloor} (cosine ${cosine(DEFAULTS.noteFloor)}), at most ${DEFAULTS.notes} guidance notes and ${DEFAULTS.recipes} cookbook entries in all, ${DEFAULTS.textK} full-text hits, a phrase shared by more than ${DEFAULTS.ambiguous} elements is ambiguous; with no seed from either search, the ${DEFAULTS.nearest} nearest schema elements by meaning, within the margin`);
 L.push('');
 
 
 /** @param {any} w */
-const showWhy = (w) => (w.by === 'vector' ? `vector ${w.score.toFixed(3)}`
+const showWhy = (w) => (w.by === 'vector' ? `vector ${w.score.toFixed(3)}${w.below ? ' (the nearest, below the floor)' : ''}`
   : w.by === 'alias' ? `${w.whole ? 'alias' : 'word'} '${w.phrase}'${w.ambiguous ? ' (ambiguous, owner chosen)' : ''}`
     : `${w.role} of ${w.from}`);
 

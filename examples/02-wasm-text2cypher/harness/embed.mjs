@@ -21,7 +21,8 @@
  *
  * The texts: what each element of the ontology document embeds (web/ontograph.js `elements`), every
  * `question` of data/questions.json and of data/paraphrases.json, every `search_text` of
- * data/questions.json and of data/recorded/*.json. Each is keyed by the sha256 of its UTF-8 bytes (`textKey`), so a changed
+ * data/questions.json and of data/recorded/*.json, and the Ontology view's example searches
+ * (web/explore.js SEARCH_EXAMPLES). Each is keyed by the sha256 of its UTF-8 bytes (`textKey`), so a changed
  * text is a new line and the old one is reported as a vector nothing uses.
  *
  * The vectors come from Transformers.js on onnxruntime-web's WebAssembly build, one thread, one
@@ -44,6 +45,7 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
+import { SEARCH_EXAMPLES } from '../web/explore.js';
 import { MODEL, DIMS, elements, textKey } from '../web/ontograph.js';
 import { EX, openDocument } from './companies.mjs';
 
@@ -91,6 +93,8 @@ export function neededTexts() {
     walk(q, 'question', (s) => add(s, 'questions.json question'));
     walk(q, 'search_text', (s) => add(s, 'questions.json search_text'));
   }
+  // the Ontology view's example searches (its chips), searched by meaning under ?test=1 too
+  for (const t of SEARCH_EXAMPLES) add(t, 'explore.js example search');
   const pfile = path.join(EX, 'data', 'paraphrases.json');
   if (fs.existsSync(pfile)) walk(JSON.parse(fs.readFileSync(pfile, 'utf8')), 'question', (s) => add(s, 'paraphrases.json question'));
   const rdir = path.join(EX, 'data', 'recorded');
