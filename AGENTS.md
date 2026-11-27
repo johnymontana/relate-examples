@@ -23,7 +23,9 @@ code cites. Read both before changing an example.
   from the ontology. Rows `P1`…`P9`; ids Y, W, D. Beside the demo the page still shows, it holds a
   companies2 slice (`data/tables/`), its curated document (`data/companies.ontology.yaml`), the
   store's introspected one (`data/companies.schema.json`) and the document-driven store with its
-  checks (rows `P10`…`P22`, `Y3`…`Y11`, ids `D8`…`D15`).
+  checks (rows `P10`…`P22`, `Y3`…`Y11`, ids `D8`…`D15`), and Text2Cypher on that store as pure
+  modules the page does not import yet: prompts, scored questions, retrieval over the ontology,
+  a linter, providers and recorded answers (rows `P23`…`P32`, `T1`, `O1`…`O5`, ids `D16`…`D23`).
 - `examples/03-wasm-agent-memory/`: the Relate playground as an agent's memory. A scripted chat
   (no language model on the page) writes memories into Relate's WASM build, in memory under a graph
   type, and recalls them with one statement (vector and full-text search, then graph hops); NVL
@@ -72,7 +74,7 @@ rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknow
 scripts/build-gliner-wasm.sh [--check|--force]      # gliner-rs v0.3.1 (4fa741e) → .cache/gliner-wasm/; prints GLINER_WASM_DIR
 scripts/fetch-gliner.sh small|base [--check|--pin]  # GLiNER2.5 weights → .cache/gliner/, checked against ci/gliner2.5-*.sha256
 (cd examples/01-wasm-extract && npm ci --omit=peer && npm run vendor && npx playwright install chromium)
-(cd examples/02-wasm-text2cypher && npm ci --omit=peer)
+(cd examples/02-wasm-text2cypher && ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer)
 (cd examples/03-wasm-agent-memory && ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer)
 
 uv run pytest -q                                    # lib/tests; testpaths = examples + lib/tests, so run from the root
@@ -81,12 +83,14 @@ examples/01-wasm-extract/run.sh --update            # rewrite expected/ (only af
 examples/01-wasm-extract/run.sh --site              # dist/ served as Pages serves it, on EX01_PORT (default 8701)
 examples/01-wasm-extract/run.sh --serve             # development server from web/ (?models=local: weights from .cache/gliner)
 node examples/01-wasm-extract/harness/convert.mjs [--check]   # regenerate (or compare) the bundled ontologies
-examples/02-wasm-text2cypher/run.sh                 # offline, about 2.5 min: Node, Chromium (canned mode), native
+examples/02-wasm-text2cypher/run.sh                 # offline, about 1.5 min: Node, Chromium (canned mode), native
 examples/02-wasm-text2cypher/run.sh --site          # dist/ served as Pages serves it, on EX02_PORT (default 8702)
 examples/02-wasm-text2cypher/run.sh --llm-eval      # local only: both models in the system Chrome (WebGPU), never diffed
 source scripts/env.sh && uv run --group fetch python -I examples/02-wasm-text2cypher/harness/fetch.py   # by hand, online: companies2 into a local staging store (EX02_NEO4J_* in .env)
 uv run python -I examples/02-wasm-text2cypher/harness/export.py [--check]   # by hand, offline: the slice into data/tables/ (or compare)
 node examples/02-wasm-text2cypher/harness/introspect.mjs [--check]          # by hand: data/companies.schema.json from the loaded store (or compare)
+node examples/02-wasm-text2cypher/harness/embed.mjs [--check]               # by hand, after a searched text changes: data/embeddings.json (Chromium)
+bash -c 'cd examples/02-wasm-text2cypher && source ../../scripts/env.sh && node harness/llm-eval.mjs [--run <model>:<variant>,...] [--record]'   # by hand, online: the hosted models (OPENAI_API_KEY), never diffed
 examples/03-wasm-agent-memory/run.sh                # offline, a few seconds: Node, Chromium, native
 examples/03-wasm-agent-memory/run.sh --site         # dist/ served as Pages serves it, on EX03_PORT (default 8703)
 node examples/03-wasm-agent-memory/harness/embed.mjs [--check]   # by hand, after a scripted text changes: data/embeddings.json
@@ -99,7 +103,10 @@ While iterating on 01, run one section's harness directly from the example's dir
 `node harness/run.mjs 1.3.0 --out out`, `node harness/drive.mjs --out out/browser.txt`,
 `uv run --project ../.. python -I harness/native.py`) instead of the whole `run.sh`. Example 03's
 run is quick enough to run whole; one Node section alone is `node harness/run.mjs --only scenarios`
-(or `statements`, `typed`, `probes`, `ontology`).
+(or `statements`, `typed`, `probes`, `ontology`). Each of 02's companies sections runs alone the
+same way, `node harness/<name>.mjs --out out` (`prompts`, `questions --vectors data/embeddings.json`,
+`lint`, `retrieval`, `recorded`, `store-checks`, ...; the list is in its `run.sh`). Each section
+builds its own store, so iterate on one, not the whole run.
 
 ## The `run.sh` contract (ADR-0004)
 
@@ -201,6 +208,20 @@ run is quick enough to run whole; one Node section alone is `node harness/run.mj
   After changing one, run `node examples/03-wasm-agent-memory/harness/embed.mjs` (Playwright's
   Chromium; online the first time, for the model), then re-record `expected/`. Never edit the file
   by hand, and never compute it with the library's Node backend: its vectors differ from the tab's.
+- **Example 02's vectors and recorded answers** (02's D20, D21, T1): a text searched by meaning (an
+  ontology element's text as `web/ontograph.js` `elements` writes it, a question, a `search_text` in
+  `data/questions.json` or in a recording) needs its vector in `data/embeddings.json`; the run fails
+  with `PIN: the embeddings: …` otherwise. After the ontology document, `web/prompts.js`,
+  `data/companies.schema.json` or a question changes, in this order: re-record
+  (`bash -c 'cd examples/02-wasm-text2cypher && source ../../scripts/env.sh && node harness/llm-eval.mjs
+  --run gpt-6.2-sol:schema,grounded --record'`: `OPENAI_API_KEY` in the root `.env`, which zsh does
+  not load, hence `bash -c`; answers already in `.cache/ex02/llm/` cost nothing), then
+  `node examples/02-wasm-text2cypher/harness/embed.mjs` (Playwright's Chromium; online the first
+  time, for the model), then re-record `expected/` after reading the diff. The run fails with `PIN:
+  the recorded answers: … made with another … prompt` when a prompt changed, and `… another
+  wording of …` when a question's text did. Never edit either file by hand, and never
+  embed with the library's Node backend. `data/eval/` is evidence, not a test: re-run the
+  evaluation when README's "What the evaluation showed" would no longer be true.
 - **Example 03's ontology** (03's D10, D11, M8): `data/agent-memory.ontology.json` describes
   `web/memory.js` `SCHEMA`, and `SCHEMA` stays what the engine is given. Change the two together:
   the run fails with `PIN: the ontology: …` when the graph type derived from the document is no

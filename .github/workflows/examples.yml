@@ -184,10 +184,15 @@ jobs:
 
       # ---- Example 02 (keys wasm, browser) ------------------------------------------------------------
       # 02's own package-lock.json: @relate/relate-wasm, @mlc-ai/web-llm, @neo4j/ontology-graph-spec, NVL
-      # 2.0.0, js-yaml, esbuild and playwright 1.63.0 (the same Playwright as 01, so the Chromium installed
-      # above serves both). The models never run in CI: the browser section drives the page in canned mode.
+      # 2.0.0, Transformers.js, js-yaml, esbuild and playwright 1.63.0 (the same Playwright as 01, so the
+      # Chromium installed above serves both). The models never run in CI: the browser section drives the page
+      # in canned mode, and the vectors are committed (data/embeddings.json). Transformers.js depends on
+      # onnxruntime-node, which nothing here loads and whose install script would fetch CUDA libraries on
+      # linux: skipped, as for 03.
       - name: Example 02's npm packages
         if: steps.plan.outputs.ex02 == 'true'
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
         run: npm ci --omit=peer --prefix examples/02-wasm-text2cypher
 
       # ---- Example 03 (keys wasm, browser) ------------------------------------------------------------

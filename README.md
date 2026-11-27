@@ -31,7 +31,7 @@ rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknow
 scripts/build-gliner-wasm.sh                        # example 01: gliner-rs v0.3.1 built to WASM into .cache/gliner-wasm/
 scripts/fetch-gliner.sh small                       # example 01: GLiNER2.5-small-v1 weights into .cache/gliner/ (304 MB)
 (cd examples/01-wasm-extract && npm ci --omit=peer && npm run vendor && npx playwright install chromium)
-(cd examples/02-wasm-text2cypher && npm ci --omit=peer)  # example 02: Relate WASM, WebLLM, the Ontology Graph Spec SDK, NVL
+(cd examples/02-wasm-text2cypher && ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer)  # example 02: Relate WASM, WebLLM, Transformers.js, the Ontology Graph Spec SDK, NVL
 (cd examples/03-wasm-agent-memory && ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer) # example 03: Relate WASM, NVL, Transformers.js, the brand's two typefaces, the Ontology Graph Spec SDK
 ```
 

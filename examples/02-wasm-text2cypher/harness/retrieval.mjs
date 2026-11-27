@@ -1,0 +1,195 @@
+#!/usr/bin/env node
+// @ts-check
+/**
+ * harness/retrieval.mjs --out <dir>: the ontology as a graph, searched by meaning (web/ontograph.js).
+ *
+ * Builds the ontology store (a second in-memory Relate handle, apart from the data store) from the
+ * document and the vectors of data/embeddings.json, and writes <dir>/retrieval.txt:
+ *   - the store: its elements by kind, edges by type, vectors, and the search indexes' answer to a
+ *     probe, so a change to the graph type or the indexes is seen;
+ *   - for every question with a vector, what `retrieve` returns: each element with why it was
+ *     chosen (vector score, alias phrase, or the hop and the element it came from), in a stable
+ *     order, scores rounded to three decimals;
+ *   - where a question lists the `elements` of its gold query: the recall of the vector search
+ *     alone, the alias match alone and the two combined, at k = 5, 10 and 20, and of the focused
+ *     slice `retrieve` returns (with its size).
+ * Timing and memory go to stderr, never into the file. A question of data/questions.json with no vector
+ * prints `PIN: retrieval: ...` on stderr and the run exits 1 (after writing the file); the file itself
+ * pins the rest, through run.sh's diff.
+ *
+ * Questions are data/questions.json: an array, or an object with a `questions` array, of entries
+ * with `question`, optionally `id`, `elements` (the references the gold query uses) and
+ * `search_text`. `--questions <file>` reads another file (development); a question of it with no
+ * vector in data/embeddings.json is then embedded in Chromium, as embed.mjs does.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+import * as rw from '../../../lib/relate_wasm.mjs';
+import { DEFAULTS, MODEL, NO_WORDS, SEEDS, elements, phraseMatches, retrieve, seedRows, terms, textKey, vectorsFor, writeOntology } from '../web/ontograph.js';
+import { EX, RELATE, openDocument } from './companies.mjs';
+import { embedTexts } from './embed.mjs';
+
+const arg = (/** @type {string} */ name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
+const out = arg('--out');
+if (!out) { console.error('usage: retrieval.mjs --out <dir> [--questions <file>]'); process.exit(2); }
+fs.mkdirSync(out, { recursive: true });
+
+const KS = [5, 10, 20];
+const pct = (/** @type {number} */ x) => (100 * x).toFixed(1).padStart(5);
+
+/** An index reference is its node type's: the store has no element for an index. @param {string} ref */
+const resolve = (ref) => { const m = /^index:([^.]+)\./.exec(ref); return m ? `node:${m[1]}` : ref; };
+
+/** @returns {Array<{id: string, question: string, elements: string[]|null, search_text: string|null}>} */
+function readQuestions() {
+  const file = arg('--questions') ?? path.join(EX, 'data', 'questions.json');
+  if (!fs.existsSync(file)) return [];
+  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const arr = Array.isArray(j) ? j : j.questions ?? [];
+  return arr.filter((/** @type {any} */ q) => typeof q.question === 'string').map((/** @type {any} */ q, /** @type {number} */ i) => ({
+    id: String(q.id ?? `q${i + 1}`),
+    question: q.question,
+    elements: Array.isArray(q.elements ?? q.gold?.elements) ? (q.elements ?? q.gold.elements).map(String) : null,
+    search_text: typeof q.search_text === 'string' ? q.search_text : null,
+  }));
+}
+
+process.env.RELATE_WASM_DIR ??= path.join(EX, 'node_modules/@relate/relate-wasm');
+const engine = await rw.loadNode(RELATE);
+const wasm = engine.initSync();
+
+const { doc } = openDocument();
+const els = elements(doc);
+const byRef = new Map(els.map((e) => [e.ref, e]));
+const embeddings = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'embeddings.json'), 'utf8'));
+const questions = readQuestions();
+const devFile = arg('--questions') != null;
+
+/** text -> vector, from the file; in development, a question the file lacks is embedded now. */
+const known = await vectorsFor(embeddings, [...els.map((e) => e.text), ...questions.map((q) => q.question)]);
+if (devFile) {
+  const lacking = questions.map((q) => q.question).filter((t) => !known.has(t));
+  if (lacking.length) (await embedTexts(lacking)).forEach((v, i) => known.set(lacking[i], v));
+}
+for (const e of els) if (!known.has(e.text)) throw new Error(`data/embeddings.json has no vector for ${e.ref}: run node harness/embed.mjs`);
+
+// ---- the store, with its time and memory (stderr)
+const rss0 = process.memoryUsage().rss;
+const mem0 = wasm.memory.buffer.byteLength;
+const t0 = performance.now();
+const db = new engine.RelateDb();
+const exec = (/** @type {string} */ s, /** @type {any} */ p) => rw.exec(db, s, p);
+const written = writeOntology(exec, els, (e) => known.get(e.text) ?? null);
+const ms = performance.now() - t0;
+process.stderr.write(`ontology store: ${Math.round(ms)} ms, WASM memory ${(mem0 / 1048576).toFixed(1)} -> ${(wasm.memory.buffer.byteLength / 1048576).toFixed(1)} MB, process rss +${((process.memoryUsage().rss - rss0) / 1048576).toFixed(1)} MB\n`);
+
+const L = ['# The ontology as a graph (harness/retrieval.mjs, web/ontograph.js)', ''];
+L.push(`document: ${doc.id} ${JSON.stringify(doc.version)}; model ${MODEL.id}@${MODEL.revision.slice(0, 7)} (${MODEL.dtype}, ${MODEL.dims} dimensions, ${MODEL.decimals} decimals)`);
+const byKind = Object.entries(Object.groupBy(els, (e) => e.kind)).map(([k, v]) => `${k} ${v?.length}`);
+L.push(`elements: ${els.length} (${byKind.join(', ')}); with a vector: ${written.vectors}`);
+L.push(`edges: HAS_PROPERTY ${written.hasProperty}, FROM ${written.from}, TO ${written.to}, USES ${written.uses}`);
+const graph = exec('MATCH (a:Element)-[r]->(b:Element) RETURN type(r) AS t, count(r) AS n ORDER BY t').rows.map((r) => `${r.t} ${r.n}`).join(', ');
+L.push(`in the store: ${graph}`);
+const cosine = (/** @type {number} */ x) => (2 * x - 1).toFixed(2);
+{
+  // the probe (NOTES P28 to P30): each search switched off alone, and both, in the fused statement
+  const zero = new Array(MODEL.dims).fill(0);
+  const own = els.find((e) => e.ref === 'node:organization') ?? els[0];
+  const ownVector = /** @type {number[]} */ (known.get(own.text));
+  const seeds = (/** @type {number[]} */ v, /** @type {string} */ t) => exec(SEEDS, { vector: v, terms: t, k: 5, textK: 5, floor: 0 }).rows;
+  const both = seeds(zero, NO_WORDS);
+  const vecOnly = seeds(ownVector, NO_WORDS);
+  const wordsOnly = seeds(zero, terms('organization'));
+  const best = [...vecOnly].sort((a, b) => Number(a.rank) - Number(b.rank))[0];
+  const ok = both.length === 0 && vecOnly.length === 5 && vecOnly.every((r) => r.by === 'vector') && best?.ref === own.ref
+    && wordsOnly.length > 0 && wordsOnly.every((r) => r.by === 'words');
+  if (!ok) { process.stderr.write('PIN: retrieval: the probe of the fused SEARCH statement changed (NOTES P28 to P30)\n'); process.exitCode = 1; }
+  L.push(`probe: a zero vector and NO_WORDS find nothing (${both.length} rows); ${own.ref}'s own vector alone: ${vecOnly.length} vector rows, itself first (score ${Number(best?.score).toFixed(3)}); 'organization' alone: ${wordsOnly.length} full-text rows: ${ok ? 'as expected' : 'CHANGED'}`);
+}
+L.push(`defaults: ${DEFAULTS.k} schema elements from the ${DEFAULTS.fetch} nearest at a floor of ${DEFAULTS.floor} (cosine ${cosine(DEFAULTS.floor)}), within ${DEFAULTS.margin} of the best, notes and entries as seeds from ${DEFAULTS.noteFloor} (cosine ${cosine(DEFAULTS.noteFloor)}), at most ${DEFAULTS.notes} guidance notes and ${DEFAULTS.recipes} cookbook entries in all, ${DEFAULTS.textK} full-text hits, a phrase shared by more than ${DEFAULTS.ambiguous} elements is ambiguous`);
+L.push('');
+
+/** @param {any} w */
+const showWhy = (w) => (w.by === 'vector' ? `vector ${w.score.toFixed(3)}`
+  : w.by === 'alias' ? `${w.whole ? 'alias' : 'word'} '${w.phrase}'${w.ambiguous ? ' (ambiguous, owner chosen)' : ''}`
+    : `${w.role} of ${w.from}`);
+
+/** @type {Record<string, number[]>} */
+const sums = { vector: [0, 0, 0], alias: [0, 0, 0], combined: [0, 0, 0] };
+let scored = 0;
+let focusedHit = 0;
+let focusedGold = 0;
+let focusedSize = 0;
+let focusedSeeds = 0;
+let baselineHit = 0;
+let baselineSize = 0;
+let asked = 0;
+/** @type {string[]} */ const table = [];
+
+const noVector = process.argv.includes('--no-vector');
+for (const q of questions) {
+  const vector = noVector ? null : known.get(q.question) ?? null;
+  if (!vector && !noVector) {
+    L.push(`## ${q.id}: ${q.question}`, '  no vector in data/embeddings.json: skipped', '');
+    // the regression run reads data/questions.json, whose every question must have its vector
+    if (!devFile) { process.stderr.write(`PIN: retrieval: ${q.id} has no vector in data/embeddings.json: run node harness/embed.mjs\n`); process.exitCode = 1; }
+    continue;
+  }
+  asked++;
+  const res = retrieve(exec, els, { question: q.question, vector });
+  L.push(`## ${q.id}: ${q.question}`);
+  L.push(`${res.mode}: ${res.elements.length} elements, ${res.elements.filter((e) => e.seed).length} chosen by search`);
+  for (const e of res.elements) L.push(`  ${e.ref.padEnd(46)} ${e.seed ? 'seed' : 'hop '}  ${e.why.map(showWhy).join(' · ')}`);
+
+  if (q.elements) {
+    const gold = [...new Set(q.elements.map(resolve))].filter((r) => /^(node|relationship|property):/.test(r));
+    // the three lists, each ranked: the vector search alone (no floor), the whole-phrase alias matches alone, and both fused by reciprocal rank
+    const rank = () => {
+      const rows = seedRows(exec, { question: q.question, vector, fetch: els.length, textK: els.length, floor: 0 });
+      const schema = (/** @type {string} */ ref) => { const el = byRef.get(ref); return !!el && (el.kind === 'node' || el.kind === 'relationship' || el.kind === 'property'); };
+      const v = rows.filter((r) => r.by === 'vector' && schema(r.ref)).sort((a, b) => a.rank - b.rank).map((r) => r.ref);
+      const a = rows.filter((r) => r.by === 'words' && schema(r.ref)).sort((x, y) => x.rank - y.rank)
+        .filter((r) => phraseMatches(/** @type {any} */ (byRef.get(r.ref)), q.question).length).map((r) => r.ref);
+      /** @type {Map<string, number>} */ const f = new Map();
+      for (const list of [v, a]) list.forEach((ref, i) => f.set(ref, (f.get(ref) ?? 0) + 1 / (60 + i + 1)));
+      const c = [...f].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map((x) => x[0]);
+      return { v, a, c };
+    };
+    const r = rank();
+    const recall = (/** @type {string[]} */ list, /** @type {number} */ k) => gold.filter((g) => list.slice(0, k).includes(g)).length / gold.length;
+    const cells = {
+      vector: KS.map((k) => recall(r.v, k)), alias: KS.map((k) => recall(r.a, k)), combined: KS.map((k) => recall(r.c, k)),
+    };
+    const got = new Set(res.elements.map((e) => e.ref));
+    const hit = gold.filter((g) => got.has(g));
+    const missing = gold.filter((g) => !got.has(g));
+    L.push(`  gold (${gold.length}): recall at ${KS.join(', ')}: vector ${cells.vector.map(pct).join(' ')} | alias ${cells.alias.map(pct).join(' ')} | combined ${cells.combined.map(pct).join(' ')}`);
+    L.push(`  focused slice: ${res.elements.length} elements hold ${hit.length} of ${gold.length} gold${missing.length ? `; missing ${missing.join(', ')}` : ''}`);
+    scored++;
+    // the same selection without the vector search (the alias match alone, D19): what the vector stage adds
+    const bare = new Set(retrieve(exec, els, { question: q.question, vector: null }).elements.map((e) => e.ref));
+    baselineHit += gold.filter((g) => bare.has(g)).length; baselineSize += bare.size;
+    for (const key of /** @type {const} */ (['vector', 'alias', 'combined'])) cells[key].forEach((x, i) => { sums[key][i] += x; });
+    focusedHit += hit.length; focusedGold += gold.length; focusedSize += res.elements.length; focusedSeeds += res.elements.filter((e) => e.seed).length;
+    table.push(`${q.id.padEnd(28)} ${String(gold.length).padStart(2)}  ${cells.vector.map(pct).join(' ')} | ${cells.alias.map(pct).join(' ')} | ${cells.combined.map(pct).join(' ')} | ${String(res.elements.length).padStart(3)} ${String(hit.length).padStart(2)}`);
+  }
+  L.push('');
+}
+
+if (scored) {
+  L.push('# Recall against the gold queries\' elements', '');
+  L.push('Per question, the share of the gold elements (node types, relationship types, properties; an index counts as its node type) found in the first k of: the vector search alone,');
+  L.push('the alias match alone (a whole alias, name or label in the question), and the two fused by reciprocal rank, each ranked among the node types, relationship types and properties alone. `slice` is the size of what retrieve returns, `got` the gold elements in it.', '');
+  L.push(`${'question'.padEnd(28)} ${'n'.padStart(2)}  ${KS.map((k) => `v@${k}`.padStart(5)).join(' ')} | ${KS.map((k) => `a@${k}`.padStart(5)).join(' ')} | ${KS.map((k) => `c@${k}`.padStart(5)).join(' ')} | slice got`);
+  L.push(...table);
+  L.push('', `mean over ${scored} questions: vector ${sums.vector.map((s) => pct(s / scored)).join(' ')} | alias ${sums.alias.map((s) => pct(s / scored)).join(' ')} | combined ${sums.combined.map((s) => pct(s / scored)).join(' ')}`);
+  L.push(`focused slice: ${focusedHit} of ${focusedGold} gold elements (${pct(focusedHit / focusedGold).trim()}%), ${(focusedSize / scored).toFixed(1)} elements per question (${(focusedSeeds / scored).toFixed(1)} chosen by search), of ${els.length}`);
+  L.push(`the same without the vector search (the alias match alone): ${baselineHit} of ${focusedGold} gold elements (${pct(baselineHit / focusedGold).trim()}%), ${(baselineSize / scored).toFixed(1)} elements per question`);
+} else if (!asked) {
+  L.push('(no question with a vector yet: data/questions.json is missing or its texts are not in data/embeddings.json)');
+}
+L.push('');
+fs.writeFileSync(path.join(out, 'retrieval.txt'), L.join('\n'));
+db.free();
+void textKey;

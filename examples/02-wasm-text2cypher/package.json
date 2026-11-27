@@ -12,6 +12,7 @@
     "serve": "node ../../lib/serve.mjs --example 02-wasm-text2cypher"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@mlc-ai/web-llm": "0.2.89",
     "@neo4j-nvl/base": "2.0.0",
     "@neo4j-nvl/interaction-handlers": "2.0.0",

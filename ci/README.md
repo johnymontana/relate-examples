@@ -59,9 +59,11 @@ the run. No `.env` and no network beyond the downloads below.
 7. **Playwright's Chromium**, the download cached, its system libraries installed on every run.
    All three examples pin the same Playwright (1.63.0), so one Chromium serves them all.
 8. **Example 02's npm packages** (`npm ci --omit=peer`: `@relate/relate-wasm`, `@mlc-ai/web-llm`,
-   `@neo4j/ontology-graph-spec`, NVL, js-yaml, esbuild and Playwright, each pinned with its integrity
-   in its own `package-lock.json`). Its build bundles them itself. Its models never run in CI: no GPU,
-   and its browser section drives the page in canned mode.
+   `@neo4j/ontology-graph-spec`, NVL, Transformers.js, js-yaml, esbuild and Playwright, each pinned
+   with its integrity in its own `package-lock.json`). Its build bundles them itself. Its models never
+   run in CI: no GPU, its browser section drives the page in canned mode, and the vectors of its
+   texts are committed (`data/embeddings.json`). The step sets `ONNXRUNTIME_NODE_INSTALL=skip`, for
+   the reason given under step 9.
 9. **Example 03's npm packages** (`npm ci --omit=peer`: `@relate/relate-wasm`, NVL, Transformers.js,
    the Public Sans and IBM Plex Mono font packages, `@neo4j/ontology-graph-spec` (its run validates
    its ontology with it), esbuild and Playwright, each pinned with its

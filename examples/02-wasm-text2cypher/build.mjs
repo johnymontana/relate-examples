@@ -48,6 +48,11 @@ const RELATE_LICENSE_SHA256 = 'ac87d12e27d69f09130a7b4178e48e995ab131e4b476aa188
 /** The page's modules (bundled) and static files; any other web/ file is an error. */
 const ENTRIES = ['app.js', 'engine.worker.js', 'llm.worker.js'];
 const MODULES_IN = ['briefing.js', 'canned.js', 'compare.js', 'conformance.js', 'csv.js', 'ddl.js', 'llm.js', 'load.js', 'ontology.js', 'py.js', 'run.js', 'validate.js'];
+/**
+ * The companies Text2Cypher modules, built beside the page and run by the harness; the page does not import
+ * them yet, so nothing of theirs ships (except lint.js and score.js, which compare.js imports and the bundle carries).
+ */
+const MODULES_BESIDE = ['lint.js', 'ontograph.js', 'prompts.js', 'providers.js', 'score.js'];
 const STATIC = ['index.html', 'style.css', 'favicon.svg'];
 const INPUTS = ['vendor-entry.mjs'];
 const DATA = ['corporate-events.ontology.yaml', 'demo-graph.json', 'canned.json', 'SOURCE.md'];
@@ -156,7 +161,7 @@ export async function build(out = path.join(EX, 'dist')) {
   const problems = await verifyInputs();
   if (problems.length) throw new BuildError(`the page's inputs are not ready:\n  ${problems.join('\n  ')}`);
   const web = path.join(EX, 'web');
-  const known = new Set([...ENTRIES, ...MODULES_IN, ...STATIC, ...INPUTS]);
+  const known = new Set([...ENTRIES, ...MODULES_IN, ...MODULES_BESIDE, ...STATIC, ...INPUTS]);
   const extra = fs.readdirSync(web).filter((f) => !known.has(f));
   if (extra.length) throw new BuildError(`web/${extra[0]} is not listed in build.mjs: add it, or keep it out of web/`);
   const dirs = assetDirs();

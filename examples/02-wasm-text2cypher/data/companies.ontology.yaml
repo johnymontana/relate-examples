@@ -206,8 +206,8 @@ nodes:
         name: stockSymbol
         description: >-
           Ticker symbol on stockExchange: letters ('AAPL', 'TSLA'), with a class suffix ('BRK.A',
-          'VOLV-B'), or digits on Asian exchanges ('7201', '005380'). Not unique on its own: 'BA' is
-          Boeing on the NYSE and BAE Systems on the LSE, so pair it with stockExchange.
+          'VOLV-B'), or digits on Asian exchanges ('7201', '005380'). Not unique on its own: the same
+          symbol can belong to two companies on different exchanges, so pair it with stockExchange.
         aliases: ["ticker", "ticker symbol", "stock ticker", "symbol", "stock code"]
         reference: "https://schema.org/tickerSymbol"
         pattern: '^[A-Z0-9]+([.-][A-Z0-9]+)?$'
@@ -753,8 +753,7 @@ nodes:
         name: name
         description: >-
           The code's title. Some sectors span several codes with one name: 'Manufacturing' is
-          310000, 320000 and 330000; 'Retail Trade' 440000 and 450000; 'Transportation and
-          Warehousing' 480000 and 490000. Match a sector by name, not by one code. A code often has
+          310000, 320000 and 330000. Match a sector by name, not by one code. A code often has
           the same name as the code above or below it ('334100' and '334110').
         aliases: ["title", "industry name", "sector name"]
       level:
@@ -1090,8 +1089,8 @@ relationships:
     type: PREDECESSOR
     description: >-
       The organization (from) succeeded the organization it names as its predecessor (to):
-      (successor)-[:PREDECESSOR]->(predecessor). Three edges: Yum! Brands to PepsiCo, Bank of
-      America to Merrill Lynch, Yahoo to AOL. 'What came before X' is the outgoing edge.
+      (successor)-[:PREDECESSOR]->(predecessor). Only three edges are recorded. 'What came
+      before X' is the outgoing edge.
     aliases: ["predecessor", "successor", "formerly", "spun off from", "preceded by", "succeeded"]
     from: {node: organization}
     to: {node: organization}
@@ -1345,8 +1344,10 @@ relationships:
     description: >-
       The citing patent (from) lists the cited patent (to) among its references:
       (citing)-[:CITES]->(cited). Only citations between kept patents are present (1,025). 'Most
-      cited' counts incoming edges. Patents of one family often cite each other, so 528 edges are
-      reciprocated and direction does not tell which patent is older.
+      cited' counts incoming edges. 122 edges are a patent citing itself, as the source lists it:
+      leave out citing = cited when counting the patents that cite another. Patents of one family
+      often cite each other, so 406 other edges are reciprocated and direction does not tell which
+      patent is older.
     aliases: ["cites", "references", "prior art", "cited by", "citation"]
     reference: "https://schema.org/citation"
     from: {node: patent}
@@ -2469,8 +2470,9 @@ extensions:
           elements:
             - relationship:cites
           rule: >-
-            (citing)-[:CITES]->(cited): 'most cited' counts incoming CITES. Many pairs cite each
-            other, so do not read age or priority from direction.
+            (citing)-[:CITES]->(cited): 'most cited' counts incoming CITES, with WHERE citing <>
+            cited, since some patents cite themselves. Many pairs cite each other, so do not read
+            age or priority from direction.
         - id: cpc-by-prefix
           elements:
             - property:cpc-class.code
@@ -2940,6 +2942,7 @@ extensions:
           question: Which patents are cited most often, and who owns them?
           cypher: |-
             MATCH (citing:Patent)-[:CITES]->(p:Patent)
+            WHERE citing <> p
             WITH p, count(DISTINCT citing) AS citations
             ORDER BY citations DESC, p.patentNumber
             LIMIT 5
@@ -2951,7 +2954,7 @@ extensions:
             - relationship:cites
             - relationship:assigned
             - node:patent
-          teaches: Citation counts are incoming CITES; owners are optional.
+          teaches: Citation counts are incoming CITES from other patents; owners are optional.
         - id: patents-by-cpc-prefix
           question: Which organizations hold the most machine-learning patents?
           cypher: |-

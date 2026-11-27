@@ -40,9 +40,19 @@ None of these is shipped:
 
 - esbuild 0.28.2 (MIT): bundles the page's modules, WebLLM, the SDK and NVL;
 - ajv 8.20.0 (MIT): checks the companies documents against the JSON Schema in `data/ontology-spec/`
-  (`harness/document.mjs`, `harness/introspect.mjs`);
-- Playwright 1.63.0 (Apache-2.0) and its Chromium: the browser section. `harness/llm-eval.mjs`
-  drives the system Chrome through it;
+  (`harness/document.mjs`, `harness/introspect.mjs`), and the reply schema against OpenAI's
+  strict-mode rules (`harness/prompts.mjs`);
+- Transformers.js 4.3.2 (`@huggingface/transformers`, Apache-2.0), with the onnxruntime-web build it
+  pins (1.31.0-dev.20260914-8d85527a0, MIT), and all-MiniLM-L6-v2 (`Xenova/all-MiniLM-L6-v2` at
+  `751bff3`, Apache-2.0), fetched from the Hugging Face Hub into `.cache/ex02/`: `harness/embed.mjs`
+  makes `data/embeddings.json` with them in Chromium. Only the vectors are committed. When the page
+  embeds typed questions itself, these move to the shipped list, with their licences and
+  `site.json` `credits`;
+- Playwright 1.63.0 (Apache-2.0) and its Chromium: the browser section and `harness/embed.mjs`.
+  `harness/llm-eval-webllm.mjs` drives the system Chrome through it;
+- OpenAI's API (a service, not code): `harness/llm-eval.mjs` asks it, by hand, with the owner's key.
+  The replies it recorded (`data/recorded/`, `data/eval/`) are the model's output on this
+  repository's prompts;
 - the native Relate 1.3.0 `relate-db` Python binding (Apache-2.0), the repository's engine: the
   native section;
 - Python with PyYAML and jsonschema, in a throwaway uv env: `harness/capture_reference.py`, run by

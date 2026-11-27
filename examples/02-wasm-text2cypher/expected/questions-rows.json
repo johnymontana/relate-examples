@@ -1,0 +1,481 @@
+{
+"about": "Every gold result of data/questions.json on Relate 1.3.0 WASM, written by harness/questions.mjs: columns, rows as arrays in column order, the digest, and the parameters",
+"relate": "1.3.0",
+"search_vector": "search_text vectors",
+"questions": [
+ {
+  "id": "ceo-microsoft",
+  "columns": ["ceo"],
+  "digest": "329717813bf96850",
+  "parameters": {},
+  "rows": [
+   ["Satya Nadella"]
+  ]
+ },
+ {
+  "id": "board-size-ibm",
+  "columns": ["boardMembers"],
+  "digest": "0d5b93929a3d3a56",
+  "parameters": {},
+  "rows": [
+   [41]
+  ]
+ },
+ {
+  "id": "founders-meta",
+  "columns": ["founder"],
+  "digest": "5340206bd668f1ea",
+  "parameters": {},
+  "rows": [
+   ["Andrew McCollum"],
+   ["Chris Hughes"],
+   ["Dustin Moskovitz"],
+   ["Eduardo Saverin"],
+   ["Mark Zuckerberg"]
+  ]
+ },
+ {
+  "id": "ceo-of-two",
+  "columns": ["ceo","organization"],
+  "digest": "ea5c593a3a63fe98",
+  "parameters": {},
+  "rows": [
+   ["Sundar Pichai","Alphabet"],
+   ["Sundar Pichai","Google"]
+  ]
+ },
+ {
+  "id": "shared-board-apple-disney",
+  "columns": ["director"],
+  "digest": "595767acf96a9c1b",
+  "parameters": {},
+  "rows": [
+   ["Monica Lozano"],
+   ["Robert Iger"]
+  ]
+ },
+ {
+  "id": "shared-technology-tesla-toyota",
+  "columns": ["technology"],
+  "digest": "009ff4664d7bcf42",
+  "parameters": {},
+  "rows": [
+   ["Cacti"],
+   ["Fluida"],
+   ["Food processing"],
+   ["Objective C"],
+   ["Refrigerator"],
+   ["Reverse osmosis"],
+   ["SailPoint"],
+   ["SiteScope"],
+   ["Teamo"],
+   ["Waste treatment"],
+   ["Xamarin"],
+   ["clean energy"],
+   ["electrification"],
+   ["solar energy"]
+  ]
+ },
+ {
+  "id": "founded-boeing",
+  "columns": ["founded"],
+  "digest": "30f4301457ad72a4",
+  "parameters": {},
+  "rows": [
+   ["1916-07-15"]
+  ]
+ },
+ {
+  "id": "articles-nestle",
+  "columns": ["articles"],
+  "digest": "c93ca7a36b9a7931",
+  "parameters": {},
+  "rows": [
+   [5]
+  ]
+ },
+ {
+  "id": "filings-alphabet",
+  "columns": ["filings"],
+  "digest": "efce1b2027304206",
+  "parameters": {},
+  "rows": [
+   [17]
+  ]
+ },
+ {
+  "id": "boards-three-or-more",
+  "columns": ["director"],
+  "digest": "c37737bfa47e481a",
+  "parameters": {},
+  "rows": [
+   ["Alex Gorsky"],
+   ["Andrea Jung"],
+   ["Bernard Arnault"],
+   ["Beth Mooney"],
+   ["Carol Tomé"],
+   ["David Abney"],
+   ["Derica W. Rice"],
+   ["Monica Lozano"],
+   ["Paula A. Price"],
+   ["Susan D. Kronick"],
+   ["Susan Schwab"],
+   ["Vittorio Colao"],
+   ["Wayne Hewett"]
+  ]
+ },
+ {
+  "id": "boards-arnault",
+  "columns": ["organization"],
+  "digest": "e7448544f267cc0d",
+  "parameters": {},
+  "rows": [
+   ["Carrefour"],
+   ["Dior"],
+   ["LVMH"]
+  ]
+ },
+ {
+  "id": "chain-above-youtube",
+  "columns": ["owner"],
+  "digest": "8e5e2b10bd95acd2",
+  "parameters": {},
+  "rows": [
+   ["Alphabet"],
+   ["Google"]
+  ]
+ },
+ {
+  "id": "predecessor-yum",
+  "columns": ["predecessor"],
+  "digest": "9ecb96116b166725",
+  "parameters": {},
+  "rows": [
+   ["PepsiCo"]
+  ]
+ },
+ {
+  "id": "successor-merrill-lynch",
+  "columns": ["successor"],
+  "digest": "94e19d5e1f713798",
+  "parameters": {},
+  "rows": [
+   ["Bank of America"]
+  ]
+ },
+ {
+  "id": "customers-goldman-sachs",
+  "columns": ["customer"],
+  "digest": "0c20e513bbc00ce4",
+  "parameters": {},
+  "rows": [
+   ["Apple Inc."],
+   ["Crédit Agricole CIB"],
+   ["Elliott Management"],
+   ["Pershing Square Capital Management"],
+   ["Starboard Value"],
+   ["Tiger Global Management"],
+   ["US Defense Department"],
+   ["Wells Fargo"]
+  ]
+ },
+ {
+  "id": "competitors-count-microsoft",
+  "columns": ["competitors"],
+  "digest": "294198d12cfddec0",
+  "parameters": {},
+  "rows": [
+   [34]
+  ]
+ },
+ {
+  "id": "partners-nike",
+  "columns": ["partner"],
+  "digest": "db2c85893b1cf8f3",
+  "parameters": {},
+  "rows": [
+   ["Alibaba Group"],
+   ["Amazon"],
+   ["Apollo Global Management"],
+   ["Apple Inc."],
+   ["Delta Air Lines"],
+   ["Dior"],
+   ["Disney"],
+   ["Instagram"],
+   ["Macy’s"],
+   ["Microsoft"],
+   ["Tencent"],
+   ["UPS"],
+   ["US Army"],
+   ["YouTube"]
+  ]
+ },
+ {
+  "id": "investors-people-google",
+  "columns": ["investor"],
+  "digest": "64e1d9b58790206e",
+  "parameters": {},
+  "rows": [
+   ["Andy Bechtolsheim"],
+   ["David Cheriton"],
+   ["Jeff Bezos"],
+   ["Ram Shriram"]
+  ]
+ },
+ {
+  "id": "portfolio-count-nvidia",
+  "columns": ["companies"],
+  "digest": "bc564439e5b8846f",
+  "parameters": {},
+  "rows": [
+   [3]
+  ]
+ },
+ {
+  "id": "grants-energy-department",
+  "columns": ["company"],
+  "digest": "0b24b06e3d77890f",
+  "parameters": {},
+  "rows": [
+   ["Caterpillar"],
+   ["GE Aerospace"],
+   ["General Motors"],
+   ["Honeywell International"],
+   ["RTX"],
+   ["Shell"],
+   ["Siemens"],
+   ["Unilever"]
+  ]
+ },
+ {
+  "id": "annual-report-filers",
+  "columns": ["organizations"],
+  "digest": "d499f8011230b29b",
+  "parameters": {},
+  "rows": [
+   [74]
+  ]
+ },
+ {
+  "id": "post-ipo-debt-meta",
+  "columns": ["raised"],
+  "digest": "31d3c7aab009491b",
+  "parameters": {},
+  "rows": [
+   [36000000000]
+  ]
+ },
+ {
+  "id": "granted-patents-siemens",
+  "columns": ["granted"],
+  "digest": "9a07861db2ba13eb",
+  "parameters": {},
+  "rows": [
+   [12]
+  ]
+ },
+ {
+  "id": "ticker-ba-nyse",
+  "columns": ["company"],
+  "digest": "9b6ad74c64a6bcbe",
+  "parameters": {},
+  "rows": [
+   ["Boeing"]
+  ]
+ },
+ {
+  "id": "listed-tokyo",
+  "columns": ["company","ticker"],
+  "digest": "332e33cab11a286a",
+  "parameters": {},
+  "rows": [
+   ["AB Volvo","VOLV-B"],
+   ["Fujitsu","6702"],
+   ["Hitachi","6501"],
+   ["Mitsubishi","8058"],
+   ["Mizuho Financial Group","8411"],
+   ["NTT Data","9613"],
+   ["Nissan Motor","7201"],
+   ["Panasonic","6752"],
+   ["SoftBank Group","9984"],
+   ["Sumitomo Mitsui Banking","8316"],
+   ["Toshiba","6502"]
+  ]
+ },
+ {
+  "id": "headcount-top-three",
+  "columns": ["organization","employees"],
+  "digest": "143b8f314009d1f2",
+  "parameters": {},
+  "rows": [
+   ["US Defense Department",2870000],
+   ["Walmart",2100000],
+   ["Amazon",1556000]
+  ]
+ },
+ {
+  "id": "revenue-over-300-billion",
+  "columns": ["company"],
+  "digest": "c5f297cdf2831519",
+  "parameters": {},
+  "rows": [
+   ["Alphabet"],
+   ["Amazon"],
+   ["Apple Inc."],
+   ["Berkshire Hathaway"],
+   ["CVS Health"],
+   ["UnitedHealth Group"],
+   ["Walmart"]
+  ]
+ },
+ {
+  "id": "funding-total-alibaba",
+  "columns": ["currency","raised"],
+  "digest": "e17cf81b68a83b48",
+  "parameters": {},
+  "rows": [
+   ["HKD",12023000000],
+   ["USD",22107000000]
+  ]
+ },
+ {
+  "id": "head-office-meta",
+  "columns": ["city"],
+  "digest": "b5c274eeb72fdb4b",
+  "parameters": {},
+  "rows": [
+   ["Menlo Park"]
+  ]
+ },
+ {
+  "id": "head-office-ups",
+  "columns": ["city"],
+  "digest": "2334c1c9331217f1",
+  "parameters": {},
+  "rows": [
+   ["Atlanta"],
+   ["Sandy Springs"]
+  ]
+ },
+ {
+  "id": "naics-retail-count",
+  "columns": ["organizations"],
+  "digest": "3785e6db51cdacea",
+  "parameters": {},
+  "rows": [
+   [43]
+  ]
+ },
+ {
+  "id": "naics-sector-of-513210",
+  "columns": ["code","sector"],
+  "digest": "51a4cbce9052778b",
+  "parameters": {},
+  "rows": [
+   ["510000","Information"]
+  ]
+ },
+ {
+  "id": "revenue-2020-microsoft",
+  "columns": ["revenue","currency"],
+  "digest": "a9e84f8ad9a3498a",
+  "parameters": {},
+  "rows": [
+   [143015000000,"USD"]
+  ]
+ },
+ {
+  "id": "revenue-peak-year-intel",
+  "columns": ["year","revenue"],
+  "digest": "3b2e470410044d63",
+  "parameters": {},
+  "rows": [
+   [2021,79024000000]
+  ]
+ },
+ {
+  "id": "patents-count-microsoft",
+  "columns": ["patents"],
+  "digest": "6bf7c2d3c74799ce",
+  "parameters": {},
+  "rows": [
+   [15]
+  ]
+ },
+ {
+  "id": "patents-fujitsu-applicants",
+  "columns": ["applicant"],
+  "digest": "8ec874740ba6d22a",
+  "parameters": {},
+  "rows": [
+   ["Toyota Motor"]
+  ]
+ },
+ {
+  "id": "citing-walmart-patents",
+  "columns": ["citingPatents"],
+  "digest": "4dc05391c5504933",
+  "parameters": {},
+  "rows": [
+   [18]
+  ]
+ },
+ {
+  "id": "most-citing-bp-patent",
+  "columns": ["patent","title","cited"],
+  "digest": "86787ed27a7c7483",
+  "parameters": {},
+  "rows": [
+   ["10697336","Fluid system",13]
+  ]
+ },
+ {
+  "id": "word-bank-count",
+  "columns": ["organizations"],
+  "digest": "746a2f8f4a179533",
+  "parameters": {},
+  "rows": [
+   [27]
+  ]
+ },
+ {
+  "id": "ceo-costco",
+  "columns": ["ceo"],
+  "digest": "0aa140fdf3c97636",
+  "parameters": {},
+  "rows": [
+   ["Ron Vachris"]
+  ]
+ },
+ {
+  "id": "ceo-hyundai",
+  "columns": ["ceo"],
+  "digest": "e51045d45f2a9cb6",
+  "parameters": {},
+  "rows": [
+   ["Chung Eui-sun"]
+  ]
+ },
+ {
+  "id": "news-boeing-labour",
+  "columns": ["article","passage"],
+  "digest": "066e09b514d8e123",
+  "parameters": {"search_vector":{"search_text":"workers strike and union contract talks"}},
+  "rows": [
+   ["Boeing defence workers set to strike in US: union","Thousands of members of a union representing Boeing defence industry workers in the US states of Missouri and Illinois will go on strike after rejecting a revised proposal for a new contract.\n“Approximately 3200 highly skilled IAM Union members at Boeing facilities ... voted on Sunday, Aug 3, 2025 to reject a modified four-year labour agreement with Boeing,” the International Association of Machinists & Aerospace Workers said.\n“A strike will begin at midnight on Monday, August 4.”\nMembers of the union’s local chapter “have spoken loud and clear, they deserve a contract that reflects their skill, dedication, and the critical role they play in our nation’s defence”, IAM District 837 representative Tom Boelling said.\nThe American aerospace giant’s initial proposal, which included a 20% wage increase over four years and more holiday time, was rejected a week earlier.\nThe new offer doubled the wage increase, according to Boeing.\n“We’re disappointed our employees rejected an offer that featured 40% average wage growth and resolved their primary issue on alternative work schedules,” Dan Gillian, Boeing Air Dominance vice president and senior St Louis, Missouri site executive, said.\n“We are prepared for a strike and have fully implemented our contingency plan to ensure our non-striking workforce can continue supporting our customers.”\nThe storied company has been in crisis since last year because of production quality issues and a seven-week strike that crippled two of Boeing’s major assembly plants.\nIAM is one of North America’s largest unions, representing about 600,000 members in aerospace, defence, shipbuilding, transportation, health care, manufacturing and other industries.\n– Agence France-Presse"],
+   ["Boeing, union pause contract talks for former Spirit AeroSystems white-collar workers","SEATTLE, Dec 17 (Reuters) - Labor officials said on Wednesday that contract talks with Boeing covering the future of roughly 1,600 white-collar union members at fuselage supplier Spirit AeroSystems after its acquisition by the planemaker had been paused until January 5.\nThe workers are part of the Society of Professional Engineering Employees in Aerospace's (SPEEA) non-engineering bargaining unit in Wichita, Kansas. SPEEA-represented engineers in Wichita approved a new four-year with Spirit management in November 2024.\nSPEEA also represents about 16,000 Boeing workers in western Washington state.\nDue to labor law restrictions, the contract talks started after the completion of Boeing's acquisition of most of the world's largest independent fuselage and wing supplier on December 8. European planemaker Airbus bought some parts of Spirit's business.\nSPEEA negotiators, who put forward a contract proposal to Boeing last week, criticized the planemaker for being unprepared for the talks, even though a six-year contract is set to expire on January 31, 2026.\n\"I'm incredibly pissed off by this demonstrated lack of respect,\" SPEEA negotiator Wes Gardner said in a statement.\nThe union said Boeing had asked for the pause until January 5.\n\"The integration of our Boeing Wichita team is a highly complex effort and we are taking the time necessary to be thoughtful with these negotiations,\" a Boeing spokesperson told Reuters.\nSPEEA's contract does not expire for another six weeks, so \"there is still adequate time for full contract negotiations,\" the spokesperson added.\nSpirit's sale to Boeing and Airbus has reshaped the global aerospace supply chain and added more complications for the U.S. planemaker's labor relations.\nThe biggest union representing Boeing staff, the International Association of Machinists and Aerospace Workers, has agreements covering several thousand shop-floor workers in Wichita, Kansas, plus about 33,000 members in Washington and Oregon.\n(Reporting by Dan Catchpole in Seattle; Additional reporting by Rishabh Jaiswal in Bengaluru; Editing by Jamie Freed)\nBy Dan Catchpole"]
+  ]
+ },
+ {
+  "id": "news-toyota-rivals-batteries",
+  "columns": ["competitor","article","passage"],
+  "digest": "92bad19b3eb84f95",
+  "parameters": {"search_vector":{"search_text":"rising battery costs for electric vehicles"}},
+  "rows": [
+   ["Tesla","Rising Battery Costs Pressure EV Manufacturers: Is Tesla Better Positioned Than Most?","Zinger Key Points\nIf EV demand continues to be strong, the lithium carbonate supply will remain very tight and its price may not budge this year, Jonas said, adding that increasing the supply of the material is a multiyear task.\n\"Negotiations between battery cell makers, material suppliers and OEMs will determine what level of ‘sharing' of inflationary cost pressure we see,\" the analyst said.\nThe Russian invasion of Ukraine crisis has led to a spike in the prices of materials used in electric vehicle batteries, which account for the bulk of the cost of these eco-friendly vehicles.\nAs EV manufacturers contend with input cost inflation, many of them are choosing to pass on the increases to consumers by announcing vehicle price hikes.\nAn analyst at Morgan Stanley looked at how situation is evolving in China, which houses the major battery manufacturers.\nEV Industry To Remain Under Pressure: Battery input costs are rising sharply, especially for lithium carbonate, which has increased about fivefold from a year ago, analyst Adam Jonas said in a note.\nThe lithium carbonate spot price has escalated from 100,000 yuan ($15,700) per ton a year ago to 500,000 yuan per ton, the analyst said. More disconcerting: there is little relief on the horizon, he said.\n\"Lower margins and/or demand destruction may be on the horizon,\" Jonas said.\nMost battery manufacturers buy lithium carbonate at spot price and mostly do not have long-term contracts, the analyst said. The battery manufacturers will need to pass through inflation by raising prices by about 25%, he said, citing Morgan Stanley's China battery team.\nThis in turn will lead OEMs into raising prices by as much as 15%, Jonas said.\nRelated Link: Tesla's Global Market Share Is Up 140% In 2022: Where Do Other Automakers Stand?\nBigger battery manufacturers such as CATL can negotiate discounts, and this, coupled with stockpiled lithium carbonate, could temporarily keep prices under $500,000 per ton, Jonas said.\nRising lithium carbonate prices have also served to erode the cost advantage that lithium iron phosphate batteries have over nickel manganese cobalt batteries, the analyst said.\nImplications For The Future: If EV demand continues to be strong, the lithium carbonate supply will remain very tight and its price may not budge this year, Jonas said, adding that increasing the supply of the material is a multiyear task.\n\"Negotiations between battery cell makers, material suppliers and OEMs will determine what level of ‘sharing' of inflationary cost pressure"],
+   ["Geely","5 Tesla Killers Worth a Spot in Your 2023 Stock Portfolio","Geely (GELYY) is building a collection of electric car brands in Europe.\nAn Amplify ETF (BATT) lets you into the world’s largest battery maker, CATL.\nVolkswagen (VWAGY) is building a strong challenge to Tesla in Europe.\nFord Motor (F) is the best-positioned of Tesla’s American challengers.\nThe electric vehicle industry has already passed $1 trillion in sales and is heading much higher. Leading the pack is, of course, Tesla (NASDAQ:TSLA), which has become a dominant threat to every other auto company out there. All thanks to its ability to scale the production of lithium-ion batteries, which then allows to to scale the production of electric vehicles. So, if another company is to eventually become one of the top “Tesla killers,” it has to be able to compete with Tesla’s giga-factories in the production of cheap, reliable lithium batteries. It’s not enough to have a car that is pretty or goes fast. You must mass produce it, which means you need access to mass produced car batteries.\nFor this reason, I think most of America’s electric car start-ups are doomed. Forget Lucid (NASDAQ:LCID), and Rivian (NASDAQ:RIVN), forget Fisker (NYSE:FSR) and Lordstown (NASDAQ:RIDE). Instead, focus on stocks, such as:\nBYD Company\nBYDDY\n$51.61\nGeely Automotive\nGELYY\n$24.49\nAmplify Lithium & Battery ETF\nBATT\n$12.09\nVolkswagen\nVWAGY\n$16.88\nFord Motor\nF\n$11.76\nBYD Company (BYDDY)\nIf any company in the world can be termed a “Tesla killer,” it’s BYD (OTCMKTS:BYDDY). BYD currently has a market cap of about $100 billion. It’s also growing faster than Tesla. BYD began as a battery maker, with investment from Berkshire Hathaway (NYSE:BRK-A). Berkshire Vice Chairman Charlie Munger calls BYD Berkshire’s best-ever investment, and says it’s so far ahead of Tesla in China “it’s almost ridiculous.”\nThe numbers bear him out. BYD now has a 30% share of China’s electric car market. BYD makes six of the 10 leading electric car models in China. Tesla’s share is 7.6%. BYD has done"],
+   ["Daimler Benz","Cummins (CMI), PACCAR (PCAR) and Daimler Form a Battery JV","Accelera by Cummins (CMI - Free Report) , PACCAR (PCAR - Free Report) and Daimler have formed a joint venture (JV) to accelerate and localize battery cell production and the battery supply chain in the United States. Through this JV, the companies plan to manufacture battery cells for electric commercial vehicles and industrial applications.\nFor the 21-gigawatt-hour factory, total investment is estimated to be in the range of $2 billion to $3 billion. Each of the three companies will own 30% of the JV. The initial focus of the JV will be the lithium-iron-phosphate (LFP) battery technology family for commercial battery-electric trucks. This LFP battery produced by JV will have an edge over other battery chemistries. The battery will be safer, more durable and comparatively cheaper and won’t require raw materials like nickel and cobalt.\nCummins, PACCAR and Daimler expect the demand for battery technology to boom this decade and a state-of-the-art dedicated battery cell factory is expected to benefit U.S. customers. EVE Energy, a Chinese battery cell manufacturer, will hold a 10% stake in the JV and serve as a technology partner. It will contribute its industry-leading battery cell design and manufacturing know-how. EVE Energy is a leading manufacturer of LFP battery cells globally and is traded on the Shenzhen stock exchange.\nJennifer Rumsey, Chairperson and CEO of Cummins, said that through this JV, companies are not only advancing a key technology solution for its customers but are also accelerating the energy transition in the United States.\nPreston Feight, CEO of PACCAR, said that the company’s vision is to localize the production of the highest quality battery technology to help customers achieve operational and environmental goals.\nThis partnership will help Cummins, PACCAR and Daimler reduce carbon emissions consistent with the Paris Climate Agreement.\nThe transaction is subject to customary closing requirements and regulatory approvals.\nZacks Rank & Key Picks\nPCAR currently carries a Zacks Rank #2 (Buy), while CMI carries a Zacks Rank #3 (Hold).\nSome top-ranked players in the auto space include Oshkosh Corporation (OSK - Free Report) and Gentex Corporation (GNTX - Free Report) , each sporting a Zacks Rank #1 (Strong Buy). You can see the complete list of today’s Zacks #1 Rank stocks here.\nThe Zacks Consensus Estimate for OSK’s 2023 sales and"]
+  ]
+ }
+]
+}

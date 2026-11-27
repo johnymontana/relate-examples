@@ -1,0 +1,599 @@
+// @ts-check
+/**
+ * ontograph.js: the ontology document held as a graph of its own, searched by meaning and by name,
+ * so a small model can be given the part of the ontology a question needs and no more.
+ *
+ * Pure functions, no DOM: harness/retrieval.mjs imports them in Node, the page's engine worker
+ * will import them in the tab. The ontology store is a second Relate handle, apart from the data
+ * store, in memory under a graph type of its own.
+ *
+ *   (:Element)-[:HAS_PROPERTY {finder}]->(:Element)  a node type or a relationship type to its properties
+ *                                                  (`finder` is true for a property a node is found by:
+ *                                                  its KEY, a UNIQUE property, one a FULLTEXT or VECTOR index covers)
+ *   (:Element)-[:FROM]->(:Element)                 a relationship type to the node type it starts at
+ *   (:Element)-[:TO]->(:Element)                   ... and to the one it ends at
+ *   (:Element)-[:USES]->(:Element)                 a guidance note or a cookbook entry to the elements it names
+ *
+ * Every Element has a `ref` (the document's own form: node:<id>, relationship:<id>,
+ * property:<holder>.<property>, guidance:<id>, cookbook:<id>), a `kind`, a display `label`, its
+ * `words` (what a person may call it: label or type, name, aliases; the text the FULLTEXT index
+ * holds), the `text` that was embedded, and the vector (VECTOR<FLOAT32>(384), cosine).
+ *
+ * elements(doc)         the entries, in the document's order, each with its references resolved
+ * SCHEMA                the statements that give an ontology store its graph type and indexes
+ * writeOntology         puts the entries into a store through exec(statement, params)
+ * retrieve              the slice for a question: vector SEARCH fused with a full-text SEARCH on the
+ *                       words, then the hops each hit needs, each element with why it was chosen
+ * vectorsFor            the vectors of data/embeddings.json for some texts, checked against MODEL
+ *
+ * Retrieval rests on NOTES.md P28 (the vector search returns k rows however poor the match: filter
+ * on the score), P29 (a full-text search ORs whole words with no stemming, and its text is a
+ * query: content words only, `NO_WORDS` when there are none) and P30 (the two searches fused in one
+ * statement); R16 (a graph type allows one source and one target label per relationship type, which
+ * is why every entry carries the one label Element and its `kind` is a property). The recipe and its
+ * numbers are D19.
+ */
+
+/**
+ * The embedding model, as example 03 pins it (its D3, T5): what harness/embed.mjs runs in headless
+ * Chromium and what data/embeddings.json must name. Mean pooling, normalised, one text at a time.
+ */
+export const MODEL = Object.freeze({
+  id: 'Xenova/all-MiniLM-L6-v2',
+  revision: '751bff37182d3f1213fa05d7196b954e230abad9',
+  dtype: 'q8',
+  dims: 384,
+  /** Decimals kept per component in data/embeddings.json: what the model gives is rounded to this, in the file and in the tab alike. */
+  decimals: 5,
+  files: Object.freeze({
+    'config.json': { bytes: 650, sha256: '7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7' },
+    'tokenizer.json': { bytes: 711661, sha256: 'da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0' },
+    'tokenizer_config.json': { bytes: 366, sha256: '9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3' },
+    'onnx/model_quantized.onnx': { bytes: 22972370, sha256: 'afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1' },
+  }),
+});
+export const DIMS = MODEL.dims;
+
+/** A full-text query that holds no word and so finds nothing; an empty query is refused (P29). */
+export const NO_WORDS = '%';
+
+// ---------------------------------------------------------------------------------------------
+// words
+// ---------------------------------------------------------------------------------------------
+
+/** Words that carry no content in a question. */
+const STOP = new Set(`a about again all also am an and any are as at be been but by can could did do does
+doing for from had has have having he her here hers him his how i if in into is it its just me might my
+of on once one or our ours out over she should so some such than that the their theirs them then there
+these they this those to too up us was we were what when where which while who whom whose why will with
+would you your yours yes no not now please tell know get got let lets many much list show give find
+also each every per via`.split(/\s+/));
+
+/**
+ * Lower-cased words of letters and digits, accents folded.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function words(text) {
+  return String(text).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9]+/g) ?? [];
+}
+
+/** A word with a plural folded away, so 'suppliers' meets 'supplier'. @param {string} w */
+const fold = (w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+
+/**
+ * A text's content words, in order, each once.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function contentWords(text) {
+  return [...new Set(words(text).filter((w) => !STOP.has(w) && w.length > 1))];
+}
+
+/**
+ * The full-text query for a question: its content words, each with its singular or plural form too
+ * (the engine does no stemming: P29), space-separated; '' when there is none.
+ * @param {string} text
+ */
+export function terms(text) {
+  const out = new Set();
+  for (const w of contentWords(text)) {
+    out.add(w);
+    if (w.endsWith('s')) { if (fold(w) !== w) out.add(fold(w)); } else out.add(`${w}s`);
+  }
+  return [...out].join(' ');
+}
+
+/** A camelCase or snake_case name as words: nbEmployees -> 'nb employees', HAS_CEO -> 'has ceo'. @param {string} name */
+const nameWords = (name) => words(String(name).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replaceAll('_', ' ')).join(' ');
+
+/** A phrase as the space-padded string the whole-phrase check looks for. @param {string} text */
+const padded = (text) => ` ${words(text).map(fold).join(' ')} `;
+
+// ---------------------------------------------------------------------------------------------
+// the elements
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * @typedef {'node'|'relationship'|'property'|'guidance'|'cookbook'} Kind
+ * @typedef {object} Element
+ * @property {string} ref        node:organization, relationship:has-ceo, property:organization.name, guidance:head-office, cookbook:parent-company
+ * @property {Kind} kind
+ * @property {string} label      Organization, HAS_CEO, name, head-office
+ * @property {string} [holder]   a property's owner: the ref of its node type or relationship type
+ * @property {boolean} [finder]  a property its node type is found by: one a KEY or UNIQUE constraint names, or one a
+ *                              FULLTEXT or VECTOR index of the node type covers (Organization.name, Chunk.embedding)
+ * @property {string} [from]     a relationship type's start (a node ref)
+ * @property {string} [to]       ... and end
+ * @property {string[]} uses     a guidance note's or cookbook entry's elements, as refs of elements (an index is its node type)
+ * @property {string[]} phrases  what a person may call it, each as normalised words: label or type, name, aliases
+ * @property {string} words      the phrases joined: what the FULLTEXT index holds
+ * @property {string} text       what is embedded
+ */
+
+/** Longest the description's lead may be in an embedded text (characters). */
+export const LEAD_CHARS = 160;
+
+/**
+ * The first sentences of a text that fit in `max` characters, or its first words when the first
+ * sentence alone is longer.
+ * @param {string} text @param {number} [max]
+ */
+export function lead(text, max = LEAD_CHARS) {
+  const flat = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (flat.length <= max) return flat;
+  const sentences = flat.split(/(?<=[.!?])\s+(?=[A-Z])/);
+  let out = '';
+  for (const s of sentences) {
+    if (out && (out + ' ' + s).length > max) break;
+    out = out ? `${out} ${s}` : s;
+  }
+  if (out.length <= max) return out;
+  const cut = out.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : max)}…`;
+}
+
+/** @param {string} id kebab-case id as words */
+const idWords = (id) => String(id).replaceAll('-', ' ');
+
+/** @param {any} v */
+const list = (v) => (Array.isArray(v) ? v.map(String) : []);
+
+/**
+ * One entry per node type, relationship type, property (of a node type or a relationship type),
+ * guidance note and cookbook entry of the document, in the document's order: node types and their
+ * properties, then relationship types and theirs, then guidance, then the cookbook.
+ *
+ * Throws when a guidance note or a cookbook entry names an element the document does not have.
+ * @param {Record<string, any>} doc the plain document (lib/ogs.mjs parse)
+ * @param {{leadChars?: number, withGuidance?: boolean}} [options]
+ * @returns {Element[]}
+ */
+export function elements(doc, { leadChars = LEAD_CHARS, withGuidance = true } = {}) {
+  const custom = doc.extensions?.custom?.['relate-examples'] ?? {};
+  /** @type {Element[]} */ const out = [];
+  /** @type {Map<string, Element>} */ const byRef = new Map();
+  /** @param {Element} el */
+  const add = (el) => { out.push(el); byRef.set(el.ref, el); };
+
+  // what guidance points at each element, for its embedded text
+  /** @type {Map<string, string[]>} */ const guidedBy = new Map();
+  /** An element reference of a note or an entry, resolved: an index is its node type. @param {string} ref */
+  const resolve = (ref) => {
+    const m = /^index:([^.]+)\./.exec(ref);
+    return m ? `node:${m[1]}` : ref;
+  };
+  for (const g of custom.guidance ?? []) {
+    for (const r of new Set(list(g.elements).map(resolve))) guidedBy.set(r, [...(guidedBy.get(r) ?? []), g.id]);
+  }
+  /** @param {string} ref */
+  const guided = (ref) => {
+    if (!withGuidance) return '';
+    const ids = guidedBy.get(ref) ?? [];
+    return ids.length ? ` Guidance: ${ids.map(idWords).join('; ')}.` : '';
+  };
+  /** @param {string} s */
+  const alsoCalled = (s) => (s ? ` Also called: ${s}.` : '');
+
+  /** @param {string} holderRef @param {string} holderLabel @param {Record<string, any>} props @param {Set<string>} finders */
+  const addProperties = (holderRef, holderLabel, props, finders) => {
+    for (const [pid, p] of Object.entries(props ?? {})) {
+      const ref = `property:${holderRef.slice(holderRef.indexOf(':') + 1)}.${pid}`;
+      const name = String(p.name ?? pid);
+      const aliases = list(p.aliases);
+      const type = p.dimension ? `${p.type}(${p.dimension})` : String(p.type ?? '');
+      const phrases = [...new Set([nameWords(name), ...aliases.map((a) => words(a).join(' '))].filter(Boolean))];
+      add({
+        ref, kind: 'property', label: name, holder: holderRef, finder: finders.has(pid), uses: [], phrases, words: phrases.join(' '),
+        text: `Property ${holderLabel}.${name} (${type}).${alsoCalled(aliases.join(', '))} ${lead(p.description, leadChars)}${guided(ref)}`.trim(),
+      });
+    }
+  };
+
+  for (const [id, n] of Object.entries(doc.nodes ?? {})) {
+    const ref = `node:${id}`;
+    const label = String(n.labels?.identifier ?? id);
+    const aliases = list(n.aliases);
+    const phrases = [...new Set([words(label).join(' '), ...aliases.map((a) => words(a).join(' '))].filter(Boolean))];
+    add({
+      ref, kind: 'node', label, uses: [], phrases, words: phrases.join(' '),
+      text: `Node type ${label}.${alsoCalled(aliases.join(', '))} ${lead(n.description, leadChars)}${guided(ref)}`.trim(),
+    });
+    // what a query finds a node of this type by: a question names an organization, not its uri
+    const finders = new Set([
+      ...Object.values(n.constraints ?? {}).filter((c) => c?.type === 'KEY' || c?.type === 'UNIQUE').flatMap((c) => list(c.properties)),
+      ...Object.values(n.extensions?.indexes ?? {}).filter((i) => i?.type === 'FULLTEXT' || i?.type === 'VECTOR').flatMap((i) => list(i.properties)),
+    ]);
+    addProperties(ref, label, n.properties, finders);
+  }
+  for (const [id, r] of Object.entries(doc.relationships ?? {})) {
+    const ref = `relationship:${id}`;
+    const type = String(r.type ?? id);
+    const from = `node:${r.from?.node}`;
+    const to = `node:${r.to?.node}`;
+    if (!byRef.has(from) || !byRef.has(to)) throw new Error(`${ref}: its start or end ${from} -> ${to} is not a node type of the document`);
+    const aliases = list(r.aliases);
+    const phrases = [...new Set([nameWords(type), ...aliases.map((a) => words(a).join(' '))].filter(Boolean))];
+    add({
+      ref, kind: 'relationship', label: type, from, to, uses: [], phrases, words: phrases.join(' '),
+      text: `Relationship type ${type} from ${byRef.get(from)?.label} to ${byRef.get(to)?.label}.${alsoCalled(aliases.join(', '))} ${lead(r.description, leadChars)}${guided(ref)}`.trim(),
+    });
+    addProperties(ref, type, r.properties, new Set());
+  }
+  /** @param {string} from @param {string[]} refs */
+  const resolveAll = (from, refs) => [...new Set(refs.map((r) => {
+    const ref = resolve(r);
+    if (!byRef.has(ref)) throw new Error(`${from}: ${r} is not an element of the document`);
+    return ref;
+  }))];
+  for (const g of custom.guidance ?? []) {
+    const ref = `guidance:${g.id}`;
+    const phrases = [idWords(g.id)];
+    add({ ref, kind: 'guidance', label: String(g.id), uses: resolveAll(ref, list(g.elements)), phrases, words: phrases.join(' '), text: `Guidance ${idWords(g.id)}: ${String(g.rule).replace(/\s+/g, ' ').trim()}` });
+  }
+  for (const c of custom.cookbook ?? []) {
+    const ref = `cookbook:${c.id}`;
+    const phrases = [idWords(c.id)];
+    add({ ref, kind: 'cookbook', label: String(c.id), uses: resolveAll(ref, list(c.uses)), phrases, words: phrases.join(' '), text: `${String(c.question).trim()} ${String(c.teaches ?? '').replace(/\s+/g, ' ').trim()}`.trim() });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// the store
+// ---------------------------------------------------------------------------------------------
+
+/** The graph type first (an ALTER drops every other constraint: R16), then the key and the two search indexes. */
+export const SCHEMA = Object.freeze([
+  `ALTER CURRENT GRAPH TYPE SET {
+  (:Element => {ref :: STRING NOT NULL, kind :: STRING NOT NULL, label :: STRING NOT NULL,
+                words :: STRING NOT NULL, text :: STRING NOT NULL, embedding :: VECTOR<FLOAT32>(${DIMS})}),
+  (:Element)-[:HAS_PROPERTY => {finder :: BOOLEAN NOT NULL}]->(:Element),
+  (:Element)-[:FROM]->(:Element),
+  (:Element)-[:TO]->(:Element),
+  (:Element)-[:USES]->(:Element)
+}`,
+  'CREATE CONSTRAINT element_ref FOR (e:Element) REQUIRE e.ref IS UNIQUE',
+  `CREATE VECTOR INDEX element_embedding FOR (e:Element) ON (e.embedding)
+  OPTIONS {indexConfig: {\`vector.dimensions\`: ${DIMS}, \`vector.similarity_function\`: 'cosine'}}`,
+  'CREATE FULLTEXT INDEX element_words FOR (e:Element) ON EACH [e.words]',
+]);
+
+const WRITE_ELEMENTS = `UNWIND $rows AS r
+MERGE (e:Element {ref: r.ref})
+  ON CREATE SET e.kind = r.kind, e.label = r.label, e.words = r.words, e.text = r.text,
+                e.embedding = CASE WHEN r.embedding IS NULL THEN null
+                                   ELSE vector([x IN r.embedding | toFloat(x)], ${DIMS}, FLOAT32) END
+RETURN count(e) AS n`;
+const WRITE_HAS_PROPERTY = `UNWIND $rows AS r
+MATCH (a:Element {ref: r.a}), (b:Element {ref: r.b})
+MERGE (a)-[x:HAS_PROPERTY]->(b) ON CREATE SET x.finder = r.finder
+RETURN count(x) AS n`;
+const writeEdges = (/** @type {string} */ type) => `UNWIND $rows AS r
+MATCH (a:Element {ref: r.a}), (b:Element {ref: r.b})
+MERGE (a)-[x:${type}]->(b)
+RETURN count(x) AS n`;
+
+/**
+ * Write the schema and the elements into a fresh store. Idempotent MERGEs (the engine's WASM build
+ * has no transactions: R2). An element whose vector is null is stored without one and found by its
+ * words only.
+ * @param {(statement: string, params?: Record<string, any>) => {rows: Array<Record<string, any>>}} exec
+ * @param {Element[]} els
+ * @param {(el: Element) => number[]|null} vectorOf
+ * @returns {{elements: number, vectors: number, hasProperty: number, from: number, to: number, uses: number}}
+ */
+export function writeOntology(exec, els, vectorOf) {
+  for (const s of SCHEMA) exec(s);
+  const rows = els.map((el) => ({ ref: el.ref, kind: el.kind, label: el.label, words: el.words, text: el.text, embedding: vectorOf(el) }));
+  exec(WRITE_ELEMENTS, { rows });
+  const edges = {
+    hasProperty: els.filter((e) => e.kind === 'property').map((e) => ({ a: e.holder, b: e.ref, finder: !!e.finder })),
+    from: els.filter((e) => e.kind === 'relationship').map((e) => ({ a: e.ref, b: e.from })),
+    to: els.filter((e) => e.kind === 'relationship').map((e) => ({ a: e.ref, b: e.to })),
+    uses: els.flatMap((e) => e.uses.map((u) => ({ a: e.ref, b: u }))),
+  };
+  if (edges.hasProperty.length) exec(WRITE_HAS_PROPERTY, { rows: edges.hasProperty });
+  if (edges.from.length) exec(writeEdges('FROM'), { rows: edges.from });
+  if (edges.to.length) exec(writeEdges('TO'), { rows: edges.to });
+  if (edges.uses.length) exec(writeEdges('USES'), { rows: edges.uses });
+  return {
+    elements: rows.length, vectors: rows.filter((r) => r.embedding).length,
+    hasProperty: edges.hasProperty.length, from: edges.from.length, to: edges.to.length, uses: edges.uses.length,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// vectors
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * A text's key in data/embeddings.json: the sha256 of its UTF-8 bytes, in hex.
+ * @param {string} text
+ * @returns {Promise<string>}
+ */
+export async function textKey(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * The vectors of data/embeddings.json for some texts; throws when the file was made with another
+ * model. A text with no vector is absent from the result.
+ * @param {any} file data/embeddings.json, parsed
+ * @param {string[]} texts
+ * @returns {Promise<Map<string, number[]>>} text -> vector
+ */
+export async function vectorsFor(file, texts) {
+  const m = file?.model ?? {};
+  if (m.id !== MODEL.id || m.revision !== MODEL.revision || m.dtype !== MODEL.dtype || m.dims !== MODEL.dims) {
+    throw new Error(`data/embeddings.json was made with ${m.id}@${String(m.revision).slice(0, 7)} (${m.dtype}, ${m.dims}); this build expects ${MODEL.id}@${MODEL.revision.slice(0, 7)} (${MODEL.dtype}, ${MODEL.dims}): run node harness/embed.mjs`);
+  }
+  /** @type {Map<string, number[]>} */ const out = new Map();
+  for (const t of new Set(texts)) {
+    const v = file.vectors?.[await textKey(t)];
+    if (!v) continue;
+    if (!Array.isArray(v) || v.length !== DIMS) throw new Error(`data/embeddings.json: the vector of ${JSON.stringify(t.slice(0, 60))} has ${v?.length} numbers, not ${DIMS}`);
+    out.set(t, v);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// retrieval
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * The defaults of retrieve.
+ *   fetch      how many vector hits the search returns (the store holds fewer than 200 elements)
+ *   k          how many of them, the nearest, become seeds among the node types, relationship types
+ *              and properties; `floor` is the lowest score a seed may have, on the engine's scale,
+ *              (1 + cosine) / 2 (P28)
+ *   margin     a schema seed must also be within this much of the best schema hit: when one element
+ *              stands out (a ticker symbol: 0.76 against 0.65) the others are noise
+ *   textK      how many full-text hits the search returns
+ *   notes, recipes  at most this many guidance notes and cookbook entries in the slice. They are
+ *              question-like text, which the model puts close to many questions, so one is a
+ *              vector seed only at `noteFloor` or above; the rest come in through the elements
+ *              they use
+ *   ambiguous  how many elements may share a phrase before the phrase alone no longer counts
+ *              ('name' is the name of a dozen properties)
+ */
+export const DEFAULTS = Object.freeze({ fetch: 60, k: 8, textK: 12, floor: 0.6, noteFloor: 0.7, margin: 0.15, notes: 3, recipes: 2, ambiguous: 4 });
+
+/**
+ * The seeds: one statement, two searches fused by reciprocal rank (k = 60). The vector index finds
+ * the elements whose meaning is nearest the question's (kept at $floor and above: P28), the
+ * full-text index finds those that share a word with it (P29); each list is ranked and the ranks are
+ * added, so an element both find comes first. Chosen over chaining the two searches (the second
+ * would only see the first's hits: it could never add an element the first missed) and over adding
+ * scores (BM25 is unbounded, a vector score lies in 0..1). A zero vector finds nothing (P28) and
+ * NO_WORDS finds nothing (P29), which is how one search is switched off.
+ */
+export const SEEDS = `CALL () {
+  MATCH (e:Element)
+  SEARCH e IN (VECTOR INDEX element_embedding FOR vector([x IN $vector | toFloat(x)], ${DIMS}, FLOAT32) LIMIT $k) SCORE AS s
+  WHERE s >= $floor
+  WITH e, s ORDER BY s DESC, e.ref
+  WITH collect({e: e, s: s}) AS found
+  UNWIND range(0, size(found) - 1) AS i
+  RETURN found[i].e AS seed, 'vector' AS by, i + 1 AS rank, found[i].s AS score
+  UNION ALL
+  MATCH (e:Element)
+  SEARCH e IN (FULLTEXT INDEX element_words FOR $terms LIMIT $textK) SCORE AS bm25
+  WITH e, bm25 ORDER BY bm25 DESC, e.ref
+  WITH collect(e) AS found
+  UNWIND range(0, size(found) - 1) AS i
+  RETURN found[i] AS seed, 'words' AS by, i + 1 AS rank, null AS score
+}
+RETURN seed.ref AS ref, by, rank, score
+ORDER BY ref, by`;
+
+/** What each seed needs: the ends of a relationship type, its properties, a property's owner, the properties a node type is found by, the notes and entries that use it, what a note or entry uses. */
+export const HOPS = `MATCH (s:Element) WHERE s.ref IN $refs
+CALL (s) {
+  MATCH (s)-[:FROM|TO]->(n:Element) RETURN n.ref AS ref, 'end' AS role
+  UNION ALL
+  MATCH (s)-[:HAS_PROPERTY {finder: false}]->(n:Element) RETURN n.ref AS ref, 'property' AS role
+  UNION ALL
+  MATCH (s)-[:HAS_PROPERTY {finder: true}]->(n:Element) RETURN n.ref AS ref, 'finder' AS role
+  UNION ALL
+  MATCH (n:Element)-[:HAS_PROPERTY]->(s) RETURN n.ref AS ref, 'owner' AS role
+  UNION ALL
+  MATCH (n:Element)-[:USES]->(s) RETURN n.ref AS ref, 'used-by' AS role
+  UNION ALL
+  MATCH (s)-[:USES]->(n:Element) RETURN n.ref AS ref, 'uses' AS role
+}
+RETURN s.ref AS seed, role, ref
+ORDER BY seed, role, ref`;
+
+/** @type {WeakMap<Element[], {byRef: Map<string, Element>, shared: Map<string, number>}>} */
+const indexes = new WeakMap();
+/** @param {Element[]} els */
+function indexOf(els) {
+  let ix = indexes.get(els);
+  if (!ix) {
+    /** @type {Map<string, number>} */ const shared = new Map();
+    for (const el of els) if (el.kind === 'node' || el.kind === 'relationship' || el.kind === 'property') for (const p of el.phrases) shared.set(p, (shared.get(p) ?? 0) + 1);
+    ix = { byRef: new Map(els.map((e) => [e.ref, e])), shared };
+    indexes.set(els, ix);
+  }
+  return ix;
+}
+
+const KIND_ORDER = { node: 0, relationship: 1, property: 2, guidance: 3, cookbook: 4 };
+const round = (/** @type {number} */ x, /** @type {number} */ d = 3) => Math.round(x * 10 ** d) / 10 ** d;
+
+/**
+ * The whole phrases of an element that the question holds, longest first; a phrase counts only as
+ * whole words in order, with plurals folded.
+ * @param {Element} el @param {string} question
+ */
+export function phraseMatches(el, question) {
+  const q = padded(question);
+  return el.phrases.filter((p) => p && q.includes(padded(p))).sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
+}
+
+/**
+ * The two searches' raw seeds for a question, one row per element and search, before any
+ * selection: {ref, by: 'vector'|'words', rank, score}. `score` is the engine's (1 + cosine) / 2 for
+ * the vector search and null for the words.
+ * @param {(statement: string, params?: Record<string, any>) => {rows: Array<Record<string, any>>}} exec
+ * @param {{question: string, vector?: number[]|null, fetch?: number, textK?: number, floor?: number}} input
+ * @returns {Array<{ref: string, by: 'vector'|'words', rank: number, score: number|null}>}
+ */
+export function seedRows(exec, { question, vector = null, fetch = DEFAULTS.fetch, textK = DEFAULTS.textK, floor = DEFAULTS.floor }) {
+  const t = terms(question);
+  if (!vector && !t) return [];
+  const rows = exec(SEEDS, { vector: vector ?? new Array(DIMS).fill(0), terms: t || NO_WORDS, k: fetch, textK, floor }).rows;
+  return rows.map((r) => ({ ref: r.ref, by: r.by, rank: Number(r.rank), score: r.score == null ? null : Number(r.score) }));
+}
+
+/**
+ * The elements to put in a focused prompt for a question, each with why it was chosen.
+ *
+ * Seeds: the `k` nearest node types, relationship types and properties at or above the floor; the
+ * guidance notes and cookbook entries at `noteFloor` or above; and the full-text hits whose whole
+ * phrase (label or type, name, an alias) the question holds. A phrase that many elements share
+ * ('name') counts only for an element whose owner is a seed too. Without a vector only the phrase
+ * matches remain, and then a hit that shares a single word with the question is kept as well
+ * (`whole: false`).
+ *
+ * Then the hops of the seeds: a relationship type's two ends and its own properties, a property's
+ * owner, the properties a node type is found by (its KEY and UNIQUE properties, the ones its
+ * FULLTEXT and VECTOR indexes cover), what a note or an entry uses, and the notes and entries that
+ * use a seed, the ones that use most seeds first, up to `notes` and `recipes` in all. Last, every
+ * relationship type between two different node types in the slice joins it ('between'): a
+ * question about an organization's news needs Article and Chunk, and so HAS_CHUNK.
+ *
+ * Elements come back by kind (node types, relationship types, properties, notes, entries), then
+ * by reference: the order is a function of the question and the store, not of the engine.
+ *
+ * @param {(statement: string, params?: Record<string, any>) => {rows: Array<Record<string, any>>}} exec the ontology store's
+ * @param {Element[]} els the entries the store was written from
+ * @param {{question: string, vector?: number[]|null} & Partial<typeof DEFAULTS>} input
+ * @returns {{mode: 'hybrid'|'words', elements: Array<{ref: string, kind: Kind, label: string, seed: boolean, rrf: number, why: Array<{by: 'vector', score: number}|{by: 'alias', phrase: string, whole: boolean, ambiguous?: boolean}|{by: 'hop', role: string, from: string}>}>}}
+ */
+export function retrieve(exec, els, input) {
+  const o = { ...DEFAULTS, ...input };
+  const { byRef, shared } = indexOf(els);
+  const hasVector = !!input.vector;
+  const rows = seedRows(exec, { question: input.question, vector: input.vector, fetch: o.fetch, textK: o.textK, floor: o.floor });
+  const question = input.question;
+  const group = (/** @type {Element} */ el) => (el.kind === 'guidance' ? 'guidance' : el.kind === 'cookbook' ? 'cookbook' : 'schema');
+  const cap = { guidance: o.notes, cookbook: o.recipes };
+
+  /** @type {Map<string, {rrf: number, why: any[]}>} */
+  const chosen = new Map();
+  const take = (/** @type {string} */ ref) => { let c = chosen.get(ref); if (!c) chosen.set(ref, c = { rrf: 0, why: [] }); return c; };
+  const count = (/** @type {'guidance'|'cookbook'} */ g) => [...chosen.keys()].filter((r) => byRef.get(r)?.kind === g).length;
+
+  // the vector hits, nearest first: k among the schema elements, a few notes and entries above noteFloor
+  const vectorRows = rows.filter((r) => r.by === 'vector').sort((a, b) => a.rank - b.rank);
+  let schema = 0;
+  const best = vectorRows.find((r) => { const e = byRef.get(r.ref); return e && group(e) === 'schema'; })?.score ?? 0;
+  for (const r of vectorRows) {
+    const el = byRef.get(r.ref);
+    if (!el) continue;
+    const g = group(el);
+    if (g === 'schema') { if (schema >= o.k || /** @type {number} */ (r.score) < best - o.margin) continue; schema++; } else if (/** @type {number} */ (r.score) < o.noteFloor || count(g) >= cap[g]) continue;
+    const c = take(r.ref);
+    c.rrf += 1 / (60 + r.rank);
+    c.why.push({ by: 'vector', score: round(/** @type {number} */ (r.score)) });
+  }
+  // the full-text hits: whole phrases (and, with no vector, a shared word)
+  /** @type {Array<{ref: string, rank: number, phrase: string, whole: boolean, ambiguous: boolean}>} */
+  const aliasHits = [];
+  const qWords = new Set(words(question).map(fold));
+  for (const r of rows.filter((x) => x.by === 'words').sort((a, b) => a.rank - b.rank)) {
+    const el = byRef.get(r.ref);
+    if (!el) continue;
+    const whole = phraseMatches(el, question);
+    if (whole.length) aliasHits.push({ ref: r.ref, rank: r.rank, phrase: whole[0], whole: true, ambiguous: (shared.get(whole[0]) ?? 0) > o.ambiguous });
+    else if (!hasVector) {
+      const word = el.phrases.flatMap((p) => words(p).map(fold)).find((w) => qWords.has(w) && !STOP.has(w));
+      if (word) aliasHits.push({ ref: r.ref, rank: r.rank, phrase: word, whole: false, ambiguous: false });
+    }
+  }
+  for (const h of aliasHits) {
+    if (h.ambiguous) continue;
+    const c = take(h.ref);
+    c.rrf += (1 / (60 + h.rank)) * (h.whole ? 1 : 0.5);
+    c.why.push({ by: 'alias', phrase: h.phrase, whole: h.whole });
+  }
+  for (const h of aliasHits) {
+    if (!h.ambiguous) continue;
+    const owner = byRef.get(h.ref)?.holder;
+    if (owner && chosen.has(owner)) {
+      const c = take(h.ref);
+      c.rrf += (1 / (60 + h.rank)) * 0.5;
+      c.why.push({ by: 'alias', phrase: h.phrase, whole: true, ambiguous: true });
+    }
+  }
+
+  const seeds = [...chosen.keys()];
+  /** @type {Map<string, {rrf: number, why: any[], seed: boolean}>} */
+  const all = new Map([...chosen].map(([ref, c]) => [ref, { rrf: c.rrf, why: c.why, seed: true }]));
+  if (seeds.length) {
+    const hops = exec(HOPS, { refs: seeds }).rows.map((r) => ({ seed: String(r.seed), role: String(r.role), ref: String(r.ref) }));
+    // the notes and entries that use seeds: the ones that use the most seeds first, within what the caps leave
+    /** @type {Map<string, Set<string>>} */ const usedBy = new Map();
+    for (const h of hops) if (h.role === 'used-by') usedBy.set(h.ref, (usedBy.get(h.ref) ?? new Set()).add(h.seed));
+    /** @param {'guidance'|'cookbook'} kind */
+    const pick = (kind) => [...usedBy].filter(([ref]) => byRef.get(ref)?.kind === kind && !chosen.has(ref))
+      .sort((a, b) => b[1].size - a[1].size || (a[0] < b[0] ? -1 : 1)).slice(0, Math.max(0, cap[kind] - count(kind))).map(([ref]) => ref);
+    const allowed = new Set([...pick('guidance'), ...pick('cookbook')]);
+    for (const h of hops) {
+      if (h.role === 'used-by' && !allowed.has(h.ref)) continue;
+      // a node type brings what it is found by, not all its properties: they are the prompt's to choose from
+      if (h.role === 'property' && byRef.get(h.seed)?.kind !== 'relationship') continue;
+      if (!byRef.has(h.ref)) continue;
+      const entry = all.get(h.ref) ?? { rrf: 0, why: [], seed: false };
+      all.set(h.ref, entry);
+      if (!(entry.seed && h.role === 'used-by')) entry.why.push({ by: 'hop', role: h.role, from: h.seed });
+    }
+    // every node type of the slice, a seed or not, brings what it is found by
+    const nodes = [...all.keys()].filter((ref) => byRef.get(ref)?.kind === 'node');
+    for (const el of els) {
+      if (el.kind !== 'property' || !el.finder || !nodes.includes(/** @type {string} */ (el.holder))) continue;
+      const entry = all.get(el.ref) ?? { rrf: 0, why: [], seed: false };
+      all.set(el.ref, entry);
+      if (!entry.why.some((w) => w.by === 'hop' && w.role === 'finder')) entry.why.push({ by: 'hop', role: 'finder', from: /** @type {string} */ (el.holder) });
+    }
+    // the relationship types that join two different node types of the slice
+    for (const el of els) {
+      if (el.kind !== 'relationship' || all.has(el.ref) || el.from === el.to) continue;
+      if (!all.has(/** @type {string} */ (el.from)) || !all.has(/** @type {string} */ (el.to))) continue;
+      all.set(el.ref, { rrf: 0, why: [{ by: 'hop', role: 'between', from: /** @type {string} */ (el.from) }], seed: false });
+    }
+  }
+  const rank = (/** @type {any} */ w) => (w.by === 'vector' ? 0 : w.by === 'alias' ? 1 : 2);
+  const out = [...all].map(([ref, v]) => {
+    const el = /** @type {Element} */ (byRef.get(ref));
+    const why = [...v.why].sort((a, b) => rank(a) - rank(b) || (a.role ?? '').localeCompare(b.role ?? '') || (a.from ?? '').localeCompare(b.from ?? ''));
+    return { ref, kind: el.kind, label: el.label, seed: v.seed, rrf: round(v.rrf, 5), why };
+  });
+  out.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+  return { mode: hasVector ? 'hybrid' : 'words', elements: out };
+}

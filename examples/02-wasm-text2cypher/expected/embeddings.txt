@@ -1,0 +1,17 @@
+# The vectors in data/embeddings.json (harness/embed.mjs --check)
+
+model: Xenova/all-MiniLM-L6-v2@751bff3, q8, 384 dimensions, 5 decimals; the file's: yes
+
+texts that need a vector, by where each first comes from:
+  ontology cookbook                              16
+  ontology guidance                              26
+  ontology node                                  17
+  ontology property                              83
+  ontology relationship                          26
+  questions.json question                        43
+  questions.json search_text                      2
+  recorded search_text (gpt-6.2-sol.json)         2
+  in all                                        215
+
+every needed text has a vector, every vector a needed text, each 384 numbers of 5 decimals: yes
+vectors in the file: 215

@@ -119,7 +119,7 @@ case "$mode" in
   llm-eval)
     check_wasm
     npm run --silent build >&2
-    exec node harness/llm-eval.mjs --model all ;;
+    exec node harness/llm-eval-webllm.mjs --model all ;;
 esac
 
 check_wasm
@@ -187,6 +187,47 @@ diffed+=(store-checks.txt)
 node_section introspect harness/introspect.mjs --check --out out
 diffed+=(introspect.txt)
 
+# Text2Cypher on the companies store: the parts the page will use, run here without a model or the network.
+
+# ---- the committed vectors -> out/embeddings.txt ----------------------------------------------------------------
+# Every text searched by meaning has its vector in data/embeddings.json (each ontology element, each question,
+# each search_text of a question or a recording), and every vector a text; one model and rounding (D20).
+node_section embeddings harness/embed.mjs --check --out out
+diffed+=(embeddings.txt)
+
+# ---- the prompts -> out/prompt-*.txt, out/prompts.txt ---------------------------------------------------------
+# web/prompts.js: the schema-only, grounded and focused prompts written out, their sizes per layer against the
+# 8k budget, the layer and segment invariants, the reply schema, and every statement the instructions make
+# about Relate's Cypher run on the engine (D16, D17; NOTES P23 to P29).
+node_section prompts harness/prompts.mjs --out out
+diffed+=(prompt-schema-only.txt prompt-grounded.txt prompt-focused.txt prompts.txt)
+
+# ---- the scored questions -> out/questions.txt, out/questions-rows.json -------------------------------------------
+# data/questions.json's shape and tags; every element reference resolved and equal to what its gold query
+# uses; every gold query on the store (news ones with their search_text's committed vector), its rows written
+# for the native twin; web/score.js on edge cases, altered gold results and real wrong and right queries (D18).
+node_section questions harness/questions.mjs --out out --vectors data/embeddings.json
+diffed+=(questions.txt questions-rows.json)
+
+# ---- the linter and the comparison -> out/lint.txt --------------------------------------------------------------
+# web/lint.js on fixtures every rule must flag and must leave alone, Relate's EXPLAIN as a finding, every
+# cookbook query unflagged, and web/compare.js compareRuns on query pairs run on the store (D22).
+node_section lint harness/lint.mjs --out out
+diffed+=(lint.txt)
+
+# ---- retrieval over the ontology -> out/retrieval.txt -------------------------------------------------------------
+# web/ontograph.js: the document as a graph in a second store, and for every question what retrieve selects
+# and why, and its recall against the elements the gold query uses (D19).
+node_section retrieval harness/retrieval.mjs --out out
+diffed+=(retrieval.txt)
+
+# ---- the recorded answers -> out/recorded.txt -------------------------------------------------------------------------
+# data/recorded/<model>.json replayed through web/providers.js with the prompts as they are now: a reply made
+# with another prompt fails the run (it says how to re-record). Every reply linted, run and scored against
+# gold, with what compareRuns reports; data/eval/results.json checked only for consistency (D21).
+node_section recorded harness/recorded.mjs --out out
+diffed+=(recorded.txt)
+
 # ---- browser: headless Chromium against dist/ at the Pages sub-path, production CSP -> out/browser.txt ------
 # npm run build, then harness/drive.mjs serves dist/ with lib/serve.mjs and drives the page in canned mode:
 # boot, the SDK's checks, NVL, every suggested question (rows compared with out/queries.json), the Ask
@@ -223,6 +264,15 @@ if (( native )); then
     exit 1
   fi
   diffed+=(store-native.txt)
+
+  # every gold query on that bundle, opened read-only (harness/questions.py): the same rows, in the same order,
+  # as on WASM (out/questions-rows.json), with the same committed vectors for the news questions
+  if ! py -I harness/questions.py --rows out/questions-rows.json --store work/companies.rl --out out 2> out/questions-native.err; then
+    grep -h '^PIN:' out/questions-native.err >&2 || tail -n 20 out/questions-native.err >&2
+    echo "FAIL: harness/questions.py (stderr in out/questions-native.err)" >&2
+    exit 1
+  fi
+  diffed+=(questions-native.txt)
 fi
 
 if (( update )); then

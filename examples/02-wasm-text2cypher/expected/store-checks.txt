@@ -353,7 +353,7 @@ ok  most-cited-patents: Which patents are cited most often, and who owns them?
     5 rows; columns patent, title, citations, owners; the store unchanged: yes
     {"patent":"8989053","title":"Association management in a wireless node network","citations":18,"owners":["FedEx"]}
     {"patent":"10387824","title":"Systems and methods for delivery of an item","citations":15,"owners":["UPS"]}
-    {"patent":"8670979","title":"Active input elicitation by intelligent automated assistant","citations":15,"owners":["Apple Inc."]}
+    {"patent":"10445682","title":"Systems and methods for parcel delivery to alternate delivery locat...","citations":14,"owners":["UPS"]}
 ok  patents-by-cpc-prefix: Which organizations hold the most machine-learning patents?
     10 rows; columns organization, patents; the store unchanged: yes
     {"organization":"Cognizant Technology Solutions","patents":15}

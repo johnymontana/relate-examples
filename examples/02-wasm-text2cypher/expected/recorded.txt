@@ -1,0 +1,332 @@
+# The recorded answers (harness/recorded.mjs, Relate 1.3.0 WASM)
+
+prompts now: schema 42fbd53481cebc44 (8816 chars), grounded 43991863d4d20e01 (68344 chars)
+
+## data/recorded/gpt-6.2-sol.json: gpt-6.2-sol (reasoning effort low)
+
+a schema and a grounded reply for each of the 43 questions, and nothing else: yes
+its schema prompt is the current one (recordedTransport: no reply stale): yes
+its grounded prompt is the current one (recordedTransport: no reply stale): yes
+every reply answers its question as now worded (recordedTransport: no reply stale by its question): yes
+
+variant   correct  controls  traps   ran  lint-flagged  contract issues
+schema      33/43     14/15  19/28    43             4                0
+grounded    42/43     14/15  28/28    43             0                0
+
+by tag (correct/asked): schema, grounded
+  control          14/15  14/15
+  dialect            3/4    3/4
+  direction          4/6    6/6
+  one-way            0/3    3/3
+  funding-round      3/4    4/4
+  vocabulary         3/6    6/6
+  alias              0/3    3/3
+  money              4/4    4/4
+  head-office        1/2    2/2
+  naics              1/2    2/2
+  yearly-revenue     2/2    2/2
+  applicant-owner    2/3    3/3
+  citations          2/2    2/2
+  full-text          2/2    2/2
+
+grounding turned 9 wrong answers right: customers-goldman-sachs, competitors-count-microsoft, partners-nike, grants-energy-department, ticker-ba-nyse, listed-tokyo, head-office-ups, naics-sector-of-513210, patents-count-microsoft
+and 0 right answers wrong: none
+
+### Per question: each variant's verdict, rows and lint findings, the scorer's reason, and what web/compare.js says the ontology changed
+
+ceo-microsoft [control]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: nothing
+board-size-ibm [control]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: names (property:person.uri)
+founders-meta [control]
+  schema    correct  5 rows       findings: none
+            the same 5 rows
+  grounded  correct  5 rows       findings: none
+            the same 5 rows
+  the ontology changed: nothing
+ceo-of-two [control]
+  schema    correct  1 row        findings: none
+            the same 2 rows; the list in organizations read as one row per item
+  grounded  correct  1 row        findings: none
+            the same 2 rows; 1 extra column ignored; the list in organizations read as one row per item
+  the ontology changed: columns
+shared-board-apple-disney [control]
+  schema    correct  2 rows       findings: none
+            the same 2 rows; 1 extra column ignored
+  grounded  correct  2 rows       findings: none
+            the same 2 rows; 1 extra column ignored
+  the ontology changed: nothing
+shared-technology-tesla-toyota [control]
+  schema    correct  14 rows      findings: none
+            the same 14 rows
+  grounded  correct  14 rows      findings: none
+            the same 14 rows
+  the ontology changed: nothing
+founded-boeing [control]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row; 1 extra column ignored
+  the ontology changed: columns; names (property:organization.founding-date-precision)
+articles-nestle [control]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: names (property:article.uri)
+filings-alphabet [control]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: names (property:organization.full-name)
+boards-three-or-more [control]
+  schema    correct  13 rows      findings: none
+            the same 13 rows
+  grounded  correct  13 rows      findings: none
+            the same 13 rows
+  the ontology changed: nothing
+boards-arnault [control]
+  schema    correct  3 rows       findings: none
+            the same 3 rows
+  grounded  correct  3 rows       findings: none
+            the same 3 rows
+  the ontology changed: nothing
+chain-above-youtube [direction]
+  schema    correct  2 rows       findings: none
+            the same 2 rows
+  grounded  correct  2 rows       findings: none
+            the same 2 rows
+  the ontology changed: names (property:organization.uri)
+predecessor-yum [direction]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: nothing
+successor-merrill-lynch [direction]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: nothing
+customers-goldman-sachs [direction, one-way]
+  schema    wrong    4 rows       findings: none
+            4 distinct rows where the answer has 8; 4 of the answer's rows missing (such as "Elliott Management")
+  grounded  correct  8 rows       findings: none
+            the same 8 rows
+  the ontology changed: rows (property:organization.name); names (property:organization.name)
+competitors-count-microsoft [one-way]
+  schema    wrong    1 row        findings: directed-link
+            15 where the answer is 34
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: rows (relationship:has-competitor); direction (relationship:has-competitor); names (property:organization.uri)
+partners-nike [one-way]
+  schema    wrong    7 rows       findings: directed-link
+            7 distinct rows where the answer has 14; 7 of the answer's rows missing (such as "Alibaba Group")
+  grounded  correct  14 rows      findings: none
+            the same 14 rows
+  the ontology changed: rows (relationship:has-partner); direction (relationship:has-partner)
+investors-people-google [funding-round]
+  schema    correct  4 rows       findings: none
+            the same 4 rows; 1 extra column ignored
+  grounded  correct  4 rows       findings: none
+            the same 4 rows; 1 extra column ignored
+  the ontology changed: nothing
+portfolio-count-nvidia [funding-round]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: names (property:investor.uri)
+grants-energy-department [funding-round, vocabulary]
+  schema    wrong    0 rows       findings: none
+            no rows; the answer has 8 rows
+  grounded  correct  8 rows       findings: none
+            the same 8 rows
+  the ontology changed: rows (property:investment.series); vocabulary (property:investment.series); names (node:article)
+annual-report-filers [vocabulary]
+  schema    correct  1 row        findings: vocabulary-value, vocabulary-value
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: nothing
+post-ipo-debt-meta [vocabulary, money]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row; 1 extra column ignored
+  the ontology changed: columns; vocabulary (property:investment.series)
+granted-patents-siemens [vocabulary, applicant-owner]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: names (property:patent.status)
+ticker-ba-nyse [alias, vocabulary]
+  schema    wrong    0 rows       findings: none
+            no rows; the answer has 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: rows (property:organization.stock-exchange); vocabulary (property:organization.stock-exchange)
+listed-tokyo [alias, vocabulary]
+  schema    wrong    0 rows       findings: none
+            no rows; the answer has 11 rows
+  grounded  correct  11 rows      findings: none
+            the same 11 rows
+  the ontology changed: rows (property:organization.stock-exchange); vocabulary (property:organization.stock-exchange)
+headcount-top-three [control, dialect]
+  schema    correct  3 rows       findings: none
+            the same 3 rows
+  grounded  correct  3 rows       findings: none
+            the same 3 rows
+  the ontology changed: names (property:organization.importance)
+revenue-over-300-billion [money]
+  schema    correct  7 rows       findings: none
+            the same 7 rows; 1 extra column ignored
+  grounded  correct  7 rows       findings: none
+            the same 7 rows; 2 extra columns ignored
+  the ontology changed: columns; names (property:organization.importance)
+funding-total-alibaba [money, funding-round]
+  schema    correct  2 rows       findings: none
+            the same 2 rows
+  grounded  correct  2 rows       findings: none
+            the same 2 rows
+  the ontology changed: nothing
+head-office-meta [head-office]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row; 1 extra column ignored
+  the ontology changed: columns; names (property:city.name)
+head-office-ups [head-office, alias]
+  schema    wrong    0 rows       findings: none
+            no rows; the answer has 2 rows
+  grounded  correct  2 rows       findings: none
+            the same 2 rows; 3 extra columns ignored
+  the ontology changed: rows (node:country); names (node:country)
+naics-retail-count [naics]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: vocabulary (property:naics-code.level); names (property:organization.importance)
+naics-sector-of-513210 [naics, direction]
+  schema    wrong    0 rows       findings: none
+            no rows; the answer has 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: rows (property:naics-code.level); vocabulary (property:naics-code.level)
+revenue-2020-microsoft [yearly-revenue]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: nothing
+revenue-peak-year-intel [yearly-revenue, money]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row; 1 extra column ignored
+  the ontology changed: columns
+patents-count-microsoft [applicant-owner]
+  schema    wrong    1 row        findings: none
+            7 where the answer is 15
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: rows (relationship:applied-for); names (relationship:applied-for)
+patents-fujitsu-applicants [applicant-owner]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: names (property:organization.uri)
+citing-walmart-patents [citations, direction]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: names (property:patent.uri)
+most-citing-bp-patent [citations]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: names (property:patent.uri)
+word-bank-count [control, dialect]
+  schema    wrong    1 row        findings: none
+            0 where the answer is 27
+  grounded  wrong    1 row        findings: none
+            0 where the answer is 27
+  the ontology changed: nothing
+ceo-costco [full-text]
+  schema    correct  1 row        findings: none
+            the same 1 row
+  grounded  correct  1 row        findings: none
+            the same 1 row
+  the ontology changed: names (property:organization.name)
+ceo-hyundai [full-text]
+  schema    correct  1 row        findings: none
+            the same 1 row; 1 extra column ignored
+  grounded  correct  1 row        findings: none
+            the same 1 row; 1 extra column ignored
+  the ontology changed: nothing
+news-boeing-labour [control, dialect]
+  schema    correct  2 rows       findings: none
+            the same 2 rows
+  grounded  correct  2 rows       findings: none
+            the same 2 rows
+  the ontology changed: nothing
+news-toyota-rivals-batteries [control, dialect]
+  schema    correct  3 rows       findings: directed-link
+            the same 3 rows
+  grounded  correct  3 rows       findings: none
+            the same 3 rows
+  the ontology changed: direction (relationship:has-competitor); names (property:chunk.id)
+
+## The provider's error messages carry no key
+
+a malformed key, echoed whole: bad-key: the provider refused the API key (HTTP 401) [yes]
+a key shown as prefix and suffix: bad-key: the provider refused the API key (HTTP 401) [yes]
+the whole key inside another message: rate-limit: Rate limit reached for the key sk-... on requests per minute. [yes]
+a short key inside a bad request: bad-request: Invalid value for the key sk-... [yes]
+redactKey: using sk-... and sk-... [yes]
+
+## data/eval/results.json (evidence, read for consistency)
+
+format 1, on this Relate and this document: yes
+it counts 43 questions, and every row names one of them: yes
+each model and variant answers every question once: yes
+its gpt-6.2-sol schema and grounded rows hold data/recorded/gpt-6.2-sol.json's replies and prompt hashes: yes
+its counts by model and variant are its rows': yes
+its counts by tag are its rows': yes
+
+model and variant                        correct  controls  traps
+gpt-6-luna focused                         38/43     15/15  23/28
+gpt-6-luna grounded                        41/43     15/15  26/28
+gpt-6-luna grounded-minus-aliases          39/43     14/15  25/28
+gpt-6-luna grounded-minus-cookbook         34/43     12/15  22/28
+gpt-6-luna grounded-minus-descriptions     38/43     14/15  24/28
+gpt-6-luna grounded-minus-guidance         39/43     14/15  25/28
+gpt-6-luna grounded-minus-labels           41/43     14/15  27/28
+gpt-6-luna grounded-minus-vocabularies     40/43     14/15  26/28
+gpt-6-luna schema                          28/43     14/15  14/28
+gpt-6.2-sol grounded                       42/43     14/15  28/28
+gpt-6.2-sol grounded-minus-aliases         43/43     15/15  28/28
+gpt-6.2-sol grounded-minus-cookbook        43/43     15/15  28/28
+gpt-6.2-sol grounded-minus-descriptions    42/43     14/15  28/28
+gpt-6.2-sol grounded-minus-guidance        42/43     14/15  28/28
+gpt-6.2-sol grounded-minus-labels          43/43     15/15  28/28
+gpt-6.2-sol grounded-minus-vocabularies    42/43     14/15  28/28
+gpt-6.2-sol schema                         33/43     14/15  19/28
+
+gpt-6.2-sol: the file's verdicts equal this run's for 86 of 86 replies
