@@ -26,10 +26,11 @@ code cites. Read both before changing an example.
   writes two queries, one from the store's introspected schema (`data/companies.schema.json`) and
   one grounded in the document; both are linted against the document, run behind a write guard,
   scored against a reference query (43 questions, `data/questions.json`) and compared. The answers
-  are gpt-6.2-sol's, recorded (`data/recorded/`), or WebLLM's (Qwen3.5) on WebGPU; vectors are
+  are gpt-6.2-sol's, recorded (`data/recorded/`), WebLLM's (Qwen3.5) on WebGPU, or an OpenAI
+  model's, called from the tab with a key the visitor pastes and holds in page memory only; vectors are
   all-MiniLM-L6-v2's, committed in `data/embeddings.json`. The page follows the Relate brand kit
   (`data/brand/`) and draws the ontology with NVL. Rows `P1`…`P35` (P8 retired), `Y1`…`Y11`,
-  `W1`…`W5`, `T1`, `O1`…`O5`; ids `D3`…`D29` (D1, D2, D4 and D7 retired).
+  `W1`…`W6`, `T1`, `T2`, `O1`…`O6`, `B1`; ids `D3`…`D34` (D1, D2, D4 and D7 retired).
 - `examples/03-wasm-agent-memory/`: the Relate playground as an agent's memory. A scripted chat
   (no language model on the page) writes memories into Relate's WASM build, in memory under a graph
   type, and recalls them with one statement (vector and full-text search, then graph hops); NVL
@@ -87,14 +88,16 @@ examples/01-wasm-extract/run.sh --update            # rewrite expected/ (only af
 examples/01-wasm-extract/run.sh --site              # dist/ served as Pages serves it, on EX01_PORT (default 8701)
 examples/01-wasm-extract/run.sh --serve             # development server from web/ (?models=local: weights from .cache/gliner)
 node examples/01-wasm-extract/harness/convert.mjs [--check]   # regenerate (or compare) the bundled ontologies
-examples/02-wasm-text2cypher/run.sh                 # offline, 3-5 min: Node, Chromium (recorded answers, ?test=1), native
+examples/02-wasm-text2cypher/run.sh                 # offline, 3-6 min: Node, Chromium (recorded answers, ?test=1; OpenAI against a local mock, needs openssl), native
 examples/02-wasm-text2cypher/run.sh --site          # dist/ served as Pages serves it, on EX02_PORT (default 8702)
-examples/02-wasm-text2cypher/run.sh --llm-eval      # local only: both in-browser models on the 43 questions in the system Chrome (WebGPU), never diffed
+examples/02-wasm-text2cypher/run.sh --llm-eval      # local only: both in-browser models on the 43 questions in the system Chrome (WebGPU; its own profile in .cache/ex02/chrome/), never diffed
 source scripts/env.sh && uv run --group fetch python -I examples/02-wasm-text2cypher/harness/fetch.py   # by hand, online: companies2 into a local staging store (EX02_NEO4J_* in .env)
 uv run python -I examples/02-wasm-text2cypher/harness/export.py [--check]   # by hand, offline: the slice into data/tables/ (or compare)
 node examples/02-wasm-text2cypher/harness/introspect.mjs [--check]          # by hand: data/companies.schema.json from the loaded store (or compare)
 node examples/02-wasm-text2cypher/harness/embed.mjs [--check]               # by hand, after a searched text changes: data/embeddings.json (Chromium)
-bash -c 'cd examples/02-wasm-text2cypher && source ../../scripts/env.sh && node harness/llm-eval.mjs [--run <model>:<variant>,...] [--record]'   # by hand, online: the hosted models (OPENAI_API_KEY), never diffed
+(cd examples/02-wasm-text2cypher && npm run build && node harness/embed.mjs --page)   # by hand, online: the page's own embedder against the committed vectors (02's T2)
+bash -c 'cd examples/02-wasm-text2cypher && source ../../scripts/env.sh && node harness/llm-eval.mjs [--run <model>:<variant>,...] [--record] [--import <file>]...'   # by hand, online: the hosted models (OPENAI_API_KEY), never diffed; --import adds an in-browser run's rows (llm-eval-webllm.mjs --out <dir>, <dir>/<model>.json)
+bash -c 'cd examples/02-wasm-text2cypher && npm run build && source ../../scripts/env.sh && node harness/openai.mjs --live'   # by hand, online: the page's OpenAI provider on the real API with OPENAI_API_KEY (gpt-6-luna, two questions, a fraction of a cent), never diffed
 examples/03-wasm-agent-memory/run.sh                # offline, a few seconds: Node, Chromium, native
 examples/03-wasm-agent-memory/run.sh --site         # dist/ served as Pages serves it, on EX03_PORT (default 8703)
 node examples/03-wasm-agent-memory/harness/embed.mjs [--check]   # by hand, after a scripted text changes: data/embeddings.json
@@ -111,7 +114,8 @@ run is quick enough to run whole; one Node section alone is `node harness/run.mj
 `node harness/<name>.mjs --out out` (`probes`, `document`, `store`, `store-checks`, `prompts`,
 `questions --vectors data/embeddings.json`, `lint`, `retrieval`, `recorded`, `session`, ...; the
 list is in its `run.sh` and README). Its browser section, `node harness/drive.mjs --out
-out/browser.txt`, needs `npm run build` and the `session` section's `out/session-asks.json` first.
+out/browser.txt`, needs `npm run build` and the `session` section's `out/session-asks.json` first;
+its OpenAI section, `node harness/openai.mjs --out out/openai.txt`, needs `npm run build` and openssl.
 Each section builds its own store, so iterate on one, not the whole run.
 
 ## The `run.sh` contract (ADR-0004)
@@ -193,8 +197,8 @@ Each section builds its own store, so iterate on one, not the whole run.
 - **Per-origin names** (ADR-0003) carry the example's prefix (`ex01-…`/`ex02-…` stores and caches,
   `ex01.*`, `ex02.*` and `ex03.*` `localStorage` keys, `EX01_*`/`EX02_*`/`EX03_*` env vars): every
   example shares one origin. The one exception is a library's own fixed names, recorded in that
-  example's NOTES.md (02's W1: WebLLM's `webllm/*` caches). 03's model cache is `ex03-models` (its
-  T1); 02's, when its embedding model is built, is `ex02-models` (ADR-0021).
+  example's NOTES.md (02's W1: WebLLM's `webllm/*` caches). The embedding models' caches are `ex03-models`
+  (03's T1) and `ex02-models` (02's D30, ADR-0021).
 - **Engine pins move together** (ADR-0005, ADR-0007). A Relate upgrade bumps `@relate/relate-wasm` (package.json and
   lockfile), `relate-db` (pyproject and `uv.lock`), `ci/relate-<ver>.sha256`, `RELATE_VERSION` in
   `examples.yml`, `ver` in each `run.sh`, `RELATE` in each `build.mjs` and worker (03's is in
@@ -236,6 +240,13 @@ Each section builds its own store, so iterate on one, not the whole run.
   wording of …` when a question's text did. Never edit either file by hand, and never
   embed with the library's Node backend. `data/eval/` is evidence, not a test: re-run the
   evaluation when README's "What the evaluation showed" would no longer be true.
+- **Example 02's OpenAI key** (ADR-0020, 02's D33): the visitor's key lives in one variable of
+  `web/page-providers.js`'s closure and nowhere else (no storage, OPFS, URL, console, DOM, page
+  state, `window.ex02`, or a message the page posts to a worker or port; a worker's own console
+  is not watched); a new page path that touches it must keep `harness/openai.mjs` green, which
+  searches all of those after every step, and the report it writes before it is written. Offline tests use the fake key there; the
+  real `OPENAI_API_KEY` is read from the environment only by `harness/llm-eval.mjs` and
+  `harness/openai.mjs --live`, never printed, logged, cached by value or put on a command line.
 - **Example 03's ontology** (03's D10, D11, M8): `data/agent-memory.ontology.json` describes
   `web/memory.js` `SCHEMA`, and `SCHEMA` stays what the engine is given. Change the two together:
   the run fails with `PIN: the ontology: …` when the graph type derived from the document is no

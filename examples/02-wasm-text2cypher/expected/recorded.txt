@@ -299,6 +299,10 @@ a malformed key, echoed whole: bad-key: the provider refused the API key (HTTP 4
 a key shown as prefix and suffix: bad-key: the provider refused the API key (HTTP 401) [yes]
 the whole key inside another message: rate-limit: Rate limit reached for the key sk-... on requests per minute. [yes]
 a short key inside a bad request: bad-request: Invalid value for the key sk-... [yes]
+a key with a + in it, in a bad request: bad-request: Invalid value: sk-.... [yes]
+a key with brackets, in a bad request: bad-request: Invalid value: sk-... [yes]
+a key that does not start with sk-, shown as prefix and suffix, in a rate limit: rate-limit: Rate limit reached for sk-... on requests per minute. [yes]
+the same, in a server error: server: Internal error for sk-... [yes]
 redactKey: using sk-... and sk-... [yes]
 
 ## data/eval/results.json (evidence, read for consistency)
@@ -311,6 +315,10 @@ its counts by model and variant are its rows': yes
 its counts by tag are its rows': yes
 
 model and variant                        correct  controls  traps
+Qwen3.5-2B-q4f16_1-MLC focused              5/43      2/15   3/28
+Qwen3.5-2B-q4f16_1-MLC schema               0/43      0/15   0/28
+Qwen3.5-4B-q4f16_1-MLC focused             25/43     10/15  15/28
+Qwen3.5-4B-q4f16_1-MLC schema               7/43      5/15   2/28
 gpt-6-luna focused                         40/43     15/15  25/28
 gpt-6-luna grounded                        41/43     15/15  26/28
 gpt-6-luna grounded-minus-aliases          39/43     14/15  25/28
@@ -320,6 +328,11 @@ gpt-6-luna grounded-minus-guidance         39/43     14/15  25/28
 gpt-6-luna grounded-minus-labels           41/43     14/15  27/28
 gpt-6-luna grounded-minus-vocabularies     40/43     14/15  26/28
 gpt-6-luna schema                          28/43     14/15  14/28
+gpt-6.1-terra grounded                     43/43     15/15  28/28
+gpt-6.1-terra schema                       30/43     15/15  15/28
+gpt-6.2-astra grounded                     43/43     15/15  28/28
+gpt-6.2-astra schema                       35/43     15/15  20/28
+gpt-6.2-sol focused                        43/43     15/15  28/28
 gpt-6.2-sol grounded                       42/43     14/15  28/28
 gpt-6.2-sol grounded-minus-aliases         43/43     15/15  28/28
 gpt-6.2-sol grounded-minus-cookbook        43/43     15/15  28/28

@@ -28,6 +28,11 @@
  *   - what the page stored: names in localStorage, sessionStorage, IndexedDB and Cache Storage, all `ex02`.
  * Not covered (no GPU in CI; README, "Testing"): the in-browser model itself, WebGPU, the model download
  * and its cache. A check that fails prints `drive.mjs: FAIL: …` on stderr and exits 1, after writing the report.
+ *
+ * On a loaded machine: every wait here is generous (WAIT_MS, EX02_DRIVE_WAIT_MS overrides it), and an ask
+ * whose side ended in an engine failure (the page's 30 s limit on a running query, or a trap: D25) is
+ * asked again once the replaced worker has built the store, at most twice, with a note on stderr. The
+ * page's own limit is not changed: a failure that repeats fails the run.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,6 +41,7 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { chromium } from 'playwright';
 import { start } from '../../../lib/serve.mjs';
+import { passageFields, passageLayout } from '../web/dom.js';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -76,6 +82,10 @@ function cellText(v) {
   return null;
 }
 const ROWS_SHOWN = 50;
+/** The longest any one wait may take: long, so a loaded machine does not fail the run (the store's build alone took 26 s under load). */
+const WAIT_MS = Number(process.env.EX02_DRIVE_WAIT_MS ?? 600000);
+/** The categories of an engine failure (web/session.js isEngineFailure): they say nothing about the query. */
+const ENGINE_FAILURES = ['timeout', 'trap', 'not-built', 'build-failed'];
 
 const server = baseUrl ? null : await start({ example: '02-wasm-text2cypher' });
 const writeReport = () => {
@@ -85,7 +95,7 @@ const writeReport = () => {
 };
 const base = baseUrl ?? /** @type {any} */ (server).base;
 const origin = new URL(base).origin;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ env: { ...process.env, OPENAI_API_KEY: '' } });
 try {
   const ctx = await browser.newContext(shot ? { viewport: { width: 1280, height: 800 } } : {});
   // every securitypolicyviolation the page raises, whatever the console says
@@ -100,9 +110,25 @@ try {
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('request', (r) => requested.push(r.url()));
   page.on('dialog', (d) => d.dismiss());
+  page.setDefaultTimeout(WAIT_MS);
+
+  /**
+   * window.ex02.ask, asked again (at most twice) when a side ended in an engine failure, once the
+   * replaced worker has built the store again; each retry is noted on stderr, never in the report.
+   * @param {any} input
+   */
+  const askPage = async (input) => {
+    for (let attempt = 0; ; attempt++) {
+      const st = await page.evaluate((i) => /** @type {any} */ (window).ex02.ask(i), input);
+      const failedSide = ['schema', 'grounded'].map((v) => st?.sides?.[v]?.run).find((r) => r?.outcome === 'error' && ENGINE_FAILURES.includes(r.category));
+      if (!failedSide || attempt >= 2) return st;
+      process.stderr.write(`drive.mjs: note: ${input.questionId ?? input.question}: an engine failure (${failedSide.category}: ${failedSide.error}); asking again once the store is back\n`);
+      await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: WAIT_MS });
+    }
+  };
 
   await page.goto(`${base}?test=1&provider=recorded`);
-  await page.waitForFunction(() => ['1', 'failed'].includes(document.body.dataset.ready ?? ''), null, { timeout: 180000 });
+  await page.waitForFunction(() => ['1', 'failed'].includes(document.body.dataset.ready ?? ''), null, { timeout: WAIT_MS });
   const booted = await page.evaluate(() => ({ ready: document.body.dataset.ready, boot: document.body.dataset.boot, view: document.body.dataset.view,
     title: document.title, phase: document.querySelector('[data-testid="load-status"]')?.getAttribute('data-phase') }));
   say('# Example 02 in headless Chromium (harness/drive.mjs): dist/ as GitHub Pages serves it, ?test=1, recorded answers');
@@ -138,18 +164,25 @@ try {
     say('per side: the query on the page is the recording\'s, the rows the page holds and draws are the harness\'s (cells compared where a cell is text, a number, a boolean or null), the verdict and the differences too');
     say('');
     let allSame = 0;
+    let bothCorrect = 0;
     /** @type {string[]} */ const mismatches = [];
+    /** @type {string[]} */ const passagesSeen = [];
     for (const q of chosen) {
       const h = harness.get(q.id);
-      const st = await page.evaluate((input) => /** @type {any} */ (window).ex02.ask(input), { question: q.question, questionId: q.id });
+      const st = await askPage({ question: q.question, questionId: q.id });
       await page.waitForFunction(() => ['schema', 'grounded'].every((v) => document.querySelector(`[data-testid="side-${v}"]`)?.getAttribute('data-stage') === 'done')
-        && !document.querySelector('[data-testid="differences-pending"]'), null, { timeout: 60000 });
+        && !document.querySelector('[data-testid="differences-pending"]'), null, { timeout: WAIT_MS });
       const dom = await page.evaluate((limit) => {
         const t = (/** @type {string} */ id) => document.querySelector(`[data-testid="${id}"]`);
         /** @type {Record<string, any>} */ const sides = {};
         for (const v of ['schema', 'grounded']) {
           const rows = t(`${v}-rows`);
+          const passages = t(`${v}-passages`);
+          const vec = t(`${v}-vector`);
           sides[v] = {
+            layout: rows?.getAttribute('data-layout') ?? null,
+            passages: passages ? [...passages.querySelectorAll('[data-testid="news-item"]')].slice(0, limit).map((li) => [...li.querySelectorAll('[data-col]')].map((f) => ({ col: f.getAttribute('data-col'), text: f.textContent ?? '' }))) : null,
+            vector: vec ? { outcome: vec.getAttribute('data-outcome'), source: vec.getAttribute('data-source'), text: vec.querySelector('q')?.textContent ?? '' } : null,
             query: t(`${v}-query`)?.querySelector('pre.cypher')?.textContent ?? null,
             outcome: t(`${v}-status`)?.getAttribute('data-outcome') ?? null,
             rowsAttr: rows?.getAttribute('data-rows') ?? null,
@@ -164,6 +197,7 @@ try {
           sides,
           differences: [...document.querySelectorAll('[data-testid="difference"]')].map((d) => ({ kind: d.getAttribute('data-kind'), element: d.getAttribute('data-element') })),
           none: !!t('differences-none'),
+          bothCorrect: !!t('differences-both-correct'),
         };
       }, ROWS_SHOWN);
       /** @type {string[]} */ const bad = [];
@@ -194,8 +228,30 @@ try {
             if (!text.startsWith(`${ok ? '✓' : '✗'}${ok ? 'Matches the reference answer' : 'Does not match the reference answer'}`)) bad.push(`${v}: the verdict reads "${text.slice(0, 40)}", the harness ${hs.verdict}`);
           }
           if (dom.sides[v].outcome !== hs.runOutcome) bad.push(`${v}: the status drawn says ${dom.sides[v].outcome}, the harness ${hs.runOutcome}`);
-          if (hs.rows.length) {
+          // a search text: what was searched for, and that its vector is the committed one
+          if (s.vector) {
+            const dv = dom.sides[v].vector;
+            if (!dv) bad.push(`${v}: the page does not say what it searched the news for`);
+            else if (dv.text !== (s.vector.text ?? '') || dv.outcome !== s.vector.outcome || dv.source !== (s.vector.source ?? 'none')) bad.push(`${v}: the search note says ${JSON.stringify(dv)}, the state ${JSON.stringify(s.vector)}`);
+            else if (s.vector.outcome === 'ok' && s.vector.source !== 'committed') bad.push(`${v}: a recorded search text's vector came from ${s.vector.source}, not the committed file`);
+          }
+          const layout = hs.rows.length ? passageLayout(hs.columns, hs.rows, s.run.columnTypes ?? []) : null;
+          if (layout && hs.rows.length) {
+            // rows that carry a passage are drawn as passages: each field as the page's own words for it say
+            if (dom.sides[v].layout !== 'passages' || !dom.sides[v].passages) bad.push(`${v}: rows with a passage are not drawn as passages (${dom.sides[v].layout})`);
+            else {
+              const shown = Math.min(hs.rows.length, ROWS_SHOWN);
+              if (dom.sides[v].rowsAttr !== String(hs.rows.length)) bad.push(`${v}: the result holds ${dom.sides[v].rowsAttr} rows, the harness ${hs.rows.length}`);
+              if (dom.sides[v].passages.length !== shown) bad.push(`${v}: ${dom.sides[v].passages.length} passages drawn, wanted ${shown}`);
+              dom.sides[v].passages.forEach((/** @type {any[]} */ fields, /** @type {number} */ i) => {
+                const want = passageFields(layout, hs.rows[i], hs.columns, s.run.columnTypes ?? []).map((f) => ({ col: f.col, text: f.text }));
+                if (canon(fields) !== canon(want)) bad.push(`${v}: passage ${i + 1} reads ${clip(JSON.stringify(fields), 120)}, wanted ${clip(JSON.stringify(want), 120)}`);
+              });
+              passagesSeen.push(`${q.id} ${v}: ${layout.title ? `title "${layout.title}"` : 'no title'}, ${layout.date ? `date "${layout.date}"` : 'no date'}, passage "${layout.passage}"${layout.rest.length ? `, beside it ${layout.rest.join(', ')}` : ''}`);
+            }
+          } else if (hs.rows.length) {
             const shown = Math.min(hs.rows.length, ROWS_SHOWN);
+            if (dom.sides[v].layout !== 'table') bad.push(`${v}: rows without a passage are drawn as ${dom.sides[v].layout}`);
             if (dom.sides[v].rowsAttr !== String(hs.rows.length)) bad.push(`${v}: the table holds ${dom.sides[v].rowsAttr} rows, the harness ${hs.rows.length}`);
             if (dom.sides[v].body.length !== shown) bad.push(`${v}: ${dom.sides[v].body.length} rows drawn, wanted ${shown}`);
             if (canon(dom.sides[v].columns) !== canon(hs.columns)) bad.push(`${v}: the table's columns differ`);
@@ -212,6 +268,9 @@ try {
         const wantDom = h.differences.map((/** @type {any} */ d) => ({ kind: d.kind, element: d.element ?? '' }));
         if (canon(dom.differences.map((d) => ({ kind: d.kind, element: d.element ?? '' }))) !== canon(wantDom)) bad.push('the differences drawn differ from the harness\'s');
         if (!h.differences.length && !dom.none) bad.push('no difference to list, and the page does not say so');
+        const both = h.sides.schema.verdict === 'correct' && h.sides.grounded.verdict === 'correct';
+        if (both !== dom.bothCorrect) bad.push(both ? 'both answers match the reference, and the differences do not lead with it' : 'the differences say both answers match the reference, and they do not');
+        if (both) bothCorrect++;
       }
       const diffs = (h?.differences ?? []).map((/** @type {any} */ d) => d.kind);
       say(`${q.id.padEnd(34)} ${summary.join(' | ')} | differences: ${diffs.length ? diffs.join(', ') : 'none'} ${bad.length ? 'NO' : 'ok'}`);
@@ -220,6 +279,9 @@ try {
     }
     say('');
     say(`${allSame} of ${chosen.length} questions agree with the recording and the harness in query, rows, verdict and differences: ${check(allSame === chosen.length && mismatches.length === 0, `every asked question agrees (${mismatches.slice(0, 3).join('; ')})`)}`);
+    say(`both answers match the reference on ${bothCorrect}, and there "What the ontology changed" leads with that, the differences after it`);
+    say('results drawn as passages (a long text in a row), each field as the page words it, title and date when the query returns them:');
+    for (const l of passagesSeen) say(`  ${l}`);
 
     // ---- the real controls ---------------------------------------------------------------------------
     say('');
@@ -227,7 +289,7 @@ try {
     const chip = page.locator('[data-testid="chip"]').nth(2);
     const chipId = await chip.getAttribute('data-id');
     await chip.click();
-    await page.waitForFunction((id) => /** @type {any} */ (window).ex02.store().ask?.questionId === id && /** @type {any} */ (window).ex02.store().ask?.phase === 'done', chipId, { timeout: 60000 });
+    await page.waitForFunction((id) => /** @type {any} */ (window).ex02.store().ask?.questionId === id && /** @type {any} */ (window).ex02.store().ask?.phase === 'done', chipId, { timeout: WAIT_MS });
     const chipQ = questions.find((/** @type {any} */ q) => q.id === chipId);
     say(`the third chip (${chipId}) asks ${JSON.stringify(chipQ.question)}: both sides drawn: ${check((await page.locator('[data-testid="schema-query"] pre.cypher').count()) === 1 && (await page.locator('[data-testid="grounded-query"] pre.cypher').count()) === 1 && (await page.inputValue('[data-testid="question"]')) === chipQ.question, 'a chip asks its question')}`);
     const promptSizes = [];
@@ -248,7 +310,7 @@ try {
     await page.fill('[data-testid="question"]', typed.question.toLowerCase().replace(/\?$/, ''));
     const enabled = await page.locator('[data-testid="ask"]').isEnabled();
     await page.click('[data-testid="ask"]');
-    await page.waitForFunction(() => /** @type {any} */ (window).ex02.store().ask?.phase === 'done' && !/** @type {any} */ (window).ex02.store().busy, null, { timeout: 60000 });
+    await page.waitForFunction(() => /** @type {any} */ (window).ex02.store().ask?.phase === 'done' && !/** @type {any} */ (window).ex02.store().busy, null, { timeout: WAIT_MS });
     const typedAsk = await page.evaluate(() => { const a = /** @type {any} */ (window).ex02.store().ask; return { id: a.questionId, known: a.known, q: a.question }; });
     say(`a known question typed in lower case, without its ?: Ask enabled ${enabled}; asked as ${typedAsk.id} (${typedAsk.known ? 'known' : 'NOT known'}), question restored to its own text: ${check(enabled && typedAsk.id === 'ceo-microsoft' && typedAsk.known && typedAsk.q === typed.question, 'a typed known question is matched')}`);
     // a question the recording lacks
@@ -258,7 +320,7 @@ try {
 
     // the focused prompt on the recording: retrieval runs and is shown; the grounded reply was recorded for the full prompt, so it is stale
     const f = session.focused;
-    const fst = await page.evaluate((input) => /** @type {any} */ (window).ex02.ask(input), { question: f.question, questionId: f.id, choice: { grounded: 'focused' } });
+    const fst = await askPage({ question: f.question, questionId: f.id, choice: { grounded: 'focused' } });
     await page.waitForSelector('[data-testid="retrieved"]');
     const retrievedText = one(await page.textContent('[data-testid="retrieved"]') ?? '');
     await page.click('[data-testid="retrieved"]');
@@ -268,6 +330,23 @@ try {
     const stale = await page.evaluate(() => ({ outcome: document.querySelector('[data-testid="grounded-status"]')?.getAttribute('data-outcome'), schema: document.querySelector('[data-testid="schema-status"]')?.getAttribute('data-outcome') }));
     say(`the focused prompt, ${f.id}: retrieval ${fst.retrieval.mode}, ${fst.retrieval.elements.length} elements (the harness: ${f.mode}, ${f.elements}); the button says ${JSON.stringify(retrievedText)}; the dialog lists ${listed}; the grounded reply is ${stale.outcome} (the recording was made for the full prompt), the schema side ${stale.schema}`);
     check(fst.retrieval.mode === f.mode && fst.retrieval.elements.length === f.elements && listed === f.elements && stale.outcome === 'stale' && f.groundedReply === 'stale' && f.schemaReply === 'ok', 'the focused retrieval equals the harness\'s');
+    const fnote = await page.evaluate(() => document.querySelector('[data-testid="retrieval-note"]')?.getAttribute('data-source') ?? null);
+    say(`  its retrieval note says the question's vector came with the page: ${check(fnote === 'committed', 'the focused retrieval note names the committed vector')}`);
+
+    // a question of one's own, focused, under ?test=1: the model in the tab is off, so retrieval is by words, and the side says why
+    const own = await askPage({ question: 'Which carmakers worry about what batteries cost?', choice: { grounded: 'focused' } });
+    const ownNote = await page.evaluate(() => { const n = document.querySelector('[data-testid="retrieval-note"]'); return n ? { mode: n.getAttribute('data-mode'), text: n.textContent ?? '' } : null; });
+    say(`a question of one's own, focused, under ?test=1: retrieval ${own.retrieval.mode}, and the grounded side says ${JSON.stringify(clip(ownNote?.text ?? 'nothing', 150))}: ${check(own.retrieval.mode === 'words' && ownNote?.mode === 'words' && /off under \?test=1/.test(ownNote?.text ?? ''), 'a question with no vector is retrieved by words, and the page says why')}`);
+
+    // a news result: passages, and the same rows as a table one click away
+    const news = questions.find((/** @type {any} */ q) => q.id === 'news-boeing-labour');
+    await askPage({ question: news.question, questionId: news.id });
+    const layouts = [];
+    for (let i = 0; i < 2; i++) {
+      await page.click('[data-testid="grounded-layout"]');
+      layouts.push(await page.evaluate(() => `${document.querySelector('[data-testid="grounded-rows"]')?.getAttribute('data-layout')} (${document.querySelectorAll('[data-testid="grounded-rows"] tbody tr').length || document.querySelectorAll('[data-testid="grounded-rows"] [data-testid="news-item"]').length} rows)`));
+    }
+    say(`${news.id}: the grounded side's passages switch to a table and back: ${layouts.join(', then ')}: ${check(/^table \(\d+ rows\)$/.test(layouts[0]) && /^passages \(\d+ rows\)$/.test(layouts[1]), 'the passages switch to a table and back')}`);
 
     // ---- the Ontology view ----------------------------------------------------------------------------
     say('');
@@ -285,7 +364,7 @@ try {
     const first = await entryNow();
     say(`the first entry, ${first.ref} (${first.title}): its description is the document's: ${check(!!first.desc && first.desc === definition(first.ref)?.description, 'the first entry shows its description')}; ${first.props} properties listed`);
     say(`  "${clip(first.desc, 110)}"`);
-    await page.waitForFunction(() => /** @type {any} */ (window).ex02.ontologyStats()?.nodes > 0, null, { timeout: 30000 });
+    await page.waitForFunction(() => /** @type {any} */ (window).ex02.ontologyStats()?.nodes > 0, null, { timeout: WAIT_MS });
     await page.waitForFunction(() => /** @type {any} */ (window).ex02.ontologyStats()?.outside?.length === 0, null, { timeout: 10000 }).catch(() => {});
     const picture = await page.evaluate(() => /** @type {any} */ (window).ex02.ontologyStats());
     const nodeTypes = Object.keys(doc.nodes).length;
@@ -297,7 +376,7 @@ try {
     await page.waitForFunction((ref) => document.querySelector('[data-testid="onto-entry"]')?.getAttribute('data-ref') === ref, relRef);
     const rel = await entryNow();
     say(`a relationship type from the index, ${rel.ref}: its description is the document's: ${check(!!rel.desc && rel.desc === definition(rel.ref)?.description, 'a relationship entry shows its description')}`);
-    const sdk = await page.waitForFunction(() => { const s = document.querySelector('[data-testid="onto-status"]')?.textContent ?? ''; return /Checked by|failed|could not/i.test(s) ? s : null; }, null, { timeout: 60000 }).then((j) => j.jsonValue()).catch(() => 'no answer');
+    const sdk = await page.waitForFunction(() => { const s = document.querySelector('[data-testid="onto-status"]')?.textContent ?? ''; return /Checked by|failed|could not/i.test(s) ? s : null; }, null, { timeout: WAIT_MS }).then((j) => j.jsonValue()).catch(() => 'no answer');
     say(`the Ontology Graph Spec SDK's check of the document: ${one(String(sdk))}: ${check(/it decodes, with no core issue, and no issue in the stricter sets/.test(String(sdk)), 'the SDK check finds no issue')}`);
 
     // an entry opened from a difference: ask a question that has differences on a property and one on a relationship, click each
@@ -305,7 +384,7 @@ try {
     /** @type {string[]} */ const landed = [];
     for (const wanted of [{ id: 'board-size-ibm', prefix: 'property:' }, { id: 'competitors-count-microsoft', prefix: 'relationship:' }]) {
       const wq = questions.find((/** @type {any} */ q) => q.id === wanted.id);
-      await page.evaluate((input) => /** @type {any} */ (window).ex02.ask(input), { question: wq.question, questionId: wq.id });
+      await askPage({ question: wq.question, questionId: wq.id });
       const link = page.locator(`[data-testid="difference"] [data-testid="open-entry"][data-ref^="${wanted.prefix}"]`).first();
       if (!(await link.count())) { landed.push(`${wanted.id}: no ${wanted.prefix} entry among the differences`); check(false, `${wanted.id} has a ${wanted.prefix} difference to open`); await page.click('[data-testid="tab-ask"]'); continue; }
       const ref = /** @type {string} */ (await link.getAttribute('data-ref'));
@@ -337,8 +416,8 @@ try {
     page2.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
     page2.on('request', (r) => requested.push(r.url()));
     await page2.goto(`${base}?provider=recorded`);
-    await page2.waitForFunction(() => document.body.dataset.boot === 'ready', null, { timeout: 60000 });
-    await page2.waitForFunction(() => !/loading|checking/i.test(document.querySelector('[data-testid="provider-browser-state"]')?.textContent ?? 'loading'), null, { timeout: 30000 });
+    await page2.waitForFunction(() => document.body.dataset.boot === 'ready', null, { timeout: WAIT_MS });
+    await page2.waitForFunction(() => !/loading|checking/i.test(document.querySelector('[data-testid="provider-browser-state"]')?.textContent ?? 'loading'), null, { timeout: WAIT_MS });
     const st2 = await page2.evaluate(() => ({ state: document.querySelector('[data-testid="provider-browser-state"]')?.textContent ?? '', title: document.querySelector('[data-testid="provider-browser"]')?.closest('label')?.getAttribute('title') ?? '', load: document.querySelector('[data-testid="load-model"]')?.hasAttribute('disabled') ?? null }));
     const offered = st2.state === 'not loaded' || st2.state === 'ready' || (st2.state === 'unavailable' && /\S/.test(st2.title));
     say(`without ?test=1 it is offered ("not loaded") or unavailable with a reason (this machine's WebGPU decides which): ${check(offered, 'the in-browser provider is offered or unavailable with a reason')}; no model is loaded either way`);
@@ -348,7 +427,7 @@ try {
   // ---- the smoke path: one question, and the picture -------------------------------------------------------
   if (smoke) {
     const q = questions.find((/** @type {any} */ x) => x.id === 'competitors-count-microsoft') ?? questions[0];
-    const st = await page.evaluate((input) => /** @type {any} */ (window).ex02.ask(input), { question: q.question, questionId: q.id });
+    const st = await askPage({ question: q.question, questionId: q.id });
     await page.waitForFunction(() => ['schema', 'grounded'].every((v) => document.querySelector(`[data-testid="side-${v}"]`)?.getAttribute('data-stage') === 'done'));
     say('');
     say('## one question');

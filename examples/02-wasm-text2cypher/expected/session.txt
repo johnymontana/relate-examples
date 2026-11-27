@@ -390,30 +390,38 @@ focused, customers-goldman-sachs: retrieval hybrid (with a vector: true), 21 ele
 
 ## Ordinary failures, each a stated outcome
 
-a refusal: reply refusal (the model declined to answer); run not-run (no-query); wrong: the query failed: the model declined to answer
-a reply cut off: reply truncated (the reply hit max_completion_tokens); run not-run (no-query); wrong: the query failed: the reply hit max_completion_tokens
+a refusal: reply refusal (the model declined to answer); run not-run (no-query); not-scored: there was no query to judge (refusal)
+a reply cut off: reply truncated (the reply hit max_completion_tokens); run not-run (no-query); not-scored: there was no query to judge (truncated)
 invalid JSON: reply invalid-json (the reply is not JSON: Unexpected token 'M', "MATCH (n) RETURN n" is not valid JSON); run not-run (no-query); wrong: the query failed: the reply is not JSON: Unexpected token 'M', "MATCH (n) RETURN n" is not valid JSON
 an empty reply: reply empty (the reply has no content); run not-run (no-query); wrong: the query failed: the reply has no content
 JSON without a query: reply no-cypher; run not-run (no-query); wrong: the query failed: no query to run (no-cypher)
   contract: cypher is not a non-empty string
-a rate limit: reply rate-limit (too many requests); run not-run (no-query); wrong: the query failed: too many requests
-no network: reply network (the request did not complete); run not-run (no-query); wrong: the query failed: the request did not complete
-a transport that throws: reply failed (boom); run not-run (no-query); wrong: the query failed: boom
+a rate limit: reply rate-limit (too many requests); run not-run (no-query); not-scored: there was no query to judge (rate-limit)
+no network: reply network (the request did not complete); run not-run (no-query); not-scored: there was no query to judge (network)
+no quota: reply no-quota (you exceeded your current quota); run not-run (no-query); not-scored: there was no query to judge (no-quota)
+a request that timed out: reply timeout (OpenAI did not answer within 120 s); run not-run (no-query); not-scored: there was no query to judge (timeout)
+a cancelled request: reply cancelled (you cancelled the ask); run not-run (no-query); not-scored: there was no query to judge (cancelled)
+a transport that throws: reply failed (boom); run not-run (no-query); not-scored: there was no query to judge (failed)
 a syntax error: reply ok; run not-run (syntax); wrong: the query failed: Relate cannot plan it: syntax error: parse error: expected RightParen, got "RETURN" (RETURN)
   findings: syntax: Relate cannot plan it: syntax error: parse error: expected RightParen, got "RETURN" (RETURN)
 an empty result: reply ok; run empty; wrong: no rows; the answer has 1 row
 a write: reply ok; run not-run (write); wrong: the query failed: not run: the query writes
   findings: write-clause: SET writes: this page is read-only
 a search_text with no vector: reply ok; run not-run (no-vector); wrong: the query failed: no vector for its search_text "a text nobody embedded"
-  vector: {"text":"a text nobody embedded","outcome":"missing"}
+  vector: {"text":"a text nobody embedded","outcome":"missing","source":null,"reason":null}
 $search_vector with no search_text: reply ok; run not-run (no-vector); wrong: the query failed: the query uses $search_vector and its search_text is null
   contract: the query uses $search_vector but search_text is null
-  vector: {"text":null,"outcome":"missing"}
+  vector: {"text":null,"outcome":"missing","source":null,"reason":null}
 a reply outside the contract: reply ok; run error [semantic]: semantic error: ParameterMissing: Expected parameter(s): name; wrong: the query failed: semantic error: ParameterMissing: Expected parameter(s): name
   contract: the reply has a field the contract lacks: note | the query uses $name; $search_vector is the only parameter
 an undeclared label: reply ok; run empty; wrong: no rows; the answer has 1 row
   findings: unknown-label: label :Company is not in the ontology; did you mean :Organization?
 an engine call that fails: reply ok; run error [timeout]: query took longer than 30000 ms; the engine worker was replaced; not-scored: the engine could not run it (timeout), so it was not judged
+a search_text with no committed vector, made in the tab: vector {"text":"a text nobody embedded","outcome":"ok","source":"tab","reason":null}; run rows, 2 rows yes
+  a question of one's own, focused: retrieval hybrid, vector from tab yes
+a search_text with no committed vector, the model could not load: vector {"text":"a text nobody embedded","outcome":"missing","source":null,"reason":"the embedding model could not load (offline)"}; run not-run (no-vector): no vector for its search_text "a text nobody embedded": the embedding model could not load (offline) yes
+  a question of one's own, focused: retrieval words, vector from nowhere (the embedding model could not load (offline)) yes
+a gold query that fails once: the first ask wrong (no gold result: the gold query: query took longer than 30000 ms; the engine worker was replaced); the next correct yes
 a question the recording lacks: known false; reply unknown-model (the recording of gpt-6.2-sol has no grounded reply for null); run not-run; not scored yes
 no provider (a programming error, not an outcome): throws: ask: a provider (web/providers.js) is needed yes
 a query on a worker that traps: rejected, trap: the engine trapped: unreachable; replace the worker

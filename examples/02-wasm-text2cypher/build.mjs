@@ -11,14 +11,18 @@
  * any sub-path: every URL in it is relative. Layout:
  *
  *   index.html style.css            the page (web/)
- *   app.js engine.worker.js llm.worker.js   the page's modules and its two workers, each bundled by esbuild
- *                                   from web/ and lib/; the heavy packages stay outside them (EXTERNAL),
- *                                   imported from the versioned directories below, the SDK, NVL and
- *                                   WebLLM only when the page first needs them
+ *   app.js engine.worker.js llm.worker.js embed.worker.js   the page's modules and its three workers, each
+ *                                   bundled by esbuild from web/ and lib/; the heavy packages stay outside
+ *                                   them, imported from the versioned directories below, the SDK, NVL,
+ *                                   WebLLM and Transformers.js only when the page first needs them
  *   assets/relate-<ver>/            relate.js, relate_bg.wasm, trap.js and snippets/relate-wasm-<hash>/js/opfs.js from npm's
  *                                   @relate/relate-wasm (the lockfile's integrity is the pin; lib/relate_wasm.mjs check()
  *                                   refuses any other version), and LICENSE.txt (data/LICENSE-relate.txt, sha256-pinned)
  *   assets/web-llm-<ver>/           web-llm.js (@mlc-ai/web-llm, minified into one module) and LICENSE.txt
+ *   assets/transformers-<ver>/      transformers.js (@huggingface/transformers, minified into one module with the
+ *                                   onnxruntime-web glue it imports) and onnxruntime-web's WebAssembly build
+ *                                   (ort-wasm-simd-threaded.mjs and .wasm), with every licence, as example 03
+ *                                   ships them. Loaded only when a text has no committed vector (NOTES D30)
  *   assets/ontology-graph-spec-<ver>/  ontology-graph-spec.js (the SDK, minified into one module), LICENSE.txt and
  *                                   THIRD_PARTY.txt (the Kotlin libraries compiled into it)
  *   assets/nvl-<ver>/               nvl.js and HierarchicalLayout.worker.js (web/vendor-entry.mjs, as example 01 bundles them),
@@ -38,7 +42,8 @@
  * Directories under assets/ are versioned: a new version is a new URL, so GitHub Pages' 10-minute
  * cache never serves a stale one. The model weights are not shipped: WebLLM fetches them from the
  * Hugging Face Hub at the revisions web/llm.js pins, and the model libraries from GitHub at a pinned
- * commit, each checked against its SRI hash.
+ * commit, each checked against its SRI hash. Nor is the embedding model: web/embed.worker.js fetches
+ * its four files from the Hub at the revision web/ontograph.js MODEL pins, each checked against its sha256.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -54,9 +59,13 @@ export const RELATE = '1.3.0';
 const MODULES = path.join(EX, 'node_modules');
 /** Relate's LICENSE at tag v<RELATE> (https://github.com/relatedb/relate/blob/v1.3.0/LICENSE): its sha256 (as example 01 pins it). */
 const RELATE_LICENSE_SHA256 = 'ac87d12e27d69f09130a7b4178e48e995ab131e4b476aa188e58ffac7ed7fab3';
+/** The MIT License text with onnxruntime-web's copyright line (its npm package ships no licence file: 03's T4), as example 03 pins it. */
+const ORT_LICENSE_SHA256 = '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c';
+/** onnxruntime-web's WebAssembly build: the files its `wasm` entry point loads (03's T2). */
+const ORT_FILES = ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'];
 /** The page's entries (bundled), the modules they import, and its static files; any other web/ file is an error. */
-const ENTRIES = ['app.js', 'engine.worker.js', 'llm.worker.js'];
-const MODULES_IN = ['ask-events.js', 'compare.js', 'conformance.js', 'csv.js', 'ddl.js', 'dom.js', 'engine.js', 'engine-client.js', 'lint.js',
+const ENTRIES = ['app.js', 'engine.worker.js', 'llm.worker.js', 'embed.worker.js'];
+const MODULES_IN = ['ask-events.js', 'compare.js', 'conformance.js', 'csv.js', 'ddl.js', 'dom.js', 'embedder.js', 'engine.js', 'engine-client.js', 'lint.js',
   'llm.js', 'load.js', 'ontograph.js', 'ontology.js', 'page-providers.js', 'prompts.js', 'providers.js', 'score.js', 'session.js',
   'state.js', 'view-ask.js', 'view-ontology.js', 'webllm.js'];
 const STATIC = ['index.html', 'style.css'];
@@ -97,6 +106,7 @@ export function assetDirs() {
   return {
     relate: `assets/relate-${RELATE}`,
     webllm: `assets/web-llm-${version('@mlc-ai/web-llm')}`,
+    transformers: `assets/transformers-${version('@huggingface/transformers')}`,
     ogs: `assets/ontology-graph-spec-${version('@neo4j/ontology-graph-spec')}`,
     nvl: `assets/nvl-${version('@neo4j-nvl/base')}`,
     yaml: `assets/js-yaml-${version('js-yaml')}`,
@@ -113,6 +123,8 @@ export async function verifyInputs() {
   if (!info.ok) problems.push(`Relate ${RELATE} WASM: ${info.reason}`);
   const lic = path.join(EX, 'data/LICENSE-relate.txt');
   if (!fs.existsSync(lic) || sha256(fs.readFileSync(lic)) !== RELATE_LICENSE_SHA256) problems.push(`${rel(lic)} is not Relate's LICENSE at v${RELATE}`);
+  const ortLic = path.join(EX, 'data/LICENSE-onnxruntime.txt');
+  if (!fs.existsSync(ortLic) || sha256(fs.readFileSync(ortLic)) !== ORT_LICENSE_SHA256) problems.push(`${rel(ortLic)} is not the pinned licence text`);
   const pins = JSON.parse(fs.readFileSync(path.join(EX, 'package.json'), 'utf8')).dependencies;
   for (const [pkg, want] of Object.entries(pins)) {
     let got;
@@ -291,6 +303,31 @@ export async function build(out = path.join(EX, 'dist')) {
     lines.push(`  ${p.name} ${p.version} (${p.licenceName ?? 'see its licence file'})${file ? `: ${file}` : ''}`);
   }
   write(`${dirs.nvl}/THIRD_PARTY-npm.txt`, `${lines.join('\n')}\n`);
+  // Transformers.js: one minified module, as example 03 ships it. It imports onnxruntime-web's WebGPU entry
+  // point; the page embeds on WebAssembly only, so the `wasm` entry point stands in for it and the smaller
+  // .wasm ships (03's T2)
+  const tf = await esbuild.build({ ...common, absWorkingDir: EX, entryPoints: [path.join(MODULES, '@huggingface/transformers/dist/transformers.web.js')],
+    minify: true, legalComments: 'none', metafile: true, alias: { 'onnxruntime-web/webgpu': 'onnxruntime-web/wasm' },
+    outfile: path.join(out, dirs.transformers, 'transformers.js') });
+  for (const f of ORT_FILES) copy(`${dirs.transformers}/${f}`, path.join(MODULES, 'onnxruntime-web/dist', f));
+  copy(`${dirs.transformers}/LICENSE.txt`, path.join(MODULES, '@huggingface/transformers/LICENSE'));
+  copy(`${dirs.transformers}/LICENSE-onnxruntime.txt`, path.join(EX, 'data/LICENSE-onnxruntime.txt'));
+  const tfLines = [`npm packages bundled into transformers.js (Transformers.js ${version('@huggingface/transformers')}), with their licences:`];
+  for (const pkg of bundledPackages(tf.metafile)) {
+    const own = pkg.name === '@huggingface/transformers';
+    const file = own ? 'LICENSE.txt' : pkg.name.startsWith('onnxruntime-') ? 'LICENSE-onnxruntime.txt'
+      : pkg.licence ? `LICENSE-${pkg.name.replace(/^@/, '').replace(/\//g, '-')}-${pkg.version}.txt` : null;
+    if (file && pkg.licence && !own && !pkg.name.startsWith('onnxruntime-')) copy(`${dirs.transformers}/${file}`, pkg.licence);
+    tfLines.push(`  ${pkg.name} ${pkg.version} (${pkg.licenceName ?? 'see its licence file'})${file ? `: ${file}` : ''}`);
+  }
+  // the package's own build has its tokenizer and template libraries inlined: their notices ship too
+  for (const dep of ['@huggingface/tokenizers', '@huggingface/jinja']) {
+    const file = `LICENSE-${dep.replace(/^@/, '').replace(/\//g, '-')}-${version(dep)}.txt`;
+    copy(`${dirs.transformers}/${file}`, path.join(MODULES, dep, 'LICENSE'));
+    tfLines.push(`  ${dep} ${version(dep)} (${JSON.parse(fs.readFileSync(path.join(MODULES, dep, 'package.json'), 'utf8')).license}), inlined by the package's build: ${file}`);
+  }
+  tfLines.push(`${ORT_FILES.join(' and ')}: onnxruntime-web ${version('onnxruntime-web')} (MIT): LICENSE-onnxruntime.txt`);
+  write(`${dirs.transformers}/THIRD_PARTY-npm.txt`, `${tfLines.join('\n')}\n`);
   // js-yaml
   copy(`${dirs.yaml}/js-yaml.js`, path.join(MODULES, 'js-yaml/dist/js-yaml.mjs'));
   copy(`${dirs.yaml}/LICENSE.txt`, path.join(MODULES, 'js-yaml/LICENSE'));
@@ -311,12 +348,13 @@ export async function build(out = path.join(EX, 'dist')) {
     entryPoints: ENTRIES.map((f) => path.join(web, f)),
     outdir: out,
     legalComments: 'none',
-    define: { __EX02_DATA__: JSON.stringify(`./assets/${data.name}/`), __EX02_BRAND__: JSON.stringify(`./${dirs.brand}/`) },
+    define: { __EX02_DATA__: JSON.stringify(`./assets/${data.name}/`), __EX02_BRAND__: JSON.stringify(`./${dirs.brand}/`), __EX02_TRANSFORMERS_DIR__: JSON.stringify(`./${dirs.transformers}/`) },
     plugins: [externals({
       'js-yaml': `${dirs.yaml}/js-yaml.js`,
       '@neo4j/ontology-graph-spec': `${dirs.ogs}/ontology-graph-spec.js`,
       '@mlc-ai/web-llm': `${dirs.webllm}/web-llm.js`,
       'vendor:nvl': `${dirs.nvl}/nvl.js`,
+      'vendor:transformers': `${dirs.transformers}/transformers.js`,
     })],
   });
   for (const f of STATIC) copy(f, path.join(web, f));

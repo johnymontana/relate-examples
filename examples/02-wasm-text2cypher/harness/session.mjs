@@ -21,12 +21,18 @@
  *      side's reply, run, rows, verdict and lint findings, and what compareRuns says the ontology
  *      changed; one ask's events in order; the focused choice (the recording is then stale);
  *   5. the ordinary failures, each a stated outcome: a refusal, invalid JSON, an empty reply, a reply
- *      without a query, provider errors, a syntax error, an empty result, a write, a missing vector, a
+ *      without a query, provider errors (a refusal, a reply cut off and every provider error, a timeout
+ *      and a cancel included, are not judged and not compared: D33), a syntax error, an empty result, a write, a missing vector, a
  *      reply outside the contract, an engine call that fails, a question the recording lacks; and the
  *      client replacing a worker that traps or times out, then building again.
  *
  * A check that does not hold prints `PIN: session: ...` on stderr, and the run exits 1 after writing
  * the file.
+ *
+ * The harness's own client gives an op HARNESS_TIMEOUT_MS (EX02_HARNESS_TIMEOUT_MS overrides it), not
+ * the page's 30 s: here the engine shares Node's one thread with the build and the harness, and on a
+ * loaded machine a page of the digest can take longer than a visitor's query ever should. The page's
+ * limit is the client's default, which the timeout checks in section 5 exercise with their own.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -37,7 +43,7 @@ import * as rw from '../../../lib/relate_wasm.mjs';
 import { attach, createEngine, ROW_LIMIT, STRING_CAP } from '../web/engine.js';
 import { createEngineClient } from '../web/engine-client.js';
 import { ProviderError, chatTransport, recordedTransport } from '../web/providers.js';
-import { committedVectors, createSession } from '../web/session.js';
+import { committedVectors, createSession, UNJUDGED_REPLIES } from '../web/session.js';
 import { EX, RELATE, SCHEMA_DOCUMENT, openDocument } from './companies.mjs';
 
 const arg = (/** @type {string} */ name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
@@ -61,6 +67,8 @@ const embeddings = JSON.parse(fs.readFileSync(path.join(EX, 'data/embeddings.jso
 const base = `${path.join(EX, 'data')}${path.sep}`;
 const readFile = async (/** @type {string} */ b, /** @type {string} */ name) => { const x = fs.readFileSync(path.join(b, name)); return new Uint8Array(x.buffer, x.byteOffset, x.byteLength); };
 const loadGlue = () => rw.loadNode(RELATE);
+/** How long the harness's client lets one op run (the page's is web/engine-client.js's default, 30 s). */
+const HARNESS_TIMEOUT_MS = Number(process.env.EX02_HARNESS_TIMEOUT_MS ?? 600000);
 const buildArgs = { doc, embeddings, base };
 
 /** @type {string[]} */
@@ -74,7 +82,7 @@ function served(options = {}) {
   const { port1, port2 } = new MessageChannel();
   attach(/** @type {any} */ (port1), engine);
   /** @type {any[]} */ const stores = [];
-  const client = createEngineClient({ spawn: () => /** @type {any} */ (port2), onStore: (s) => stores.push(s) });
+  const client = createEngineClient({ spawn: () => /** @type {any} */ (port2), timeoutMs: HARNESS_TIMEOUT_MS, onStore: (s) => stores.push(s) });
   return { engine, client, stores, close: () => { client.close(); port1.close(); } };
 }
 
@@ -320,6 +328,9 @@ const CASES = /** @type {Array<[string, any, any?]>} */ ([
   ['JSON without a query', json({ cypher: '', search_text: null })],
   ['a rate limit', { id: 'limited', kind: 'test', ask: async () => { throw new ProviderError('rate-limit', 'too many requests', { retryAfter: 20 }); } }],
   ['no network', { id: 'offline', kind: 'test', ask: async () => { throw new ProviderError('network', 'the request did not complete'); } }],
+  ['no quota', { id: 'broke', kind: 'test', ask: async () => { throw new ProviderError('no-quota', 'you exceeded your current quota'); } }],
+  ['a request that timed out', { id: 'slow', kind: 'test', ask: async () => { throw new ProviderError('timeout', 'OpenAI did not answer within 120 s'); } }],
+  ['a cancelled request', { id: 'stopped', kind: 'test', ask: async () => { throw new ProviderError('cancelled', 'you cancelled the ask'); } }],
   ['a transport that throws', { id: 'broken', kind: 'test', ask: async () => { throw new Error('boom'); } }],
   ['a syntax error', json({ cypher: 'MATCH (o:Organization RETURN o', search_text: null })],
   ['an empty result', json({ cypher: "MATCH (o:Organization {name: 'No Such Company'})-[:HAS_CEO]->(p:Person) RETURN p.name AS ceo", search_text: null })],
@@ -346,6 +357,35 @@ for (const [what, provider, otherEngine] of CASES) {
   if (g.findings.length) L.push(`  findings: ${g.findings.map((/** @type {any} */ f) => `${f.rule}: ${f.message}`).join(' | ')}`);
   if (g.reply.contract.length) L.push(`  contract: ${g.reply.contract.join(' | ')}`);
   if (g.vector) L.push(`  vector: ${JSON.stringify(g.vector)}`);
+  // a reply with nothing to judge (a refusal, a reply cut off, the provider not reached) is never judged or compared (D33)
+  if (UNJUDGED_REPLIES.includes(g.reply.outcome) && (g.score?.verdict !== 'not-scored' || a.sides.schema.score?.verdict !== 'not-scored' || a.differences.length)) pin(`${what}: a reply with nothing to judge was judged or compared`);
+}
+// where a vector came from: the page's embed (web/embedder.js pageEmbed) answers {vector, source, reason}
+{
+  const NEWS = "MATCH (c:Chunk) SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 2) SCORE AS s RETURN c.id AS id ORDER BY s DESC, id";
+  const unit = Array.from({ length: 384 }, (_, i) => (i === 0 ? 1 : 0));
+  const tabEmbed = async (/** @type {string} */ text) => { const v = await embed(text); return v ? { vector: v, source: 'committed', reason: null } : { vector: unit, source: 'tab', reason: null }; };
+  const offEmbed = async (/** @type {string} */ text) => { const v = await embed(text); return v ? v : { vector: null, source: null, reason: 'the embedding model could not load (offline)' }; };
+  for (const [what, e] of /** @type {Array<[string, any]>} */ ([['made in the tab', tabEmbed], ['the model could not load', offEmbed]])) {
+    const s = createSession({ doc, schemaDoc, questions: Q, engine, embed: e });
+    const a = await s.ask({ question: known.question, provider: json({ cypher: NEWS, search_text: 'a text nobody embedded' }) });
+    const g = a.sides.grounded;
+    const tab = e === tabEmbed;
+    L.push(`a search_text with no committed vector, ${what}: vector ${JSON.stringify(g.vector)}; run ${g.run.outcome}${g.run.reason ? ` (${g.run.reason}): ${g.run.error}` : `, ${g.run.total} rows`} ${expect(tab ? g.vector.source === 'tab' && g.run.outcome === 'rows' : !g.vector.source && g.run.reason === 'no-vector' && /could not load/.test(g.run.error), `${what}: the vector's source or the run`)}`);
+    const fa = await s.ask({ question: 'Which companies have rivals that make batteries?', provider: json({ cypher: 'RETURN 1 AS one', search_text: null }), choice: { grounded: 'focused' } });
+    L.push(`  a question of one's own, focused: retrieval ${fa.retrieval.mode}, vector from ${fa.retrieval.vectorSource ?? 'nowhere'}${fa.retrieval.vectorReason ? ` (${fa.retrieval.vectorReason})` : ''} ${expect(tab ? fa.retrieval.mode === 'hybrid' && fa.retrieval.vectorSource === 'tab' : fa.retrieval.mode === 'words' && !!fa.retrieval.vectorReason, `${what}: retrieval`)}`);
+  }
+}
+// a gold result that failed is not kept: the next ask of the question tries again
+{
+  const q = Q.questions.find((/** @type {any} */ x) => x.id === 'ceo-microsoft');
+  let fails = 1;
+  const flaky = { call: (/** @type {string} */ op, /** @type {any} */ args) => (op === 'query' && args.cypher === q.gold && fails-- > 0 ? Promise.reject(Object.assign(new Error('query took longer than 30000 ms; the engine worker was replaced'), { category: 'timeout' })) : engine.call(op, args)) };
+  const s = createSession({ doc, schemaDoc, questions: Q, engine: flaky, embed });
+  const reply = json({ cypher: FAILING, search_text: null });
+  const one = await s.ask({ question: q.question, provider: reply });
+  const two = await s.ask({ question: q.question, provider: reply });
+  L.push(`a gold query that fails once: the first ask ${one.sides.grounded.score.verdict} (${one.sides.grounded.score.reason}); the next ${two.sides.grounded.score.verdict} ${expect(one.sides.grounded.score.verdict === 'wrong' && /no gold result/.test(one.sides.grounded.score.reason) && two.sides.grounded.score.verdict === 'correct', 'a failed gold result was kept')}`);
 }
 {
   const rec = recordedTransport(JSON.parse(fs.readFileSync(path.join(EX, 'data/recorded', recFiles[0]), 'utf8')));

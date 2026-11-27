@@ -186,7 +186,9 @@ jobs:
       # 02's own package-lock.json: @relate/relate-wasm, @mlc-ai/web-llm, @neo4j/ontology-graph-spec, NVL
       # 2.0.0, Transformers.js, js-yaml, the two font packages (Public Sans, IBM Plex Mono), esbuild and playwright 1.63.0 (the same Playwright as 01, so the
       # Chromium installed above serves both). The models never run in CI: the browser section drives the page
-      # on the recorded answers under ?test=1, and the vectors are committed (data/embeddings.json). Transformers.js depends on
+      # on the recorded answers under ?test=1, and the vectors are committed (data/embeddings.json). Its OpenAI
+      # section drives the page against a local stand-in for api.openai.com with a fake key (no network, no secret);
+      # it makes a self-signed certificate with openssl, which the runner image has. Transformers.js depends on
       # onnxruntime-node, which nothing here loads and whose install script would fetch CUDA libraries on
       # linux: skipped, as for 03.
       - name: Example 02's npm packages

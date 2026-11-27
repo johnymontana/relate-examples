@@ -1,6 +1,10 @@
-# The hosted models on the scored questions (harness/llm-eval.mjs)
+# The models on the scored questions (harness/llm-eval.mjs; the Qwen3.5 rows come from harness/llm-eval-webllm.mjs)
 
 pair                                  n  correct  accuracy  controls  traps    ran  no-reply  flagged  mean prompt  mean reply  cost
+Qwen3.5-2B-q4f16_1-MLC focused       43        5     11.6%     13.3%  10.7%     24         0       25       5105.7          72  -
+Qwen3.5-2B-q4f16_1-MLC schema        43        0      0.0%      0.0%   0.0%      4        10       32       2357.7       163.9  -
+Qwen3.5-4B-q4f16_1-MLC focused       43       25     58.1%     66.7%  53.6%     35         0       12       5105.7        63.7  -
+Qwen3.5-4B-q4f16_1-MLC schema        43        7     16.3%     33.3%   7.1%     40         1       21       2357.7        62.6  -
 gpt-6-luna focused                   43       40     93.0%    100.0%  89.3%     43         0        0       4916.3       121.5  $0.02
 gpt-6-luna grounded                  43       41     95.3%    100.0%  92.9%     43         0        0      17090.4        83.3  $0.01
 gpt-6-luna grounded-minus-aliases    43       39     90.7%     93.3%  89.3%     43         0        0      15378.4        84.3  $0.01
@@ -10,6 +14,11 @@ gpt-6-luna grounded-minus-guidance   43       39     90.7%     93.3%  89.3%     
 gpt-6-luna grounded-minus-labels     43       41     95.3%     93.3%  96.4%     43         0        0      16877.4        93.8  $0.01
 gpt-6-luna grounded-minus-vocabularies   43       40     93.0%     93.3%  92.9%     43         0        0      14344.4        89.8  $0.01
 gpt-6-luna schema                    43       28     65.1%     93.3%  50.0%     43         0        8       2329.4       165.2  $0.01
+gpt-6.1-terra grounded               43       43    100.0%    100.0% 100.0%     43         0        0      17090.4        87.2  $0.07
+gpt-6.1-terra schema                 43       30     69.8%    100.0%  53.6%     43         0        6       2329.4        85.7  $0.03
+gpt-6.2-astra grounded               43       43    100.0%    100.0% 100.0%     43         0        0      17090.4        69.2  $0.68
+gpt-6.2-astra schema                 43       35     81.4%    100.0%  71.4%     43         0        6       2329.4        68.4  $0.18
+gpt-6.2-sol focused                  43       43    100.0%    100.0% 100.0%     43         0        0       4916.3          69  $0.45
 gpt-6.2-sol grounded                 43       42     97.7%     93.3% 100.0%     43         0        0      17090.4        68.7  $0.14
 gpt-6.2-sol grounded-minus-aliases   43       43    100.0%    100.0% 100.0%     43         0        0      15378.4        69.9  $0.19
 gpt-6.2-sol grounded-minus-cookbook   43       43    100.0%    100.0% 100.0%     43         0        0      15476.4          73  $0.13
@@ -21,6 +30,10 @@ gpt-6.2-sol schema                   43       33     76.7%     93.3%  67.9%     
 
 by tag (correct/asked)
 pair                               control   dialect   direction one-way   funding-r vocabular alias     money     head-offi naics     yearly-re applicant citations full-text
+Qwen3.5-2B-q4f16_1-MLC focused     2/15      0/4       1/6       0/3       0/4       0/6       1/3       0/4       2/2       0/2       0/2       0/3       0/2       0/2      
+Qwen3.5-2B-q4f16_1-MLC schema      0/15      0/4       0/6       0/3       0/4       0/6       0/3       0/4       0/2       0/2       0/2       0/3       0/2       0/2      
+Qwen3.5-4B-q4f16_1-MLC focused     10/15     2/4       1/6       3/3       2/4       4/6       2/3       1/4       2/2       1/2       2/2       2/3       0/2       1/2      
+Qwen3.5-4B-q4f16_1-MLC schema      5/15      2/4       1/6       0/3       0/4       0/6       0/3       0/4       0/2       0/2       1/2       0/3       0/2       0/2      
 gpt-6-luna focused                 15/15     4/4       6/6       3/3       3/4       5/6       3/3       4/4       2/2       2/2       1/2       3/3       2/2       1/2      
 gpt-6-luna grounded                15/15     4/4       6/6       3/3       4/4       6/6       3/3       3/4       2/2       2/2       2/2       3/3       2/2       1/2      
 gpt-6-luna grounded-minus-aliases  14/15     3/4       6/6       3/3       3/4       5/6       3/3       3/4       2/2       2/2       2/2       3/3       2/2       1/2      
@@ -30,6 +43,11 @@ gpt-6-luna grounded-minus-guidance 14/15     4/4       6/6       3/3       3/4  
 gpt-6-luna grounded-minus-labels   14/15     3/4       6/6       3/3       3/4       5/6       3/3       4/4       2/2       2/2       2/2       3/3       2/2       2/2      
 gpt-6-luna grounded-minus-vocabularies 14/15     3/4       6/6       3/3       3/4       5/6       3/3       4/4       2/2       2/2       2/2       3/3       2/2       1/2      
 gpt-6-luna schema                  14/15     3/4       4/6       0/3       1/4       2/6       0/3       2/4       1/2       1/2       2/2       2/3       1/2       2/2      
+gpt-6.1-terra grounded             15/15     4/4       6/6       3/3       4/4       6/6       3/3       4/4       2/2       2/2       2/2       3/3       2/2       2/2      
+gpt-6.1-terra schema               15/15     4/4       4/6       0/3       2/4       1/6       0/3       3/4       1/2       1/2       2/2       1/3       2/2       1/2      
+gpt-6.2-astra grounded             15/15     4/4       6/6       3/3       4/4       6/6       3/3       4/4       2/2       2/2       2/2       3/3       2/2       2/2      
+gpt-6.2-astra schema               15/15     4/4       4/6       0/3       4/4       4/6       1/3       4/4       2/2       1/2       2/2       2/3       2/2       1/2      
+gpt-6.2-sol focused                15/15     4/4       6/6       3/3       4/4       6/6       3/3       4/4       2/2       2/2       2/2       3/3       2/2       2/2      
 gpt-6.2-sol grounded               14/15     3/4       6/6       3/3       4/4       6/6       3/3       4/4       2/2       2/2       2/2       3/3       2/2       2/2      
 gpt-6.2-sol grounded-minus-aliases 15/15     4/4       6/6       3/3       4/4       6/6       3/3       4/4       2/2       2/2       2/2       3/3       2/2       2/2      
 gpt-6.2-sol grounded-minus-cookbook 15/15     4/4       6/6       3/3       4/4       6/6       3/3       4/4       2/2       2/2       2/2       3/3       2/2       2/2      
@@ -41,4 +59,7 @@ gpt-6.2-sol schema                 14/15     3/4       4/6       0/3       3/4  
 
 retrieval for the focused variant: 216 of 217 gold elements (99.5%) in the selection over 43 questions; every gold element found for 42; 19.8 schema elements per question
 
-cost of the replies in this file: $1.11
+in-browser rows: "focused" is the page's grounded side, and "mean prompt" is the model's own token count. An ask runs both sides, so the seconds are per ask, both sides: Qwen3.5-2B-q4f16_1-MLC 69.9; Qwen3.5-4B-q4f16_1-MLC 89.8
+a reply cut off at the token limit counts as wrong here (the page shows it as not scored)
+
+cost of the replies in this file (hosted models only): $2.52

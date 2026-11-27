@@ -56,6 +56,12 @@ news-boeing-labour                 schema 2 rows correct | grounded 2 rows corre
 news-toyota-rivals-batteries       schema 3 rows correct | grounded 3 rows correct | differences: direction, names ok
 
 43 of 43 questions agree with the recording and the harness in query, rows, verdict and differences: yes
+both answers match the reference on 33, and there "What the ontology changed" leads with that, the differences after it
+results drawn as passages (a long text in a row), each field as the page words it, title and date when the query returns them:
+  news-boeing-labour schema: title "title", no date, passage "passage"
+  news-boeing-labour grounded: title "article_title", no date, passage "passage"
+  news-toyota-rivals-batteries schema: title "articleTitle", no date, passage "passage", beside it competitor
+  news-toyota-rivals-batteries grounded: title "articleTitle", no date, passage "passage", beside it competitor
 
 ## the controls: a chip, the Ask box, a question the recording lacks, the prompt and the retrieval
 the third chip (customers-goldman-sachs) asks "Which organizations are customers of Goldman Sachs?": both sides drawn: yes
@@ -63,6 +69,9 @@ the prompt dialogs open and close: schema: the whole prompt (about 3,100 tokens)
 a known question typed in lower case, without its ?: Ask enabled true; asked as ceo-microsoft (known), question restored to its own text: yes
 a question the recording lacks: Ask disabled true; the page says: "Recorded answers cover the 43 known questions only, and this is not one of them. Pick a s…": yes
 the focused prompt, customers-goldman-sachs: retrieval hybrid, 21 elements (the harness: hybrid, 21); the button says "21 elements retrieved"; the dialog lists 21; the grounded reply is stale (the recording was made for the full prompt), the schema side rows
+  its retrieval note says the question's vector came with the page: yes
+a question of one's own, focused, under ?test=1: retrieval words, and the grounded side says "Retrieved by the question's words only: there is no vector for it, because the embedding model is off under ?test=1. A question worded away from the …": yes
+news-boeing-labour: the grounded side's passages switch to a table and back: table (2 rows), then passages (2 rows): yes
 
 ## the Ontology view
 the first entry, node:organization (:Organization): its description is the document's: yes; 23 properties listed

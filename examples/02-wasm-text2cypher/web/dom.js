@@ -12,6 +12,10 @@
  *                                   dates, points, vectors and texts as the engine sends them, nodes,
  *                                   relationships, lists and maps
  *   resultTable(columns, rows, columnTypes?)
+ *   passageLayout(columns, rows, columnTypes?), passageFields(layout, row, ...), passageList(...)
+ *                                   rows that carry a long text (a news chunk), drawn to be read:
+ *                                   title, date, the other columns, an excerpt that opens (D31)
+ *   excerpt(text, max?), dateWords(v)
  *   openDialog({title, body, testid?})
  */
 
@@ -210,6 +214,126 @@ export function resultTable(columns, rows, columnTypes = [], { testid } = {}) {
   }
   table.append(body);
   return h('div', { class: 'table-wrap' }, table);
+}
+
+// ---- passages: rows that carry a long text (a news chunk) ----------------------------------------
+
+/** A text this long, in any row, makes its column a passage: the rows are drawn as passages, not a table. */
+export const PASSAGE_CHARS = 240;
+/** How much of a passage is shown at first: an excerpt that ends at a sentence where it can. */
+export const EXCERPT_CHARS = 320;
+
+/** The text of a value, when it is one (a long text arrives as its head: P35). @param {any} v */
+const textOf = (v) => (typeof v === 'string' ? v : v && typeof v === 'object' && v.kind === 'text' ? String(v.head ?? '') : null);
+
+/**
+ * The start of a passage, cut at the end of a sentence (or a line) between half of `max` and `max`,
+ * else at a word: {text, cut, sentence}, `sentence` true when the cut falls at a sentence's end. Line
+ * breaks are kept; runs of spaces are not.
+ * @param {string} text @param {number} [max]
+ */
+export function excerpt(text, max = EXCERPT_CHARS) {
+  const t = String(text).replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
+  if (t.length <= max) return { text: t, cut: false, sentence: true };
+  const head = t.slice(0, max + 1);
+  let at = -1;
+  for (const m of head.matchAll(/[.!?…]["”’)]?(?=\s)|\n/g)) if ((m.index ?? 0) >= max / 2 && (m.index ?? 0) < max) at = (m.index ?? 0) + (m[0] === '\n' ? 0 : m[0].length);
+  const sentence = at >= 0;
+  if (at < 0) at = Math.max(head.lastIndexOf(' ', max), max / 2);
+  return { text: t.slice(0, at).trimEnd(), cut: true, sentence };
+}
+
+/** A datetime or date in words ("3 March 2025"), or null when it is not one. @param {any} v */
+export function dateWords(v) {
+  const m = typeof v === 'string' ? /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(v) : null;
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+/**
+ * How a result's columns read as passages, or null when none is a passage: the passage column (the
+ * first whose text runs past PASSAGE_CHARS in some row), the title (a column named for a title or
+ * an article, holding text), the date (a DATE or DATETIME column, or one named for a date), and the
+ * rest, shown beside them.
+ * @param {string[]} columns @param {Array<Record<string, any>>} rows @param {string[]} [columnTypes]
+ * @returns {{passage: string, title: string | null, date: string | null, rest: string[]} | null}
+ */
+export function passageLayout(columns, rows, columnTypes = []) {
+  const passage = columns.find((c) => rows.some((r) => { const t = textOf(r?.[c]); return t !== null && (t.length > PASSAGE_CHARS || typeof r?.[c] === 'object'); }));
+  if (!passage) return null;
+  const others = columns.filter((c) => c !== passage);
+  const isText = (/** @type {string} */ c) => rows.every((r) => r?.[c] === null || r?.[c] === undefined || typeof r[c] === 'string');
+  const title = others.find((c) => /title|headline/i.test(c) && isText(c)) ?? others.find((c) => /^(article|news|story)/i.test(c) && isText(c)) ?? null;
+  const date = others.find((c) => c !== title && ['DATE', 'DATETIME'].includes(columnTypes[columns.indexOf(c)] ?? '')) ?? others.find((c) => c !== title && /date|published|when/i.test(c) && rows.every((r) => r?.[c] == null || dateWords(r[c]) !== null)) ?? null;
+  return { passage, title, date, rest: others.filter((c) => c !== title && c !== date) };
+}
+
+/**
+ * The words one row shows as a passage, field by field, as passageList draws them (the browser test
+ * computes them too): [{col, role, text}], `text` being what the field reads at first.
+ * @param {ReturnType<typeof passageLayout>} layout @param {Record<string, any>} row
+ * @param {string[]} columns @param {string[]} [columnTypes]
+ * @returns {Array<{col: string, role: 'title' | 'date' | 'meta' | 'passage', text: string, full?: string, cut?: boolean}>}
+ */
+export function passageFields(layout, row, columns, columnTypes = []) {
+  if (!layout) return [];
+  /** @type {Array<{col: string, role: 'title' | 'date' | 'meta' | 'passage', text: string, full?: string, cut?: boolean}>} */ const out = [];
+  if (layout.title) out.push({ col: layout.title, role: 'title', text: row?.[layout.title] == null ? 'untitled' : String(row[layout.title]) });
+  if (layout.date) out.push({ col: layout.date, role: 'date', text: dateWords(row?.[layout.date]) ?? (row?.[layout.date] == null ? 'no date' : String(row[layout.date])) });
+  for (const c of layout.rest) {
+    const v = row?.[c];
+    const type = columnTypes[columns.indexOf(c)] ?? null;
+    const shown = v === null || v === undefined ? 'null' : typeof v === 'number' ? (type === 'FLOAT' || !Number.isInteger(v) ? v.toFixed(3) : fmt(v)) : typeof v === 'string' ? v : JSON.stringify(v);
+    out.push({ col: c, role: 'meta', text: `${c}: ${shown}` });
+  }
+  const v = row?.[layout.passage];
+  const full = textOf(v) ?? (v == null ? '' : String(v));
+  const ex = excerpt(full);
+  const more = typeof v === 'object' && v?.kind === 'text';
+  // an excerpt cut in a sentence ends with "…"; one cut at a sentence's end needs none (the link says there is more)
+  out.push({ col: layout.passage, role: 'passage', text: (ex.cut && !ex.sentence) || (more && !ex.cut) ? `${ex.text}…` : ex.text, full: full.replace(/[ \t]+/g, ' ').trim(), cut: ex.cut || more });
+  return out;
+}
+
+/**
+ * Rows that carry a passage, drawn to be read: per row, the title and date when the query returned
+ * them, the other columns as small labelled values, and an excerpt of the passage that opens to the
+ * whole text. A link switches to the plain table and back.
+ * @param {string[]} columns @param {Array<Record<string, any>>} rows @param {string[]} columnTypes
+ * @param {NonNullable<ReturnType<typeof passageLayout>>} layout @param {{testid?: string}} [opts]
+ */
+export function passageList(columns, rows, columnTypes, layout, { testid } = {}) {
+  const list = h('ol', { class: 'passages', testid });
+  rows.forEach((row, i) => {
+    const fields = passageFields(layout, row, columns, columnTypes);
+    const head = h('div', { class: 'p-head' });
+    const meta = h('div', { class: 'p-meta' });
+    const item = h('li', { class: 'passage', testid: 'news-item', dataset: { row: String(i) } });
+    for (const f of fields) {
+      if (f.role === 'title') head.append(h('span', { class: 'p-title', dataset: { col: f.col } }, f.text));
+      else if (f.role === 'date') head.append(h('span', { class: 'p-date', dataset: { col: f.col } }, f.text));
+      else if (f.role === 'meta') meta.append(h('span', { class: 'p-field', dataset: { col: f.col } }, f.text));
+      else {
+        const p = h('p', { class: 'p-text', dataset: { col: f.col } }, f.text);
+        const body = h('div', { class: 'p-body' }, p);
+        if (f.cut) {
+          const btn = h('button', { type: 'button', class: 'link more', 'aria-expanded': 'false' }, 'Read the whole passage');
+          btn.addEventListener('click', () => {
+            const open = btn.getAttribute('aria-expanded') === 'true';
+            p.textContent = open ? f.text : String(f.full);
+            btn.textContent = open ? 'Read the whole passage' : 'Show less';
+            btn.setAttribute('aria-expanded', String(!open));
+          });
+          body.append(btn);
+        }
+        // the passage comes last among the fields, so the title, date and labels are in by now
+        item.append(...[head, meta].filter((x) => x.childElementCount), body);
+      }
+    }
+    list.append(item);
+  });
+  return list;
 }
 
 /**

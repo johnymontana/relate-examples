@@ -25,7 +25,7 @@
  *
  * A request is {id, op, ...args}. Its answers, posted in this order:
  *   {id, progress: Progress}                         zero or more, `build` only
-   {id, waiting: true}, {id, started: true}         `query` and `explain` only: the op waits for the store, then runs
+ *   {id, waiting: true}, {id, started: true}         `query`, `explain` and `retrieve` only: the op waits for its store, then runs
  *   {id, ok: true, result}                           the op's result
  *   {id, ok: false, error, category, trap}           the op could not be done: `error` is one line,
  *                                                    `category` one of ERROR_CATEGORIES, `trap` true when the
@@ -49,7 +49,8 @@
  *            default, at most ROW_LIMIT_MAX); `params` is a map of non-null values.
  *   explain  {cypher}  ->  ExplainResult   the plan of a statement, never run (NOTES P5): for the
  *            linter's syntax check
- *   retrieve {question, vector?, words?}  ->  web/ontograph.js retrieve's result, on the ontology store
+ *   retrieve {question, vector?, words?}  ->  web/ontograph.js retrieve's result, on the ontology store;
+ *            waits while a build is making it (a focused ask sent as the page starts)
  *   checks, profile   reserved for the store checks (web/conformance.js) and property profiles;
  *            today they fail with category 'unsupported'
  *
@@ -445,7 +446,10 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
   }
 
   /** @param {any} args */
-  function retrieveOp(args) {
+  async function retrieveOp(args) {
+    // a build under way makes the ontology store first: wait for it rather than answer "no store"
+    if (starting) { try { await starting; } catch { /* reported by build */ } }
+    if (dead) throw new EngineError('the engine trapped earlier; replace the worker', 'trap', true);
     if (!onto) throw new EngineError('no ontology store: send build first', 'not-built');
     const question = String(args?.question ?? '');
     const vector = Array.isArray(args?.vector) ? args.vector : null;
@@ -496,6 +500,11 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
         // These wait for the structured tables. Say so, so the client's timeout counts only the time the op runs (D25).
         post({ id, waiting: true });
         try { await current('ready'); } catch { /* the op reports it */ }
+        post({ id, started: true });
+      } else if (op === 'retrieve' && starting) {
+        // this one waits for the ontology store, while a build makes it
+        post({ id, waiting: true });
+        try { await starting; } catch { /* the op reports it */ }
         post({ id, started: true });
       }
       const result = await call(op, args, op === 'build' ? (p) => post({ id, progress: p }) : undefined);

@@ -4,7 +4,7 @@
 #   ./run.sh --update      rewrite expected/ from this run
 #   ./run.sh --site        build dist/ and serve it at /relate-examples/02-wasm-text2cypher/ as GitHub Pages would
 #   ./run.sh --llm-eval    the in-browser models on the page's questions, in the system Chrome (needs WebGPU;
-#                          downloads the models once into .cache/ex02-chrome/); prints, never diffs
+#                          downloads the models once into its own profile, .cache/ex02/chrome/); prints, never diffs
 #
 # Setup (README.md): here `npm ci --omit=peer` (exact pins, @relate/relate-wasm 1.3.0 among them; --omit=peer
 # skips NVL's unused neo4j-driver peer) and `npx playwright install chromium`.
@@ -245,6 +245,19 @@ if check_browser; then
     exit 1
   fi
   diffed+=(browser.txt)
+
+  # ---- the OpenAI provider, offline -> out/openai.txt -------------------------------------------------------------
+  # harness/openai.mjs drives the same dist/ with a fake key; Chromium reaches api.openai.com at a local HTTPS mock
+  # (a host-resolver rule; openssl makes its certificate in work/), every other host resolves to nothing. The key
+  # check, the model list, one full ask and its requests, every failure (never judged), Cancel, Forget key, a
+  # timeout and a reload, with the key in no storage, URL, console message, HTML, field or page state after each
+  # (ADR-0020, D33). The live check (--live, the real API) is by hand only.
+  if ! node harness/openai.mjs --out out/openai.txt > out/openai.err 2>&1; then
+    grep -h '^openai.mjs: FAIL' out/openai.err >&2 || tail -n 20 out/openai.err >&2
+    echo "FAIL: harness/openai.mjs (stderr in out/openai.err)" >&2
+    exit 1
+  fi
+  diffed+=(openai.txt)
 fi
 
 # ---- native 1.3.0: the store built natively, every gold query compared with WASM -----------------------------------

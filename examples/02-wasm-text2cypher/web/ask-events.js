@@ -8,7 +8,7 @@
  *
  *   startAsk({question, questionId, providerId, choice, seq})  ->  AskState before any event
  *   reduceAsk(state, event)  ->  the next AskState (a new object; `state` is not changed)
- *   failAsk(state, error)    ->  the AskState of an ask that threw (a programming error, a lost worker)
+ *   failAsk(state, error)    ->  the AskState of an ask that stopped before it could run (a provider that was not ready, a lost worker); a side with no run reads as not run, never as a failure of the engine
  *   stageText(side)          ->  one line for a side's progress, as the page shows it
  *
  * AskState = {seq, question, questionId, known, provider, choice, phase: 'running' | 'done' | 'failed',
@@ -86,7 +86,7 @@ export function reduceAsk(state, e) {
 /** @param {ReturnType<typeof startAsk>} state @param {unknown} error */
 export function failAsk(state, error) {
   const message = String(/** @type {any} */ (error)?.message ?? error).split('\n')[0];
-  const stop = (/** @type {any} */ s) => (s.stage === 'done' ? s : { ...s, stage: 'done', run: s.run ?? { outcome: 'error', reason: null, error: message, rows: [], columns: [], columnTypes: [] } });
+  const stop = (/** @type {any} */ s) => (s.stage === 'done' ? s : { ...s, stage: 'done', run: s.run ?? { outcome: 'not-run', reason: 'ask-failed', error: message, rows: [], columns: [], columnTypes: [] } });
   return { ...state, phase: 'failed', error: message, sides: { schema: stop(state.sides.schema), grounded: stop(state.sides.grounded) } };
 }
 

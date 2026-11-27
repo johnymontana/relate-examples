@@ -11,21 +11,31 @@
  *
  * URL parameters:
  *   ?test=1               no animation, no pacing, no model (the browser test: deterministic)
- *   ?provider=recorded    the provider an ask uses: recorded (the default) or browser
+ *   ?provider=recorded    the provider an ask uses: recorded (the default), browser or openai (no key comes with it)
  *   ?view=ontology        the view to open (ask, the default, or ontology)
  *   ?entry=<ref>          the ontology entry to open, as the document names it (node:organization)
  *   ?ask=<question id>    ask that question of data/questions.json once the page is ready
  *
  * What it keeps in the browser: the theme (ex02.theme) and the in-browser model picked (ex02.model),
- * in localStorage; WebLLM's own caches when a model is loaded (NOTES W1). Nothing personal.
+ * in localStorage; the embedding model's four files in the Cache API (ex02-models), the first time a
+ * text has no committed vector; WebLLM's own caches when a model is loaded (NOTES W1). Nothing personal.
+ * An OpenAI key is never stored: it lives in web/page-providers.js's closure until Forget or a reload
+ * (ADR-0020, D33), and nothing here, in the state or in window.ex02 holds it.
+ *
+ * The embedding model (web/embed.worker.js, through web/embedder.js) is started only for a text with
+ * no committed vector: a question of the visitor's own asked with the focused prompt, or a model's
+ * search_text. Under ?test=1 it is never started (D30).
  *
  * window.ex02 is the browser test's handle: {ready, store: () => state, ask(input), openEntry(ref),
- * showView(id), ontologyStats()}; `ready` resolves when the documents are in and the session can ask.
+ * showView(id), ontologyStats(), embedInTab(texts)}; `ready` resolves when the documents are in and
+ * the session can ask. embedInTab runs the model in the tab on any texts, committed or not, for
+ * `node harness/embed.mjs --page`; under ?test=1 it rejects.
  */
 import yaml from 'js-yaml';
 import { createOgs, VALIDATION_SETS } from '../../../lib/ogs.mjs';
 import { failAsk, reduceAsk, startAsk } from './ask-events.js';
 import { fmt, h } from './dom.js';
+import { createTabEmbedder, pageEmbed } from './embedder.js';
 import { createEngineClient } from './engine-client.js';
 import { webgpuStatus } from './llm.js';
 import { counts as countsOf } from './ontology.js';
@@ -66,10 +76,12 @@ const writeLocal = (key, value) => { try { localStorage.setItem(key, value); } c
 const store = createStore({
   view: params.get('view') === 'ontology' ? 'ontology' : 'ask',
   entry: params.get('entry'),
-  provider: params.get('provider') === 'browser' ? 'browser' : 'recorded',
+  provider: ['browser', 'openai'].includes(params.get('provider') ?? '') ? /** @type {string} */ (params.get('provider')) : 'recorded',
   providers: /** @type {Record<string, any>} */ ({}),
   engine: { phase: 'none', ready: false, complete: false, generation: 0, rebuilds: 0, error: null, version: null, nodes: null, relationships: null },
   progress: /** @type {any} */ (null),
+  /** The model in the tab (web/embedder.js status), and the text it is embedding now, if any. */
+  embedder: /** @type {any} */ ({ state: TEST ? 'off' : 'idle', loaded: 0, total: 0, cached: null, error: null, text: null }),
   ask: /** @type {any} */ (null),
   busy: false,
   data: /** @type {any} */ (null),
@@ -186,6 +198,7 @@ function drawLoad() {
 
 /** @type {any} */ let session = null;
 /** @type {any} */ let providers = null;
+/** @type {ReturnType<typeof createTabEmbedder> | null} */ let tabEmbedder = null;
 let seq = 0;
 /** @type {(v: any) => void} */ let markReady = () => {};
 const ready = new Promise((r) => { markReady = r; });
@@ -236,6 +249,12 @@ const actions = {
   setProvider(id) {
     if (!providers?.get(id)) return;
     store.set({ provider: id });
+  },
+  /** Stop the running ask's request to its provider, when the provider can (OpenAI). */
+  cancelAsk() {
+    // the provider chosen when the ask began: the choice cannot change while an ask runs
+    const p = providers?.get(store.get().provider);
+    if (store.get().busy && typeof p?.cancel === 'function') p.cancel();
   },
   async prepareProvider() {
     const p = providers?.get(store.get().provider);
@@ -324,15 +343,30 @@ async function boot() {
   })();
   const gated = { call: async (/** @type {string} */ op, /** @type {any} */ args, /** @type {any} */ opts) => { await sent; return engine.call(op, args, opts); } };
 
-  session = createSession({ doc, schemaDoc, questions, engine: gated, embed: committedVectors(embeddings) });
+  // vectors: the committed ones first; the model in the tab for a text they lack, started only then (D30)
+  tabEmbedder = TEST ? null : createTabEmbedder({
+    spawn: () => /** @type {any} */ (new Worker(new URL('./embed.worker.js', import.meta.url), { type: 'module' })),
+    onStatus: (st) => store.set({ embedder: { ...store.get().embedder, ...st } }),
+  });
+  const embed = pageEmbed({ committed: committedVectors(embeddings), tab: tabEmbedder, offReason: 'the embedding model is off under ?test=1',
+    onLive: (text) => store.set({ embedder: { ...store.get().embedder, text } }) });
+  session = createSession({ doc, schemaDoc, questions, engine: gated, embed });
   const browserModel = TEST ? null : createBrowserModel({ onStatus: () => refreshProviders() });
   providers = createProviders({ recording, browserModel, webgpu: TEST ? Promise.resolve({ ok: false, reason: 'turned off by ?test=1', adapter: '' }) : webgpuStatus(),
     test: TEST, model: readLocal(MODEL_KEY), onChange: () => refreshProviders(), onModel: (m) => writeLocal(MODEL_KEY, m) });
   refreshProviders();
   const rowCounts = countsOf(doc, manifest);
+  // what one question sends, by the page's estimate, and what the recorded model was billed for it (the OpenAI panel)
+  const [schemaSize, groundedSize] = await Promise.all([session.prompt('schema', ''), session.prompt('grounded', '', { grounded: 'full' })]);
+  const billed = (/** @type {string} */ v) => {
+    const us = Object.values(recording?.replies ?? {}).map((r) => Number(/** @type {any} */ (r)?.[v]?.usage?.prompt) || 0).filter((n) => n > 0);
+    return us.length ? Math.round(us.reduce((a, b) => a + b, 0) / us.length) : null;
+  };
+  const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: { model: String(recording?.model ?? ''), schema: billed('schema'), grounded: billed('grounded') } };
   ctx = {
     store, actions, doc, questions, manifest, providers,
     counts: rowCounts,
+    promptSizes,
     brand: (/** @type {string} */ f) => `${BRAND}${f}`,
     sourceUrl: dataUrl('SOURCE.md'),
     manifestUrl: dataUrl('tables/manifest.json'),
@@ -355,7 +389,9 @@ async function boot() {
   const q = id ? questions.questions.find((/** @type {any} */ x) => x.id === id) : null;
   if (q) {
     mounted.ask?.setQuestion?.(q.question);
-    actions.ask({ question: q.question, questionId: q.id });
+    // a link to a provider that needs a key (?provider=openai) cannot ask before the key is held: put the question in the box and stop
+    const st = providers.get(store.get().provider)?.status();
+    if (!st?.needs) actions.ask({ question: q.question, questionId: q.id });
   }
 }
 
@@ -366,6 +402,12 @@ async function boot() {
   openEntry: (/** @type {string} */ ref) => actions.openEntry(ref),
   showView: (/** @type {string} */ id) => actions.showView(id),
   ontologyStats: () => mounted.ontology?.stats?.() ?? null,
+  /** The model in the tab on these texts, whether or not they have a committed vector. @param {string[]} texts */
+  embedInTab: async (texts) => {
+    await ready;
+    if (!tabEmbedder) throw new Error('the embedding model is off under ?test=1');
+    return tabEmbedder.embed(texts);
+  },
 };
 
 boot().catch((e) => {

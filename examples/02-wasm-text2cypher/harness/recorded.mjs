@@ -247,26 +247,32 @@ L.push('## The provider\'s error messages carry no key', '');
 {
   const secret = 'sk-test-NOTAREALKEY0123456789abcdef';
   const echo = (/** @type {number} */ status, /** @type {string} */ message, /** @type {string} */ code) => async () => new Response(JSON.stringify({ error: { message, type: 'invalid_request_error', code } }), { status, headers: { 'content-type': 'application/json' } });
-  /** @type {Array<[string, number, string, string, string]>} */
+  /** @type {Array<[string, number, string, string, string, string?, string[]?]>} */
   const cases = [
     ['a malformed key, echoed whole', 401, `Incorrect API key provided: ${secret}. You can find your API key at https://platform.openai.com/account/api-keys.`, 'invalid_api_key', 'bad-key'],
     ['a key shown as prefix and suffix', 401, 'Incorrect API key provided: sk-test-********************cdef. You can find your API key at ...', 'invalid_api_key', 'bad-key'],
     ['the whole key inside another message', 429, `Rate limit reached for the key ${secret} on requests per minute.`, 'rate_limit_exceeded', 'rate-limit'],
     ['a short key inside a bad request', 400, 'Invalid value for the key sk-bad', 'invalid_value', 'bad-request'],
+    // keys with a character the generic sk- pattern does not cover, and a key that does not start with sk-: the key itself is removed first
+    ['a key with a + in it, in a bad request', 400, 'Invalid value: sk-proj-FAKEabc+def999XYZ.', 'invalid_value', 'bad-request', 'sk-proj-FAKEabc+def999XYZ', ['abc+def', '999XYZ']],
+    ['a key with brackets, in a bad request', 400, 'Invalid value: sk-proj-FAKE$abc(def)', 'invalid_value', 'bad-request', 'sk-proj-FAKE$abc(def)', ['$abc', '(def)']],
+    ['a key that does not start with sk-, shown as prefix and suffix, in a rate limit', 429, 'Rate limit reached for FAKEKE...3456 on requests per minute.', 'rate_limit_exceeded', 'rate-limit', 'FAKEKEYabcdef123456', ['FAKEKE', '3456']],
+    ['the same, in a server error', 500, 'Internal error for FAKEKE...3456', 'server_error', 'server', 'FAKEKEYabcdef123456', ['FAKEKE', '3456']],
   ];
-  for (const [what, status, message, code, outcome] of cases) {
+  for (const [what, status, message, code, outcome, own, parts = []] of cases) {
+    const key = own ?? secret;
     /** @type {string[]} */
     const seen = [];
     for (const via of ['chat', 'models']) {
       try {
-        if (via === 'chat') await openaiTransport({ apiKey: secret, fetch: /** @type {any} */ (echo(status, message, code)), model: 'gpt-6-luna' }).ask({ system: 's', user: 'u', schema: REPLY_SCHEMA });
-        else await listModels({ apiKey: secret, fetch: /** @type {any} */ (echo(status, message, code)) });
+        if (via === 'chat') await openaiTransport({ apiKey: key, fetch: /** @type {any} */ (echo(status, message, code)), model: 'gpt-6-luna' }).ask({ system: 's', user: 'u', schema: REPLY_SCHEMA });
+        else await listModels({ apiKey: key, fetch: /** @type {any} */ (echo(status, message, code)) });
         seen.push('no error');
       } catch (e) {
         seen.push(e instanceof ProviderError ? `${e.outcome}: ${e.message}` : `not a ProviderError: ${first(e)}`);
       }
     }
-    const clean = seen.every((t) => !t.includes(secret) && !t.includes('NOTAREALKEY') && !/sk-bad|sk-test|cdef/.test(t) && t.startsWith(`${outcome}: `));
+    const clean = seen.every((t) => !t.includes(key) && !t.includes('NOTAREALKEY') && !/sk-bad|sk-test|cdef/.test(t) && !parts.some((x) => t.includes(x)) && t.startsWith(`${outcome}: `));
     if (!clean) pin(`an error of the provider (${what}) leaks a key or has another outcome: ${seen.join(' | ')}`);
     L.push(`${what}: ${seen[0]} [${yes(clean)}]`);
   }

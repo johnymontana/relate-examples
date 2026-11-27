@@ -22,9 +22,15 @@
  *   network        the request did not complete (fetch rejected); see KEY_MAY_BE_WRONG
  *   bad-request    the provider refused the request itself (400); the message says why
  *   server         a 5xx
+ *   timeout        no answer in the time the caller allowed (a page's fetch that aborts says so)
+ *   cancelled      the caller stopped the request (a page's Cancel or Forget key)
+ *
+ * The last two come from the caller's fetch: a ProviderError it throws passes through unchanged, so a
+ * page that aborts a request can say why instead of reporting a network failure.
  *
  * OpenAI is reached by plain `fetch` to /v1/chat/completions; the caller passes the key and a fetch
- * function, so the module holds neither. The key goes in one header, to the base URL given (default
+ * function, so the module holds neither. The key may be a function that returns it, read at each
+ * request: the page keeps its key in one variable (web/page-providers.js) and passes a getter. The key goes in one header, to the base URL given (default
  * https://api.openai.com), and into nothing else: no log, no error message, no cache. A provider's
  * own message can echo a key (its 401 quotes the whole key when it is malformed, else a prefix and
  * suffix), so every message is passed through redactKey before it is kept, and a bad-key outcome
@@ -46,7 +52,7 @@
  * provider's behaviours are NOTES O1 to O5).
  */
 
-export const OUTCOMES = Object.freeze(['bad-key', 'no-quota', 'rate-limit', 'unknown-model', 'network', 'bad-request', 'server']);
+export const OUTCOMES = Object.freeze(['bad-key', 'no-quota', 'rate-limit', 'unknown-model', 'network', 'bad-request', 'server', 'timeout', 'cancelled']);
 
 export const OPENAI_BASE = 'https://api.openai.com';
 
@@ -163,15 +169,26 @@ export function readOpenAIReply(json) {
   }
 }
 
+const escapeRegExp = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /**
- * A provider's text with anything shaped like an API key (`sk-` and the characters a key is made of,
- * its masked middle `*` included) replaced by `sk-...`, and the key itself, when it is given, wherever
- * it occurs.
+ * A provider's text with the key it was given removed wherever it occurs, whatever characters it is
+ * made of, then anything shaped like an API key (`sk-` and the characters a key is made of, its masked
+ * middle `*` included), then the key's own masked form when it does not start with `sk-` (its first six
+ * characters, a run of `*` or `.`, and its last four: how the provider quotes a key): each replaced by
+ * `sk-...`. The key goes first, so a key with a character the generic pattern does not cover is
+ * removed whole.
  * @param {string} text @param {string|null} [apiKey]
  */
 export function redactKey(text, apiKey = null) {
-  let out = String(text).replace(/sk-[A-Za-z0-9_*.-]*[A-Za-z0-9_*]/g, 'sk-...');
+  let out = String(text);
   if (apiKey && apiKey.length >= 4) out = out.split(apiKey).join('sk-...');
+  out = out.replace(/sk-[A-Za-z0-9_*.-]*[A-Za-z0-9_*]/g, 'sk-...');
+  if (apiKey && apiKey.length >= 12) {
+    const head = escapeRegExp(apiKey.slice(0, 6));
+    const tail = escapeRegExp(apiKey.slice(-4));
+    out = out.replace(new RegExp(`${head}[*.]{3,}(?:${tail})?`, 'g'), 'sk-...').replace(new RegExp(`[*.]{3,}${tail}`, 'g'), 'sk-...');
+  }
   return out;
 }
 
@@ -201,35 +218,47 @@ export function openaiError(status, body, retryAfterHeader = null, apiKey = null
   return make('bad-request');
 }
 
+/** @typedef {string | (() => string | null | undefined)} ApiKey a key, or a function that returns it at each request */
+
+/** The key now, or a bad-key ProviderError when there is none. @param {ApiKey} apiKey @returns {string} */
+function keyNow(apiKey) {
+  const k = typeof apiKey === 'function' ? apiKey() : apiKey;
+  if (typeof k !== 'string' || !k) throw new ProviderError('bad-key', 'no API key is held');
+  return k;
+}
+
 /**
  * One chat request, and the parsed JSON of its answer, or a ProviderError.
- * @param {{apiKey: string, fetch: typeof fetch, base?: string}} io
+ * @param {{apiKey: ApiKey, fetch: typeof fetch, base?: string}} io
  * @param {Record<string, any>} body
  */
 async function post({ apiKey, fetch: doFetch, base = OPENAI_BASE }, body) {
+  const key = keyNow(apiKey);
   /** @type {Response} */
   let res;
   try {
     res = await doFetch(`${base}/v1/chat/completions`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
       body: JSON.stringify(body),
+      redirect: 'error',
     });
-  } catch {
-    // the message is fixed text: nothing of the request, and so nothing of the key, goes into it
+  } catch (e) {
+    // the caller's own outcome (a timeout, a cancel) as it is; else fixed text: nothing of the request, and so nothing of the key
+    if (e instanceof ProviderError) throw e;
     throw new ProviderError('network', KEY_MAY_BE_WRONG);
   }
   const raw = await res.text();
   /** @type {any} */ let json = null;
   try { json = JSON.parse(raw); } catch { /* not JSON */ }
-  if (!res.ok) throw openaiError(res.status, json, res.headers?.get?.('retry-after') ?? null, apiKey);
+  if (!res.ok) throw openaiError(res.status, json, res.headers?.get?.('retry-after') ?? null, key);
   if (!json) throw new ProviderError('server', 'the provider answered with something that is not JSON', { status: res.status });
   return json;
 }
 
 /**
- * The OpenAI transport for one model.
- * @param {{apiKey: string, fetch: typeof fetch, model: string, base?: string, effort?: string|null, maxCompletionTokens?: number}} options
+ * The OpenAI transport for one model. `apiKey` is the key or a function that returns it (read at each request).
+ * @param {{apiKey: ApiKey, fetch: typeof fetch, model: string, base?: string, effort?: string|null, maxCompletionTokens?: number}} options
  */
 export function openaiTransport({ apiKey, fetch: doFetch, model, base = OPENAI_BASE, effort, maxCompletionTokens }) {
   if (!apiKey) throw new ProviderError('bad-key', 'no API key');
@@ -275,21 +304,23 @@ export function chatModels(json) {
 /**
  * GET /v1/models: the chat models the key can see. Doubles as the key check, since its 401 is
  * readable from a page where the chat endpoint's is not.
- * @param {{apiKey: string, fetch: typeof fetch, base?: string}} io
+ * @param {{apiKey: ApiKey, fetch: typeof fetch, base?: string}} io
  * @returns {Promise<string[]>}
  */
 export async function listModels({ apiKey, fetch: doFetch, base = OPENAI_BASE }) {
+  const key = keyNow(apiKey);
   /** @type {Response} */
   let res;
   try {
-    res = await doFetch(`${base}/v1/models`, { method: 'GET', headers: { authorization: `Bearer ${apiKey}` } });
-  } catch {
+    res = await doFetch(`${base}/v1/models`, { method: 'GET', headers: { authorization: `Bearer ${key}` }, redirect: 'error' });
+  } catch (e) {
+    if (e instanceof ProviderError) throw e;
     throw new ProviderError('network', 'the request did not complete: no network, or the origin is blocked');
   }
   const raw = await res.text();
   /** @type {any} */ let json = null;
   try { json = JSON.parse(raw); } catch { /* not JSON */ }
-  if (!res.ok) throw openaiError(res.status, json, res.headers?.get?.('retry-after') ?? null, apiKey);
+  if (!res.ok) throw openaiError(res.status, json, res.headers?.get?.('retry-after') ?? null, key);
   return chatModels(json);
 }
 
@@ -300,8 +331,9 @@ export const validateKey = listModels;
 
 /**
  * A transport over a function that writes the reply text: the in-browser model's. `chat` gets the
- * request and returns the reply's text, or `{text, usage?}`; this reads it as JSON like OpenAI's.
- * @param {{id: string, chat: (request: ModelRequest) => Promise<string | {text: string, usage?: Partial<Usage>}>}} options
+ * request and returns the reply's text, or `{text, usage?, finish?}`; this reads it as JSON like OpenAI's,
+ * and a `finish` of 'length' (the reply hit its token limit) as a reply cut off.
+ * @param {{id: string, chat: (request: ModelRequest) => Promise<string | {text: string, usage?: Partial<Usage>, finish?: string | null}>}} options
  */
 export function chatTransport({ id, chat }) {
   return {
@@ -312,11 +344,13 @@ export function chatTransport({ id, chat }) {
       const got = await chat(request);
       const text = typeof got === 'string' ? got : got?.text;
       const usage = { ...NO_USAGE, ...(typeof got === 'object' && got ? got.usage : {}) };
-      if (typeof text !== 'string' || !text.trim()) return { ok: false, problem: 'empty', message: 'the reply has no content', text: text ?? null, usage, finish: null };
+      const finish = typeof got === 'object' && got && typeof got.finish === 'string' ? got.finish : null;
+      if (typeof text !== 'string' || !text.trim()) return { ok: false, problem: 'empty', message: 'the reply has no content', text: text ?? null, usage, finish };
       try {
-        return { ok: true, reply: JSON.parse(text), text, usage, finish: null };
+        return { ok: true, reply: JSON.parse(text), text, usage, finish };
       } catch (e) {
-        return { ok: false, problem: 'invalid-json', message: `the reply is not JSON: ${String(/** @type {any} */ (e)?.message ?? e).split('\n')[0]}`, text, usage, finish: null };
+        if (finish === 'length') return { ok: false, problem: 'truncated', message: `it reached the token limit after ${usage.completion} tokens`, text, usage, finish };
+        return { ok: false, problem: 'invalid-json', message: `the reply is not JSON: ${String(/** @type {any} */ (e)?.message ?? e).split('\n')[0]}`, text, usage, finish };
       }
     },
   };

@@ -1,6 +1,6 @@
 # Example 02's models: recorded answers by default, WebLLM with a focused prompt, OpenAI with the visitor's key
 
-Status: accepted · Decided: 2026-11-26 (02's D5, D17, D21, D26; O1–O5, W1–W5) · Scope: example 02 · Supersedes ADR-0012
+Status: accepted · Decided: 2026-11-26 (02's D5, D17, D21, D26, D33; O1–O6, W1–W5) · Scope: example 02 · Supersedes ADR-0012
 
 ADR-0012 gave example 02 one model, WebLLM (Qwen3.5 2B or 4B) on WebGPU. Without WebGPU the page
 fell back to the source app's canned queries. That fallback is gone with the port (ADR-0019). The
@@ -21,21 +21,27 @@ grounding. Three providers replace that design. They sit behind one request shap
   W3). These models get the **focused** prompt, the structure plus the meaning of the elements
   retrieval selects (D17, ADR-0021), at about 5,000 to 6,000 tokens. Without WebGPU with 16-bit
   shaders, and under `?test=1`, the provider shows as unavailable with the reason. The recorded
-  answers stay available. They have not yet been evaluated on the 43 questions.
-- **OpenAI, called from the page with a key the visitor pastes** (decided; built in the next
-  phase). A plain `fetch` to `https://api.openai.com/v1/chat/completions`, with the full grounded
-  prompt. The key:
+  answers stay available. They were evaluated on the 43 questions on 2026-11-27: 2B got 5 and 4B got
+  25 with the focused prompt (README, "What the evaluation showed").
+- **OpenAI, called from the page with a key the visitor pastes** (built: D33). A plain `fetch` to
+  `https://api.openai.com/v1/chat/completions`, with the full grounded prompt by default and the
+  focused one by a switch. The key:
   - goes in a password field (`autocomplete="off"`) and is held in one variable in
-    `web/page-providers.js`'s closure;
+    `web/page-providers.js`'s closure. A browser's password manager may still offer to save a
+    password field, whatever `autocomplete` says, and the page cannot stop that: the limits dialog
+    and the README tell the visitor to decline. (A text field masked with CSS would avoid the
+    offer, but not every browser masks it, and showing a key is worse.);
   - is never written to `localStorage`, `sessionStorage`, IndexedDB, the Cache API, a URL or a log;
   - is gone on reload, and has a **Forget key** button;
   - is checked against `/v1/models` before the first request, because a wrong key on the chat
     endpoint fails like a network error (O4);
-  - is never echoed: every provider message passes through `redactKey`, and a bad-key message is
-    replaced by fixed text (O5).
+  - is never echoed: every provider error message passes through `redactKey`, which removes the key
+    itself first, and a bad-key message is replaced by fixed text (O5);
+  - goes to `api.openai.com` only: the requests follow no redirect (`redirect: 'error'`).
 
-  `https://api.openai.com` becomes the only new origin in the CSP's `connect-src` and in `site.json`
-  `connect`.
+  `https://api.openai.com` is the only new origin in the CSP's `connect-src` and in `site.json`
+  `connect`. `harness/openai.mjs` checks all of this offline in `run.sh`, against a local stand-in for
+  the API with a fake key (`openai.txt`), and once by hand against the real API (`--live`, O6).
 
 **What the page can and cannot protect.** OpenAI's own guidance is never to deploy an API key in
 client-side code such as a browser. Its keys are meant for servers. The page cannot protect the key
@@ -74,6 +80,7 @@ server ADR-0002 rules out. The page talks only to public hosts named in `site.js
 - After the ontology document, `web/prompts.js`, `data/companies.schema.json` or a question changes,
   the recording is re-made by hand (AGENTS.md, "Example 02's vectors and recorded answers"). This
   needs `OPENAI_API_KEY`, and answers already in `.cache/ex02/llm/` cost nothing.
-- The evaluation's numbers (`data/eval/`) are evidence of two hosted models, not of the in-browser
-  ones. The README says so.
+- The evaluation's numbers (`data/eval/`) are evidence of four hosted models and, from the page's own
+  harness, of the two in-browser ones. The two kinds are not the same task: the in-browser models get
+  the focused prompt only. The README says so.
 - WebLLM's cache names remain the documented exception to ADR-0003 (W1).

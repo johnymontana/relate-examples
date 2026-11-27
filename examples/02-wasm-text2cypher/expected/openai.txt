@@ -1,0 +1,124 @@
+# The OpenAI provider on the page (harness/openai.mjs): dist/ as GitHub Pages serves it, Chromium, every request to api.openai.com answered here
+
+the key used: an obviously fake one, "sk-test-"… (never a real key)
+
+## the page and its CSP
+
+the store is loaded: yes
+connect-src: 'self' https://huggingface.co https://*.hf.co https://raw.githubusercontent.com https://api.openai.com
+a fetch to https://example.org from the page: blocked, the CSP reports ["connect-src https://example.org/probe"], and no request left the page: yes
+
+## before a key
+
+?provider=openai picks OpenAI (true), which says "no key"; the field is a password field (autocomplete=off spellcheck=false)
+beside it: Your question and the two prompts go from this tab straight to OpenAI, with your key in the request's header. Nothing from the store is sent: the queries run here, in this tab. Each question is two requests, billed to the key's account. Use a project key with a spend limit, and revoke it when you are done. Read what this page cannot protect before you paste one.
+"what this page cannot protect" opens a dialog naming the origin, extensions, a compromised script, devtools and the password manager: yes
+with a question typed and no key, Ask is disabled (true) and the page says: "Paste an OpenAI API key below and check it to ask with OpenAI, or pick another provider.": yes
+requests to api.openai.com so far: none
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+
+## the key check: GET /v1/models first, before anything else
+
+a key OpenAI refuses (its 401 quotes the key back, NOTES O5): the page sent GET /v1/models, with the key in the Authorization header: yes
+  it says "key refused": "OpenAI refused this key. Check that you pasted all of it and that it has not been revoked, then check it again."; the field is emptied: yes
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+an account without gpt-6.2-sol: gpt-6.2-astra, gpt-6.1-terra, gpt-6-luna, gpt-6.3-nova, o5-mini; chosen: gpt-6.2-astra: yes
+the account lists 14 models: gpt-6-luna, gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-6.3-nova, o5-mini, gpt-6.2-sol-2026-10-01, gpt-6.2-pro, gpt-6-luna-realtime, gpt-6-image, text-embedding-4-large, whisper-2, ft:gpt-6-luna:acme::abc123, gpt-5.5-mini
+the page offers 6, the known ones first: gpt-6.2-sol · recorded | gpt-6.2-astra · measured | gpt-6.1-terra · measured | gpt-6-luna · measured | gpt-6.3-nova | o5-mini
+chosen: gpt-6.2-sol; the provider says "key held"; the field is emptied: yes
+the check sent GET /v1/models and no chat request: yes
+the page shows: "A key is held in this tab's memory. It is not stored anywhere: reloading or closing the tab forgets it. | Forget key"
+a model the list does not offer, forced into the drop-down: the model stays gpt-6.2-sol; one it offers (gpt-6-luna) is taken: yes
+before sending: "One question sends about 3,100 tokens to the schema side and about 21,100 tokens to the grounded side, by the page's estimate, which runs high. In the recording, OpenAI billed gpt-6.2-sol about 2,300 and 17,100 prompt tokens a question.": yes
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+
+## one full ask: both sides answered, run and scored
+
+customers-goldman-sachs: 2 chat requests, in order grounded, schema: yes
+  the grounded request: POST /v1/chat/completions, Authorization with the key, max_completion_tokens, messages, model, reasoning_effort, response_format; model gpt-6.2-sol, the system message is the grounded prompt (68344 characters) and the user message the question; response_format json_schema "cypher_reply" strict true; max_completion_tokens 8000, reasoning_effort low; no temperature, top_p, seed, cookie or referer: yes
+  the schema request: POST /v1/chat/completions, Authorization with the key, max_completion_tokens, messages, model, reasoning_effort, response_format; model gpt-6.2-sol, the system message is the schema-only prompt (8816 characters) and the user message the question; response_format json_schema "cypher_reply" strict true; max_completion_tokens 8000, reasoning_effort low; no temperature, top_p, seed, cookie or referer: yes
+  nothing from the store: none of the 8 values in the grounded side's rows is in the schema side's request, sent after them: yes
+  grounded: reply ok, run rows (8 rows), correct; OpenAI reported 17,090 prompt tokens (16,896 of them cached) and 68 completion tokens (12 of them reasoning).
+  schema: reply ok, run rows (4 rows), wrong; OpenAI reported 2,329 prompt tokens and 76 completion tokens.
+  what the ontology changed: rows, names
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+the switch to the focused prompt: "One question sends about 3,100 tokens to the schema side and, to the grounded side, the structure plus the meaning of what retrieval selects: about 5,000 to 6,000 tokens, shown on the side once it is made. These are the page's estimates, which run high."
+  ceo-microsoft: the grounded request's system message is the focused prompt (22 elements retrieved, hybrid): yes; verdicts correct, correct
+
+## every failure a stated outcome, with what to do, and never judged a wrong answer
+
+a key revoked after the check (401): both sides bad-key, not judged, not compared: yes
+  "OpenAI refused the key: the provider refused the API key (HTTP 401)"
+  what to do: "OpenAI no longer accepts the key. Forget it, then check it or a new one."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+no quota (429 insufficient_quota): both sides no-quota, not judged, not compared: yes
+  "No quota left on the key's account: You exceeded your current quota, please check your plan and billing details."
+  what to do: "The account behind the key has no quota left (insufficient_quota). Add credit or raise the project's spend limit on OpenAI's platform, then ask again: waiting will not help."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+a rate limit (429 rate_limit_exceeded): both sides rate-limit, not judged, not compared: yes
+  "Rate limited by OpenAI: Rate limit reached for gpt-6.2-sol on requests per min (RPM): Limit 3, Used 3, Requested 1. Please try again in 20s."
+  what to do: "OpenAI limits how many requests a key may send in a minute. Wait a little, then ask again."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+a model that rejects the request's parameters (400 unsupported_parameter): both sides bad-request, not judged, not compared: yes
+  "The model refused the request's parameters: Unsupported parameter: 'reasoning_effort' is not supported with this model (the request was made with sk-...)."
+  what to do: "This model does not take the request this page sends (strict JSON output, a reasoning effort, a token limit). Pick another model; gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra and gpt-6-luna were measured here."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+a refusal: both sides refusal, not judged, not compared: yes
+  "The model refused to answer: I can only help with questions about the data."
+  what to do: "The model declined to write a query. Nothing was run, and it is not counted as a wrong answer."
+  the verdict: "Not judged: there was no query to judge."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+a reply cut off at the token limit: both sides truncated, not judged, not compared: yes
+  "The reply was cut off before it ended"
+  what to do: "The reply reached the token limit before it ended. Ask again, or pick another model."
+  the verdict: "Not judged: there was no query to judge."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+the network fails: both sides network, not judged, not compared: yes
+  "The request to OpenAI did not complete: no network, a blocked origin, or a key the provider rejected (a wrong key on the chat endpoint is answered without CORS headers, which a page cannot read)"
+  what to do: "Check the connection, and whether an extension or a network policy blocks api.openai.com. If it keeps failing, the key may have been revoked: forget it and check it again."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+a redirect, which the page must not follow: both sides network, not judged, not compared: yes
+  "The request to OpenAI did not complete: no network, a blocked origin, or a key the provider rejected (a wrong key on the chat endpoint is answered without CORS headers, which a page cannot read)"
+  what to do: "Check the connection, and whether an extension or a network policy blocks api.openai.com. If it keeps failing, the key may have been revoked: forget it and check it again."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+a chat request refused without CORS headers (NOTES O4): both sides network, not judged, not compared: yes
+  "The request to OpenAI did not complete: no network, a blocked origin, or a key the provider rejected (a wrong key on the chat endpoint is answered without CORS headers, which a page cannot read)"
+  what to do: "Check the connection, and whether an extension or a network policy blocks api.openai.com. If it keeps failing, the key may have been revoked: forget it and check it again."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+a redirect to https://api.openai.com/v1/redirected was not followed: yes
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+
+## cancel, and the elapsed time of a slow request
+
+a request that does not answer: the side says "Waiting for gpt-6.2-sol at OpenAI", counts the seconds it has waited (N s) and offers "Cancel": yes
+Cancel: grounded cancelled ("Cancelled: you cancelled the ask"), schema cancelled; 1 chat request sent, 1 aborted by the page; not judged: yes
+  what to do: "Nothing more was sent, and a reply that arrived as you stopped is not run. OpenAI may still bill a request it had already received."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+
+## Forget key, with a request in flight
+
+Forget key: the ask stops (cancelled: "the key was forgotten"), 1 request aborted; the key, the model list (0 options) and the model are gone, the field is back and Ask is disabled: yes
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+
+## a timeout: no answer within 120 s (Playwright's clock, on a second page)
+
+both requests time out: grounded timeout ("No answer in time: OpenAI did not answer within 120 s"), schema timeout; not judged: yes
+  what to do: "OpenAI did not answer within 120 seconds, so the page stopped waiting. Ask again; OpenAI may still bill a request it received."
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+
+## a reload forgets the key
+
+after a reload with a key held: "no key", 0 models: yes
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+
+## a link with ?provider=openai&ask=<question> and no key
+
+the question is put in the box, nothing is asked and nothing is sent (0 requests), and the page does not blame Relate: yes
+an ask with no key held: failed; grounded "Not run: the ask stopped before this side was written (no OpenAI key is held: paste one and check it)", verdict none: yes
+  the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
+
+## in all
+
+requests to api.openai.com (less those whose connection the mock dropped, which the browser may send again): GET /v1/models 5, POST /v1/chat/completions 24, after CORS preflights (some); each with the key in its Authorization header: yes
+requests to any other host: none: yes
+CSP violations after the probe: none: yes

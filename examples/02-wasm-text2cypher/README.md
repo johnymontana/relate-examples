@@ -11,14 +11,15 @@ each query, scores each answer against a reference query, and lists what the ont
 difference opens the ontology entry behind it. Nothing runs on a server of ours.
 
 By default the answers are a hosted model's real replies, recorded (gpt-6.2-sol). With WebGPU, a
-Qwen3.5 model in your browser writes them instead.
+Qwen3.5 model in your browser writes them instead. With an OpenAI API key you paste, an OpenAI model
+writes them, called from your tab (see "OpenAI with your own key").
 
 Live: <https://johnymontana.github.io/relate-examples/02-wasm-text2cypher/> (deployed by the first
 push to `main` that contains this example and passes CI).
 
 The ids cited below are defined in [NOTES.md](NOTES.md):
 - `P1`…: the Relate 1.3.0 behaviours this example pins;
-- `Y`, `W`, `T` and `O`: the SDK's, WebLLM's, Transformers.js's and OpenAI's behaviours;
+- `Y`, `W`, `T`, `O` and `B`: the SDK's, WebLLM's, Transformers.js's, OpenAI's and Playwright's behaviours;
 - `D3`…: its design decisions.
 
 The larger decisions are ADRs in [`docs/adr/`](../../docs/adr/README.md):
@@ -26,13 +27,13 @@ The larger decisions are ADRs in [`docs/adr/`](../../docs/adr/README.md):
   - ADR-0019: a slice of companies2, no longer a port;
   - ADR-0020: the models (recorded answers, WebLLM with a focused prompt, OpenAI with the visitor's
     key);
-  - ADR-0021: the ontology as a searched graph, with committed vectors;
+  - ADR-0021: the ontology as a searched graph, with committed vectors and the same model in the tab;
   - ADR-0022: the store, built in memory from the document, behind a write guard;
   - ADR-0023: Relate's brand;
 - the repository's, which it follows: ADR-0002 to ADR-0009, and ADR-0018.
 
 ```bash
-./run.sh              # offline, three to five minutes: the Node sections, Chromium (recorded answers), native Relate; diffed against expected/
+./run.sh              # offline, three to six minutes: the Node sections, Chromium (recorded answers, then OpenAI against a local mock), native Relate; diffed against expected/
 ./run.sh --site       # build dist/ and serve it at http://127.0.0.1:8702/relate-examples/02-wasm-text2cypher/ as Pages would
 ./run.sh --llm-eval   # the in-browser models on the 43 questions, in your system Chrome (WebGPU; downloads 3.5 GB once); never diffed
 ./run.sh --update     # accept this run's output as expected/
@@ -52,17 +53,32 @@ tables are in, while the news chunks are still loading.
     disables Ask, and the page says why (D26).
   - **In your browser** runs Qwen3.5 2B or 4B through WebLLM. It needs WebGPU with 16-bit shaders
     and a one-time download. It answers any question, and its grounded side gets the focused prompt.
+    A question of your own is embedded in the tab for retrieval, by the model the committed vectors
+    were made with (D30). It is fetched the first time it is needed (24 MB), and the side shows the
+    download.
+  - **OpenAI** calls an OpenAI model from your tab with an API key you paste. It answers any
+    question. The grounded side gets the whole ontology by default, or the focused prompt by a
+    switch. The section "OpenAI with your own key" says what is sent, what it costs and what the
+    page cannot protect (D33).
 - **Ask** fills two columns as the ask goes: *schema only* and *grounded in the ontology*
   (grounded first: D3). Each column shows:
   - the prompt it got (a dialog);
   - the query, with the linter's findings marked in place;
   - whether it ran, and its rows (up to 50 drawn);
   - for a known question, whether it matches the reference answer.
+
+  A query that searches the news says what text it searched for, and whether that text's vector
+  came with the page or was made in this tab. Rows that carry a passage of news are drawn to be read:
+  the article's title and date when the query returned them, the other columns as small labels, and
+  an excerpt that opens to the whole passage. One link shows the same rows as a table (D31).
   
-  When the grounded side used the focused prompt, a dialog lists what retrieval selected and why.
+  When the grounded side used the focused prompt, a dialog lists what retrieval selected and why,
+  and a line says what retrieval searched with: the question's words and its meaning, or its words
+  alone, and why (no model in the tab, or it could not load).
 - **What the ontology changed** lists the differences between the two answers, most telling first:
   outcome, rows, columns, direction, currency, vocabulary, names (D22). Each one opens the ontology
-  entry behind it.
+  entry behind it. When both answers match the reference, it says so first, and the ways the two
+  queries were written differently follow as detail (D32).
 - **About the data** says where the data comes from, as of when, and what it holds.
 
 **Ontology.** The companies model is drawn with NVL from the document's own layout and colours.
@@ -77,15 +93,69 @@ On first view, the Ontology Graph Spec SDK checks the document and reports what 
 on the shipped document (D6, D28).
 
 **URL parameters.**
-- `?test=1`: no animation, no pacing of recorded replies, no in-browser model. This is the browser
-  test's mode.
-- `?provider=recorded|browser`: which provider asks.
+- `?test=1`: no animation, no pacing of recorded replies, no in-browser model and no embedding
+  model. This is the browser test's mode.
+- `?provider=recorded|browser|openai`: which provider asks. No key ever comes with the URL.
 - `?view=ask|ontology` and `?entry=<ref>` (`node:organization`, `property:organization.name`): which
   view and entry open.
 - `?ask=<question id>`: asks that question once the page is ready.
 
 Outside test mode, the page keeps `ask`, `view` and `entry` in the URL. It stores only `ex02.theme`
-and `ex02.model` in `localStorage`. A loaded model stays in WebLLM's own caches (W1).
+and `ex02.model` in `localStorage`, and the embedding model's four files in the Cache API as
+`ex02-models`, once it has needed them. A loaded language model stays in WebLLM's own caches (W1).
+An OpenAI key is never stored: it stays in the tab's memory until Forget key or a reload.
+
+## OpenAI with your own key
+
+Choose **OpenAI** under "Answers from", paste an API key and press **Check the key** (ADR-0020, D33).
+
+- **The check comes first.** The page asks OpenAI which models the key may use (GET `/v1/models`)
+  before it sends anything else. A wrong key on the chat endpoint fails like a network error, so this
+  is where it is caught (O4). The field is emptied as soon as the page has read it, whatever the
+  check finds.
+- **The model list** is the account's own, filtered to the chat models that write text. gpt-6.2-sol,
+  gpt-6.2-astra, gpt-6.1-terra and gpt-6-luna come first when the account has them, and gpt-6.2-sol
+  is chosen by default, because the recorded answers are its. The evaluation measured all four on the
+  43 questions ("What the evaluation showed"), and the list marks them; a model it did not measure
+  says so.
+- **What is sent:** the question and the two prompts, with the key in the request's header, from
+  your browser straight to `api.openai.com`. Nothing from the store is sent: the queries run in the
+  tab. The request carries no cookie and no referrer, and follows no redirect.
+- **What it costs:** each question is two requests, billed to the key's account. Before an ask the
+  panel shows the page's estimate of each prompt (about 3,100 and 21,100 tokens, deliberately high);
+  the recording was billed about 2,300 and 17,100 a question. After a reply, each side shows the usage
+  OpenAI reported. Use a project key with a spend limit, and revoke it when you are done.
+- **The key** is held in one variable in the tab's memory: never in `localStorage`,
+  `sessionStorage`, IndexedDB, the Cache API, a cookie, the URL, the console, the page's HTML or
+  state, or a message to a worker. **Forget key** drops it, with the model list and any request in
+  flight; a reload drops it too. Every error message OpenAI sends back passes through `redactKey`, and a
+  refused key's message is fixed text (O5). The key's field is a password field, so a browser's
+  password manager may offer to save what you typed: decline.
+- **A request** can be cancelled, shows its elapsed time while it waits, and is given up after
+  120 seconds. Each failure says what it is and what to do: a refused key, no quota
+  (`insufficient_quota`), a rate limit, a model that refuses the request's parameters, a refusal, a
+  reply cut off at the token limit, the network or a blocked request, a timeout, a cancel. None of
+  them is judged a wrong answer, and nothing is compared (D33).
+
+**What the page cannot protect.** OpenAI's own advice is never to put an API key in code that runs
+in a browser. The page has no server of its own (ADR-0002), so it cannot protect the key from:
+- anything else running in its origin, `johnymontana.github.io`, which every other Pages site of the
+  account shares (example 01's NOTES.md);
+- browser extensions;
+- a compromised script shipped with the page;
+- your own devtools;
+- your browser's password manager, which may offer to save what you typed in the field (decline).
+
+If that is not acceptable, the recorded answers need no key. The page links to this list beside the
+field.
+
+**Checked.** `harness/openai.mjs` drives the built page offline, against a local server that answers
+as `api.openai.com` does, with a fake key (`openai.txt`, below). Once, by hand, on 2026-11-27, it ran
+against the real API with the owner's key and gpt-6-luna (`--live`, O6): the key was checked, and the
+two known questions `customers-goldman-sachs` and `ceo-microsoft` were answered on both sides. The
+grounded answers matched the reference on both; the schema-only answer missed the four customers stored as
+`HAS_SUPPLIER` on the first and matched on the second. It cost about $0.002, and the key was found
+nowhere the page keeps anything.
 
 ## The data, and its limits
 
@@ -159,7 +229,7 @@ The structured tables load first, then the news chunks and their vectors. Relate
 write the document forbids (P3). The build takes about 4 to 6 seconds in Node and 8 to 9 seconds in
 headless Chromium. `harness/store.py` runs the same plan natively and reaches the same content
 digest (D12). `web/conformance.js` turns every rule of the document into Cypher checks (D14). None
-of the 221 is broken on the loaded store.
+of the 222 is broken on the loaded store.
 
 In the tab, the engine worker (`web/engine.js`, D25) holds two stores:
 - the data store;
@@ -170,8 +240,10 @@ In the tab, the engine worker (`web/engine.js`, D25) holds two stores:
 `web/session.js` runs one ask. The Node harness and the page run the same module.
 
 1. **Retrieval**, for the focused prompt only. `web/ontograph.js` searches the ontology store with
-   the question's words and its committed vector, in one statement (P30). It keeps every alias
-   match, adds the nearest elements by meaning, then hops to what each needs (D19).
+   the question's words and its vector, in one statement (P30). It keeps every alias match, adds the
+   nearest elements by meaning, then hops to what each needs (D19). A known question's vector is
+   committed; a question of one's own is embedded in the tab (`web/embedder.js`, D30). Without a
+   vector, retrieval uses the words alone.
 2. **Two prompts** (`web/prompts.js`, D16, D17). One instruction text leads every prompt: the task,
    the reply contract, and Relate 1.3.0's Cypher as a query writer needs it (P23 to P29). By the
    harness's deliberately high estimate:
@@ -191,8 +263,9 @@ In the tab, the engine worker (`web/engine.js`, D25) holds two stores:
 
    Relate's `EXPLAIN` adds syntax. Findings are shown, not blocking, except a write or a syntax
    error, which are not run.
-5. **A vector**, when a reply names a `search_text`: its committed vector is bound as
-   `$search_vector`, so the query can search the news by meaning (D17, D20).
+5. **A vector**, when a reply names a `search_text`: its committed vector, or one made in the tab
+   when the file lacks it, is bound as `$search_vector`, so the query can search the news by meaning
+   (D17, D20, D30). Without one, the query is not run, and the page says why.
 6. **The run**, on the data store, behind the guard (D24). A write is refused by the linter or by
    the engine's own plan (P34). A statement whose counters move anyway has the store rebuilt before
    its answer (P33). Rows come back with their column types, and vectors are summarised (P35).
@@ -202,16 +275,36 @@ In the tab, the engine worker (`web/engine.js`, D25) holds two stores:
 
 ## What the evaluation showed
 
-`harness/llm-eval.mjs` asked two hosted OpenAI models, gpt-6.2-sol and gpt-6-luna, every question
-under each prompt, on 2026-11-26. Each reply was linted, run on the store and scored against the
-reference query. The results are in `data/eval/results.json` and `summary.txt`. The whole
-evaluation, reruns included, cost about $2.2. Correct answers, of 43 (the 15 controls, then the
-28 traps):
+Every question was asked under each prompt. Each reply was linted, run on the store and scored
+against the reference query. The results are in `data/eval/results.json` and `summary.txt`.
+- The hosted models: `harness/llm-eval.mjs` asked four OpenAI models, gpt-6.2-sol, gpt-6.2-astra,
+  gpt-6.1-terra and gpt-6-luna, on 2026-11-26 and 2026-11-27. The first evaluation (sol and luna,
+  with the layer ablations, reruns included) cost about $2.2. The cells added on the second day cost
+  $1.41 by the usage the API returned, at the prices in `harness/prices.mjs`: gpt-6.2-sol focused
+  $0.45, gpt-6.2-astra schema $0.18 and grounded $0.68, gpt-6.1-terra $0.10.
+- The in-browser models: `harness/llm-eval-webllm.mjs` asked Qwen3.5 2B and 4B all 43 questions
+  through the page, in the system Chrome with WebGPU (headless, Apple Metal), on 2026-11-27. Its rows
+  were added to `results.json` with `llm-eval.mjs --import`. An ask runs both sides: the schema-only
+  prompt, and the focused prompt on the grounded side, because the whole ontology does not fit these
+  models' context (D16, D17). So the "focused" rows of the Qwen models are the page's grounded side.
+  An ask took 70 seconds on average for 2B and 90 for 4B, both sides, so about 50 and 64 minutes
+  of asking. Nothing was left out.
 
-| | schema only | grounded | focused | grounded, one layer left out |
-|---|---|---|---|---|
-| gpt-6.2-sol | 33 (controls 14/15, traps 19/28) | 42 (14/15, 28/28) | - | 42 or 43 |
-| gpt-6-luna | 28 (14/15, 14/28) | 41 (15/15, 26/28) | 40 (15/15, 25/28), at about 4,900 prompt tokens against 17,100 | 34 to 41 |
+Correct answers, of 43 (controls of 15, then traps of 28). "Prompt" is the mean prompt size in
+tokens as the model's own tokenizer or API counted it:
+
+| | schema only | grounded (whole ontology) | focused |
+|---|---|---|---|
+| prompt | about 2,330 (2,358 for Qwen) | about 17,090 | about 4,900 (5,106 for Qwen) |
+| gpt-6.2-sol | 33 (14, 19) | 42 (14, 28) | 43 (15, 28) |
+| gpt-6.2-astra | 35 (15, 20) | 43 (15, 28) | - |
+| gpt-6.1-terra | 30 (15, 15) | 43 (15, 28) | - |
+| gpt-6-luna | 28 (14, 14) | 41 (15, 26) | 40 (15, 25) |
+| Qwen3.5 4B | 7 (5, 2) | not asked | 25 (10, 15) |
+| Qwen3.5 2B | 0 (0, 0) | not asked | 5 (2, 3) |
+
+The layer ablations (the grounded prompt with one layer left out) were run for sol and luna only;
+`summary.txt` has them.
 
 A **control** is a question the schema and the shared instructions are enough for. Four controls
 (tag `dialect`) rest on a rule of Relate's Cypher that the instructions state for every prompt. A
@@ -226,24 +319,53 @@ A **control** is a question the schema and the shared instructions are enough fo
 - names found by a word.
 
 What it showed:
-- **Grounding fixes the traps that bite, and broke none here.** For sol, the ontology turned 9 wrong
-  answers right (`recorded.txt` lists them):
-  - the one-way and direction questions: `customers-goldman-sachs`, `competitors-count-microsoft`,
-    `partners-nike`;
-  - the spelled values: `ticker-ba-nyse`, `listed-tokyo`, `grants-energy-department`;
-  - `head-office-ups`, `patents-count-microsoft` and `naics-sector-of-513210`.
-
-  Read against the replies, `naics-sector-of-513210` is not a direction fix: the schema-only reply
-  walked `BROADER` the right way and picked the sector by the shape of its code, where the ontology
-  says a sector is level 1.
-- **How many traps bite depends on the model.** With the schema alone, sol passes 19 of the 28 traps
-  and luna 14.
-- **Not every flip is the ontology's.** `word-bank-count` is a control. sol gets it wrong with both
-  prompts, for a reason unrelated to the ontology: the replies write `\b` in a Cypher string, where
-  it is a backspace, and count 0. luna's grounded reply happened to escape it and passed, so one of
-  luna's fixes is luck. sol's 42 of 43 grounded is this one miss.
-- **The focused prompt works for a small model.** luna got 40 of 43 at about a quarter of the full
-  prompt's size. It missed `grants-energy-department`, `revenue-2020-microsoft` and `ceo-costco`.
+- **The ontology lifts every hosted model, and the lift is on the traps.** From the schema alone to
+  the whole ontology, sol went from 33 to 42, astra from 35 to 43, terra from 30 to 43 and luna
+  from 28 to 41. With the schema alone the models pass 14 to 20 of the 28 traps and, apart from
+  one control each for sol and luna, every control. With the whole ontology the three larger models
+  pass all 28 traps, and luna 26.
+  - Seven questions are wrong for all four hosted models with the schema alone, and right for sol,
+    astra and terra with the ontology: `customers-goldman-sachs`, `competitors-count-microsoft`,
+    `partners-nike`, `ticker-ba-nyse`, `listed-tokyo`, `naics-sector-of-513210` and
+    `patents-count-microsoft`. Three are one-way or direction questions, two are spelled values, and
+    the others are the NAICS sector and the patent count.
+  - Read against the replies, `naics-sector-of-513210` is not a direction fix: the schema-only reply
+    walked `BROADER` the right way and picked the sector by the shape of its code, where the
+    ontology says a sector is level 1.
+- **Grounding broke nothing for sol, astra and terra, and one question for luna.** luna's
+  schema-only reply to `ceo-costco` was right and its grounded and focused replies were wrong: they
+  match the exact name 'Costco', which the guidance warns against.
+- **Not every miss is the ontology's.** `word-bank-count` is a control. sol gets it wrong with the
+  whole ontology, and with three of the layer ablations and with the schema alone, for a reason
+  unrelated to the ontology: the replies write `\b` in a Cypher string, where it is a backspace,
+  and count 0. The cells that pass wrote a full-text `SEARCH`, or a pattern that avoids or escapes
+  `\b` (luna's grounded reply escapes it). sol's 42 of 43 grounded is this one miss.
+- **The focused prompt costs little accuracy for the hosted models, and saves about three quarters
+  of the prompt.** At about 4,900 tokens against 17,090, sol went from 42 to 43 and luna from 41 to
+  40. luna's focused miss list is `grants-energy-department`, `revenue-2020-microsoft` and
+  `ceo-costco`; its grounded one is `revenue-over-300-billion` and `ceo-costco`. One run per cell:
+  a difference of one or two is within noise.
+  - The saving is in tokens, not in this table's dollars. The full prompt is the same for every
+    question, and the API reported 97.6% of those prompt tokens as cached (sol: 716,940 of 734,889).
+    The focused prompt changes with the question, and none of its tokens were cached. So sol's
+    focused cell cost $0.45 and its grounded cell $0.14. The page shows no price.
+- **Qwen3.5 4B with the focused prompt gets 25 of 43; with the schema alone, 7.** It passes 10 of
+  the 15 controls and 15 of the 28 traps. By tag, it gets all 3 one-way questions, both head-office
+  and both yearly-revenue questions, 1 of 6 direction questions, 1 of 4 money questions and neither
+  citations question. The focused prompt turned 20 wrong answers right and 2 right ones wrong
+  (`chain-above-youtube`, which then did not parse, and `headcount-top-three`). Of its 43 focused
+  replies, 35 ran. Of the 8 that did not, 7 were refused by Relate's parser or planner (for example
+  `ORDER BY` on an aggregate, `IN` on a map, an unexpected `WHERE`), and one used `$search_vector`
+  without a `search_text`. Of the 10 that ran and were wrong, 7 returned no rows where the answer
+  has some. Its misses include 5 controls: `ceo-of-two`,
+  `shared-board-apple-disney`, `boards-three-or-more`, `headcount-top-three` and
+  `news-toyota-rivals-batteries`.
+- **Qwen3.5 2B can hardly write a query that runs here.** With the schema alone, none of its 43 is
+  right, 10 replies were cut off at the 512-token limit, 29 did not parse or plan and 4 ran and were wrong.
+  With the focused prompt, 5 are right (`ceo-microsoft`, `board-size-ibm`, `successor-merrill-lynch`,
+  `head-office-meta`, `head-office-ups`), 19 did not parse or plan and 19 ran and were wrong. The page's
+  default model, then, is a demonstration of the path (a model in the tab, a prompt that fits,
+  retrieval, scoring), not a Text2Cypher tool for this store.
 - **Retrieval** (`retrieval.txt`, ADR-0021). The selection held 216 of the 217 elements the
   reference queries use, at 24.8 elements a question. The alias match alone held 212 (97.7%) at
   18.4: on these questions, which are worded close to the ontology, it did nearly all the work. On
@@ -257,9 +379,27 @@ What it showed:
 - **What luna still gets wrong when told.** On `revenue-over-300-billion` it reads the yearly
   `AnnualRevenue` figures instead of the headline revenue. On `ceo-costco` it matches the exact
   name 'Costco', which the guidance warns against.
+- **No question is wrong in every cell.** The questions that a hosted model gets wrong with the
+  whole ontology or the focused prompt are `grants-energy-department`, `revenue-over-300-billion`,
+  `revenue-2020-microsoft`, `word-bank-count` and `ceo-costco`, each in one or two of the six
+  hosted cells with the whole ontology or the focused prompt (luna's, and sol's grounded for
+  `word-bank-count`). Counting the layer ablations, `grants-energy-department` and
+  `word-bank-count` fail in the most cells, 10 each of the hosted ones. The Qwen models' misses are
+  listed in `results.json`; they are many and different, and this section does not read them one by
+  one.
 
 The limits, plainly:
 - There is one run per cell, with no seed. Differences of one or two questions are within noise.
+- The in-browser runs depend on the GPU and the browser (W4, W6). They were made once, on one
+  machine, with the repetition penalty and the 512-token limit the page uses. A reply cut off at the
+  limit counts as wrong in these tables (the page shows it as not scored): 11 replies, 10 of them
+  2B's schema-only ones. The prompt sizes of the Qwen rows are the model's tokenizer's count, the hosted ones
+  OpenAI's.
+- The hosted and in-browser models were not given the same task: the hosted models answer under
+  strict Structured Outputs, the Qwen models under WebLLM's JSON-schema constraint (W2), and the
+  Qwen models got the focused prompt only, since the whole ontology does not fit their context. So
+  the Qwen rows say how small models do on this page, not how they compare to the hosted models
+  at equal footing.
 - The people who wrote the ontology also wrote the questions, the reference queries and the scorer,
   and repaired them on these same questions. After the first run, the scorer, three reference
   queries, the instructions and retrieval were repaired. With the first, too strict scorer, the
@@ -269,7 +409,7 @@ The limits, plainly:
 
   Those were retagged and taken out of the document, and the questions moved to cases it does not
   state. The citation guidance was also edited during the evaluation, next to the questions that
-  need it. Everything after the repair was re-run.
+  need it. Everything after the repair was re-run, the cells added on 2026-11-27 included.
 - Several traps are a cookbook entry's pattern with another entity (D23). They measure how well the
   document's examples transfer, which is what a cookbook is for.
 - Some traps are weak. A schema-only model passes `chain-above-youtube`, `predecessor-yum` and
@@ -279,8 +419,8 @@ The limits, plainly:
   Text2Cypher tools also show a sample of each low-cardinality property's values. That alone would
   likely close several vocabulary and alias traps. This comparison does not say how much of the
   ontology's gain a value-sampling schema would keep.
-- **The two hosted models are not the in-browser ones.** Qwen3.5 has not yet been run on these
-  questions (`./run.sh --llm-eval`).
+- Nothing here says why one model does better than another: the cells show what happened, and the
+  differences between the models (size, training, reasoning) were not varied.
 
 `run.sh` never asks a model. It replays the recording of gpt-6.2-sol through the page's own checks
 and pins every outcome. It checks `results.json` only for consistency (D21).
@@ -292,7 +432,7 @@ and pins every outcome. It checks `results.json` only for consistency (D21).
 | *(none)* | Offline: the Node sections, then the browser section, then the native section; diffs `out/` against `expected/`. |
 | `--update` | Rewrites `expected/` from this run. Read the diff first, and classify every change. |
 | `--site` | `npm run build`, then serves `dist/` at `/relate-examples/02-wasm-text2cypher/` as GitHub Pages does (`lib/serve.mjs`; `EX02_PORT`, default 8702). |
-| `--llm-eval` | `npm run build`, then `harness/llm-eval-webllm.mjs --model all` in the system Chrome. Prints a summary and writes `out/llm/<model>.txt`; never diffed. |
+| `--llm-eval` | `npm run build`, then `harness/llm-eval-webllm.mjs --model all` in the system Chrome, with its own profile in `.cache/ex02/chrome/`. Prints a summary and writes `out/llm/<model>.txt`; never diffed. |
 
 **`EXAMPLES_REQUIRE` keys.** Without a key, a missing piece prints `SKIP:` with the fix and exits 0.
 When `EXAMPLES_REQUIRE` names the key, it fails instead (CI names both).
@@ -300,7 +440,7 @@ When `EXAMPLES_REQUIRE` names the key, it fails instead (CI names both).
 | Key | Needs | Without it |
 |---|---|---|
 | `wasm` | Node 20+, the Relate bundle reporting 1.3.0, every npm package at its pin | the whole example SKIPs |
-| `browser` | Playwright's Chromium | the browser section is skipped (a note on stderr) |
+| `browser` | Playwright's Chromium (and `openssl`, for the OpenAI section's local certificate) | the browser and OpenAI sections are skipped (a note on stderr) |
 
 The native section needs the project env's `relate-db` 1.3.0 (`uv sync`); another version fails.
 
@@ -312,7 +452,7 @@ The native section needs the project env's `relate-db` 1.3.0 (`uv sync`); anothe
 | `document.txt` | `harness/document.mjs` | The curated document: the published JSON Schema, every SDK set with no issue, its round trips (what the Aura format loses, printed: Y5), the document against `data/tables/` cell by cell, its meaning counted, and Y4, Y7 and Y11. |
 | `conformance.txt` | `harness/conformance.mjs` | `web/conformance.js` on a fixture that keeps some rules of every kind and breaks others: each check finds exactly the violations written into it. |
 | `ddl.cypher`, `store.txt` | `harness/store.mjs` | The store on WASM: the statements in load order; `web/csv.js`; the graph type read back; every table against the manifest; the content digest and the changes it must see; the writes the graph type refuses (P3, P10); a load that stops or repeats; what the plan refuses. |
-| `store-checks.txt` | `harness/store-checks.mjs` | The loaded store against its document: every rule of `web/conformance.js` (221, none broken), every element the meaning names, every cookbook query (a row each, nothing written), and P11 to P20. |
+| `store-checks.txt` | `harness/store-checks.mjs` | The loaded store against its document: every rule of `web/conformance.js` (222, none broken), every element the meaning names, every cookbook query (a row each, nothing written), and P11 to P20. |
 | `introspect.txt` | `harness/introspect.mjs --check` | `data/companies.schema.json` equal to what the engine's catalogue says; the data against it; the curated document's structure equal to it; what the curated document adds, by layer; Y6, Y8, Y9 and Y10. |
 | `embeddings.txt` | `harness/embed.mjs --check` | Every text searched by meaning has its vector in `data/embeddings.json`, made with the pinned model and rounding, and every vector has its text (D20). |
 | `prompt-schema-only.txt`, `prompt-grounded.txt`, `prompt-focused.txt`, `prompts.txt` | `harness/prompts.mjs` | The three prompts as sent; sizes per variant and layer against an 8k context; that a layer switched off removes exactly its segments, and that the grounded prompt's structure is the schema-only prompt; the reply schema; every statement the instructions make about Relate's Cypher, run (P23 to P29). |
@@ -320,8 +460,9 @@ The native section needs the project env's `relate-db` 1.3.0 (`uv sync`); anothe
 | `lint.txt` | `harness/lint.mjs` | Every rule of `web/lint.js` on fixtures it must flag and must leave alone, `EXPLAIN` as a finding, the 16 cookbook queries unflagged, and `compareRuns` on query pairs run on the store (D22). |
 | `retrieval.txt` | `harness/retrieval.mjs` | The ontology store; a probe of the two searches (P28 to P30); for every question, what retrieval selects and why; the recall and size of the alias match alone, the vector search alone and the combination, on the questions and on `data/paraphrases.json` (D19). |
 | `recorded.txt` | `harness/recorded.mjs` | The recording replayed with the prompts as they are now (a stale one fails the run, saying how to re-record); every reply linted, run and scored; what `compareRuns` reports; `data/eval/results.json` checked for consistency; OpenAI's error replies intercepted, with no key kept (O4, O5) (D21). |
-| `session.txt` | `harness/session.mjs` | `web/engine.js` served on a MessageChannel to `web/engine-client.js`: the protocol, a query answered while the chunks load, the transfer form of rows (P35); 27 write shapes refused and six reads passed, with the store's digest unchanged, and the counters on their own (P33, P34, D24); every recorded question asked through `web/session.js`; every ordinary failure a stated outcome; a worker that traps or times out replaced (D25). It also writes `out/session-asks.json` (not diffed) for the browser section. |
-| `browser.txt` | `harness/drive.mjs` | The built page in headless Chromium, from `dist/` at the Pages sub-path with its production CSP, under `?test=1` with the recorded answers. Checks the boot with no console error or CSP violation, and every request to the page's own origin. Checks the store's counts against the manifest. Asks all 43 questions, and checks each side's query, rows, verdict and differences against `session-asks.json`, in the state and in the DOM. Exercises a chip, the Ask box, a typed known question, a question the recording lacks, both prompt dialogs and the retrieval dialog. Checks the Ontology view, with NVL holding all 17 node types and 26 relationship types inside its panel, a clean SDK check, and entries opened from differences. Checks the in-browser provider, unavailable under `?test=1` with no model fetched, and that every storage name is `ex02`. |
+| `session.txt` | `harness/session.mjs` | `web/engine.js` served on a MessageChannel to `web/engine-client.js`: the protocol, a query answered while the chunks load, the transfer form of rows (P35); 27 write shapes refused and six reads passed, with the store's digest unchanged, and the counters on their own (P33, P34, D24); every recorded question asked through `web/session.js`; every ordinary failure a stated outcome, and a reply with nothing to judge (a refusal, a reply cut off, a provider error, a timeout, a cancel) not judged and not compared (D33); where a vector came from (made in the tab, or none and why: D30); a gold result that failed not kept; a worker that traps or times out replaced (D25). It also writes `out/session-asks.json` (not diffed) for the browser section. |
+| `openai.txt` | `harness/openai.mjs` | The OpenAI provider on the built page, in Chromium, with a fake key. Chromium reaches `api.openai.com` at a local HTTPS server (a host-resolver rule and a certificate openssl makes in `work/`), so its own CORS checks apply, preflight included (B1); every other host resolves to nothing. Checks the CSP (`api.openai.com` allowed, another origin blocked); the key check first, a refused key, the account's models filtered and ordered, gpt-6.2-sol chosen, a model the list lacks refused; one full ask, each request's URL, headers and body (the side's prompt and the question, the strict reply schema, `max_completion_tokens`, `reasoning_effort`, no `temperature`, `top_p` or `seed`, nothing from the store), the usage drawn; the focused switch; each failure with its words and advice, never judged, including a chat request refused without CORS headers (O4) and a timeout (Playwright's clock); Cancel, Forget key with a request in flight, a reload, and a redirect that must not be followed. After each step, the failures and Cancel included, the key must be in no storage (the origin private file system too), URL, console message, HTML, field, page state or message the page posts to a worker; the report is searched too before it is written. A worker's own console is not watched. |
+| `browser.txt` | `harness/drive.mjs` | The built page in headless Chromium, from `dist/` at the Pages sub-path with its production CSP, under `?test=1` with the recorded answers. Checks the boot with no console error or CSP violation, and every request to the page's own origin. Checks the store's counts against the manifest. Asks all 43 questions, and checks each side's query, rows, verdict and differences against `session-asks.json`, in the state and in the DOM: rows that carry a passage drawn as passages, field by field (D31), the search note with a committed vector, and "both match" leading where both answers are right (D32). Exercises a chip, the Ask box, a typed known question, a question the recording lacks, both prompt dialogs and the retrieval dialog, a question of one's own retrieved by its words (the embedding model is off under `?test=1`, and the side says so), and the passages switched to a table and back. Checks the Ontology view, with NVL holding all 17 node types and 26 relationship types inside its panel, a clean SDK check, and entries opened from differences. Checks the in-browser provider, unavailable under `?test=1` with no model fetched, and that every storage name is `ex02`. |
 | `native.txt` | `harness/store.py` | The same plan on native Relate 1.3.0 into `work/companies.rl`: the same counts and content digest as WASM, the same changes moving it to the same digests, and the bundle renamed only once complete (P22). |
 | `questions-native.txt` | `harness/questions.py` | Every reference query on that bundle, opened read-only: the same rows in the same order as on WASM (P31). |
 
@@ -343,6 +484,7 @@ node harness/retrieval.mjs --out out
 node harness/recorded.mjs --out out
 node harness/session.mjs --out out                                  # before drive.mjs, which reads out/session-asks.json
 npm run build && node harness/drive.mjs --out out/browser.txt       # --sample: the 10 suggested questions only
+node harness/openai.mjs --out out/openai.txt                        # after npm run build; needs openssl
 uv run --project ../.. --quiet python -I harness/store.py --plan out/store-plan.json --wasm out/store-wasm.json --work work --out out
 uv run --project ../.. --quiet python -I harness/questions.py --rows out/questions-rows.json --store work/companies.rl --out out
 ```
@@ -359,8 +501,11 @@ committing.
 | introspect | `node examples/02-wasm-text2cypher/harness/introspect.mjs` | After the tables or the curated document's structure change: rewrites `data/companies.schema.json`. |
 | record | `bash -c 'cd examples/02-wasm-text2cypher && source ../../scripts/env.sh && node harness/llm-eval.mjs --run gpt-6.2-sol:schema,grounded --record'` | After the document, `web/prompts.js`, `data/companies.schema.json` or a question changes. Needs `OPENAI_API_KEY` in the root `.env`; answers already in `.cache/ex02/llm/` cost nothing. |
 | embed | `node examples/02-wasm-text2cypher/harness/embed.mjs` | After a searched text changes, and after recording (a new `search_text`). Runs in Playwright's Chromium, online the first time for the model. |
+| the page's embedder | in this directory, `npm run build && node harness/embed.mjs --page` | Online. After a change to `web/embed.worker.js`, Transformers.js or the model's pin: the page's own embedder, in Playwright's Chromium, must give the committed vectors of 8 texts within one step of the fifth decimal (T2). It changes no file. |
 | evaluate | the same `llm-eval.mjs` with `--run <model>:<variant>,…` (variants `schema`, `grounded`, `focused`, `grounded-minus-<layer>`) | When "What the evaluation showed" would no longer be true. Writes `data/eval/`. |
-| the in-browser models | `examples/02-wasm-text2cypher/run.sh --llm-eval` | Locally, with a WebGPU-capable system Chrome. |
+| the live OpenAI check | in this directory, `npm run build && bash -c 'source ../../scripts/env.sh && node harness/openai.mjs --live [--model gpt-6-luna] [--questions <id>,<id>]'` | Online, a few tenths of a cent. After a change to the OpenAI provider: the real page, the real API and `OPENAI_API_KEY` from the root `.env`, read in the Node process and typed with `page.fill`. No trace, video, HAR or screenshot is taken, and the key is never printed. It prints the verdicts, the usage and the spend, and changes no file. |
+| the in-browser models | `examples/02-wasm-text2cypher/run.sh --llm-eval`, or in this directory `npm run build && node harness/llm-eval-webllm.mjs [--model <id>] [--questions <id>,…] [--typed "<question>"] [--out <dir>]` | Locally, with a WebGPU-capable system Chrome. It changes no committed file: it writes `<dir>/<model>.txt` and `.json` (`out/llm/` by default), and about 50 to 65 minutes a model on 43 questions. |
+| add them to the evaluation | `node harness/llm-eval.mjs --import <dir>/<model>.json [--import …]` | (D34) After an in-browser run, to put its rows into `data/eval/results.json` and `summary.txt` (it asks no hosted model). |
 | the screenshot | in this directory, `npm run build && node harness/drive.mjs --smoke --screenshot screenshot.png` | After a visible change: the picture on the Pages index card. |
 
 The order after a text changes is: record, embed, then `./run.sh --update` after reading the diff
@@ -380,15 +525,24 @@ around the model.
 - **Ask:**
   - the question and its controls: `question`, `ask`, `ask-hint`, `chips`, `chip[data-id]`, `browse`,
     `browse-panel`, `browse-question`;
-  - the providers: `provider` (fieldset), `provider-recorded`, `provider-browser`,
+  - the providers: `provider` (fieldset), `provider-recorded`, `provider-browser`, `provider-openai`,
     `provider-<id>-state`, `provider-note`, `model-select`, `load-model`, `model-progress`;
+  - OpenAI: `openai-panel`, `openai-info`, `openai-limits` and `openai-limits-dialog`, `openai-key`,
+    `openai-check`, `openai-key-state` (`data-state` `none|checking|held|refused`), `openai-held`,
+    `openai-forget`, `openai-model`, `openai-model-note`, `openai-prompt` with `openai-prompt-full` and
+    `openai-prompt-focused`, `openai-tokens`; on a side, `{v}-elapsed`, `cancel`, `{v}-advice` and
+    `{v}-usage`;
   - the data: `data-line`, `about-data`, `about-dialog`;
   - the results: `results`, `results-empty`, `asked`, `asked-question`, `side-schema` and
-    `side-grounded` (`data-stage`), `{v}-prompt`, `{v}-prompt-view`, `retrieved`, `{v}-status`
-    (`data-state`, `data-outcome`), `{v}-query`, `{v}-findings`, `{v}-rows` (`data-rows`) and
-    `{v}-verdict` (`data-verdict` `correct|wrong|none`);
+    `side-grounded` (`data-stage`), `{v}-prompt`, `{v}-prompt-view`, `retrieved`, `retrieval-note`
+    (`data-mode`, `data-source`), `{v}-embedding` (`data-state`), `{v}-status` (`data-state`,
+    `data-outcome`), `{v}-query`, `{v}-reply-text` (an unusable reply's text), `{v}-vector` (`data-outcome`, `data-source`), `{v}-findings`,
+    `{v}-rows` (`data-rows`, `data-layout` `table|passages`), `{v}-passages` with `news-item`
+    (`data-row`, each field `data-col`), `{v}-layout` and `{v}-verdict` (`data-verdict`
+    `correct|wrong|none`);
   - the differences: `differences-section`, `differences`, `difference` (`data-kind`,
-    `data-element`), `differences-none`, `differences-pending`, `open-entry` (`data-ref`);
+    `data-element`), `differences-none`, `differences-both-correct`, `differences-secondary`, `differences-engine`, `differences-provider`,
+    `differences-pending`, `open-entry` (`data-ref`);
   - the dialogs and errors: `prompt-dialog`, `prompt-text`, `retrieval-dialog`, `ask-error`,
     `boot-error`.
 - **Ontology:** `onto-entry` (`data-ref`, `data-focus`), `onto-entry-title`, `onto-property`
@@ -400,22 +554,32 @@ around the model.
 - `store()`;
 - `ask({question, questionId?, choice?})`, which resolves to the finished ask;
 - `openEntry(ref)` and `showView(id)`;
-- `ontologyStats()`, NVL's state read back.
+- `ontologyStats()`, NVL's state read back;
+- `embedInTab(texts)`, the embedding model in the tab on any texts (`harness/embed.mjs --page`; it
+  rejects under `?test=1`).
 
 Asking the recording with `choice: {grounded: 'focused'}` shows the retrieval dialog, with a stale
 grounded reply.
 
+On a loaded machine the run waits long rather than fail: the harness's own engine client gives an
+op 10 minutes (`EX02_HARNESS_TIMEOUT_MS`), the browser driver waits up to 10 minutes
+(`EX02_DRIVE_WAIT_MS`) and asks a question again, at most twice, when a side ended in an engine
+failure. The page's own 30-second limit on a running query is not changed (D25).
+
 What the run cannot cover:
+- the real OpenAI API (`harness/openai.mjs --live` checks it by hand: O6);
 - the in-browser model itself, and WebGPU;
-- the model's download and cache;
+- the models' downloads and caches, the embedding model's included (`harness/embed.mjs --page`
+  checks that one by hand: T2);
 - WebLLM's chat on the focused prompt.
 
 `harness/llm-eval-webllm.mjs` (`./run.sh --llm-eval`) measures those locally. It drives the system
-Chrome, which reaches the real GPU even headless, with a persistent profile in
-`.cache/ex02-chrome/` and a fixed port (`EX02_EVAL_PORT`, default 8712), because the browser's
-caches are per origin. It asks the 43 questions through `window.ex02.ask` with
-`?provider=browser`, and collects what the page decided. It has not yet been run against a real
-model.
+Chrome, which reaches the real GPU even headless, with a dedicated profile in `.cache/ex02/chrome/`
+(never your own Chrome profile) and a fixed port (`EX02_EVAL_PORT`, default 8712), because the
+browser's caches are per origin. The page's own files are fetched again each run (the profile's
+HTTP cache would otherwise keep an old `app.js` for ten minutes). It asks the known questions, and
+any typed with `--typed`, through `window.ex02.ask` with `?provider=browser`, and collects what
+the page decided.
 
 ## The in-browser models
 
@@ -430,9 +594,27 @@ model.
 - the WebGPU model library, at a commit of `mlc-ai/binary-mlc-llm-libs`;
 - SRI hashes for the library, the chat config and the tokenizer, which WebLLM checks (W3).
 
-The context is 8,192 tokens. Thinking is off, and temperature is 0. The reply is constrained to the
-reply schema (W2), and the empty think block a Qwen3.5 reply opens with is dropped (W5). WebLLM is
-fetched only when a model is loaded. The models were chosen for their licence: Qwen2.5-Coder-3B is
+The context is 8,192 tokens. Thinking is off, temperature is 0, and a repetition penalty of 1.1
+keeps the 2B model from looping until the token limit (W6). The reply is constrained to the reply
+schema (W2), and the empty think block a Qwen3.5 reply opens with is dropped (W5). A reply that
+still hits the 512-token limit is shown as cut off, with what the model wrote.
+
+**First run on the page, 2026-11-27** (Qwen3.5 2B, the system Chrome 158 headless, Apple M4 Max;
+no window was needed). A load from the profile's cache took 2 to 4 seconds; the first download had
+been made by an earlier run. An ask, both sides, took about 20 seconds (18 to 35). On three known
+questions (`ceo-microsoft`, `customers-goldman-sachs`, `news-boeing-labour`), every reply was a
+complete query, and one of the six ran: the focused `ceo-microsoft`, which matched the reference.
+The others did not parse, for example a pattern used as a list (`WHERE c IN ((o)-[:HAS_CUSTOMER]->(s)
+…)`), or `;` between clauses. A question of its own was embedded in the tab and retrieved by words and
+meaning. Three questions are no measurement.
+
+**The measurement, 2026-11-27** is in "What the evaluation showed": Qwen3.5 4B got 25 of the 43
+questions with the focused prompt and 7 with the schema alone, and 2B got 5 and 0. An ask took 70
+seconds for 2B and 90 for 4B on average, both sides, much longer than the first run's 20 seconds on
+three questions. To repeat it: `npm run build && node harness/llm-eval-webllm.mjs --model
+Qwen3.5-2B-q4f16_1-MLC --out <dir>`, then `--model Qwen3.5-4B-q4f16_1-MLC`, which write `<dir>/<model>.txt`
+and `<dir>/<model>.json`; then `node harness/llm-eval.mjs --import <dir>/<model>.json ...` puts the rows
+into `data/eval/`. WebLLM is fetched only when a model is loaded. The models were chosen for their licence: Qwen2.5-Coder-3B is
 not Apache-2.0, and Neo4j's Gemma 3 Text2Cypher fine-tune exists only as a GGUF WebLLM cannot load
 (D5).
 
@@ -443,7 +625,7 @@ for the native section). Then:
 
 ```bash
 cd examples/02-wasm-text2cypher
-ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer   # exact pins: @relate/relate-wasm 1.3.0, @mlc-ai/web-llm 0.2.89, @neo4j/ontology-graph-spec 0.13.0, NVL 2.0.0, js-yaml 4.3.2, the two fontsource packages, @huggingface/transformers 4.3.2 (for harness/embed.mjs)
+ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer   # exact pins: @relate/relate-wasm 1.3.0, @mlc-ai/web-llm 0.2.89, @neo4j/ontology-graph-spec 0.13.0, NVL 2.0.0, js-yaml 4.3.2, the two fontsource packages, @huggingface/transformers 4.3.2 (the page's embedder and harness/embed.mjs)
 npx playwright install chromium    # Playwright 1.63.0's Chromium, for the browser section and harness/embed.mjs
 ./run.sh
 ```
@@ -453,26 +635,29 @@ npx playwright install chromium    # Playwright 1.63.0's Chromium, for the brows
     `lib/relate_wasm.mjs` refuses one that does not report 1.3.0.
   - Every other package is pinned exactly in `package.json`, and by integrity in the lockfile.
   - The models are pinned by revision and SRI hash (`web/llm.js`), and all-MiniLM-L6-v2 by revision
-    (`harness/embed.mjs`).
+    and the sha256 of each file (`web/ontograph.js` `MODEL`).
 - **A new Relate release** moves with the repository's other pins (ADR-0005; AGENTS.md, "Engine
   pins move together"). Re-run `./run.sh` and re-check every NOTES.md row.
 - **Node** 20 or later.
 - **`ONNXRUNTIME_NODE_INSTALL=skip`.** Transformers.js depends on `onnxruntime-node`. Nothing here
-  loads it (the vectors are made in Chromium: T1), and on Linux its install script would fetch CUDA
-  libraries. CI sets it too.
+  loads it (the vectors are made in Chromium, and the page uses onnxruntime-web: T1), and on Linux its
+  install script would fetch CUDA libraries. CI sets it too.
 
 ## The GitHub Pages site
 
 `dist/` follows the site contract (site/README.md, ADR-0002):
 - One CSP `<meta>`: `script-src 'self' 'wasm-unsafe-eval'`, `worker-src 'self'`, and
-  `connect-src 'self' https://huggingface.co https://*.hf.co https://raw.githubusercontent.com`
-  (the in-browser models' weights and pinned libraries).
+  `connect-src 'self' https://huggingface.co https://*.hf.co https://raw.githubusercontent.com https://api.openai.com`
+  (the in-browser models' weights and pinned libraries, the embedding model's files, and OpenAI when
+  the visitor chooses it).
 - Relative URLs only.
-- `app.js`, `engine.worker.js`, `llm.worker.js`, `index.html`, `style.css`, `THIRD_PARTY.md` and
-  `.nojekyll`.
+- `app.js`, `engine.worker.js`, `llm.worker.js`, `embed.worker.js`, `index.html`, `style.css`,
+  `THIRD_PARTY.md` and `.nojekyll`.
 - Every dependency in a versioned `assets/<name>-<version>/` directory:
   - `relate-1.3.0` (6.7 MB);
   - `web-llm-0.2.89` (5.9 MB, loaded only with a model);
+  - `transformers-4.3.2` (14.5 MB, Transformers.js and onnxruntime-web's WebAssembly build, loaded
+    only when a text has no committed vector);
   - `nvl-2.0.0` (1.3 MB, loaded with the Ontology view);
   - `ontology-graph-spec-0.13.0` (0.6 MB, loaded for the document check);
   - `js-yaml-4.3.2`;
@@ -481,13 +666,13 @@ npx playwright install chromium    # Playwright 1.63.0's Chromium, for the brows
 - The data in `assets/companies-<12 hex>/` (13 MB). It is named by a hash of its files, so a data
   change is a new URL (D27).
 
-In all, about 107 files and 29 MB. A first visit downloads about 21 MB. `build.mjs` bundles the
-page and its two workers with esbuild and keeps those packages external, so a code change never
+In all, 116 files and 44 MB. A first visit downloads about 21 MB. `build.mjs` bundles the
+page and its three workers with esbuild and keeps those packages external, so a code change never
 invalidates the versioned assets.
 
-A module worker runs with no CSP of its own, because Pages sends no headers. The LLM worker fetches
-the weights and libraries itself, so `connect-src` is what the page declares, not an enforced limit
-on the worker. The origin is shared with every other Pages site of the account (example 01's
+A module worker runs with no CSP of its own, because Pages sends no headers. The LLM worker and the
+embedding worker fetch their models themselves, so `connect-src` is what the page declares, not an
+enforced limit on the workers. The origin is shared with every other Pages site of the account (example 01's
 NOTES.md): keep nothing private in it.
 
 ## Browser support
@@ -503,10 +688,6 @@ ChromeOS; Linux on some GPUs), Safari 26, or Firefox on Windows or macOS. It als
 
 ## Not built yet
 
-- OpenAI with a key the visitor pastes, held in page memory only (decided: ADR-0020).
-- The embedding model in the tab. Until it exists, a typed question is retrieved by its words
-  alone, and a `search_text` with no committed vector is not run (ADR-0021).
-- The Qwen3.5 models measured on the 43 questions.
 - More of the page:
   - property profiles from the store;
   - a search box over the ontology;
@@ -531,18 +712,20 @@ ChromeOS; Linux on some GPUs), Safari 26, or Firefox on Windows or macOS. It als
 - Public Sans and IBM Plex Mono (SIL OFL 1.1).
 - The Relate logo, favicon and mascot (Relate's trademarks, used as `data/brand/README.txt` says).
 - The data: a slice of Neo4j's public companies2 demo database, as `data/SOURCE.md` describes it.
-- The vectors: all-MiniLM-L6-v2's (Apache-2.0). This repository's are made with Transformers.js
-  4.3.2 (Apache-2.0), which does not ship.
+- The vectors and the embedding model in the tab: all-MiniLM-L6-v2 (Apache-2.0), fetched from the
+  Hugging Face Hub, through Transformers.js 4.3.2 (Apache-2.0) and onnxruntime-web (MIT), which ship
+  under `assets/transformers-4.3.2/`.
 - The recorded answers: gpt-6.2-sol's replies to this repository's prompts.
+- OpenAI's API, called from the visitor's browser with the visitor's own key, only when chosen.
 
 ## Files
 
 | Path | What |
 |---|---|
-| `web/` | The page: `index.html`, `style.css`, `app.js` (the entry: data, engine client, session, tabs, URL, `window.ex02`), `state.js` (the one store), `ask-events.js` (session events into state), `view-ask.js`, `view-ontology.js`, `dom.js`, `page-providers.js` and `webllm.js`. The workers: `engine.worker.js` (Relate, serving `engine.js`) and `llm.worker.js` (WebLLM). The modules the page and the harnesses share: `engine.js` and `engine-client.js`, `session.js`, `ddl.js`, `load.js` and `csv.js` (the store), `conformance.js`, `ontology.js` (the document's words for the Ontology view and the linter), `ontograph.js` (retrieval), `prompts.js`, `providers.js`, `llm.js`, `lint.js`, `score.js` and `compare.js`. `vendor-entry.mjs` is NVL's bundle entry. |
+| `web/` | The page: `index.html`, `style.css`, `app.js` (the entry: data, engine client, session, tabs, URL, `window.ex02`), `state.js` (the one store), `ask-events.js` (session events into state), `view-ask.js`, `view-ontology.js`, `dom.js`, `page-providers.js` (the three providers; the OpenAI key lives in its closure), `webllm.js` and `embedder.js` (where a vector comes from: the committed file, else the model in the tab). The workers: `engine.worker.js` (Relate, serving `engine.js`), `llm.worker.js` (WebLLM) and `embed.worker.js` (Transformers.js). The modules the page and the harnesses share: `engine.js` and `engine-client.js`, `session.js`, `ddl.js`, `load.js` and `csv.js` (the store), `conformance.js`, `ontology.js` (the document's words for the Ontology view and the linter), `ontograph.js` (retrieval), `prompts.js`, `providers.js`, `llm.js`, `lint.js`, `score.js` and `compare.js`. `vendor-entry.mjs` is NVL's bundle entry. |
 | `data/` | `tables/` (the slice and its manifest), `SOURCE.md`, `companies.ontology.yaml`, `companies.schema.json`, `questions.json`, `paraphrases.json` (retrieval's reworded questions), `embeddings.json`, `recorded/` (the replayed answers), `eval/` (the evaluation's evidence), `ontology-spec/` (the vendored JSON Schema), `brand/` (the Relate brand kit's files), `LICENSE-*.txt` |
-| `harness/` | The run's sections: `probes.mjs`, `document.mjs`, `conformance.mjs`, `store.mjs` and its native twin `store.py`, `store-checks.mjs`, `introspect.mjs`, `embed.mjs`, `prompts.mjs`, `questions.mjs` and its twin `questions.py`, `lint.mjs` with `lint-fixtures.mjs`, `retrieval.mjs`, `recorded.mjs`, `session.mjs` and `drive.mjs` (Chromium), with `companies.mjs` (shared) and `fixtures/`. By hand: `fetch.py` and `export.py`, `llm-eval.mjs` (the hosted models, with its worker `llm-eval-store.mjs`), `llm-eval-webllm.mjs` (the in-browser models, WebGPU) and `embed.mjs` without `--check`. |
+| `harness/` | The run's sections: `probes.mjs`, `document.mjs`, `conformance.mjs`, `store.mjs` and its native twin `store.py`, `store-checks.mjs`, `introspect.mjs`, `embed.mjs`, `prompts.mjs`, `questions.mjs` and its twin `questions.py`, `lint.mjs` with `lint-fixtures.mjs`, `retrieval.mjs`, `recorded.mjs`, `session.mjs`, `drive.mjs` and `openai.mjs` (Chromium), with `companies.mjs` (shared) and `fixtures/`. By hand: `fetch.py` and `export.py`, `llm-eval.mjs` (the hosted models, with its worker `llm-eval-store.mjs` and `prices.mjs`, which `openai.mjs --live` shares), `openai.mjs --live` (the real API), `llm-eval-webllm.mjs` (the in-browser models, WebGPU) and `embed.mjs` without `--check` (`--page`: the page's embedder against the committed vectors). |
 | `build.mjs`, `site.json`, `run.sh` | the static site, its entry in the Pages site, the regression run |
-| `expected/` | what `run.sh` diffs against (21 files) |
+| `expected/` | what `run.sh` diffs against (22 files) |
 | `screenshot.png` | the picture on the Pages index card |
 | [`../../lib/ogs.mjs`](../../lib/ogs.mjs), [`../../lib/serve.mjs`](../../lib/serve.mjs), [`../../lib/relate_wasm.mjs`](../../lib/relate_wasm.mjs) | shared: the Ontology Graph Spec through the SDK, the Pages emulator, the Relate WASM helpers |

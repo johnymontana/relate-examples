@@ -11,6 +11,13 @@
  *                                       has no text; writes only DIR/embeddings.txt (run.sh diffs it)
  *   node harness/embed.mjs --precision [--questions <file>]  how far rounding the vectors to 4, 5 or 6 decimals moves the
  *                                       search results, against the model's own numbers (Chromium)
+ *   node harness/embed.mjs --page [--texts N] [--headed]   the page's own embedder (web/embed.worker.js, as dist/
+ *                                       ships it) in Playwright's Chromium: the page served as Pages serves it,
+ *                                       the model fetched from the Hugging Face Hub as a visitor's tab fetches it
+ *                                       (online), then N committed texts (default 8: elements, questions, a
+ *                                       paraphrase, search texts) embedded in the tab and compared with
+ *                                       data/embeddings.json, within PAGE_TOLERANCE per component; prints the
+ *                                       largest difference (NOTES T6). Needs `npm run build` first. Not in run.sh.
  *
  * The texts: what each element of the ontology document embeds (web/ontograph.js `elements`), every
  * `question` of data/questions.json and of data/paraphrases.json, every `search_text` of
@@ -173,7 +180,7 @@ async function runtimeDir() {
 async function embedInTab(list) {
   const files = await modelFiles();
   const dir = await runtimeDir();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ env: { ...process.env, OPENAI_API_KEY: '' } });
   try {
     const ctx = await browser.newContext();
     await ctx.route(() => true, async (route) => {
@@ -304,6 +311,66 @@ async function check() {
 }
 const yes = (/** @type {boolean} */ b) => (b ? 'yes' : 'NO');
 
+/**
+ * How far a vector the page makes may be from the committed one, per component. Both are the model's
+ * numbers rounded to MODEL.decimals by the same rule, so a text gives the same vector unless the
+ * runtime moved a number across a rounding boundary: one step of the last decimal.
+ */
+export const PAGE_TOLERANCE = 10 ** -MODEL.decimals;
+
+/** The page's own embedder against the committed vectors (by hand: it needs the model from the network). */
+async function pageCheck() {
+  const dist = path.join(EX, 'dist', 'embed.worker.js');
+  if (!fs.existsSync(dist)) { console.error('embed.mjs --page: no dist/embed.worker.js: run npm run build first'); return 2; }
+  const at = process.argv.indexOf('--texts');
+  const n = at > 0 ? Math.max(1, Number(process.argv[at + 1]) || 8) : 8;
+  const file = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  // a spread of committed texts: ontology elements, questions, a paraphrase, search texts
+  const needed = neededTexts();
+  const by = (/** @type {RegExp} */ re) => [...needed].filter(([, from]) => from.some((f) => re.test(f))).map(([t]) => t);
+  const pick = [...new Set([...by(/^node:/).slice(0, 1), ...by(/^property:/).slice(3, 4), ...by(/^cookbook:/).slice(0, 1), ...by(/questions\.json question/).slice(0, 2),
+    ...by(/paraphrases\.json/).slice(0, 1), ...by(/search_text/).slice(0, 2), ...by(/questions\.json question/).slice(10)])].slice(0, n);
+  const { start } = await import('../../../lib/serve.mjs');
+  const server = await start({ example: '02-wasm-text2cypher' });
+  const browser = await chromium.launch({ headless: !process.argv.includes('--headed'), env: { ...process.env, OPENAI_API_KEY: '' } });
+  try {
+    const page = await browser.newPage();
+    /** @type {string[]} */ const foreign = [];
+    page.on('request', (r) => { if (!r.url().startsWith(new URL(server.base).origin)) foreign.push(r.url()); });
+    /** @type {string[]} */ const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(server.base);
+    await page.waitForFunction(() => document.body.dataset.boot === 'ready', null, { timeout: 120000 });
+    const t0 = Date.now();
+    const made = /** @type {number[][]} */ (await page.evaluate((texts) => /** @type {any} */ (window).ex02.embedInTab(texts), pick));
+    const secs = (Date.now() - t0) / 1000;
+    const t1 = Date.now();
+    await page.evaluate((texts) => /** @type {any} */ (window).ex02.embedInTab(texts), [`${pick[0]} (again, a new text)`]);
+    const again = (Date.now() - t1) / 1000;
+    const cacheNames = await page.evaluate(() => globalThis.caches.keys());
+    const status = await page.evaluate(() => /** @type {any} */ (window).ex02.store().embedder);
+    let worst = 0;
+    let worstText = '';
+    for (let i = 0; i < pick.length; i++) {
+      const want = file.vectors[await textKey(pick[i])];
+      if (!Array.isArray(want)) throw new Error(`no committed vector for ${shown(pick[i])}`);
+      if (made[i].length !== DIMS) throw new Error(`the page gave ${made[i].length} numbers for ${shown(pick[i])}`);
+      const d = Math.max(...want.map((x, j) => Math.abs(x - made[i][j])));
+      const cos = want.reduce((acc, x, j) => acc + x * made[i][j], 0);
+      console.log(`  ${d.toExponential(2).padStart(9)}  cosine ${cos.toFixed(6)}  ${shown(pick[i])}`);
+      if (d >= worst) { worst = d; worstText = pick[i]; }
+    }
+    const ok = worst <= PAGE_TOLERANCE + 1e-12;
+    console.log(`the page's embedder on ${pick.length} committed texts: the largest difference from data/embeddings.json is ${worst.toExponential(2)} per component (${shown(worstText)}), tolerance ${PAGE_TOLERANCE}: ${yes(ok)}`);
+    console.log(`model: ${status.cached ? 'found in the cache' : 'fetched'} (${Math.round(status.total / 1e6)} MB); load and ${pick.length} texts: ${secs.toFixed(1)} s; one more text: ${again.toFixed(2)} s`);
+    console.log(`Cache Storage: ${cacheNames.join(', ') || 'none'}; requests to another origin: ${[...new Set(foreign.map((u) => new URL(u).host))].join(', ') || 'none'}${errors.length ? `; page errors: ${errors.join(' | ')}` : ''}`);
+    return ok && !errors.length && cacheNames.every((c) => c.startsWith('ex02')) ? 0 : 1;
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+}
+
 async function write() {
   const needed = neededTexts();
   const list = [...needed.keys()];
@@ -352,7 +419,7 @@ async function precision() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const mode = process.argv.includes('--check') ? check : process.argv.includes('--precision') ? precision : write;
+    const mode = process.argv.includes('--check') ? check : process.argv.includes('--precision') ? precision : process.argv.includes('--page') ? pageCheck : write;
     process.exitCode = await mode();
   } catch (e) {
     console.error(`embed.mjs: ${e instanceof Error ? e.message : e}`);

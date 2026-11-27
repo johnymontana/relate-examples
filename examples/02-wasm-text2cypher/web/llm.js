@@ -115,7 +115,8 @@ export const MAX_TOKENS = 512;
  * response_format as WebLLM 0.2.89 takes it ({type: 'json_object', schema: '<the schema as a
  * string>'}, NOTES W2; the prompt's own instructions tell the model to answer in JSON, as JSON mode
  * wants). extra_body enable_thinking: false prefills an empty think block, so a Qwen3.5 model
- * answers at once. Greedy and seeded, so one question gets one answer.
+ * answers at once. Greedy and seeded, so one question gets one answer, with a repetition penalty: without
+ * it the 2B model loops on a condition or a column list until max_tokens (NOTES W6).
  * @param {{system: string, user: string, schema: Record<string, any>}} request
  */
 export function chatRequest({ system, user, schema }) {
@@ -125,6 +126,7 @@ export function chatRequest({ system, user, schema }) {
       { role: 'user', content: user },
     ],
     temperature: 0,
+    repetition_penalty: 1.1,
     seed: 0,
     max_tokens: MAX_TOKENS,
     stream: false,

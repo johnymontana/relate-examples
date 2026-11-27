@@ -1,6 +1,6 @@
 # Example 02 holds the ontology as a graph, searches it for a focused prompt, and commits its vectors
 
-Status: accepted · Decided: 2026-11-26 (02's D17, D19, D20; P28–P30, P32, T1) · Scope: example 02
+Status: accepted · Decided: 2026-11-26 (02's D17, D19, D20, D30; P28–P30, P32, T1, T2) · Scope: example 02
 
 The companies ontology's full grounded prompt is about 21,000 tokens by the harness's estimate
 (D16). The in-browser models have an 8k context (ADR-0020). They need the part of the ontology a
@@ -71,8 +71,12 @@ not been measured on these questions.
   35.7 MB more (P32).
 - A searched text that changes needs `node harness/embed.mjs` run again. The run fails with
   `PIN: the embeddings: …` until it is (AGENTS.md, "Example 02's vectors and recorded answers").
-- **The model in the tab is not built yet.** Until it is, a typed question has no vector and
-  retrieval uses words alone (`mode: 'words'`), which the paraphrase figures above show is weaker.
-  A reply whose `search_text` has no committed vector is not run (`no-vector`). When it is built, it
-  follows ADR-0017: Transformers.js in the tab, the model at the pinned revision, cached as
-  `ex02-models` (ADR-0003).
+- **A text the file lacks is embedded in the tab** (D30), as ADR-0017 does for example 03:
+  Transformers.js and onnxruntime-web's WebAssembly build ship with the page, and the model's files
+  are fetched from the Hub at the pinned revision, checked against their sha256s and cached as
+  `ex02-models` (ADR-0003). That is a question of the visitor's own, asked with the focused prompt,
+  and a model's `search_text`. The committed vector always comes first, so the model starts only
+  then, never under `?test=1` and never for the recorded answers. It gives the committed vectors
+  exactly (T2). When it cannot load, retrieval uses the question's words alone (`mode: 'words'`),
+  which the paraphrase figures above show is weaker, and a reply whose `search_text` has no vector is
+  not run (`no-vector`). The page says which, and why.

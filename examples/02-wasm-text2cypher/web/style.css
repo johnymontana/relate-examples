@@ -263,6 +263,38 @@ button.q-link:hover { text-decoration: underline; color: var(--brand); }
 .provider-note select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); }
 .provider-note .bar { width: 100%; margin-top: 8px; height: 6px; }
 
+/* OpenAI with the visitor's key (NOTES D33): what is sent, the key, the model, the prompt */
+.openai { display: grid; gap: 12px; margin-top: 10px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg); }
+.oa-info { display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); padding-left: 12px; border-left: 2px solid var(--brand); }
+.oa-info p { margin: 0; max-width: 72ch; }
+.oa-info .link { font-size: inherit; }
+.field-label { display: block; margin: 0 0 5px; padding: 0; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.oa-field { display: grid; min-width: 0; }
+.oa-field .note { margin: 6px 0 0; }
+.oa-key { display: flex; gap: 8px; flex-wrap: wrap; }
+.oa-key input { flex: 1 1 220px; min-width: 0; padding: 8px 12px; font: 14px var(--mono); border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
+.oa-key input:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: transparent; }
+.oa-key input::placeholder { color: var(--faint); }
+.oa-key button { flex: none; }
+.oa-key-state { margin: -4px 0 0; }
+.oa-key-state.bad { color: var(--danger); }
+.oa-held { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 10px; background: var(--second-soft); border: 1px solid color-mix(in srgb, var(--second) 45%, transparent); }
+.oa-held p { margin: 0; font-size: 13px; color: var(--ink); }
+.oa-held b { font-weight: 600; }
+.oa-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--second); }
+.openai select { width: 100%; max-width: 420px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); font: 13.5px var(--mono); }
+.oa-prompt { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.oa-prompt legend { float: left; width: 100%; }
+.oa-mode { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 9px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 13px; cursor: pointer; background: var(--surface); }
+.oa-mode:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+.oa-mode input { margin: 0; accent-color: var(--brand); }
+.openai > .note { margin: 0; }
+.status .elapsed { font: 12px var(--mono); color: var(--muted); }
+.status .cancel { margin-left: auto; font-size: 13px; }
+.advice { margin: -4px 0 0; color: var(--ink); padding: 7px 10px; border-left: 3px solid var(--danger); background: var(--danger-soft); border-radius: 4px 8px 8px 4px; max-width: none; }
+.usage { margin: 0; font-size: 12px; }
+.dialog-body ul { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 4px; }
+
 /* the results */
 .results { margin-top: 36px; scroll-margin-top: 72px; }
 .empty { display: grid; justify-items: center; text-align: center; color: var(--muted); padding: 40px 24px 56px; border: 1px dashed var(--line-strong); border-radius: var(--radius); }
@@ -339,8 +371,30 @@ table.rows tbody tr:hover { background: var(--surface); }
 .v-vec, .v-note { color: var(--muted); }
 .v-key { color: var(--muted); }
 .link.more { font-size: 11.5px; font-family: var(--sans); }
-.more-rows { margin-top: 8px; font-size: 13px; }
+.more-rows { font-size: 13px; }
+.row-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; }
 .result .note { margin: 0; }
+
+/* rows that carry a passage of news text, drawn to be read (NOTES D31) */
+ol.passages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+li.passage { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); display: grid; gap: 6px; }
+.p-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.p-title { font-weight: 600; font-size: 14.5px; line-height: 1.35; color: var(--ink); }
+.p-date { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.p-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.p-field { font: 11.5px/1.5 var(--mono); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; overflow-wrap: anywhere; }
+.p-body { display: grid; gap: 2px; justify-items: start; }
+.p-text { margin: 0; font-size: 14px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; max-width: 72ch; }
+.vector-note.warn, .retrieval-note.warn { color: var(--danger); }
+.retrieval-note { margin: -4px 0 0; }
+.embed-wait { display: grid; gap: 6px; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 10px; }
+.embed-wait .note { margin: 0; }
+.embed-wait .bar { width: 100%; }
+.both-correct { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-weight: 600; }
+.both-correct .v-mark { flex: none; background: var(--second); color: var(--on-brand); }
+:root[data-theme="light"] .both-correct .v-mark { color: #fff; }
+.diff-list.secondary { margin-top: 10px; opacity: .85; }
+.diff-list.secondary .diff { padding: 7px 10px; font-size: 13.5px; }
 
 .verdict { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 13.5px; }
 .verdict b { display: block; font-weight: 600; }
@@ -463,7 +517,8 @@ pre.prompt-text { margin: 0; padding: 12px 14px; background: var(--code); border
   .ask-top .intro { display: contents; }
   .ask-top .ask-box { order: 1; }
   .ask-top .how { order: 2; }
-  #q { min-height: 5.5em; }
+  /* three lines of the placeholder at phone width, with the padding: nothing clipped */
+  #q { min-height: calc(3 * 1.4em + 26px); }
   .bar { width: 50px; }
   .view-ask, .view-ontology { padding: 22px 16px 36px; }
   .intro h1 { font-size: 26px; }
@@ -471,6 +526,9 @@ pre.prompt-text { margin: 0; padding: 12px 14px; background: var(--code); border
   .ask-row { grid-template-columns: 1fr; }
   .ask-btn { padding: 10px 18px; }
   .diff { grid-template-columns: 1fr; gap: 4px; }
+  .oa-held { grid-template-columns: auto minmax(0, 1fr); }
+  .oa-held button { grid-column: 1 / -1; justify-self: start; }
+  .openai { padding: 12px; }
   .retrieved li { grid-template-columns: 1fr; gap: 0; }
   .onto-stage { height: 420px; }
   .onto-legend { font-size: 11px; }

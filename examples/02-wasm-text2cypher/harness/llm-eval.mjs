@@ -7,7 +7,7 @@
  * models' evaluation, on the page, is harness/llm-eval-webllm.mjs.
  *
  *   node harness/llm-eval.mjs [--run <model>:<variant>[,<variant>...]]... [--questions <id>,<id>...]
- *        [--record] [--out data/eval] [--concurrency 4] [--max-spend 12] [--plan]
+ *        [--record] [--out data/eval] [--concurrency 4] [--max-spend 12] [--plan] [--import <file>]...
  *
  * --run may repeat; without it, the first evaluation's plan: gpt-6.2-sol on schema and grounded,
  * gpt-6-luna on schema, grounded and focused. Variants:
@@ -31,6 +31,10 @@
  * (the URL and the JSON body; the key is in a header and never in the name or the file), so a re-run
  * of the same requests costs nothing. The key is read from OPENAI_API_KEY in the environment, is
  * sent only to https://api.openai.com and is written nowhere.
+ *
+ * --import <file> (NOTES D34) adds the rows an in-browser run wrote (harness/llm-eval-webllm.mjs, out/llm/<model>.json)
+ * to results.json and summary.txt, as a model-variant pair of their own, and asks nothing. Their
+ * prompt sizes are the page's own estimates and their token counts the model's tokenizer's.
  *
  * Outputs (never diffed; stable for a given set of replies, with no timings):
  *   data/eval/results.json   per model, variant and question: the reply, whether it ran, the verdict
@@ -56,19 +60,13 @@ import { ProviderError, defaultEffort, listModels, openaiTransport, sha256Hex } 
 import { readCompare, score } from '../web/score.js';
 import { RELATE, EX, openDocument } from './companies.mjs';
 import { embedTexts } from './embed.mjs';
+import { PRICES, costOf } from './prices.mjs';
 
 const ROOT = path.resolve(EX, '../..');
 const CACHE = path.join(ROOT, '.cache', 'ex02', 'llm');
 const API = 'https://api.openai.com';
 const QUERY_LIMIT_MS = 30_000;
 
-/** USD per million tokens: input, cached input, output (reasoning included), from the provider's price list. */
-const PRICES = /** @type {Record<string, [number, number, number]>} */ ({
-  'gpt-6.2-astra': [8, 0.4, 40],
-  'gpt-6.2-sol': [2, 0.1, 10],
-  'gpt-6.1-terra': [1, 0.05, 5],
-  'gpt-6-luna': [0.1, 0.01, 0.5],
-});
 
 // ---- arguments -----------------------------------------------------------------------------------------------
 
@@ -81,6 +79,8 @@ let record = false;
 let concurrency = 4;
 let maxSpend = 12;
 let planOnly = false;
+/** @type {string[]} */
+const imports = [];
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--run') {
@@ -93,9 +93,10 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--concurrency') concurrency = Number(argv[++i]);
   else if (a === '--max-spend') maxSpend = Number(argv[++i]);
   else if (a === '--plan') planOnly = true;
+  else if (a === '--import') imports.push(path.resolve(argv[++i]));
   else throw new Error(`llm-eval.mjs: unknown argument ${a}\nusage: node harness/llm-eval.mjs [--run model:variant,...]... [--questions ids] [--record] [--out dir] [--concurrency n] [--max-spend usd] [--plan]`);
 }
-if (!runs.length) {
+if (!runs.length && !imports.length) {
   runs.push({ model: 'gpt-6.2-sol', variants: ['schema', 'grounded'] }, { model: 'gpt-6-luna', variants: ['schema', 'grounded', 'focused'] });
 }
 
@@ -127,9 +128,7 @@ const needsFocused = runs.some((r) => r.variants.includes('focused'));
 
 /** The tokens' price. @param {string} model @param {{prompt: number, cached: number, completion: number}} u */
 function cost(model, u) {
-  const p = PRICES[model];
-  if (!p) return 0;
-  return ((u.prompt - u.cached) * p[0] + u.cached * p[1] + u.completion * p[2]) / 1e6;
+  return costOf(model, u) ?? 0;
 }
 
 if (planOnly) {
@@ -161,6 +160,8 @@ fs.mkdirSync(CACHE, { recursive: true });
 const cachedFetch = async (url, init) => {
   const u = String(url);
   if (!u.startsWith(`${API}/`)) throw new Error('llm-eval.mjs sends requests to api.openai.com only');
+  // its own refusals are a ProviderError, which providers.js passes through and transportFor does not retry
+  const refuse = (/** @type {string} */ m) => new ProviderError('bad-request', m);
   const body = String(init?.body ?? '');
   const key = crypto.createHash('sha256').update(`${u}\n${body}`).digest('hex');
   const file = path.join(CACHE, `${key}.json`);
@@ -172,8 +173,8 @@ const cachedFetch = async (url, init) => {
     } catch { /* unreadable: asked again */ }
   }
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error('OPENAI_API_KEY is not set (source scripts/env.sh), and this request is not in .cache/ex02/llm/');
-  if (liveSpend > maxSpend) throw new Error(`the spend limit of $${maxSpend} is reached (so far $${liveSpend.toFixed(2)})`);
+  if (!apiKey) throw refuse('OPENAI_API_KEY is not set (source scripts/env.sh), and this request is not in .cache/ex02/llm/');
+  if (liveSpend > maxSpend) throw refuse(`the spend limit of $${maxSpend} is reached (so far $${liveSpend.toFixed(2)})`);
   const res = await fetch(u, { ...init, headers: { ...(init?.headers ?? {}), authorization: `Bearer ${apiKey}` } });
   const text = await res.text();
   if (res.ok) {
@@ -430,6 +431,14 @@ for (let i = 0; i < tasks.length; i++) {
   results.push(r);
 }
 await store.stop();
+for (const f of imports) {
+  const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+  if (j.format !== 1 || !Array.isArray(j.results)) throw new Error(`${f} is not an in-browser run's file`);
+  for (const r of j.results) {
+    if (!Q.questions.some((q) => q.id === r.question)) throw new Error(`${f}: no question ${r.question}`);
+    results.push(r);
+  }
+}
 
 // ---- merge with the earlier file, aggregate, write --------------------------------------------------------------------------
 
@@ -470,7 +479,8 @@ for (const p of pairs) {
     traps: tally(rs.filter((r) => !qById.get(r.question)?.tags.includes('control'))),
     system_tokens_estimate: rs[0].prompt.tokens_estimate,
     tokens: { ...usage, mean_prompt: round(usage.prompt / rs.length, 1), mean_completion: round(usage.completion / rs.length, 1), mean_reasoning: round(usage.reasoning / rs.length, 1) },
-    cost_usd: round(cost(model, usage), 4),
+    cost_usd: PRICES[model] ? round(cost(model, usage), 4) : null,
+    ...(rs.some((r) => typeof r.secs === 'number') ? { mean_secs: round(rs.reduce((t, r) => t + (r.secs ?? 0), 0) / rs.length, 1) } : {}),
   };
   byTag[p] = {};
   for (const tag of Object.keys(Q.tags)) {
@@ -495,7 +505,7 @@ if (retrievalRows.length) {
     missed: Object.fromEntries(retrievalRows.filter((r) => r.retrieval.missed.length).map((r) => [r.question, r.retrieval.missed])),
   };
 }
-const spend = round(pairs.reduce((s, p) => s + byVariant[p].cost_usd, 0), 4);
+const spend = round(pairs.reduce((s, p) => s + (byVariant[p].cost_usd ?? 0), 0), 4);
 
 const file = {
   format: 1,
@@ -514,18 +524,23 @@ fs.writeFileSync(resultsFile, `${JSON.stringify(file, null, 2)}\n`);
 
 const pct = (/** @type {number|null} */ x) => (x === null ? '-' : `${(100 * x).toFixed(1)}%`);
 /** @type {string[]} */
-const L = ['# The hosted models on the scored questions (harness/llm-eval.mjs)', ''];
+const L = ['# The models on the scored questions (harness/llm-eval.mjs; the Qwen3.5 rows come from harness/llm-eval-webllm.mjs)', ''];
 L.push('pair                                  n  correct  accuracy  controls  traps    ran  no-reply  flagged  mean prompt  mean reply  cost');
 for (const p of pairs) {
   const v = byVariant[p];
-  L.push(`${p.replace('|', ' ').padEnd(34)} ${String(v.n).padStart(4)} ${String(v.correct).padStart(8)} ${pct(v.accuracy).padStart(9)} ${pct(v.controls.accuracy).padStart(9)} ${pct(v.traps.accuracy).padStart(6)} ${String(v.ran).padStart(6)} ${String(v.no_reply).padStart(9)} ${String(v.flagged).padStart(8)} ${String(v.tokens.mean_prompt).padStart(12)} ${String(v.tokens.mean_completion).padStart(11)}  $${v.cost_usd.toFixed(2)}`);
+  L.push(`${p.replace('|', ' ').padEnd(34)} ${String(v.n).padStart(4)} ${String(v.correct).padStart(8)} ${pct(v.accuracy).padStart(9)} ${pct(v.controls.accuracy).padStart(9)} ${pct(v.traps.accuracy).padStart(6)} ${String(v.ran).padStart(6)} ${String(v.no_reply).padStart(9)} ${String(v.flagged).padStart(8)} ${String(v.tokens.mean_prompt).padStart(12)} ${String(v.tokens.mean_completion).padStart(11)}  ${v.cost_usd === null ? '-' : '$' + v.cost_usd.toFixed(2)}`);
 }
 L.push('', `by tag (correct/asked)`);
 const tags = Object.keys(Q.tags);
 L.push(`${'pair'.padEnd(34)} ${tags.map((t) => t.slice(0, 9).padEnd(9)).join(' ')}`);
 for (const p of pairs) L.push(`${p.replace('|', ' ').padEnd(34)} ${tags.map((t) => (byTag[p][t] ?? '-').padEnd(9)).join(' ')}`);
 if (retrieval) L.push('', `retrieval for the focused variant: ${retrieval.found} of ${retrieval.gold_elements} gold elements (${pct(retrieval.recall)}) in the selection over ${retrieval.questions} questions; every gold element found for ${retrieval.questions_with_full_recall}; ${retrieval.mean_schema_elements_selected} schema elements per question`);
-L.push('', `cost of the replies in this file: $${spend.toFixed(2)}`);
+const timed = pairs.filter((p) => byVariant[p].mean_secs !== undefined);
+if (timed.length) {
+  L.push('', 'in-browser rows: "focused" is the page\'s grounded side, and "mean prompt" is the model\'s own token count. An ask runs both sides, so the seconds are per ask, both sides: ' + [...new Set(timed.map((p) => `${p.split('|')[0]} ${byVariant[p].mean_secs}`))].join('; '));
+  L.push('a reply cut off at the token limit counts as wrong here (the page shows it as not scored)');
+}
+L.push('', `cost of the replies in this file (hosted models only): $${spend.toFixed(2)}`);
 fs.writeFileSync(path.join(out, 'summary.txt'), `${L.join('\n')}\n`);
 console.log(L.join('\n'));
 console.log(`\nthis run: ${liveCalls} live requests, ${cachedCalls} from the cache, $${liveSpend.toFixed(2)} spent${[...liveByModel].map(([m, s]) => `; ${m} $${s.toFixed(2)}`).join('')}`);
