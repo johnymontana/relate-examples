@@ -3,7 +3,7 @@
  * harness/llm-eval-store.mjs: the companies store in a worker thread, for harness/llm-eval.mjs. A
  * generated query may be slow (a cross product over the whole graph), and WASM runs on the thread
  * that calls it, so the evaluation asks a worker and gives up on it after a time limit: a worker
- * that does not answer is terminated and the store is built again (ADR-0013: a handle is never
+ * that does not answer is terminated and the store is built again (ADR-0022: a handle is never
  * reused after a failure it cannot explain).
  *
  * Messages in: {id, op: 'run', cypher, params}  -> {id, ok: true, columns, rows, stats} | {id, ok: false, error, category}

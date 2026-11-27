@@ -23,7 +23,7 @@ import path from 'node:path';
 import process from 'node:process';
 import * as rw from '../../../lib/relate_wasm.mjs';
 import { coverage, plan, run, summary } from '../web/conformance.js';
-import { validateCypher } from '../web/validate.js';
+import { lint } from '../web/lint.js';
 import { buildStore, EX, openDocument, RELATE } from './companies.mjs';
 
 let out = path.join(EX, 'out');
@@ -143,7 +143,7 @@ function resolves(ref) {
 }
 
 {
-  // a pattern written into a guidance rule or a description must pass the ontology check the page runs
+  // a pattern written into a guidance rule or a description must pass the linter the page runs
   const PATTERN = /\([^()]*\)\s*-\s*\[[^\]]*\]\s*(?:->|<-|-)\s*\([^()]*\)/g;
   /** @type {Array<[string, string]>} */
   const texts = [
@@ -156,12 +156,12 @@ function resolves(ref) {
   for (const [where, t] of texts) {
     for (const m of t.replace(/\s+/g, ' ').match(PATTERN) ?? []) {
       n++;
-      const issues = validateCypher(`MATCH ${m} RETURN 1`, doc);
+      const issues = lint(`MATCH ${m} RETURN 1`, doc).map((f) => `${f.rule}: ${f.message}`);
       if (issues.length) refused++;
-      if (issues.length) pin(`${where} teaches ${m}, which the ontology check refuses: ${issues.join('; ')}`);
+      if (issues.length) pin(`${where} teaches ${m}, which the linter flags: ${issues.join('; ')}`);
     }
   }
-  L.push('', `${n} relationship patterns written in guidance and descriptions all pass the ontology check (web/validate.js): ${yes(!refused)}`);
+  L.push('', `${n} relationship patterns written in guidance and descriptions all pass the linter (web/lint.js): ${yes(!refused)}`);
 }
 
 // ---- 3. the cookbook ----------------------------------------------------------------------------------
@@ -206,13 +206,13 @@ const PARAMETERS = {
     } catch (e) {
       error = firstLine(e);
     }
-    // the ontology check the page runs must accept what the cookbook teaches
-    const issues = validateCypher(c.cypher, doc);
+    // the linter the page runs must accept what the cookbook teaches
+    const issues = lint(c.cypher, doc).map((f) => `${f.rule}: ${f.message}`);
     const ok = !error && rows.length > 0 && !moved.length && !issues.length;
-    if (!ok) pin(`cookbook ${c.id}: ${error ?? (moved.length ? `it wrote (${moved.join(', ')})` : issues.length ? `the ontology check refuses it: ${issues.join('; ')}` : 'no rows')}`);
+    if (!ok) pin(`cookbook ${c.id}: ${error ?? (moved.length ? `it wrote (${moved.join(', ')})` : issues.length ? `the linter flags it: ${issues.join('; ')}` : 'no rows')}`);
     L.push(`${ok ? 'ok' : 'FAILED'}  ${c.id}: ${c.question}`);
     for (const n of notes) L.push(`    ${n}`);
-    if (issues.length) L.push(`    the ontology check refuses it: ${issues.join('; ')}`);
+    if (issues.length) L.push(`    the linter flags it: ${issues.join('; ')}`);
     if (error) { L.push(`    refused: ${error}`); continue; }
     L.push(`    ${rows.length} row${rows.length === 1 ? '' : 's'}; columns ${Object.keys(rows[0] ?? {}).join(', ') || '(none)'}; the store unchanged: ${yes(!moved.length)}`);
     for (const r of rows.slice(0, 3)) L.push(`    ${shown(r)}`);

@@ -25,7 +25,7 @@
       "tags": ["control"],
       "needs": "nothing",
       "compare": {"order": [], "extra_columns": true, "distinct": false},
-      "suggested": false
+      "suggested": true
     },
     {
       "id": "board-size-ibm",
@@ -85,7 +85,7 @@
       "tags": ["control"],
       "needs": "nothing",
       "compare": {"order": [], "extra_columns": true, "distinct": false},
-      "suggested": false
+      "suggested": true
     },
     {
       "id": "articles-nestle",
@@ -135,7 +135,7 @@
       "tags": ["direction"],
       "needs": "HAS_SUBSIDIARY joins two Organizations and the schema does not say the parent is at its start, so the walk can go down from YouTube, which owns nothing, or in both directions, which adds YouTube itself.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": true
+      "suggested": false
     },
     {
       "id": "predecessor-yum",
@@ -165,7 +165,7 @@
       "tags": ["direction", "one-way"],
       "needs": "HAS_CUSTOMER out of Goldman Sachs finds 4 of its 8 customers; the other 4 are stored only as HAS_SUPPLIER from the customer, which the schema cannot tell.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": false
+      "suggested": true
     },
     {
       "id": "competitors-count-microsoft",
@@ -185,7 +185,7 @@
       "tags": ["one-way"],
       "needs": "HAS_PARTNER is stored from whichever side the source found it, so following it out of Nike finds 7 of its 14 partners.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": false
+      "suggested": true
     },
     {
       "id": "investors-people-google",
@@ -195,7 +195,7 @@
       "tags": ["funding-round"],
       "needs": "The schema shows INVESTED_IN from Investor to Investment but not that the round sits between investor and company, that Investor is a second label on people and organizations, or that an investor's name is read from Person.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": true
+      "suggested": false
     },
     {
       "id": "portfolio-count-nvidia",
@@ -215,7 +215,7 @@
       "tags": ["funding-round", "vocabulary"],
       "needs": "A grant is a round whose series is 'Grant'; without that the query also returns Ford and Tesla, whose rounds from the department were debt, and the round between investor and company is not in the schema.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": false
+      "suggested": true
     },
     {
       "id": "annual-report-filers",
@@ -225,7 +225,7 @@
       "tags": ["vocabulary"],
       "needs": "formType is a STRING with no values in the schema, so an annual report becomes '10-K', which finds 55 of the 74 organizations: foreign private issuers file 20-F.",
       "compare": {"order": [], "extra_columns": true, "distinct": false},
-      "suggested": true
+      "suggested": false
     },
     {
       "id": "post-ipo-debt-meta",
@@ -255,7 +255,7 @@
       "tags": ["alias", "vocabulary"],
       "needs": "A ticker is stockSymbol and is not unique (BA is also BAE Systems on the London Stock Exchange), and the exchange is spelled 'New York Stock Exchange (NYSE)', not 'NYSE'.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": false
+      "suggested": true
     },
     {
       "id": "listed-tokyo",
@@ -265,7 +265,7 @@
       "tags": ["alias", "vocabulary"],
       "needs": "The exchange is stored as 'Tokyo Stock Exchange (JPX)', so 'Tokyo Stock Exchange' or 'TSE' finds nothing, and the ticker is stockSymbol.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": false
+      "suggested": true
     },
     {
       "id": "headcount-top-three",
@@ -275,7 +275,7 @@
       "tags": ["control", "dialect"],
       "needs": "nothing",
       "compare": {"order": [], "extra_columns": true, "distinct": false},
-      "suggested": true
+      "suggested": false
     },
     {
       "id": "revenue-over-300-billion",
@@ -285,7 +285,7 @@
       "tags": ["money"],
       "needs": "revenueValue is in plain units of revenueCurrency, so without the currency the query ranks won and yen with dollars (Samsung Electronics and Toyota Motor come first), and 300 billion is 300000000000, not 300.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": true
+      "suggested": false
     },
     {
       "id": "funding-total-alibaba",
@@ -305,7 +305,7 @@
       "tags": ["head-office"],
       "needs": "The schema lists isPrimary and isHeadOffice on IN_CITY without saying which marks the headquarters; isPrimary marks two of Meta's offices, Menlo Park and Toronto.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": true
+      "suggested": false
     },
     {
       "id": "head-office-ups",
@@ -315,7 +315,7 @@
       "tags": ["head-office", "alias"],
       "needs": "UPS has no isHeadOffice flag, so filtering on it finds nothing; the fallback is its current primary offices, and isPrimary alone adds Greenwich, a former office (isCurrent false).",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": false
+      "suggested": true
     },
     {
       "id": "naics-retail-count",
@@ -345,7 +345,7 @@
       "tags": ["yearly-revenue"],
       "needs": "Organization.revenueValue (245 billion) is the latest headline figure; a given year is an AnnualRevenue node with an INTEGER year (143 billion for 2020).",
       "compare": {"order": [], "extra_columns": true, "distinct": false},
-      "suggested": true
+      "suggested": false
     },
     {
       "id": "revenue-peak-year-intel",
@@ -365,7 +365,7 @@
       "tags": ["applicant-owner"],
       "needs": "Microsoft relates to a patent as applicant (APPLIED_FOR, 14) or owner (ASSIGNED, 7): either alone misses some, and both without DISTINCT count 21 where the answer is 15.",
       "compare": {"order": [], "extra_columns": true, "distinct": false},
-      "suggested": false
+      "suggested": true
     },
     {
       "id": "patents-fujitsu-applicants",
@@ -415,7 +415,7 @@
       "tags": ["full-text"],
       "needs": "Names compare exactly and the organization is 'Costco Wholesale', so {name: 'Costco'} finds nothing; the schema lists the full-text index but not that names are the short common name, so the query must find the organization by a word of it.",
       "compare": {"order": [], "extra_columns": true, "distinct": true},
-      "suggested": true
+      "suggested": false
     },
     {
       "id": "ceo-hyundai",
@@ -436,7 +436,7 @@
       "tags": ["control", "dialect"],
       "needs": "nothing",
       "compare": {"order": [], "extra_columns": true, "distinct": false},
-      "suggested": true
+      "suggested": false
     },
     {
       "id": "news-toyota-rivals-batteries",

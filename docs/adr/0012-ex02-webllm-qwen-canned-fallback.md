@@ -1,6 +1,6 @@
 # Example 02 writes queries with WebLLM on WebGPU, and uses canned queries without it
 
-Status: accepted · Decided: 2026-11-23 (02's D4, D5) · Scope: example 02
+Status: superseded by ADR-0020 · Decided: 2026-11-23 (02's D4, D5) · Scope: example 02
 
 With no backend (ADR-0002), the model that writes Cypher must run in the visitor's browser.
 Example 02 uses **WebLLM 0.2.89** on WebGPU, in a worker. Its JSON-schema-constrained decoding

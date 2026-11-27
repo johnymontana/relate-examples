@@ -13,8 +13,8 @@
  *                                       search results, against the model's own numbers (Chromium)
  *
  * The texts: what each element of the ontology document embeds (web/ontograph.js `elements`), every
- * `question` of data/questions.json, every `search_text` of data/questions.json and of
- * data/recorded/*.json. Each is keyed by the sha256 of its UTF-8 bytes (`textKey`), so a changed
+ * `question` of data/questions.json and of data/paraphrases.json, every `search_text` of
+ * data/questions.json and of data/recorded/*.json. Each is keyed by the sha256 of its UTF-8 bytes (`textKey`), so a changed
  * text is a new line and the old one is reported as a vector nothing uses.
  *
  * The vectors come from Transformers.js on onnxruntime-web's WebAssembly build, one thread, one
@@ -84,6 +84,8 @@ export function neededTexts() {
     walk(q, 'question', (s) => add(s, 'questions.json question'));
     walk(q, 'search_text', (s) => add(s, 'questions.json search_text'));
   }
+  const pfile = path.join(EX, 'data', 'paraphrases.json');
+  if (fs.existsSync(pfile)) walk(JSON.parse(fs.readFileSync(pfile, 'utf8')), 'question', (s) => add(s, 'paraphrases.json question'));
   const rdir = path.join(EX, 'data', 'recorded');
   if (fs.existsSync(rdir)) {
     for (const f of fs.readdirSync(rdir).filter((n) => n.endsWith('.json')).sort()) {

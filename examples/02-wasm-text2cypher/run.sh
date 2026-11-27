@@ -8,12 +8,13 @@
 #
 # Setup (README.md): here `npm ci --omit=peer` (exact pins, @relate/relate-wasm 1.3.0 among them; --omit=peer
 # skips NVL's unused neo4j-driver peer) and `npx playwright install chromium`.
-# The native section runs on the repository's engine: the project env's binding (uv run python: relate-db),
+# The native sections run on the repository's engine: the project env's binding (uv run python: relate-db),
 # 1.3.0 like the WASM bundle; another version fails the run.
 # EXAMPLES_REQUIRE keys: without `wasm` (Node >= 20, the pinned Relate bundle and npm packages) the whole
 # example prints SKIP and exits 0; without `browser` (Playwright's Chromium) only that section is skipped,
-# with a note on stderr. A key named in EXAMPLES_REQUIRE fails instead (CI names both). The model is never
-# part of a run: CI has no GPU, and a model's output depends on the GPU (README, "Testing").
+# with a note on stderr. A key named in EXAMPLES_REQUIRE fails instead (CI names both). The in-browser model is
+# never part of a run: CI has no GPU, and a model's output depends on the GPU; the answers are the recorded ones
+# (README, "Testing").
 set -euo pipefail
 cd "$(dirname "$0")"
 source ../../scripts/env.sh   # loads <repo>/.env; RELATE_TELEMETRY=off, RELATE_MAX_ROWS=0, RELATE_AGENT_MODE=0
@@ -127,23 +128,8 @@ native=1; check_native || native=0
 rm -rf out work && mkdir -p out work
 diffed=()
 
-# ---- Node: the ontology, the prompts, the DDL, every reference query, the validator, the probes ----------------
-# harness/run.mjs on Relate's WASM build in memory: the Ontology Graph Spec SDK on the ontology; the
-# briefings, DDL, validator and A/B notes checked against the Python originals in data/reference/; the
-# graph type derived from the ontology, then the DDL, then the demo graph; every canned query (both
-# variants), the fallback and the ontology's cookbook through web/run.js, the engine worker's code; the
-# Relate behaviours the example depends on (NOTES.md P1-P9). A port or probe that stops reproducing prints
-# `PIN: ...` on stderr and fails the run. It also writes out/queries.json for the browser and native sections.
-if ! node harness/run.mjs --out out 2> out/run.err; then
-  grep -h '^PIN:' out/run.err >&2 || tail -n 20 out/run.err >&2
-  echo "FAIL: harness/run.mjs (stderr in out/run.err)" >&2
-  exit 1
-fi
-diffed+=(ontology.txt briefing.txt ddl.cypher queries.txt validate.txt probes.txt)
-
-# The companies slice (data/tables/, data/companies.ontology.yaml): the store the page will load. These sections
-# sit beside the corporate-events ones above, which the page still shows; each harness prints `PIN: ...` on
-# stderr and exits 1 when a check fails, after writing its report.
+# Every Node section is one harness script on Relate's WASM build in memory; each prints `PIN: ...` on stderr
+# and exits 1 when a check fails, after writing its report.
 node_section() {  # <stderr name> <script> [args...]
   local name="$1"; shift
   if ! node "$@" > /dev/null 2> "out/$name.err"; then
@@ -152,6 +138,11 @@ node_section() {  # <stderr name> <script> [args...]
     exit 1
   fi
 }
+
+# ---- the engine behaviours the code depends on -> out/probes.txt --------------------------------------------------
+# Minimal repros on Relate 1.3.0 WASM, one per NOTES row that still has a user: P1, P2, P4, P5, P7, P9.
+node_section probes harness/probes.mjs --out out
+diffed+=(probes.txt)
 
 # ---- the companies document: its gates -> out/document.txt --------------------------------------------------
 # The published JSON Schema, the SDK's sets (zero issues), its round trips (the Aura format's losses printed),
@@ -166,13 +157,13 @@ diffed+=(document.txt)
 node_section conformance harness/conformance.mjs --out out
 diffed+=(conformance.txt)
 
-# ---- the companies store in WASM -> out/store.cypher, out/store.txt -------------------------------------------
+# ---- the companies store in WASM -> out/ddl.cypher, out/store.txt -------------------------------------------
 # web/ddl.js storeSchema and web/load.js loadPlan/runPlan on the document: the graph type read back, every
 # table against the manifest, the content digest and the changes it must see, the writes the graph type
 # refuses, a load that stops or repeats, what the plan refuses. Also writes out/store-plan.json and
-# out/store-wasm.json for the native twin below (not diffed: store.cypher and store-native.txt show them).
+# out/store-wasm.json for the native twin below (not diffed: ddl.cypher and native.txt show them).
 node_section store harness/store.mjs --out out
-diffed+=(store.cypher store.txt)
+diffed+=(ddl.cypher store.txt)
 
 # ---- the store against its document -> out/store-checks.txt ---------------------------------------------------
 # Every rule of the document checked on the loaded store (web/conformance.js, zero violations), every element
@@ -228,11 +219,20 @@ diffed+=(retrieval.txt)
 node_section recorded harness/recorded.mjs --out out
 diffed+=(recorded.txt)
 
+# ---- the engine, its client and the session -> out/session.txt ----------------------------------------------------
+# web/engine.js (the two stores, the protocol, the guard, the transfer form of rows) served on a MessageChannel to
+# web/engine-client.js, as the page's worker will be; web/session.js asking every recorded question with the recorded
+# transport; writes of many shapes refused with the store's digest unchanged, and the counters on their own (NOTES
+# P33 to P35); every ordinary failure a stated outcome; a worker that traps or times out replaced and built again.
+node_section session harness/session.mjs --out out
+diffed+=(session.txt)
+
 # ---- browser: headless Chromium against dist/ at the Pages sub-path, production CSP -> out/browser.txt ------
-# npm run build, then harness/drive.mjs serves dist/ with lib/serve.mjs and drives the page in canned mode:
-# boot, the SDK's checks, NVL, every suggested question (rows compared with out/queries.json), the Ask
-# button, the own-query box (a read, a blocked write, a syntax error, an unknown property), the no-WebGPU
-# fallback, and no console errors or CSP violations.
+# npm run build, then harness/drive.mjs serves dist/ with lib/serve.mjs and drives the page with ?test=1 and the
+# recorded answers: the boot with no console error or CSP violation, the store's counts equal the manifest's, every
+# one of the 43 known questions asked and compared with out/session-asks.json (query, rows, verdict, differences),
+# the chips, the Ask box, the prompt and retrieval dialogs, the Ontology view and an entry opened from a difference,
+# the in-browser provider offered or unavailable with no model loaded, and every storage name `ex02`.
 if check_browser; then
   if ! npm run --silent build > out/build.err 2>&1; then
     tail -n 20 out/build.err >&2
@@ -247,23 +247,16 @@ if check_browser; then
   diffed+=(browser.txt)
 fi
 
-# ---- native 1.3.0: the page's store built natively, every query compared with WASM -> out/native.txt -------
+# ---- native 1.3.0: the store built natively, every gold query compared with WASM -----------------------------------
 if (( native )); then
-  if ! py -I harness/native.py > out/native.txt 2> out/native.err; then
-    grep -h '^native.py: FAIL' out/native.err >&2 || tail -n 20 out/native.err >&2
-    echo "FAIL: harness/native.py (stderr in out/native.err)" >&2
+  # the store built natively from the WASM run's plan (harness/store.py), its counts and content
+  # digest equal to WASM's, the same changes moving it to the same digests; work/companies.rl
+  if ! py -I harness/store.py --plan out/store-plan.json --wasm out/store-wasm.json --work work --out out 2> out/native.err; then
+    grep -h '^PIN:' out/native.err >&2 || tail -n 20 out/native.err >&2
+    echo "FAIL: harness/store.py (stderr in out/native.err)" >&2
     exit 1
   fi
   diffed+=(native.txt)
-
-  # the companies store built natively from the WASM run's plan (harness/store.py), its counts and content
-  # digest equal to WASM's, the same changes moving it to the same digests; work/companies.rl
-  if ! py -I harness/store.py --plan out/store-plan.json --wasm out/store-wasm.json --work work --out out 2> out/store-native.err; then
-    grep -h '^PIN:' out/store-native.err >&2 || tail -n 20 out/store-native.err >&2
-    echo "FAIL: harness/store.py (stderr in out/store-native.err)" >&2
-    exit 1
-  fi
-  diffed+=(store-native.txt)
 
   # every gold query on that bundle, opened read-only (harness/questions.py): the same rows, in the same order,
   # as on WASM (out/questions-rows.json), with the same committed vectors for the news questions

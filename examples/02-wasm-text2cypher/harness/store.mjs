@@ -8,7 +8,7 @@
  *   node harness/store.mjs --out DIR [--doc data/companies.ontology.yaml]
  *
  * Writes into DIR (every file byte-stable: no timestamps, paths or timings):
- *   store.cypher      the schema statements in the order the load runs them, then each mapping's
+ *   ddl.cypher      the schema statements in the order the load runs them, then each mapping's
  *                     load statement
  *   store.txt         web/csv.js on its edge cases and on every table; the graph type read back;
  *                     constraints and indexes; rows per table against manifest.json; nodes and
@@ -429,7 +429,7 @@ async function main() {
   const spec = main.query('SHOW CURRENT GRAPH TYPE YIELD specification RETURN specification AS s')[0].s;
   const specSame = spec === schema.readback;
   if (!specSame) pin('the graph type the engine reads back is not the one derived from the document');
-  L.push('', '## The schema (store.cypher)', '');
+  L.push('', '## The schema (ddl.cypher)', '');
   L.push(`graph type: ${Object.keys(schema.labels).length} node types (shared labels: ${Object.keys(schema.labels).filter((l) => Object.values(doc.nodes).some((n) => [...(n.labels?.optional ?? []), ...(n.labels?.implied ?? [])].includes(l))).join(', ')}), ${Object.keys(schema.relationshipTypes).length} relationship types`);
   L.push(`read back equal to the derived one, text for text: ${yes(specSame)} (${schema.elements.length} elements, ${schema.constraintItems.length} CONSTRAINT items)`);
   /** @param {Array<{kind: string}>} xs */
@@ -612,11 +612,11 @@ async function main() {
     ...plan.steps.filter((s) => 'file' in s).map((s) => `// ${/** @type {any} */ (s).id} (${s.phase}): ${/** @type {any} */ (s).file}${/** @type {any} */ (s).vectors ? ` and ${/** @type {any} */ (s).vectors.file}` : ''}\n${s.statement};`),
     '',
   ].join('\n');
-  fs.writeFileSync(path.join(opts.out, 'store.cypher'), cypher);
+  fs.writeFileSync(path.join(opts.out, 'ddl.cypher'), cypher);
   fs.writeFileSync(path.join(opts.out, 'store.txt'), `${L.join('\n')}\n`);
   fs.writeFileSync(path.join(opts.out, 'store-plan.json'), `${JSON.stringify({ relate: RELATE, document: shown, manifest: loadingExt.manifest, plan, digest: sections, mutations: muts }, null, 1)}\n`);
   fs.writeFileSync(path.join(opts.out, 'store-wasm.json'), `${JSON.stringify({ relate: RELATE, counts: countLines, digest: D, mutations: mutated }, null, 1)}\n`);
-  say(`wrote store.cypher, store.txt, store-plan.json, store-wasm.json${failed ? ' (with PIN failures)' : ''}`);
+  say(`wrote ddl.cypher, store.txt, store-plan.json, store-wasm.json${failed ? ' (with PIN failures)' : ''}`);
   process.exitCode = failed ? 1 : 0;
 }
 

@@ -1,560 +1,377 @@
 // @ts-check
 /**
- * app.js: example 02's page. The source app (FastAPI, OpenAI, Neo4j) ran its four endpoints on a
- * server; here each is a module in the tab (README, "From the server app to the page"):
- *   /api/ontology, /api/ontology/raw   the ontology, read with the Ontology Graph Spec SDK (lib/ogs.mjs
- *                                      and ontology.js): the browser, the JSON document, the checks
- *   /api/graph                         Relate 1.3.0 (WebAssembly) in engine.worker.js: the demo graph,
- *                                      under the ontology's graph type, drawn with NVL
- *   /api/ask                           the model (WebLLM in llm.worker.js, or the canned answers) writes
- *                                      two queries, ontology-grounded first, then the bare one; each is
- *                                      checked and run by run.js in the engine worker; compare.js says
- *                                      what the ontology changed
+ * app.js: the page. It loads the documents, starts Relate (WebAssembly, in web/engine.worker.js
+ * through web/engine-client.js), builds the companies store, and runs each ask through
+ * web/session.js. Everything it knows lives in one store (web/state.js); every event of an ask goes
+ * through web/ask-events.js reduceAsk into that store; each view (view-ask.js, view-ontology.js) is
+ * a module with one mount function that draws from the store and acts through `actions` below.
  *
- * Development URL parameters: ?llm=canned (canned answers only, as CI runs the page), ?model=<id>.
- * The page publishes its state on <body data-*> for harness/drive.mjs: data-ready (1 once the
- * graph is loaded), data-llm (none, loading, ready, canned, failed), data-busy.
+ * A new view is one entry in VIEWS (an id, a tab label, a mount function); a new provider is one
+ * entry in web/page-providers.js. Neither needs a change here beyond that.
+ *
+ * URL parameters:
+ *   ?test=1               no animation, no pacing, no model (the browser test: deterministic)
+ *   ?provider=recorded    the provider an ask uses: recorded (the default) or browser
+ *   ?view=ontology        the view to open (ask, the default, or ontology)
+ *   ?entry=<ref>          the ontology entry to open, as the document names it (node:organization)
+ *   ?ask=<question id>    ask that question of data/questions.json once the page is ready
+ *
+ * What it keeps in the browser: the theme (ex02.theme) and the in-browser model picked (ex02.model),
+ * in localStorage; WebLLM's own caches when a model is loaded (NOTES W1). Nothing personal.
+ *
+ * window.ex02 is the browser test's handle: {ready, store: () => state, ask(input), openEntry(ref),
+ * showView(id), ontologyStats()}; `ready` resolves when the documents are in and the session can ask.
  */
 import yaml from 'js-yaml';
-import * as sdk from '@neo4j/ontology-graph-spec';
-import { createOgs, SPEC_VERSION, VALIDATION_SETS } from '../../../lib/ogs.mjs';
-import { buildBriefing } from './briefing.js';
-import { cannedCypher } from './canned.js';
-import { compare } from './compare.js';
-import { DEFAULT_MODEL, MODELS, appConfig, modelById, parseReply, repairRequest, request, webgpuStatus } from './llm.js';
-import { legalRelationships, loadOntology, nodeLabel, queryExamples } from './ontology.js';
-import { cellText } from './run.js';
+import { createOgs, VALIDATION_SETS } from '../../../lib/ogs.mjs';
+import { failAsk, reduceAsk, startAsk } from './ask-events.js';
+import { fmt, h } from './dom.js';
+import { createEngineClient } from './engine-client.js';
+import { webgpuStatus } from './llm.js';
+import { counts as countsOf } from './ontology.js';
+import { createProviders } from './page-providers.js';
+import { committedVectors, createSession } from './session.js';
+import { createStore } from './state.js';
+import * as askView from './view-ask.js';
+import * as ontologyView from './view-ontology.js';
+import { createBrowserModel } from './webllm.js';
 
-const SDK_VERSION = '0.13.0';
+/** Relate's version: lib/relate_wasm.mjs and the worker refuse any other (ADR-0005). */
+export const RELATE = '1.3.0';
+/** The Ontology Graph Spec SDK the page checks the document with (package.json pins it). */
+export const SDK_VERSION = '0.13.0';
+/** Where build.mjs put the companies data: a directory named by its content, so a new export is a new URL. */
+// @ts-ignore: defined by build.mjs
+const DATA = typeof __EX02_DATA__ === 'string' ? __EX02_DATA__ : './data/';
+/** The Relate brand kit's files (data/brand/), as build.mjs ships them. */
+// @ts-ignore: defined by build.mjs
+const BRAND = typeof __EX02_BRAND__ === 'string' ? __EX02_BRAND__ : './assets/relate-brand-1.0/';
+const RECORDING = 'recorded/gpt-6.2-sol.json';
+const THEME_KEY = 'ex02.theme';
+const MODEL_KEY = 'ex02.model';
+/** How long a recorded reply takes to arrive, so the two sides are seen to fill in turn (none under ?test=1). */
+const PACE_MS = 650;
+
 const params = new URLSearchParams(location.search);
-const FORCE_CANNED = params.get('llm') === 'canned';
-const ogs = createOgs({ yaml, sdk, sdkVersion: SDK_VERSION });
+const TEST = params.get('test') === '1';
+const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
+const dataUrl = (/** @type {string} */ name) => new URL(`${DATA}${name}`, location.href).href;
+const first = (/** @type {unknown} */ e) => String(/** @type {any} */ (e)?.message ?? e).split('\n')[0];
+const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+/** @param {string} key */
+const readLocal = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+/** @param {string} key @param {string} value */
+const writeLocal = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage is off */ } };
 
-/** @param {string} id */
-const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
-/** @param {unknown} s */
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => /** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-/** @param {string} k @param {string} v */
-const setState = (k, v) => { document.body.dataset[k] = v; };
+const store = createStore({
+  view: params.get('view') === 'ontology' ? 'ontology' : 'ask',
+  entry: params.get('entry'),
+  provider: params.get('provider') === 'browser' ? 'browser' : 'recorded',
+  providers: /** @type {Record<string, any>} */ ({}),
+  engine: { phase: 'none', ready: false, complete: false, generation: 0, rebuilds: 0, error: null, version: null, nodes: null, relationships: null },
+  progress: /** @type {any} */ (null),
+  ask: /** @type {any} */ (null),
+  busy: false,
+  data: /** @type {any} */ (null),
+  theme: /** @type {string | null} */ (null),
+  still: TEST,
+  boot: { state: 'loading', error: /** @type {string | null} */ (null) },
+});
 
-const state = {
-  /** @type {Record<string, any> | null} */ doc: null,
-  /** @type {any} */ graph: null,
-  /** @type {any} */ canned: null,
-  /** @type {any} */ load: null,
-  /** @type {any} */ engine: null,
-  /** @type {string | null} */ modelId: null,
-  gpu: /** @type {{ok: boolean, reason: string}} */ ({ ok: false, reason: 'not checked' }),
-  briefing: { grounded: '', bare: '' },
+// ---- the theme -------------------------------------------------------------------------------------
+
+function initTheme() {
+  const saved = readLocal(THEME_KEY);
+  if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  const current = () => document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  store.set({ theme: current() });
+  $('theme').addEventListener('click', () => {
+    const to = current() === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = to;
+    writeLocal(THEME_KEY, to);
+    store.set({ theme: to });
+  });
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => store.set({ theme: current() }));
+}
+
+// ---- the views and the tab bar --------------------------------------------------------------------
+
+/**
+ * The views, in tab order. mount(root, ctx) is called once, the first time the view is shown;
+ * it returns {show()}, called each time the view is shown again.
+ * @type {Array<{id: string, label: string, mount: (root: HTMLElement, ctx: any) => any}>}
+ */
+const VIEWS = [
+  { id: 'ask', label: 'Ask', mount: (root, c) => askView.mount(root, c) },
+  { id: 'ontology', label: 'Ontology', mount: (root, c) => ontologyView.mount(root, c) },
+];
+/** @type {Record<string, any>} */ const mounted = {};
+/** @type {any} */ let ctx = null;
+
+function drawTabs() {
+  const bar = $('tabs');
+  for (const v of VIEWS) {
+    const tab = h('button', { type: 'button', role: 'tab', class: 'tab', id: `tab-${v.id}`, 'aria-controls': `view-${v.id}`, testid: `tab-${v.id}`, dataset: { view: v.id } }, v.label);
+    tab.addEventListener('click', () => actions.showView(v.id));
+    bar.append(tab);
+    $('views').append(h('section', { class: `view view-${v.id}`, id: `view-${v.id}`, role: 'tabpanel', 'aria-labelledby': `tab-${v.id}`, hidden: true, testid: `view-${v.id}` },
+      h('div', { class: 'view-loading' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), 'Loading the questions and the ontology…')));
+  }
+  bar.addEventListener('keydown', (e) => {
+    const i = VIEWS.findIndex((v) => v.id === store.get().view);
+    const to = e.key === 'ArrowRight' ? (i + 1) % VIEWS.length : e.key === 'ArrowLeft' ? (i + VIEWS.length - 1) % VIEWS.length : e.key === 'Home' ? 0 : e.key === 'End' ? VIEWS.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    actions.showView(VIEWS[to].id);
+    $(`tab-${VIEWS[to].id}`).focus();
+  });
+  store.on(['view', 'data'], (_s, changed) => { if (changed.has('view')) window.scrollTo(0, 0); showCurrent(); });
+}
+
+function showCurrent() {
+  const s = store.get();
+  for (const v of VIEWS) {
+    const on = v.id === s.view;
+    const tab = $(`tab-${v.id}`);
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+    tab.classList.toggle('active', on);
+    $(`view-${v.id}`).hidden = !on;
+  }
+  document.body.dataset.view = s.view;
+  if (!ctx) return;
+  const root = $(`view-${s.view}`);
+  if (!mounted[s.view]) {
+    const v = VIEWS.find((x) => x.id === s.view);
+    root.replaceChildren();
+    mounted[s.view] = v?.mount(root, ctx) ?? {};
+  }
+  mounted[s.view].show?.();
+}
+
+// ---- the store's status line ------------------------------------------------------------------------
+
+function drawLoad() {
+  const s = store.get();
+  const el = $('load-status');
+  const e = s.engine;
+  const p = s.progress;
+  const bar = /** @type {HTMLElement} */ (el.querySelector('.bar i'));
+  const text = /** @type {HTMLElement} */ (el.querySelector('.load-text'));
+  let phase = e.phase;
+  let words = '';
+  let frac = null;
+  if (s.boot.state === 'failed') { phase = 'failed'; words = `The page could not start: ${s.boot.error}`; }
+  else if (s.boot.state === 'loading') { phase = 'documents'; words = 'Loading the documents'; frac = 0.02; }
+  else if (e.phase === 'restarting') words = 'The engine stopped; starting a new one';
+  else if (e.phase === 'failed') words = `The store failed to build: ${e.error ?? ''}`;
+  else if (e.phase === 'complete') words = `${fmt(e.nodes ?? 0)} nodes · ${fmt(e.relationships ?? 0)} relationships, in this tab`;
+  else {
+    frac = p ? Math.min(1, ((p.step - 1) + (p.rows ? p.done / p.rows : 1)) / p.steps) : 0.04;
+    if (e.phase === 'deferred') words = `Ready · loading the news text, ${Math.round(frac * 100)}%`;
+    else if (e.phase === 'verify') words = 'Ready · checking the counts';
+    else if (e.phase === 'load') words = `Loading the companies, ${Math.round(frac * 100)}%`;
+    else words = 'Starting Relate';
+  }
+  el.dataset.phase = phase;
+  el.dataset.ready = String(!!e.ready);
+  el.title = e.phase === 'complete' ? `Relate ${e.version ?? RELATE} (WebAssembly) holds the companies store in this tab; it was built in ${fmt(e.ms ?? 0)} ms.` : words;
+  text.textContent = words;
+  bar.parentElement?.toggleAttribute('hidden', frac === null);
+  if (frac !== null) bar.style.width = `${Math.round(frac * 100)}%`;
+  document.body.dataset.ready = e.phase === 'complete' ? '1' : e.ready ? 'partial' : s.boot.state === 'failed' || e.phase === 'failed' ? 'failed' : '0';
+}
+
+// ---- the actions ------------------------------------------------------------------------------------
+
+/** @type {any} */ let session = null;
+/** @type {any} */ let providers = null;
+let seq = 0;
+/** @type {(v: any) => void} */ let markReady = () => {};
+const ready = new Promise((r) => { markReady = r; });
+
+/** @param {any} t a transport @param {number} ms */
+const paced = (t, ms) => ({ id: t.id, kind: t.kind, ask: async (/** @type {any} */ req, /** @type {any} */ meta) => { await sleep(ms); return t.ask(req, meta); } });
+
+const actions = {
+  /**
+   * Ask a question with the chosen provider; resolves the finished ask (ask-events.js AskState).
+   * `choice` overrides the provider's prompt choice (a test asks the recording with the focused prompt).
+   * @param {{question: string, questionId?: string | null, choice?: any}} input
+   */
+  async ask(input) {
+    await ready;
+    const s = store.get();
+    if (s.busy) return s.ask;
+    const p = providers.get(s.provider);
+    if (!p) throw new Error(`no provider ${s.provider}`);
+    const mySeq = ++seq;
+    const choice = input.choice ?? p.choice;
+    store.set({ busy: true, ask: startAsk({ question: input.question, questionId: input.questionId ?? null, providerId: p.id, choice, seq: mySeq }) });
+    try {
+      if (!p.status().ready) {
+        await p.prepare();
+        refreshProviders();
+      }
+      const t = p.transport();
+      const transport = p.id === 'recorded' && !TEST ? paced(t, PACE_MS) : t;
+      const result = await session.ask({ question: input.question, questionId: input.questionId ?? null, provider: transport, choice },
+        (/** @type {any} */ e) => { if (store.get().ask?.seq === mySeq) store.set({ ask: reduceAsk(store.get().ask, e) }); });
+      if (input.questionId && !TEST) {
+        const url = new URL(location.href);
+        url.searchParams.set('ask', input.questionId);
+        history.replaceState(null, '', url);
+      }
+      return result && store.get().ask;
+    } catch (e) {
+      console.error(e);
+      refreshProviders();
+      if (store.get().ask?.seq === mySeq) store.set({ ask: failAsk(store.get().ask, e) });
+      return store.get().ask;
+    } finally {
+      store.set({ busy: false });
+    }
+  },
+  /** @param {string} id */
+  setProvider(id) {
+    if (!providers?.get(id)) return;
+    store.set({ provider: id });
+  },
+  async prepareProvider() {
+    const p = providers?.get(store.get().provider);
+    try { await p?.prepare(); } catch (e) { console.warn(first(e)); }
+    refreshProviders();
+  },
+  /** Open an ontology entry in the Ontology view. @param {string} ref */
+  openEntry(ref) {
+    store.set({ entry: ref });
+    actions.showView('ontology');
+    if (!TEST) {
+      const url = new URL(location.href);
+      url.searchParams.set('view', 'ontology');
+      url.searchParams.set('entry', ref);
+      history.replaceState(null, '', url);
+    }
+  },
+  /** @param {string} id */
+  showView(id) {
+    if (!VIEWS.some((v) => v.id === id)) return;
+    store.set({ view: id });
+    if (!TEST) {
+      // the address follows the tab: a reload or a shared link opens the view that was showing
+      const url = new URL(location.href);
+      if (id === VIEWS[0].id) { url.searchParams.delete('view'); url.searchParams.delete('entry'); } else url.searchParams.set('view', id);
+      if (id !== 'ontology') url.searchParams.delete('entry');
+      history.replaceState(null, '', url);
+    }
+  },
 };
 
-// ---- the engine worker ----------------------------------------------------------------------------------
-
-/** @type {Worker | null} */ let worker = null;
-let nextId = 1;
-/** @type {Map<number, {resolve: (v: any) => void, reject: (e: any) => void}>} */
-const pending = new Map();
-
-function startWorker() {
-  worker = new Worker(new URL('./engine.worker.js', import.meta.url), { type: 'module' });
-  worker.onmessage = (e) => {
-    const p = pending.get(e.data.id);
-    if (!p) return;
-    pending.delete(e.data.id);
-    if (e.data.ok) p.resolve(e.data.result);
-    else p.reject(Object.assign(new Error(e.data.error), { trap: e.data.trap }));
-  };
-  worker.onerror = (e) => {
-    for (const p of pending.values()) p.reject(new Error(`the engine worker failed: ${e.message}`));
-    pending.clear();
-  };
+function refreshProviders() {
+  if (providers) store.set({ providers: providers.statuses() });
 }
 
-/** @param {string} op @param {object} [m] @returns {Promise<any>} */
-function call(op, m = {}) {
-  if (!worker) startWorker();
-  const id = nextId++;
-  return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject });
-    /** @type {Worker} */ (worker).postMessage({ id, op, ...m });
-  });
-}
+// ---- start --------------------------------------------------------------------------------------------
 
-/** A trapped engine (NOTES.md): a new worker, the graph loaded again. */
-async function restartEngine() {
-  worker?.terminate();
-  worker = null;
-  await call('init');
-  state.load = await call('load', { doc: state.doc, graph: state.graph });
-}
-
-/** Run one query in the engine; a trap restarts it once. @param {string} cypher */
-async function run(cypher) {
-  try {
-    return await call('run', { cypher });
-  } catch (e) {
-    if (!(/** @type {any} */ (e).trap)) throw e;
-    await restartEngine();
-    return call('run', { cypher });
-  }
-}
-
-// ---- the ontology ------------------------------------------------------------------------------------------
-
-/** The ontology as the source app's /api/ontology shaped it. @param {Record<string, any>} doc */
-function ontologyView(doc) {
-  const legal = legalRelationships(doc);
-  const nodes = Object.entries(doc.nodes ?? {}).map(([id, n]) => {
-    const ext = n.extensions ?? {};
-    return {
-      id, label: nodeLabel(n), description: n.description, aliases: n.aliases ?? [], reference: n.reference,
-      colour: ext.display?.colour, indexes: Object.keys(ext.indexes ?? {}).sort(),
-      constraints: Object.values(n.constraints ?? {}).map((/** @type {any} */ c) => ({ type: c.type, properties: c.properties, name: c.name })),
-      properties: Object.entries(n.properties ?? {}).map(([pid, p]) => ({
-        name: pid, type: p.type, flags: ['key', 'unique', 'must_exist'].filter((f) => p[f]), one_of: p.one_of, pattern: p.pattern,
-        description: p.description, dimension: p.dimension,
-      })),
-    };
-  });
-  const relationships = Object.entries(doc.relationships ?? {}).map(([rid, r]) => {
-    const pick = (/** @type {any} */ end) => Object.fromEntries(['count', 'min_count', 'max_count'].filter((k) => end?.[k] !== undefined).map((k) => [k, end[k]]));
-    return {
-      id: rid, type: legal[rid].type, from: legal[rid].from, to: legal[rid].to, description: r.description,
-      cardinality: { from: pick(r.from), to: pick(r.to) },
-      properties: Object.entries(r.properties ?? {}).map(([pid, p]) => ({ name: pid, type: p.type, description: p.description, one_of: p.one_of })),
-    };
-  });
-  return { name: doc.name, version: doc.version, description: doc.description, nodes, relationships, cookbook: queryExamples(doc) };
-}
-
-/** @param {ReturnType<typeof ontologyView>} ont */
-function renderOntology(ont) {
-  let h = `<p class="desc">${esc(ont.description || '')}</p><h2>Nodes</h2>`;
-  for (const n of ont.nodes) {
-    const dot = n.colour ? `<span style="color:${esc(n.colour)}">●</span> ` : '';
-    h += `<details><summary>${dot}:${esc(n.label)}</summary><div class="body">`;
-    if (n.description) h += `<p class="desc">${esc(n.description)}</p>`;
-    if (n.aliases?.length) h += `<div class="meta">aliases: ${n.aliases.map(esc).join(', ')}</div>`;
-    if (n.reference) h += `<div class="meta">reference: <code>${esc(n.reference)}</code></div>`;
-    h += `<table class="props">${n.properties.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.type)}${p.dimension ? `(${esc(p.dimension)})` : ''}` +
-      `${p.flags.length ? ` <span class="flag">${p.flags.join(', ')}</span>` : ''}` +
-      `${p.one_of ? `<br><span class="oneof">one of: ${p.one_of.map(esc).join(' / ')}</span>` : ''}` +
-      `${p.pattern ? `<br><span class="oneof">pattern: ${esc(p.pattern)}</span>` : ''}` +
-      `${p.description ? `<br><span class="pdesc">${esc(p.description)}</span>` : ''}</td></tr>`).join('')}</table>`;
-    if (n.constraints.length) h += `<div class="meta">constraints: ${n.constraints.map((c) => `${esc(c.type)}(${c.properties.map(esc).join('+')})`).join('; ')}</div>`;
-    if (n.indexes.length) h += `<div class="meta">indexes: ${n.indexes.map(esc).join(', ')}</div>`;
-    h += '</div></details>';
-  }
-  h += '<h2>Relationships</h2>';
-  for (const r of ont.relationships) {
-    const card = [r.cardinality.from, r.cardinality.to].some((c) => Object.keys(c).length)
-      ? `${esc(JSON.stringify(r.cardinality.from))} → ${esc(JSON.stringify(r.cardinality.to))}` : '';
-    h += `<details><summary><span class="relend">(:${esc(r.from)}) -[:${esc(r.type)}]-> (:${esc(r.to)})</span></summary><div class="body">`;
-    if (card) h += `<div class="meta">cardinality: ${card}</div>`;
-    if (r.description) h += `<p class="desc">${esc(r.description)}</p>`;
-    if (r.properties.length) {
-      h += `<table class="props">${r.properties.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.type)}` +
-        `${p.one_of ? `<br><span class="oneof">one of: ${p.one_of.map(esc).join(' / ')}</span>` : ''}` +
-        `${p.description ? `<br><span class="pdesc">${esc(p.description)}</span>` : ''}</td></tr>`).join('')}</table>`;
-    }
-    h += '</div></details>';
-  }
-  if (ont.cookbook?.length) {
-    h += '<h2>Query cookbook <span class="dim">(extensions.custom)</span></h2>';
-    h += ont.cookbook.map((/** @type {any} */ e) => `<details><summary>${esc(e.question)}</summary><div class="body"><pre class="cypher">${esc(e.cypher.trim())}</pre></div></details>`).join('');
-  }
-  $('ontology').innerHTML = `<h2>Ontology: ${esc(ont.name)} v${esc(ont.version)}</h2>${h}`;
-}
-
-/** The SDK's verdict per validation set, the graph type Relate enforces, the DDL. @param {any} loaded */
-function renderChecks(loaded) {
-  const counts = loaded.counts;
-  let h = `<p class="meta">Read with js-yaml, decoded and validated by the Ontology Graph Spec SDK (npm @neo4j/ontology-graph-spec ${esc(SDK_VERSION)}, spec ${esc(SPEC_VERSION)}).
-    The page needs <b>decode</b> and <b>core</b> clean; the other sets are the SDK's stricter profiles, shown for information.</p>`;
-  for (const set of ['decode', ...VALIDATION_SETS]) {
-    const n = counts[set] ?? 0;
-    h += `<div class="set"><b>${esc(set)}</b><span class="${n ? (set === 'decode' || set === 'core' ? 'note bad' : 'note') : 'note ok'}">${n ? `${n} issue${n === 1 ? '' : 's'}` : 'clean'}</span></div>`;
-  }
-  const byCode = new Map();
-  for (const i of loaded.issues) byCode.set(`${i.set}: ${i.code}`, [...(byCode.get(`${i.set}: ${i.code}`) ?? []), i]);
-  if (byCode.size) {
-    h += '<details><summary>The issues</summary><div class="body">';
-    for (const [k, list] of byCode) h += `<div class="meta"><b>${esc(k)}</b> × ${list.length}, e.g. ${esc(list[0].path)}: ${esc(list[0].message)}</div>`;
-    h += '</div></details>';
-  }
-  if (state.load) {
-    h += `<p class="meta">Applied to Relate: a graph type (endpoints and typed properties, engine-enforced on every write), ${state.load.constraints} constraints and ${state.load.indexes} indexes, then ${state.load.nodes} nodes and ${state.load.relationships} relationships.</p>`;
-    h += `<details><summary>SHOW CURRENT GRAPH TYPE</summary><pre>${esc(state.load.graphType)}</pre></details>`;
-  }
-  $('checks').innerHTML = h;
-}
-
-// ---- the graph (NVL) ------------------------------------------------------------------------------------
-
-/** @type {any} */ let NVLLIB = null;
-/** @type {{nvl: any, handlers: any[]}} */ let NVL_STATE = { nvl: null, handlers: [] };
-/** @type {any} */ let GRAPH_DATA = null;
-
-async function nvlLib() {
-  NVLLIB ??= await import('vendor:nvl');
-  return NVLLIB;
-}
-
-/** @param {'data'|'onto'} kind */
-async function showGraph(kind) {
-  for (const h of NVL_STATE.handlers) h.destroy();
-  NVL_STATE.nvl?.destroy();
-  NVL_STATE = { nvl: null, handlers: [] };
-  $('graph').innerHTML = '';
-  $('detail').style.display = 'none';
-  const lib = await nvlLib();
-  /** @type {any[]} */ let nodes;
-  /** @type {any[]} */ let rels;
-  /** @type {(k: string, id: string) => void} */ let onSelect;
-  if (kind === 'data') {
-    GRAPH_DATA ??= await call('graph');
-    const g = GRAPH_DATA;
-    nodes = g.nodes.map((/** @type {any} */ n) => ({ id: String(n.id), captions: [{ value: n.label }], color: n.color, size: 26 }));
-    rels = g.edges.map((/** @type {any} */ e, /** @type {number} */ i) => ({
-      id: `r${i}`, from: String(e.from), to: String(e.to), type: e.type, captions: [{ value: e.type }],
-      color: (e.props?.assertion ?? 'asserted') === 'asserted' ? '#6FBF73' : '#F79767', width: 2,
-    }));
-    const nd = Object.fromEntries(g.nodes.map((/** @type {any} */ n) => [String(n.id), n]));
-    const rd = Object.fromEntries(g.edges.map((/** @type {any} */ e, /** @type {number} */ i) => [`r${i}`, e]));
-    onSelect = (k, id) => showDetail(k, id, nd, rd);
-  } else {
-    const ont = ontologyView(/** @type {any} */ (state.doc));
-    nodes = ont.nodes.map((n) => ({ id: n.label, captions: [{ value: n.label }], color: n.colour || '#4C8EDA', size: 30 }));
-    rels = ont.relationships.map((r) => ({ id: r.id, from: r.from, to: r.to, type: r.type, captions: [{ value: r.type }], color: '#8fb8d8', width: 2 }));
-    const nd = Object.fromEntries(ont.nodes.map((n) => [n.label, n]));
-    const rd = Object.fromEntries(ont.relationships.map((r) => [r.id, r]));
-    onSelect = (k, id) => showOntoDetail(k, id, nd, rd);
-  }
-  const nvl = new lib.NVL($('graph'), nodes, rels, { layout: 'forceDirected', disableTelemetry: true, disableWebWorkers: true, initialZoom: 1 });
-  const hs = [
-    new lib.ZoomInteraction(nvl), new lib.PanInteraction(nvl), new lib.DragNodeInteraction(nvl),
-    new lib.HoverInteraction(nvl, { drawShadowOnHover: true }), new lib.ClickInteraction(nvl, { selectOnClick: true }),
-  ];
-  hs[4].updateCallback('onNodeClick', (/** @type {any} */ node) => onSelect('node', node.id));
-  hs[4].updateCallback('onRelationshipClick', (/** @type {any} */ rel) => onSelect('rel', rel.id));
-  hs[4].updateCallback('onCanvasClick', () => { $('detail').style.display = 'none'; });
-  NVL_STATE = { nvl, handlers: hs };
-  // Fit once the layout settles (fit([]) does nothing: pass the node ids).
-  const settle = () => (nvl.isLayoutMoving() ? setTimeout(settle, 300) : nvl.fit(nvl.getNodes().map((/** @type {any} */ n) => n.id)));
-  setTimeout(settle, 400);
-}
-
-/** @param {string} kind @param {string} id @param {any} nd @param {any} rd */
-function showOntoDetail(kind, id, nd, rd) {
-  const el = $('detail');
-  el.style.display = 'block';
-  if (kind === 'node') {
-    const n = nd[id];
-    el.innerHTML = `<b>:${esc(n.label)}</b>${n.aliases?.length ? ` <span class="dim">(${n.aliases.map(esc).join(', ')})</span>` : ''}` +
-      `${n.description ? `<br><span class="ev">${esc(n.description)}</span>` : ''}`;
-  } else {
-    const r = rd[id];
-    el.innerHTML = `<b>(:${esc(r.from)}) -[:${esc(r.type)}]-&gt; (:${esc(r.to)})</b>${r.description ? `<br><span class="ev">${esc(r.description)}</span>` : ''}`;
-  }
-}
-
-/** @param {string} kind @param {string} id @param {any} nd @param {any} rd */
-function showDetail(kind, id, nd, rd) {
-  const el = $('detail');
-  el.style.display = 'block';
-  if (kind === 'node') {
-    const n = nd[id];
-    const rows = Object.entries(n.props || {}).map(([k, v]) => `<b>${esc(k)}</b>: ${esc(Array.isArray(v) ? v.join(', ') : v)}`).join(' &nbsp;·&nbsp; ');
-    el.innerHTML = `<b>${esc(n.label)}</b> <span class="dim">:${esc(n.group)}</span><br> &nbsp;${rows}`;
-  } else {
-    const e = rd[id];
-    const p = e.props || {};
-    el.innerHTML = `<b>${esc(e.type)}</b> ` +
-      `${p.assertion ? ` assertion=<b style="color:${p.assertion === 'asserted' ? '#6FBF73' : '#F79767'}">${esc(p.assertion)}</b>` : ''}` +
-      `${p.supported != null ? ` supported=${esc(p.supported)}` : ''}${p.evidence ? `<br><span class="ev">"${esc(p.evidence)}"</span>` : ''}`;
-  }
-}
-
-// ---- the model -------------------------------------------------------------------------------------------
-
-function modeText() {
-  const llm = state.engine && state.modelId && !useCanned() ? `${modelById(state.modelId).label.replace(/ \(.*/, '')} (WebGPU, in this tab)` : 'canned answers';
-  return `ontology: ${state.doc?.name} v${state.doc?.version} · llm: ${llm} · store: Relate ${state.load ? '1.3.0 (WASM, in this tab)' : '…'}`;
-}
-const useCanned = () => FORCE_CANNED || !state.engine || /** @type {HTMLInputElement} */ ($('use-canned')).checked;
-function refreshMode() {
-  $('mode').textContent = modeText();
-  setState('llm', state.engine && !useCanned() ? 'ready' : document.body.dataset.llm === 'loading' ? 'loading' : document.body.dataset.llm === 'failed' ? 'failed' : 'canned');
-}
-
-/** @param {number} frac @param {string} text */
-function progress(frac, text) {
-  const p = /** @type {HTMLElement} */ (document.querySelector('.progress'));
-  p.hidden = false;
-  /** @type {HTMLElement} */ (p.querySelector('.bar')).style.width = `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%`;
-  /** @type {HTMLElement} */ (p.querySelector('.ptext')).textContent = text;
-}
-
-async function setupModels() {
-  const sel = /** @type {HTMLSelectElement} */ ($('model'));
-  for (const m of MODELS) sel.append(new Option(`${m.label} · ${m.licence}`, m.id));
-  const want = params.get('model');
-  sel.value = want && MODELS.some((m) => m.id === want) ? want : DEFAULT_MODEL;
-  if (FORCE_CANNED) {
-    $('gpu').textContent = 'Canned answers only (?llm=canned): the model is not offered.';
-    sel.disabled = true;
-    /** @type {HTMLInputElement} */ ($('use-canned')).checked = true;
-    /** @type {HTMLInputElement} */ ($('use-canned')).disabled = true;
-    refreshMode();
-    return;
-  }
-  state.gpu = await webgpuStatus(navigator);
-  if (!state.gpu.ok) {
-    $('gpu').className = 'note bad';
-    $('gpu').textContent = `No usable WebGPU here (${state.gpu.reason}). The page answers with the source app's canned reference queries instead; ` +
-      'everything else (the ontology checks, Relate, the comparison) runs as it would with a model. A current Chrome or Edge on desktop, Safari 26, or Firefox on Windows or macOS has WebGPU.';
-    /** @type {HTMLInputElement} */ ($('use-canned')).checked = true;
-    /** @type {HTMLInputElement} */ ($('use-canned')).disabled = true;
-    sel.disabled = true;
-    refreshMode();
-    return;
-  }
-  $('gpu').className = 'note ok';
-  $('gpu').textContent = `WebGPU is available${state.gpu.adapter ? ` (${state.gpu.adapter})` : ''}. Pick a model and load it: the weights download once from the Hugging Face Hub and stay in this site's cache.`;
-  /** @type {HTMLButtonElement} */ ($('load-model')).disabled = false;
-  const webllm = await import('@mlc-ai/web-llm');
-  const cached = [];
-  for (const m of MODELS) if (await webllm.hasModelInCache(m.id, appConfig()).catch(() => false)) cached.push(m.id);
-  $('model-note').textContent = cached.length ? `Cached in this browser: ${cached.map((id) => modelById(id).label.replace(/ \(.*/, '')).join(', ')}.` : 'No model cached yet.';
-  if (cached.includes(sel.value)) loadModel(sel.value);
-  refreshMode();
-}
-
-/** @param {string} id */
-async function loadModel(id) {
-  const btn = /** @type {HTMLButtonElement} */ ($('load-model'));
-  btn.disabled = true;
-  setState('llm', 'loading');
-  const m = modelById(id);
-  try {
-    const webllm = await import('@mlc-ai/web-llm');
-    if (state.engine) { await state.engine.unload().catch(() => {}); state.engine = null; }
-    try { await navigator.storage?.persist?.(); } catch { /* best effort */ }
-    const t0 = performance.now();
-    const engine = await webllm.CreateWebWorkerMLCEngine(
-      new Worker(new URL('./llm.worker.js', import.meta.url), { type: 'module' }),
-      id,
-      { appConfig: appConfig(), initProgressCallback: (/** @type {any} */ p) => progress(p.progress ?? 0, p.text ?? '') },
-    );
-    state.engine = engine;
-    state.modelId = id;
-    progress(1, `${m.label}: ready in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
-    $('model-note').textContent = `${m.label} is loaded (${m.licence}; weights ${m.repo}@${m.revision.slice(0, 7)}). Questions are answered by it; tick "canned answers" to compare with the reference queries.`;
-  } catch (e) {
-    setState('llm', 'failed');
-    $('model-note').className = 'note bad';
-    $('model-note').textContent = `The model did not load: ${String(/** @type {any} */ (e)?.message ?? e).split('\n')[0]}. The page uses the canned answers.`;
-  } finally {
-    btn.disabled = false;
-    refreshMode();
-  }
-}
-
-/** One generation. @param {any} body  a chat.completions request (llm.js request or repairRequest) */
-async function complete(body) {
-  const t0 = performance.now();
-  const reply = await state.engine.chat.completions.create(body);
-  const text = reply.choices?.[0]?.message?.content ?? '';
-  return { text, cypher: parseReply(text), seconds: (performance.now() - t0) / 1000, tokens: reply.usage?.completion_tokens ?? null };
-}
-
-const repairOn = () => /** @type {HTMLInputElement} */ ($('repair')).checked;
-
-/**
- * One variant written and run: the model's query, checked and run; with "repair once" on and the
- * query refused or failed, one more turn that tells the model what went wrong (llm.js repairRequest).
- * @param {string} briefing @param {string} question
- */
-async function writeAndRun(briefing, question) {
-  const g = await complete(request(briefing, question));
-  let report = await run(g.cypher);
-  let seconds = g.seconds;
-  let repaired = null;
-  const problem = report.issues.length ? report.issues.join('; ') : report.error;
-  if (repairOn() && problem) {
-    const r = await complete(repairRequest(briefing, question, g.text, problem));
-    seconds += r.seconds;
-    repaired = { first: report.cypher, problem };
-    report = await run(r.cypher);
-  }
-  return { report, seconds, repaired };
-}
-
-/** @param {{seconds: number, repaired: any}} w */
-const howWritten = (w) => `${w.seconds.toFixed(1)} s to write${w.repaired ? `; repaired once (the first query: ${w.repaired.problem})` : ''}`;
-
-// ---- ask ---------------------------------------------------------------------------------------------------
-
-/** @param {any} v */
-function rowsTable(v) {
-  if (!v.rows?.length) return `<p class="exec">${v.error ? '' : '0 rows'}</p>`;
-  const cols = v.columns?.length ? v.columns : Object.keys(v.rows[0]);
-  return `<table class="rows"><tr>${cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr>${
-    v.rows.map((/** @type {any} */ r) => `<tr>${cols.map((/** @type {string} */ c) => `<td>${esc(cellText(r[c]))}</td>`).join('')}</tr>`).join('')}</table>` +
-    (v.truncated ? '<p class="exec">(the first 200 rows)</p>' : '');
-}
-
-/** @param {string} id @param {string} title @param {any} v @param {string} [how] */
-function renderCard(id, title, v, how = '') {
-  const verdict = v.issues?.length
-    ? `<div class="verdict bad">✗ blocked by ontology validation: ${v.issues.map(esc).join('; ')}</div>`
-    : '<div class="verdict ok">✓ read-only · labels/types known · endpoints legal</div>';
-  const notes = (v.notes ?? []).map((/** @type {string} */ n) => `<div class="verdict warn">⚠ Relate: ${esc(n)}</div>`).join('');
-  const err = v.error ? `<div class="verdict bad">✗ ${esc(v.error)}</div>` : '';
-  const el = $(id);
-  el.hidden = false;
-  el.innerHTML = `<h3>${title}</h3><div class="cypher">${esc(v.cypher)}</div>${verdict}${notes}${err}` +
-    `<div class="exec">${v.rows?.length ?? 0} row(s) · ${esc(v.execution || '')}${how ? ` · ${esc(how)}` : ''}</div>${rowsTable(v)}`;
-}
-
-/** @param {string} id @param {string} title @param {string} text */
-function pendingCard(id, title, text) {
-  $(id).innerHTML = `<h3>${title}</h3><p class="pending"><span class="spinner"></span>${esc(text)}</p>`;
-}
-
-const TITLE_WITHOUT = 'WITHOUT the ontology (schema introspection only)';
-const TITLE_WITH = 'WITH the ontology (descriptions · vocab · cookbook)';
-
-/**
- * One question answered, without the page: {mode, with, without, notes, generation}. The canned
- * answers when useCanned(), else the model, grounded query first (D3). harness/drive.mjs and
- * harness/llm-eval.mjs call it as window.ex02.answer.
- * @param {string} q
- * @param {{onGrounded?: (r: any, how: string) => void, onBareStart?: () => void}} [hooks]
- */
-async function answer(q, hooks = {}) {
-  if (useCanned()) {
-    const c = cannedCypher(q, /** @type {any} */ (state.canned));
-    const withO = await run(c.with);
-    hooks.onGrounded?.(withO, 'canned reference query');
-    hooks.onBareStart?.();
-    const withoutO = await run(c.without);
-    return { mode: 'canned', with: withO, without: withoutO, notes: compare(withO, withoutO), generation: null };
-  }
-  const g = await writeAndRun(state.briefing.grounded, q);
-  hooks.onGrounded?.(g.report, howWritten(g));
-  hooks.onBareStart?.();
-  const b = await writeAndRun(state.briefing.bare, q);
-  return { mode: /** @type {string} */ (state.modelId), with: g.report, without: b.report, notes: compare(g.report, b.report), generation: { grounded: g, bare: b } };
-}
-
-async function ask() {
-  const q = /** @type {HTMLInputElement} */ ($('q')).value.trim();
-  if (!q || document.body.dataset.busy === '1') return;
-  const btn = /** @type {HTMLButtonElement} */ ($('go'));
-  btn.disabled = true;
-  setState('busy', '1');
-  btn.innerHTML = '<span class="spinner"></span>Generating &amp; running…';
-  $('ab').hidden = false;
-  $('compare').hidden = true;
-  try {
-    const canned = useCanned();
-    pendingCard('card-with', TITLE_WITH, canned ? 'running…' : 'the model is writing the query…');
-    pendingCard('card-without', TITLE_WITHOUT, canned ? 'waiting…' : 'waiting for the grounded query first…');
-    const res = await answer(q, {
-      onGrounded: (r, how) => renderCard('card-with', TITLE_WITH, r, how),
-      onBareStart: () => { if (!canned) pendingCard('card-without', TITLE_WITHOUT, 'the model is writing the query…'); },
-    });
-    const g = res.generation;
-    renderCard('card-without', TITLE_WITHOUT, res.without, g ? howWritten(g.bare) : 'canned reference query');
-    const cmp = $('compare');
-    cmp.hidden = false;
-    cmp.innerHTML = `<ul>${res.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`;
-  } catch (e) {
-    const cmp = $('compare');
-    cmp.hidden = false;
-    cmp.innerHTML = `<ul><li>failed: ${esc(String(/** @type {any} */ (e)?.message ?? e))}</li></ul>`;
-  } finally {
-    btn.disabled = false;
-    setState('busy', '0');
-    btn.textContent = 'Generate & run';
-  }
-}
-
-async function runOwn() {
-  const text = /** @type {HTMLTextAreaElement} */ ($('own-cypher')).value.trim();
-  if (!text) return;
-  const v = await run(text);
-  renderCard('own-card', 'Your query', v);
-}
-
-// ---- boot ----------------------------------------------------------------------------------------------------
-
-/** @param {string} path */
-async function fetchText(path) {
-  const r = await fetch(new URL(path, location.href));
-  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
-  return r.text();
+/** @param {string} name @param {'text' | 'json'} kind */
+async function fetchData(name, kind) {
+  const res = await fetch(dataUrl(name));
+  if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
+  return kind === 'json' ? res.json() : res.text();
 }
 
 async function boot() {
-  const [ontText, graphText, cannedText] = await Promise.all([
-    fetchText('data/corporate-events.ontology.yaml'), fetchText('data/demo-graph.json'), fetchText('data/canned.json'),
+  if (TEST) document.body.classList.add('still');
+  initTheme();
+  drawTabs();
+  store.on(['engine', 'progress', 'boot'], drawLoad);
+  drawLoad();
+  showCurrent();
+
+  const [docText, schemaDoc, questions, recording, embeddings, manifest] = await Promise.all([
+    fetchData('companies.ontology.yaml', 'text'), fetchData('companies.schema.json', 'json'), fetchData('questions.json', 'json'),
+    fetchData(RECORDING, 'json'), fetchData('embeddings.json', 'json'), fetchData('tables/manifest.json', 'json'),
   ]);
-  const loaded = loadOntology(ontText, { ogs });
-  if (!loaded.ok) throw new Error(`the ontology does not pass the SDK's core checks: ${loaded.issues.filter((i) => i.set === 'decode' || i.set === 'core').map((i) => i.message).join('; ')}`);
-  state.doc = loaded.doc;
-  state.graph = JSON.parse(graphText);
-  state.canned = JSON.parse(cannedText);
-  state.briefing = { grounded: buildBriefing(state.doc), bare: buildBriefing(state.doc, { bare: true }) };
-  $('prompt-grounded').textContent = state.briefing.grounded;
-  $('prompt-bare').textContent = state.briefing.bare;
-  renderOntology(ontologyView(state.doc));
-  $('jsonview').textContent = JSON.stringify(state.doc, null, 2);
+  // the document as lib/ogs.mjs parse reads it: YAML's core schema, one document (so the prompts hash as the recording's did)
+  const doc = /** @type {Record<string, any>} */ (yaml.load(docText, { schema: yaml.CORE_SCHEMA }));
 
-  for (const s of state.canned.suggested) {
-    const c = document.createElement('span');
-    c.className = 'chip';
-    c.textContent = s;
-    c.onclick = () => { /** @type {HTMLInputElement} */ ($('q')).value = s; ask(); };
-    $('chips').append(c);
+  // the engine: init, then the store, built in the worker while the page is already usable
+  const engine = createEngineClient({
+    spawn: () => /** @type {any} */ (new Worker(new URL('./engine.worker.js', import.meta.url), { type: 'module' })),
+    onStore: (st) => store.set({ engine: { ...store.get().engine, ...st } }),
+    onRestart: () => store.set({ engine: { ...store.get().engine, phase: 'restarting', ready: false, complete: false } }),
+    onBuilt: (report) => store.set({ engine: { ...store.get().engine, nodes: report.data.nodes, relationships: report.data.relationships, ms: report.data.ms } }),
+  });
+  const onProgress = (/** @type {any} */ p) => { if (p.store === 'data') store.set({ progress: p }); };
+  /** Settles once `build` is on its way: an op sent after it waits in the worker for the store, one sent before would find none. */
+  /** @type {() => void} */ let buildSent = () => {};
+  const sent = new Promise((/** @type {(v?: any) => void} */ r) => { buildSent = r; });
+  (async () => {
+    try {
+      const { version } = await engine.call('init', {});
+      store.set({ engine: { ...store.get().engine, version } });
+      const building = engine.call('build', { doc, embeddings, base: dataUrl('') }, { onProgress });
+      buildSent();
+      const report = await building;
+      store.set({ engine: { ...store.get().engine, nodes: report.data.nodes, relationships: report.data.relationships, ms: report.data.ms } });
+    } catch (e) {
+      console.error(e);
+      buildSent();
+      // a worker that was replaced builds the store again by itself: not a failure
+      if (/** @type {any} */ (e)?.category === 'timeout' || /** @type {any} */ (e)?.trap) return;
+      store.set({ engine: { ...store.get().engine, phase: 'failed', ready: false, error: first(e) } });
+    }
+  })();
+  const gated = { call: async (/** @type {string} */ op, /** @type {any} */ args, /** @type {any} */ opts) => { await sent; return engine.call(op, args, opts); } };
+
+  session = createSession({ doc, schemaDoc, questions, engine: gated, embed: committedVectors(embeddings) });
+  const browserModel = TEST ? null : createBrowserModel({ onStatus: () => refreshProviders() });
+  providers = createProviders({ recording, browserModel, webgpu: TEST ? Promise.resolve({ ok: false, reason: 'turned off by ?test=1', adapter: '' }) : webgpuStatus(),
+    test: TEST, model: readLocal(MODEL_KEY), onChange: () => refreshProviders(), onModel: (m) => writeLocal(MODEL_KEY, m) });
+  refreshProviders();
+  const rowCounts = countsOf(doc, manifest);
+  ctx = {
+    store, actions, doc, questions, manifest, providers,
+    counts: rowCounts,
+    brand: (/** @type {string} */ f) => `${BRAND}${f}`,
+    sourceUrl: dataUrl('SOURCE.md'),
+    manifestUrl: dataUrl('tables/manifest.json'),
+    documentUrl: dataUrl('companies.ontology.yaml'),
+    loadNvl: () => import('vendor:nvl'),
+    validate: async () => {
+      const sdk = await import('@neo4j/ontology-graph-spec');
+      const ogs = createOgs({ yaml, sdk, sdkVersion: SDK_VERSION });
+      const { issues } = ogs.validate(doc, VALIDATION_SETS);
+      /** @type {Record<string, number>} */ const c = {};
+      for (const i of issues) c[i.set] = (c[i.set] ?? 0) + 1;
+      return { sdk: SDK_VERSION, counts: c, issues };
+    },
+  };
+  store.set({ data: { questions: questions.questions.length }, boot: { state: 'ready', error: null } });
+  document.body.dataset.boot = 'ready';
+  markReady(true);
+
+  const id = params.get('ask');
+  const q = id ? questions.questions.find((/** @type {any} */ x) => x.id === id) : null;
+  if (q) {
+    mounted.ask?.setQuestion?.(q.question);
+    actions.ask({ question: q.question, questionId: q.id });
   }
-  $('onttabs').addEventListener('click', (e) => {
-    const t = /** @type {HTMLElement} */ (e.target).closest('.tab');
-    if (!(t instanceof HTMLElement)) return;
-    document.querySelectorAll('#onttabs .tab').forEach((x) => x.classList.toggle('active', x === t));
-    $('ontology').hidden = t.dataset.o !== 'browser';
-    $('jsonview').hidden = t.dataset.o !== 'json';
-    $('checks').hidden = t.dataset.o !== 'checks';
-  });
-  $('graphtabs').addEventListener('click', (e) => {
-    const t = /** @type {HTMLElement} */ (e.target).closest('.tab');
-    if (!(t instanceof HTMLElement)) return;
-    document.querySelectorAll('#graphtabs .tab').forEach((x) => x.classList.toggle('active', x === t));
-    showGraph(/** @type {'data'|'onto'} */ (t.dataset.g));
-  });
-  $('go').onclick = ask;
-  $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
-  $('own-run').onclick = runOwn;
-  $('load-model').onclick = () => loadModel(/** @type {HTMLSelectElement} */ ($('model')).value);
-  $('use-canned').addEventListener('change', refreshMode);
-
-  const info = await call('init');
-  state.load = await call('load', { doc: state.doc, graph: state.graph });
-  renderChecks(loaded);
-  refreshMode();
-  /** @type {HTMLButtonElement} */ ($('go')).disabled = false;
-  /** @type {HTMLButtonElement} */ ($('own-run')).disabled = false;
-  setState('relate', info.version);
-  /** @type {any} */ (window).ex02 = { answer, run, state, loadModel, useCanned };
-  setState('ready', '1');
-  showGraph('data');
-  setupModels().catch((e) => { $('gpu').className = 'note bad'; $('gpu').textContent = `Model setup failed: ${e?.message ?? e}`; refreshMode(); });
 }
 
+/** @type {any} */ (window).ex02 = {
+  ready,
+  store: () => store.get(),
+  ask: (/** @type {any} */ input) => actions.ask(input),
+  openEntry: (/** @type {string} */ ref) => actions.openEntry(ref),
+  showView: (/** @type {string} */ id) => actions.showView(id),
+  ontologyStats: () => mounted.ontology?.stats?.() ?? null,
+};
+
 boot().catch((e) => {
-  const b = $('banner');
-  b.hidden = false;
-  b.textContent = `The page could not start: ${String(e?.message ?? e)}`;
-  setState('ready', 'failed');
+  console.error(e);
+  store.set({ boot: { state: 'failed', error: first(e) } });
+  const view = $('view-ask');
+  view.hidden = false;
+  view.replaceChildren(h('div', { class: 'banner bad', testid: 'boot-error' }, `The page could not start: ${first(e)}`));
 });

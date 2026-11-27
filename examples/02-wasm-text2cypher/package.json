@@ -12,6 +12,8 @@
     "serve": "node ../../lib/serve.mjs --example 02-wasm-text2cypher"
   },
   "dependencies": {
+    "@fontsource-variable/public-sans": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
     "@huggingface/transformers": "4.3.2",
     "@mlc-ai/web-llm": "0.2.89",
     "@neo4j-nvl/base": "2.0.0",

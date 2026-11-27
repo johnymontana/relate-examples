@@ -18,14 +18,18 @@ code cites. Read both before changing an example.
 - `examples/01-wasm-extract/`: markdown to a knowledge graph in a browser tab. GLiNER2.5 through
   gliner-rs WASM, Relate's WASM build in OPFS, NVL, and a read-only Cypher console. Rows `R1`…`R24`;
   design ids D, E, G, O, V, X, Y.
-- `examples/02-wasm-text2cypher/`: ontology-grounded Text2Cypher in a browser tab. WebLLM (Qwen3.5)
-  on WebGPU, or canned reference queries; Relate's WASM build in memory under a graph type derived
-  from the ontology. Rows `P1`…`P9`; ids Y, W, D. Beside the demo the page still shows, it holds a
-  companies2 slice (`data/tables/`), its curated document (`data/companies.ontology.yaml`), the
-  store's introspected one (`data/companies.schema.json`) and the document-driven store with its
-  checks (rows `P10`…`P22`, `Y3`…`Y11`, ids `D8`…`D15`), and Text2Cypher on that store as pure
-  modules the page does not import yet: prompts, scored questions, retrieval over the ontology,
-  a linter, providers and recorded answers (rows `P23`…`P32`, `T1`, `O1`…`O5`, ids `D16`…`D23`).
+- `examples/02-wasm-text2cypher/`: Text2Cypher with an ontology, on real companies, in a browser
+  tab. A slice of Neo4j's companies2 demo database (`data/tables/`, 15,176 nodes) is loaded into
+  Relate's WASM build, in memory, under the graph type, constraints and indexes its curated
+  Ontology Graph Spec document (`data/companies.ontology.yaml`) declares; a second in-memory store
+  holds that document as a graph, searched to build a focused prompt. For each question a model
+  writes two queries, one from the store's introspected schema (`data/companies.schema.json`) and
+  one grounded in the document; both are linted against the document, run behind a write guard,
+  scored against a reference query (43 questions, `data/questions.json`) and compared. The answers
+  are gpt-6.2-sol's, recorded (`data/recorded/`), or WebLLM's (Qwen3.5) on WebGPU; vectors are
+  all-MiniLM-L6-v2's, committed in `data/embeddings.json`. The page follows the Relate brand kit
+  (`data/brand/`) and draws the ontology with NVL. Rows `P1`…`P35` (P8 retired), `Y1`…`Y11`,
+  `W1`…`W5`, `T1`, `O1`…`O5`; ids `D3`…`D29` (D1, D2, D4 and D7 retired).
 - `examples/03-wasm-agent-memory/`: the Relate playground as an agent's memory. A scripted chat
   (no language model on the page) writes memories into Relate's WASM build, in memory under a graph
   type, and recalls them with one statement (vector and full-text search, then graph hops); NVL
@@ -83,9 +87,9 @@ examples/01-wasm-extract/run.sh --update            # rewrite expected/ (only af
 examples/01-wasm-extract/run.sh --site              # dist/ served as Pages serves it, on EX01_PORT (default 8701)
 examples/01-wasm-extract/run.sh --serve             # development server from web/ (?models=local: weights from .cache/gliner)
 node examples/01-wasm-extract/harness/convert.mjs [--check]   # regenerate (or compare) the bundled ontologies
-examples/02-wasm-text2cypher/run.sh                 # offline, about 1.5 min: Node, Chromium (canned mode), native
+examples/02-wasm-text2cypher/run.sh                 # offline, 3-5 min: Node, Chromium (recorded answers, ?test=1), native
 examples/02-wasm-text2cypher/run.sh --site          # dist/ served as Pages serves it, on EX02_PORT (default 8702)
-examples/02-wasm-text2cypher/run.sh --llm-eval      # local only: both models in the system Chrome (WebGPU), never diffed
+examples/02-wasm-text2cypher/run.sh --llm-eval      # local only: both in-browser models on the 43 questions in the system Chrome (WebGPU), never diffed
 source scripts/env.sh && uv run --group fetch python -I examples/02-wasm-text2cypher/harness/fetch.py   # by hand, online: companies2 into a local staging store (EX02_NEO4J_* in .env)
 uv run python -I examples/02-wasm-text2cypher/harness/export.py [--check]   # by hand, offline: the slice into data/tables/ (or compare)
 node examples/02-wasm-text2cypher/harness/introspect.mjs [--check]          # by hand: data/companies.schema.json from the loaded store (or compare)
@@ -103,10 +107,12 @@ While iterating on 01, run one section's harness directly from the example's dir
 `node harness/run.mjs 1.3.0 --out out`, `node harness/drive.mjs --out out/browser.txt`,
 `uv run --project ../.. python -I harness/native.py`) instead of the whole `run.sh`. Example 03's
 run is quick enough to run whole; one Node section alone is `node harness/run.mjs --only scenarios`
-(or `statements`, `typed`, `probes`, `ontology`). Each of 02's companies sections runs alone the
-same way, `node harness/<name>.mjs --out out` (`prompts`, `questions --vectors data/embeddings.json`,
-`lint`, `retrieval`, `recorded`, `store-checks`, ...; the list is in its `run.sh`). Each section
-builds its own store, so iterate on one, not the whole run.
+(or `statements`, `typed`, `probes`, `ontology`). Each of 02's sections runs alone the same way,
+`node harness/<name>.mjs --out out` (`probes`, `document`, `store`, `store-checks`, `prompts`,
+`questions --vectors data/embeddings.json`, `lint`, `retrieval`, `recorded`, `session`, ...; the
+list is in its `run.sh` and README). Its browser section, `node harness/drive.mjs --out
+out/browser.txt`, needs `npm run build` and the `session` section's `out/session-asks.json` first.
+Each section builds its own store, so iterate on one, not the whole run.
 
 ## The `run.sh` contract (ADR-0004)
 
@@ -133,8 +139,10 @@ builds its own store, so iterate on one, not the whole run.
   vendor bundle, gliner-rs build), `gliner` (small-v1 weights), `browser` (Playwright's Chromium;
   only that section skips). 02's and 03's keys: `wasm` (Node 20+, the pinned bundle, npm pins) and
   `browser`. 01's native section needs `relate` 1.3.0 on `PATH` and the matching binding, 02's and
-  03's the binding; a different version fails at once. 02's model never runs in `run.sh` (no GPU in
-  CI; its output is not byte-stable): its browser section uses `?llm=canned`. 03's embedding model never
+  03's the binding; a different version fails at once. 02's models never run in `run.sh` (no GPU in
+  CI; their output is not byte-stable): its browser section uses `?test=1` with the recorded
+  answers (`?provider=recorded`, the default), asks all 43 questions and compares each with the
+  Node harness's. 03's embedding model never
   runs in `run.sh` either: the scripts' vectors are committed, and its browser section uses
   `?test=1`, which turns off animation, pacing and the model in the tab.
 
@@ -183,14 +191,16 @@ builds its own store, so iterate on one, not the whole run.
   `lib/serve.mjs` emulates Pages (base `/relate-examples/`, no custom headers, `max-age=600`, 301
   to the trailing slash, 404 otherwise); keep it faithful.
 - **Per-origin names** (ADR-0003) carry the example's prefix (`ex01-…`/`ex02-…` stores and caches,
-  `ex01.*` and `ex03.*` `localStorage` keys, `EX01_*`/`EX02_*`/`EX03_*` env vars): every example
-  shares one origin. The one exception is a library's own fixed names, recorded in that example's
-  NOTES.md (02's W1: WebLLM's `webllm/*` caches). 03's model cache is `ex03-models` (its T1).
+  `ex01.*`, `ex02.*` and `ex03.*` `localStorage` keys, `EX01_*`/`EX02_*`/`EX03_*` env vars): every
+  example shares one origin. The one exception is a library's own fixed names, recorded in that
+  example's NOTES.md (02's W1: WebLLM's `webllm/*` caches). 03's model cache is `ex03-models` (its
+  T1); 02's, when its embedding model is built, is `ex02-models` (ADR-0021).
 - **Engine pins move together** (ADR-0005, ADR-0007). A Relate upgrade bumps `@relate/relate-wasm` (package.json and
   lockfile), `relate-db` (pyproject and `uv.lock`), `ci/relate-<ver>.sha256`, `RELATE_VERSION` in
   `examples.yml`, `ver` in each `run.sh`, `RELATE` in each `build.mjs` and worker (03's is in
-  `web/memory.js`) and in 02's `harness/run.mjs`, `harness/companies.mjs`, `harness/store.mjs` and
-  `harness/conformance.mjs` (each its own `RELATE`), 01's `web/console.js` `VERSION` and `GLUE` and
+  `web/memory.js`, 02's in `web/engine.js`) and in 02's `web/app.js`, `harness/companies.mjs`,
+  `harness/store.mjs` and `harness/conformance.mjs` (each its own `RELATE`), 02's `web/prompts.js`
+  `RELATE_VERSION` (its instructions name the release), 01's `web/console.js` `VERSION` and `GLUE` and
   `web/worker.js` `GLUE`, `VER` in 01's `harness/drive.mjs` and `harness/native.py`, `VERIFIED` in
   `lib/opfsfmt.py` and in its twin 01's `web/opfs.js`, then every `NOTES.md` row is re-checked. The
   Ontology Graph Spec SDK is pinned in each example's package.json; 01's `web/ogs.js` `SDK_VERSION`,
@@ -199,19 +209,23 @@ builds its own store, so iterate on one, not the whole run.
   `SCHEMA_SHA256` in `harness/document.mjs`).
 - **Third-party code** (ADR-0009): ship only what may be redistributed, with its licence under
   `assets/<name>-<version>/`. Fetch everything else at run time, at a pinned revision. Every new
-  component goes into the example's `THIRD_PARTY.md` and its `site.json` `credits`. Example 03
-  also ships Relate's logo, favicon and mascot (ADR-0015, its NOTES D9): they are trademarks, used
-  as `data/brand/README.txt` says (never retype or recolour the logo), not under this repository's
-  licence.
+  component goes into the example's `THIRD_PARTY.md` and its `site.json` `credits`. Examples 02 and
+  03 also ship Relate's logo, favicon and mascot (ADR-0015 and 03's D9; ADR-0023 and 02's D29),
+  each from its own `data/brand/`: they are trademarks, used as `data/brand/README.txt` says (never
+  retype or recolour the logo), not under this repository's licence. Example 02 also ships its
+  data (ADR-0019): change `data/tables/` only through `harness/export.py`, and keep
+  `data/SOURCE.md` in step.
 - **Example 03's vectors** (ADR-0017, 03's D3, T5): a scripted text (a memory, a recalled question,
   a `try` chip, a typed turn in `harness/typed.mjs`) needs its vector in `data/embeddings.json`.
   After changing one, run `node examples/03-wasm-agent-memory/harness/embed.mjs` (Playwright's
   Chromium; online the first time, for the model), then re-record `expected/`. Never edit the file
   by hand, and never compute it with the library's Node backend: its vectors differ from the tab's.
-- **Example 02's vectors and recorded answers** (02's D20, D21, T1): a text searched by meaning (an
-  ontology element's text as `web/ontograph.js` `elements` writes it, a question, a `search_text` in
-  `data/questions.json` or in a recording) needs its vector in `data/embeddings.json`; the run fails
-  with `PIN: the embeddings: …` otherwise. After the ontology document, `web/prompts.js`,
+- **Example 02's vectors and recorded answers** (ADR-0020, ADR-0021; 02's D20, D21, T1): a text
+  searched by meaning (an ontology element's text as `web/ontograph.js` `elements` writes it, a
+  question, a paraphrase in `data/paraphrases.json`, a `search_text` in `data/questions.json` or in
+  a recording) needs its vector in `data/embeddings.json`; the run fails with
+  `PIN: the embeddings: …` otherwise. The recording answers known questions only, so a new question
+  also needs a recording before the page can answer it. After the ontology document, `web/prompts.js`,
   `data/companies.schema.json` or a question changes, in this order: re-record
   (`bash -c 'cd examples/02-wasm-text2cypher && source ../../scripts/env.sh && node harness/llm-eval.mjs
   --run gpt-6.2-sol:schema,grounded --record'`: `OPENAI_API_KEY` in the root `.env`, which zsh does

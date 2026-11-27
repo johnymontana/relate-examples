@@ -17,7 +17,7 @@ dependency fails the run instead of printing `SKIP`.
 |---|---|---|
 | a push to `main`, or by hand (`workflow_dispatch`, on any branch) | every example | 19 minutes, 16.5 of them example 01 |
 | a pull request that changes example 01, or anything shared | every example | 19 minutes |
-| a pull request that changes only example 02 or 03 | that example | 3 minutes |
+| a pull request that changes only example 02 or 03 | that example | 3 to 5 minutes (02's run is about 4 minutes, 03's a few seconds) |
 | a pull request that changes only docs, the site's page or `lib/tests/` | none; `pytest` only | 2 minutes |
 
 The first two times are measured; the last two are estimates from the steps that remain, until
@@ -59,9 +59,9 @@ the run. No `.env` and no network beyond the downloads below.
 7. **Playwright's Chromium**, the download cached, its system libraries installed on every run.
    All three examples pin the same Playwright (1.63.0), so one Chromium serves them all.
 8. **Example 02's npm packages** (`npm ci --omit=peer`: `@relate/relate-wasm`, `@mlc-ai/web-llm`,
-   `@neo4j/ontology-graph-spec`, NVL, Transformers.js, js-yaml, esbuild and Playwright, each pinned
+   `@neo4j/ontology-graph-spec`, NVL, Transformers.js, js-yaml, the Public Sans and IBM Plex Mono font packages, esbuild and Playwright, each pinned
    with its integrity in its own `package-lock.json`). Its build bundles them itself. Its models never
-   run in CI: no GPU, its browser section drives the page in canned mode, and the vectors of its
+   run in CI: no GPU, its browser section drives the page with the recorded answers (`?test=1`), and the vectors of its
    texts are committed (`data/embeddings.json`). The step sets `ONNXRUNTIME_NODE_INSTALL=skip`, for
    the reason given under step 9.
 9. **Example 03's npm packages** (`npm ci --omit=peer`: `@relate/relate-wasm`, NVL, Transformers.js,
@@ -77,7 +77,7 @@ the run. No `.env` and no network beyond the downloads below.
    the job summary; the job fails if any example fails.
 
 The job has a 60-minute timeout. A cold cache adds the gliner-rs build, 304 MB of weights and
-Chromium before example 01's own run, which takes about 10 minutes. Example 02 adds about a minute
+Chromium before example 01's own run, which takes about 10 minutes. Example 02 adds about four minutes
 and example 03 a few seconds.
 The first two runs took 27 and 24 minutes. The linux CLI runs on ubuntu-24.04's glibc.
 

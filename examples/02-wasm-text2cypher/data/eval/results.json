@@ -26,12 +26,12 @@
     "by_model_variant": {
       "gpt-6-luna|focused": {
         "n": 43,
-        "correct": 38,
-        "accuracy": 0.8837,
-        "ran": 42,
-        "failed_to_run": 1,
+        "correct": 40,
+        "accuracy": 0.9302,
+        "ran": 43,
+        "failed_to_run": 0,
         "no_reply": 0,
-        "flagged": 1,
+        "flagged": 0,
         "controls": {
           "n": 15,
           "correct": 15,
@@ -43,24 +43,24 @@
         },
         "traps": {
           "n": 28,
-          "correct": 23,
-          "accuracy": 0.8214,
-          "ran": 27,
-          "failed_to_run": 1,
+          "correct": 25,
+          "accuracy": 0.8929,
+          "ran": 28,
+          "failed_to_run": 0,
           "no_reply": 0,
-          "flagged": 1
+          "flagged": 0
         },
-        "system_tokens_estimate": 5912,
+        "system_tokens_estimate": 6037,
         "tokens": {
-          "prompt": 205442,
+          "prompt": 211402,
           "cached": 0,
-          "completion": 4533,
-          "reasoning": 1611,
-          "mean_prompt": 4777.7,
-          "mean_completion": 105.4,
-          "mean_reasoning": 37.5
+          "completion": 5226,
+          "reasoning": 2223,
+          "mean_prompt": 4916.3,
+          "mean_completion": 121.5,
+          "mean_reasoning": 51.7
         },
-        "cost_usd": 0.0228
+        "cost_usd": 0.0238
       },
       "gpt-6-luna|grounded": {
         "n": 43,
@@ -677,16 +677,16 @@
         "dialect": "4/4",
         "direction": "6/6",
         "one-way": "3/3",
-        "funding-round": "2/4",
+        "funding-round": "3/4",
         "vocabulary": "5/6",
-        "alias": "2/3",
+        "alias": "3/3",
         "money": "4/4",
-        "head-office": "1/2",
+        "head-office": "2/2",
         "naics": "2/2",
-        "yearly-revenue": "2/2",
+        "yearly-revenue": "1/2",
         "applicant-owner": "3/3",
         "citations": "2/2",
-        "full-text": "0/2"
+        "full-text": "1/2"
       },
       "gpt-6-luna|grounded": {
         "control": "15/15",
@@ -1289,7 +1289,7 @@
         "gpt-6.2-sol|schema": "correct"
       },
       "portfolio-count-nvidia": {
-        "gpt-6-luna|focused": "wrong (did not run)",
+        "gpt-6-luna|focused": "correct",
         "gpt-6-luna|grounded": "correct",
         "gpt-6-luna|grounded-minus-aliases": "correct",
         "gpt-6-luna|grounded-minus-cookbook": "wrong",
@@ -1498,7 +1498,7 @@
         "gpt-6.2-sol|schema": "correct"
       },
       "head-office-ups": {
-        "gpt-6-luna|focused": "wrong",
+        "gpt-6-luna|focused": "correct",
         "gpt-6-luna|grounded": "correct",
         "gpt-6-luna|grounded-minus-aliases": "correct",
         "gpt-6-luna|grounded-minus-cookbook": "wrong",
@@ -1555,7 +1555,7 @@
         "gpt-6.2-sol|schema": "wrong"
       },
       "revenue-2020-microsoft": {
-        "gpt-6-luna|focused": "correct",
+        "gpt-6-luna|focused": "wrong",
         "gpt-6-luna|grounded": "correct",
         "gpt-6-luna|grounded-minus-aliases": "correct",
         "gpt-6-luna|grounded-minus-cookbook": "correct",
@@ -1707,7 +1707,7 @@
         "gpt-6.2-sol|schema": "correct"
       },
       "ceo-hyundai": {
-        "gpt-6-luna|focused": "wrong",
+        "gpt-6-luna|focused": "correct",
         "gpt-6-luna|grounded": "correct",
         "gpt-6-luna|grounded-minus-aliases": "correct",
         "gpt-6-luna|grounded-minus-cookbook": "wrong",
@@ -1767,35 +1767,17 @@
     "retrieval": {
       "questions": 43,
       "gold_elements": 217,
-      "found": 208,
-      "recall": 0.9585,
-      "questions_with_full_recall": 37,
-      "mean_schema_elements_selected": 18.6,
+      "found": 216,
+      "recall": 0.9954,
+      "questions_with_full_recall": 42,
+      "mean_schema_elements_selected": 19.8,
       "missed": {
         "grants-energy-department": [
-          "node:investor",
-          "relationship:invested-in",
           "property:investment.series"
-        ],
-        "post-ipo-debt-meta": [
-          "property:investment.amount",
-          "property:investment.currency"
-        ],
-        "head-office-meta": [
-          "property:city.name"
-        ],
-        "head-office-ups": [
-          "property:city.name"
-        ],
-        "news-boeing-labour": [
-          "property:chunk.text"
-        ],
-        "news-toyota-rivals-batteries": [
-          "property:chunk.text"
         ]
       }
     },
-    "cost_usd_total": 1.1058
+    "cost_usd_total": 1.1068
   },
   "results": [
     {
@@ -1803,11 +1785,11 @@
       "variant": "focused",
       "question": "ceo-microsoft",
       "prompt": {
-        "sha256": "02252ffbfdb36b0aa8c35ffe9dfd012204a2e17700c5c0a5477cf948d03c0ba7",
-        "tokens_estimate": 5912
+        "sha256": "38a92aa5f5845624326100dcad9f1fd50594df6ec6d3c479bbb7b0d9aa2435b4",
+        "tokens_estimate": 6037
       },
       "reply": {
-        "cypher": "MATCH (:Organization {name: 'Microsoft'})-[:HAS_CEO]->(ceo:Person) RETURN ceo.name AS ceo",
+        "cypher": "MATCH (o:Organization {name: 'Microsoft'})-[:HAS_CEO]->(ceo:Person) RETURN ceo.name AS ceo",
         "search_text": null
       },
       "problem": null,
@@ -1820,11 +1802,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4677,
-        "completion": 46,
+        "prompt": 4772,
+        "completion": 48,
         "reasoning": 0,
         "cached": 0,
-        "total": 4723
+        "total": 4820
       },
       "retrieval": {
         "gold": [
@@ -1843,7 +1825,7 @@
         ],
         "missed": [],
         "selected": 17,
-        "chosen": 8,
+        "chosen": 9,
         "refs": 22
       },
       "columns": [
@@ -1855,11 +1837,11 @@
       "variant": "focused",
       "question": "board-size-ibm",
       "prompt": {
-        "sha256": "730b8eb73e9a71ba39790b66dda6676b7638a7f06111d4fd0703f0fb6ad0e87a",
-        "tokens_estimate": 5742
+        "sha256": "2e0905554024c99a647b6634423fbe80a9118c515c8860de34d596da82dba477",
+        "tokens_estimate": 5886
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(p:Person) WHERE o.name = 'IBM' RETURN count(DISTINCT p) AS people",
+        "cypher": "MATCH (o:Organization {name: 'IBM'})-[:HAS_BOARD_MEMBER]->(p:Person)\nRETURN count(DISTINCT p) AS people",
         "search_text": null
       },
       "problem": null,
@@ -1872,11 +1854,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4511,
+        "prompt": 4620,
         "completion": 50,
         "reasoning": 0,
         "cached": 0,
-        "total": 4561
+        "total": 4670
       },
       "retrieval": {
         "gold": [
@@ -1905,8 +1887,8 @@
       "variant": "focused",
       "question": "founders-meta",
       "prompt": {
-        "sha256": "c996f274f0392334b4f59a94bea5307169f6d4f5a0502324cbd698269c179699",
-        "tokens_estimate": 5426
+        "sha256": "dfb7c705fc151e331a50351415f6961596f35351323d87922e42a375b3d93670",
+        "tokens_estimate": 5541
       },
       "reply": {
         "cypher": "MATCH (:Organization {name: 'Meta Platforms'})-[:FOUNDED_BY]->(founder:Person)\nRETURN founder.name AS name\nORDER BY name",
@@ -1922,11 +1904,11 @@
       "reason": "the same 5 rows",
       "findings": [],
       "usage": {
-        "prompt": 4266,
+        "prompt": 4356,
         "completion": 51,
         "reasoning": 0,
         "cached": 0,
-        "total": 4317
+        "total": 4407
       },
       "retrieval": {
         "gold": [
@@ -1945,7 +1927,7 @@
         ],
         "missed": [],
         "selected": 18,
-        "chosen": 10,
+        "chosen": 11,
         "refs": 23
       },
       "columns": [
@@ -1957,11 +1939,11 @@
       "variant": "focused",
       "question": "ceo-of-two",
       "prompt": {
-        "sha256": "4c95d9676dfea2be1a66553681f6a2dbbc508736f1f21d5a8c10a81099874678",
-        "tokens_estimate": 6784
+        "sha256": "e98a19141f12e10e46f9b756f06cef4ab80cbf31a5514ca25c9c2dd247f596a2",
+        "tokens_estimate": 5426
       },
       "reply": {
-        "cypher": "MATCH (org:Organization)-[:HAS_CEO]->(person:Person)\nWITH person, collect(org.name) AS organizations, count(org) AS organization_count\nWHERE organization_count > 1\nRETURN person.name AS person, person.uri AS person_uri, organizations AS organizations\nORDER BY person.name",
+        "cypher": "MATCH (o:Organization)-[:HAS_CEO]->(p:Person)\nWITH p, COUNT(DISTINCT o) AS organization_count, collect(DISTINCT o.name) AS organizations\nWHERE organization_count > 1\nRETURN p.name AS person, p.uri AS person_uri, organizations\nORDER BY person",
         "search_text": null
       },
       "problem": null,
@@ -1974,11 +1956,11 @@
       "reason": "the same 2 rows; 1 extra column ignored; the list in organizations read as one row per item",
       "findings": [],
       "usage": {
-        "prompt": 5353,
-        "completion": 79,
-        "reasoning": 0,
+        "prompt": 4258,
+        "completion": 177,
+        "reasoning": 89,
         "cached": 0,
-        "total": 5432
+        "total": 4435
       },
       "retrieval": {
         "gold": [
@@ -1996,9 +1978,9 @@
           "property:person.name"
         ],
         "missed": [],
-        "selected": 27,
-        "chosen": 11,
-        "refs": 32
+        "selected": 16,
+        "chosen": 10,
+        "refs": 21
       },
       "columns": [
         "person",
@@ -2011,11 +1993,11 @@
       "variant": "focused",
       "question": "shared-board-apple-disney",
       "prompt": {
-        "sha256": "d41526c053916a3ca9ab6c32080fa42c18f436eecbc8b8f4be0374ec9bde61a1",
-        "tokens_estimate": 6972
+        "sha256": "423f00ae2dd0e12dd6c8fab4def1be03a5f14b3dbe1dedd7fe2fa1540ea1261a",
+        "tokens_estimate": 6472
       },
       "reply": {
-        "cypher": "MATCH (:Organization {name: 'Apple Inc.'})-[:HAS_BOARD_MEMBER]->(person:Person)<-[:HAS_BOARD_MEMBER]-(:Organization {name: 'Disney'}) RETURN DISTINCT person.name AS name, person.uri AS uri ORDER BY name",
+        "cypher": "MATCH (d:Organization) SEARCH d IN (FULLTEXT INDEX organization_name_fulltext FOR 'Disney' LIMIT 10) SCORE AS score MATCH (d)-[:HAS_BOARD_MEMBER]->(p:Person)<-[:HAS_BOARD_MEMBER]-(a:Organization {name: 'Apple Inc.'}) RETURN DISTINCT p.name AS person ORDER BY person",
         "search_text": null
       },
       "problem": null,
@@ -2025,14 +2007,14 @@
       "error": null,
       "rows": 2,
       "verdict": "correct",
-      "reason": "the same 2 rows; 1 extra column ignored",
+      "reason": "the same 2 rows",
       "findings": [],
       "usage": {
-        "prompt": 5501,
-        "completion": 68,
-        "reasoning": 0,
+        "prompt": 5062,
+        "completion": 303,
+        "reasoning": 210,
         "cached": 0,
-        "total": 5569
+        "total": 5365
       },
       "retrieval": {
         "gold": [
@@ -2050,13 +2032,12 @@
           "property:person.name"
         ],
         "missed": [],
-        "selected": 25,
-        "chosen": 10,
-        "refs": 30
+        "selected": 20,
+        "chosen": 9,
+        "refs": 25
       },
       "columns": [
-        "name",
-        "uri"
+        "person"
       ]
     },
     {
@@ -2064,11 +2045,11 @@
       "variant": "focused",
       "question": "shared-technology-tesla-toyota",
       "prompt": {
-        "sha256": "c7d0c2d5cb9cc2e00a739f82e963efeafab7e36a57d4b26a5a7a7a2aaac7f501",
-        "tokens_estimate": 5214
+        "sha256": "4ff27db974cc69961e6f67ce47b45f3ec2277c54b93154fa654ae05cbfc3bb9f",
+        "tokens_estimate": 5563
       },
       "reply": {
-        "cypher": "MATCH (:Organization {name: 'Tesla'})-[:USES_TECHNOLOGY]->(t:Technology)<-[:USES_TECHNOLOGY]-(:Organization {name: 'Toyota Motor'})\nRETURN DISTINCT t.name AS technology\nORDER BY technology",
+        "cypher": "MATCH (:Organization {name: 'Tesla'})-[:USES_TECHNOLOGY]->(t:Technology)<-[:USES_TECHNOLOGY]-(:Organization {name: 'Toyota Motor'}) RETURN t.name AS technology ORDER BY technology",
         "search_text": null
       },
       "problem": null,
@@ -2081,11 +2062,11 @@
       "reason": "the same 14 rows",
       "findings": [],
       "usage": {
-        "prompt": 4067,
-        "completion": 69,
+        "prompt": 4308,
+        "completion": 65,
         "reasoning": 0,
         "cached": 0,
-        "total": 4136
+        "total": 4373
       },
       "retrieval": {
         "gold": [
@@ -2103,9 +2084,9 @@
           "property:technology.name"
         ],
         "missed": [],
-        "selected": 16,
-        "chosen": 9,
-        "refs": 21
+        "selected": 18,
+        "chosen": 10,
+        "refs": 23
       },
       "columns": [
         "technology"
@@ -2116,8 +2097,8 @@
       "variant": "focused",
       "question": "founded-boeing",
       "prompt": {
-        "sha256": "938ab78764dc252cde7cb55cfe61a5dced20c7963f3df75146c9c1f895254021",
-        "tokens_estimate": 6699
+        "sha256": "36776731e57a218e21a107e559c2d09c93974550106ac6ab91d069faa4154411",
+        "tokens_estimate": 7391
       },
       "reply": {
         "cypher": "MATCH (o:Organization {name: 'Boeing'}) RETURN o.foundingDate AS foundingDate",
@@ -2133,11 +2114,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5240,
+        "prompt": 5798,
         "completion": 39,
         "reasoning": 0,
         "cached": 0,
-        "total": 5279
+        "total": 5837
       },
       "retrieval": {
         "gold": [
@@ -2151,9 +2132,9 @@
           "property:organization.founding-date"
         ],
         "missed": [],
-        "selected": 27,
-        "chosen": 10,
-        "refs": 32
+        "selected": 33,
+        "chosen": 15,
+        "refs": 38
       },
       "columns": [
         "foundingDate"
@@ -2202,7 +2183,7 @@
         ],
         "missed": [],
         "selected": 14,
-        "chosen": 8,
+        "chosen": 10,
         "refs": 18
       },
       "columns": [
@@ -2214,11 +2195,11 @@
       "variant": "focused",
       "question": "filings-alphabet",
       "prompt": {
-        "sha256": "30cdc843363020732927d5a8d87a068cf6471c3bb9626a183bdc212016e89989",
-        "tokens_estimate": 5449
+        "sha256": "8300486eb5e19d8615ce860783a571e8e82ab967e7ff6131f8b1497202fe7a71",
+        "tokens_estimate": 6263
       },
       "reply": {
-        "cypher": "MATCH (:Organization {name: 'Alphabet'})-[:FILED]->(f:SECFiling)\nRETURN count(f) AS filingCount",
+        "cypher": "MATCH (:Organization {name: 'Alphabet'})-[:FILED]->(f:SECFiling) RETURN count(f) AS filingCount",
         "search_text": null
       },
       "problem": null,
@@ -2231,11 +2212,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4269,
-        "completion": 47,
-        "reasoning": 0,
+        "prompt": 4886,
+        "completion": 74,
+        "reasoning": 22,
         "cached": 0,
-        "total": 4316
+        "total": 4960
       },
       "retrieval": {
         "gold": [
@@ -2251,9 +2232,9 @@
           "node:sec-filing"
         ],
         "missed": [],
-        "selected": 15,
-        "chosen": 9,
-        "refs": 18
+        "selected": 20,
+        "chosen": 11,
+        "refs": 24
       },
       "columns": [
         "filingCount"
@@ -2264,11 +2245,11 @@
       "variant": "focused",
       "question": "boards-three-or-more",
       "prompt": {
-        "sha256": "91625ef357fec3f3c434040cb0a7affcb35e72815a1b5710681bfa95d91780db",
-        "tokens_estimate": 6291
+        "sha256": "7fea655fa8085f4bbc0e8e84a8ed6a63bec6100aab5e241b58bee0b99d14f1fa",
+        "tokens_estimate": 5354
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(p:Person)\nWITH p, count(DISTINCT o) AS organization_count\nWHERE organization_count >= 3\nRETURN p.name AS name\nORDER BY name",
+        "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(p:Person)\nWITH p.uri AS uri, p.name AS name, count(DISTINCT o) AS organizations\nWHERE organizations >= 3\nRETURN name AS name\nORDER BY name",
         "search_text": null
       },
       "problem": null,
@@ -2281,11 +2262,11 @@
       "reason": "the same 13 rows",
       "findings": [],
       "usage": {
-        "prompt": 4925,
-        "completion": 64,
-        "reasoning": 0,
+        "prompt": 4200,
+        "completion": 148,
+        "reasoning": 73,
         "cached": 0,
-        "total": 4989
+        "total": 4348
       },
       "retrieval": {
         "gold": [
@@ -2301,9 +2282,9 @@
           "property:person.name"
         ],
         "missed": [],
-        "selected": 22,
-        "chosen": 12,
-        "refs": 27
+        "selected": 16,
+        "chosen": 11,
+        "refs": 21
       },
       "columns": [
         "name"
@@ -2366,11 +2347,11 @@
       "variant": "focused",
       "question": "chain-above-youtube",
       "prompt": {
-        "sha256": "689f4d2aad02d2f1f6aed4c7ebb3b0ec13285e01125b99eeae6f2b82a63cfdca",
-        "tokens_estimate": 5803
+        "sha256": "feff363a589b2ecd9515f40434d423ee75021f800bf5b969abb09a1ca0e22cfd",
+        "tokens_estimate": 5918
       },
       "reply": {
-        "cypher": "MATCH (ancestor:Organization)-[:HAS_SUBSIDIARY*1..]->(youtube:Organization)\nWHERE youtube.name = 'YouTube'\nRETURN DISTINCT ancestor.name AS organization",
+        "cypher": "MATCH (parent:Organization)-[:HAS_SUBSIDIARY*1..]->(youtube:Organization)\nWHERE youtube.name = 'YouTube'\nRETURN DISTINCT parent.name AS organization",
         "search_text": null
       },
       "problem": null,
@@ -2383,11 +2364,11 @@
       "reason": "the same 2 rows",
       "findings": [],
       "usage": {
-        "prompt": 4570,
-        "completion": 117,
-        "reasoning": 56,
+        "prompt": 4660,
+        "completion": 143,
+        "reasoning": 82,
         "cached": 0,
-        "total": 4687
+        "total": 4803
       },
       "retrieval": {
         "gold": [
@@ -2414,11 +2395,11 @@
       "variant": "focused",
       "question": "predecessor-yum",
       "prompt": {
-        "sha256": "76dca12b71764d481ad5cb19302aa1d4a86096b7edad5a155f051c517459e9d6",
-        "tokens_estimate": 6331
+        "sha256": "683e789f57e8b3339a99698ced1ffeb632ce0dcd68f5a43e55046cc29589cd5b",
+        "tokens_estimate": 6350
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Yum! Brands'})-[:PREDECESSOR]->(predecessor:Organization) RETURN predecessor.name AS predecessor",
+        "cypher": "MATCH (successor:Organization)-[:PREDECESSOR]->(predecessor:Organization)\nWHERE successor.name = 'Yum! Brands'\nRETURN predecessor.name AS predecessor",
         "search_text": null
       },
       "problem": null,
@@ -2431,11 +2412,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4911,
-        "completion": 51,
+        "prompt": 4979,
+        "completion": 55,
         "reasoning": 0,
         "cached": 0,
-        "total": 4962
+        "total": 5034
       },
       "retrieval": {
         "gold": [
@@ -2449,9 +2430,9 @@
           "relationship:predecessor"
         ],
         "missed": [],
-        "selected": 17,
-        "chosen": 10,
-        "refs": 22
+        "selected": 21,
+        "chosen": 11,
+        "refs": 26
       },
       "columns": [
         "predecessor"
@@ -2510,11 +2491,11 @@
       "variant": "focused",
       "question": "customers-goldman-sachs",
       "prompt": {
-        "sha256": "555778b46d8ae64f3e9504d3fc61f9e0ba28f6d443449a5fe130b33c55f617c1",
-        "tokens_estimate": 6940
+        "sha256": "f3f7223b248d4b3457c4ba01b7f31211de6fa690eed1db3fdd372e87df4cfacf",
+        "tokens_estimate": 6191
       },
       "reply": {
-        "cypher": "MATCH (org:Organization {name: 'Goldman Sachs'})\nMATCH (customer:Organization)\nWHERE (org)-[:HAS_CUSTOMER]->(customer)\n   OR (customer)-[:HAS_SUPPLIER]->(org)\nRETURN customer.name AS customer\nORDER BY customer",
+        "cypher": "MATCH (x:Organization {name: 'Goldman Sachs'}) MATCH (customer:Organization) WHERE (x)-[:HAS_CUSTOMER]->(customer) OR (customer)-[:HAS_SUPPLIER]->(x) RETURN customer.name AS customer ORDER BY customer",
         "search_text": null
       },
       "problem": null,
@@ -2527,11 +2508,11 @@
       "reason": "the same 8 rows",
       "findings": [],
       "usage": {
-        "prompt": 5387,
-        "completion": 77,
+        "prompt": 4820,
+        "completion": 70,
         "reasoning": 0,
         "cached": 0,
-        "total": 5464
+        "total": 4890
       },
       "retrieval": {
         "gold": [
@@ -2547,9 +2528,9 @@
           "relationship:has-supplier"
         ],
         "missed": [],
-        "selected": 22,
-        "chosen": 10,
-        "refs": 27
+        "selected": 16,
+        "chosen": 9,
+        "refs": 21
       },
       "columns": [
         "customer"
@@ -2608,11 +2589,11 @@
       "variant": "focused",
       "question": "partners-nike",
       "prompt": {
-        "sha256": "b46e6952951bf2e2538be5b5d9829e233afae84a789b33d21e7119c2fbbf4a75",
-        "tokens_estimate": 6907
+        "sha256": "f8dab89ecb59dcd7e3014be0761135b7d081b9d53b112d02776b9de57abd2f4b",
+        "tokens_estimate": 7181
       },
       "reply": {
-        "cypher": "MATCH (n:Organization {name: 'Nike'})-[:HAS_PARTNER]-(partner:Organization)\nRETURN DISTINCT partner.name AS partner\nORDER BY partner",
+        "cypher": "MATCH (:Organization {name: 'Nike'})-[:HAS_PARTNER]-(partner:Organization)\nRETURN DISTINCT partner.name AS partner\nORDER BY partner",
         "search_text": null
       },
       "problem": null,
@@ -2625,11 +2606,11 @@
       "reason": "the same 14 rows",
       "findings": [],
       "usage": {
-        "prompt": 5350,
-        "completion": 51,
+        "prompt": 5566,
+        "completion": 49,
         "reasoning": 0,
         "cached": 0,
-        "total": 5401
+        "total": 5615
       },
       "retrieval": {
         "gold": [
@@ -2644,7 +2625,7 @@
         ],
         "missed": [],
         "selected": 24,
-        "chosen": 11,
+        "chosen": 10,
         "refs": 29
       },
       "columns": [
@@ -2702,7 +2683,7 @@
         ],
         "missed": [],
         "selected": 21,
-        "chosen": 12,
+        "chosen": 13,
         "refs": 26
       },
       "columns": [
@@ -2715,125 +2696,11 @@
       "variant": "focused",
       "question": "portfolio-count-nvidia",
       "prompt": {
-        "sha256": "3c613e970e4ae4ee109057a0497ea584d0e6b45c4e8bcd5809911e76b497eec0",
-        "tokens_estimate": 7411
+        "sha256": "eb48a0dcbb2bdb4fd42f107102bd725000749fb407605985e0b40a46cd8457e3",
+        "tokens_estimate": 7111
       },
       "reply": {
-        "cypher": "MATCH (:Organization {name: 'Nvidia'}:Investor)-[:INVESTED_IN]->(:Investment)<-[:HAS_INVESTMENT]-(company:Organization)\nRETURN count(DISTINCT company) AS company_count",
-        "search_text": null
-      },
-      "problem": null,
-      "message": null,
-      "contract": [],
-      "ran": false,
-      "error": "syntax error: parse error: expected RightParen, got \":\" (Colon)",
-      "rows": null,
-      "verdict": "wrong",
-      "reason": "the query failed: syntax error: parse error: expected RightParen, got \":\" (Colon)",
-      "findings": [
-        {
-          "rule": "syntax",
-          "element": null,
-          "message": "Relate cannot plan it: syntax error: parse error: expected RightParen, got \":\" (Colon)"
-        }
-      ],
-      "usage": {
-        "prompt": 5764,
-        "completion": 63,
-        "reasoning": 0,
-        "cached": 0,
-        "total": 5827
-      },
-      "retrieval": {
-        "gold": [
-          "node:investor",
-          "node:organization",
-          "property:organization.name",
-          "relationship:invested-in",
-          "node:investment",
-          "relationship:has-investment"
-        ],
-        "found": [
-          "node:investor",
-          "node:organization",
-          "property:organization.name",
-          "relationship:invested-in",
-          "node:investment",
-          "relationship:has-investment"
-        ],
-        "missed": [],
-        "selected": 27,
-        "chosen": 9,
-        "refs": 32
-      }
-    },
-    {
-      "model": "gpt-6-luna",
-      "variant": "focused",
-      "question": "grants-energy-department",
-      "prompt": {
-        "sha256": "ca7d44f431b541dd489f15b6fc207d870dabf6c57785257380a28a913973d4a6",
-        "tokens_estimate": 5473
-      },
-      "reply": {
-        "cypher": "MATCH (investor:Organization:Investor) SEARCH investor IN (FULLTEXT INDEX organization_name_fulltext FOR 'department energy' LIMIT 20) SCORE AS score MATCH (investor)-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(company:Organization) WHERE toLower(round.series) CONTAINS 'grant' RETURN DISTINCT company.name AS company ORDER BY company",
-        "search_text": null
-      },
-      "problem": null,
-      "message": null,
-      "contract": [],
-      "ran": true,
-      "error": null,
-      "rows": 19,
-      "verdict": "wrong",
-      "reason": "19 distinct rows where the answer has 8; 11 rows not in the answer (such as \"BAE Systems\")",
-      "findings": [],
-      "usage": {
-        "prompt": 4244,
-        "completion": 317,
-        "reasoning": 212,
-        "cached": 0,
-        "total": 4561
-      },
-      "retrieval": {
-        "gold": [
-          "node:investor",
-          "node:organization",
-          "property:organization.name",
-          "relationship:invested-in",
-          "node:investment",
-          "property:investment.series",
-          "relationship:has-investment"
-        ],
-        "found": [
-          "node:organization",
-          "property:organization.name",
-          "node:investment",
-          "relationship:has-investment"
-        ],
-        "missed": [
-          "node:investor",
-          "relationship:invested-in",
-          "property:investment.series"
-        ],
-        "selected": 12,
-        "chosen": 8,
-        "refs": 17
-      },
-      "columns": [
-        "company"
-      ]
-    },
-    {
-      "model": "gpt-6-luna",
-      "variant": "focused",
-      "question": "annual-report-filers",
-      "prompt": {
-        "sha256": "428dd17ddec693bbe6cf455416d79a0eeedc7a2a43e3b5e2417cc69eaa63e898",
-        "tokens_estimate": 5857
-      },
-      "reply": {
-        "cypher": "MATCH (o:Organization)-[:FILED]->(f:SECFiling)\nWHERE f.formType IN ['10-K', '20-F']\nRETURN count(DISTINCT o.uri) AS organizationCount",
+        "cypher": "MATCH (n:Organization:Investor {name: 'Nvidia'})-[:INVESTED_IN]->(:Investment)<-[:HAS_INVESTMENT]-(company:Organization)\nRETURN count(DISTINCT company.uri) AS company_count",
         "search_text": null
       },
       "problem": null,
@@ -2846,11 +2713,122 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4583,
-        "completion": 111,
-        "reasoning": 43,
+        "prompt": 5506,
+        "completion": 164,
+        "reasoning": 92,
         "cached": 0,
-        "total": 4694
+        "total": 5670
+      },
+      "retrieval": {
+        "gold": [
+          "node:investor",
+          "node:organization",
+          "property:organization.name",
+          "relationship:invested-in",
+          "node:investment",
+          "relationship:has-investment"
+        ],
+        "found": [
+          "node:investor",
+          "node:organization",
+          "property:organization.name",
+          "relationship:invested-in",
+          "node:investment",
+          "relationship:has-investment"
+        ],
+        "missed": [],
+        "selected": 22,
+        "chosen": 10,
+        "refs": 27
+      },
+      "columns": [
+        "company_count"
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "variant": "focused",
+      "question": "grants-energy-department",
+      "prompt": {
+        "sha256": "e0964da3b732127fff51b14916667531f0cac36f98011d3118844b8ec0e05833",
+        "tokens_estimate": 6781
+      },
+      "reply": {
+        "cypher": "MATCH (investor:Investor:Organization) SEARCH investor IN (FULLTEXT INDEX organization_name_fulltext FOR 'United States Department Energy' LIMIT 10) SCORE AS score\nMATCH (investor)-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(company:Organization)\nWHERE toLower(round.series) CONTAINS 'grant'\nRETURN DISTINCT company.name AS company\nORDER BY company",
+        "search_text": null
+      },
+      "problem": null,
+      "message": null,
+      "contract": [],
+      "ran": true,
+      "error": null,
+      "rows": 17,
+      "verdict": "wrong",
+      "reason": "17 distinct rows where the answer has 8; 9 rows not in the answer (such as \"BAE Systems\")",
+      "findings": [],
+      "usage": {
+        "prompt": 5275,
+        "completion": 326,
+        "reasoning": 215,
+        "cached": 0,
+        "total": 5601
+      },
+      "retrieval": {
+        "gold": [
+          "node:investor",
+          "node:organization",
+          "property:organization.name",
+          "relationship:invested-in",
+          "node:investment",
+          "property:investment.series",
+          "relationship:has-investment"
+        ],
+        "found": [
+          "node:investor",
+          "node:organization",
+          "property:organization.name",
+          "relationship:invested-in",
+          "node:investment",
+          "relationship:has-investment"
+        ],
+        "missed": [
+          "property:investment.series"
+        ],
+        "selected": 22,
+        "chosen": 13,
+        "refs": 27
+      },
+      "columns": [
+        "company"
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "variant": "focused",
+      "question": "annual-report-filers",
+      "prompt": {
+        "sha256": "fb61910e9d834ea750545ef8c082c1dbc3f2beb4aa4a0cea0a04007fac350a8b",
+        "tokens_estimate": 6183
+      },
+      "reply": {
+        "cypher": "MATCH (o:Organization)-[:FILED]->(f:SECFiling)\nWHERE f.formType IN ['10-K', '20-F']\nRETURN count(DISTINCT o.uri) AS organizations",
+        "search_text": null
+      },
+      "problem": null,
+      "message": null,
+      "contract": [],
+      "ran": true,
+      "error": null,
+      "rows": 1,
+      "verdict": "correct",
+      "reason": "the same 1 row",
+      "findings": [],
+      "usage": {
+        "prompt": 4843,
+        "completion": 187,
+        "reasoning": 120,
+        "cached": 0,
+        "total": 5030
       },
       "retrieval": {
         "gold": [
@@ -2866,12 +2844,12 @@
           "property:sec-filing.form-type"
         ],
         "missed": [],
-        "selected": 18,
-        "chosen": 13,
-        "refs": 23
+        "selected": 19,
+        "chosen": 15,
+        "refs": 24
       },
       "columns": [
-        "organizationCount"
+        "organizations"
       ]
     },
     {
@@ -2879,11 +2857,11 @@
       "variant": "focused",
       "question": "post-ipo-debt-meta",
       "prompt": {
-        "sha256": "f1c94836c7d147f255a8f2af70b0eccc877a26e1e462c5c8163e98215fbd041f",
-        "tokens_estimate": 6891
+        "sha256": "8499c2c6cb609c17e2b6366fb7ffc3bd4139dea26fa1009ad74d5ae210e78ec8",
+        "tokens_estimate": 7482
       },
       "reply": {
-        "cypher": "MATCH (:Organization {name: 'Meta Platforms'})-[:HAS_INVESTMENT]->(round:Investment)\nWHERE round.series = 'Post Ipo Debt' AND round.currency = 'USD'\nRETURN sum(round.amount) AS amount, 'USD' AS currency",
+        "cypher": "MATCH (:Organization {name: 'Meta Platforms'})-[:HAS_INVESTMENT]->(round:Investment)\nWHERE round.series = 'Post Ipo Debt' AND round.currency = 'USD' AND round.amount IS NOT NULL\nRETURN sum(round.amount) AS total_raised, round.currency AS currency",
         "search_text": null
       },
       "problem": null,
@@ -2896,11 +2874,11 @@
       "reason": "the same 1 row; 1 extra column ignored",
       "findings": [],
       "usage": {
-        "prompt": 5393,
-        "completion": 72,
+        "prompt": 5865,
+        "completion": 79,
         "reasoning": 0,
         "cached": 0,
-        "total": 5465
+        "total": 5944
       },
       "retrieval": {
         "gold": [
@@ -2917,18 +2895,17 @@
           "property:organization.name",
           "relationship:has-investment",
           "node:investment",
-          "property:investment.series"
-        ],
-        "missed": [
+          "property:investment.series",
           "property:investment.amount",
           "property:investment.currency"
         ],
-        "selected": 19,
-        "chosen": 10,
-        "refs": 24
+        "missed": [],
+        "selected": 25,
+        "chosen": 17,
+        "refs": 30
       },
       "columns": [
-        "amount",
+        "total_raised",
         "currency"
       ]
     },
@@ -2979,8 +2956,8 @@
         ],
         "missed": [],
         "selected": 15,
-        "chosen": 11,
-        "refs": 18
+        "chosen": 14,
+        "refs": 20
       },
       "columns": [
         "granted_patents"
@@ -2991,8 +2968,8 @@
       "variant": "focused",
       "question": "ticker-ba-nyse",
       "prompt": {
-        "sha256": "cbfe4557f823596f675f67d1642d6dce07ea628a1bde13fa2069ae57039c4d2c",
-        "tokens_estimate": 6398
+        "sha256": "e7eb77973c571529ece413aca24a17722204f34c775861abd92f3e8d88e93327",
+        "tokens_estimate": 6818
       },
       "reply": {
         "cypher": "MATCH (o:Organization) WHERE o.stockSymbol = 'BA' AND o.stockExchange = 'New York Stock Exchange (NYSE)' RETURN o.name AS company",
@@ -3008,11 +2985,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5079,
+        "prompt": 5349,
         "completion": 50,
         "reasoning": 0,
         "cached": 0,
-        "total": 5129
+        "total": 5399
       },
       "retrieval": {
         "gold": [
@@ -3028,9 +3005,9 @@
           "property:organization.stock-exchange"
         ],
         "missed": [],
-        "selected": 17,
-        "chosen": 8,
-        "refs": 20
+        "selected": 21,
+        "chosen": 13,
+        "refs": 26
       },
       "columns": [
         "company"
@@ -3041,11 +3018,11 @@
       "variant": "focused",
       "question": "listed-tokyo",
       "prompt": {
-        "sha256": "83363e07273204c88ab2e73a002b6b097fd4ddcf0cc7a09811ee08758fb601cd",
-        "tokens_estimate": 6609
+        "sha256": "1f2b096fa42d67de683c193a8af2464f55691502c2813524be9643d3c7351745",
+        "tokens_estimate": 6504
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)\nWHERE o.stockExchange = 'Tokyo Stock Exchange (JPX)' AND o.stockSymbol IS NOT NULL\nRETURN o.name AS company, o.stockSymbol AS ticker\nORDER BY company",
+        "cypher": "MATCH (o:Organization)\nWHERE o.importance IS NOT NULL AND o.stockExchange = 'Tokyo Stock Exchange (JPX)' AND o.stockSymbol IS NOT NULL\nRETURN o.name AS name, o.stockSymbol AS ticker\nORDER BY name",
         "search_text": null
       },
       "problem": null,
@@ -3058,11 +3035,11 @@
       "reason": "the same 11 rows",
       "findings": [],
       "usage": {
-        "prompt": 5261,
-        "completion": 61,
+        "prompt": 5177,
+        "completion": 68,
         "reasoning": 0,
         "cached": 0,
-        "total": 5322
+        "total": 5245
       },
       "retrieval": {
         "gold": [
@@ -3078,12 +3055,12 @@
           "property:organization.stock-symbol"
         ],
         "missed": [],
-        "selected": 20,
-        "chosen": 9,
-        "refs": 25
+        "selected": 21,
+        "chosen": 11,
+        "refs": 26
       },
       "columns": [
-        "company",
+        "name",
         "ticker"
       ]
     },
@@ -3092,11 +3069,11 @@
       "variant": "focused",
       "question": "headcount-top-three",
       "prompt": {
-        "sha256": "533380038bb21c48891845227f2d4545f2753851a1179713faa13678832e2c42",
-        "tokens_estimate": 7218
+        "sha256": "09d5cebafc916c23ab09a35fec9b816f6557fcf7c73816f861522c2907800968",
+        "tokens_estimate": 6785
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)\nWHERE o.importance IS NOT NULL AND o.nbEmployees IS NOT NULL\nRETURN o.name AS organization, o.nbEmployees AS employees\nORDER BY employees DESC\nLIMIT 3",
+        "cypher": "MATCH (o:Organization) WHERE o.importance IS NOT NULL AND o.nbEmployees IS NOT NULL RETURN o.name AS organization, o.nbEmployees AS employees ORDER BY employees DESC LIMIT 3",
         "search_text": null
       },
       "problem": null,
@@ -3109,11 +3086,11 @@
       "reason": "the same 3 rows",
       "findings": [],
       "usage": {
-        "prompt": 5718,
-        "completion": 60,
+        "prompt": 5336,
+        "completion": 56,
         "reasoning": 0,
         "cached": 0,
-        "total": 5778
+        "total": 5392
       },
       "retrieval": {
         "gold": [
@@ -3127,9 +3104,9 @@
           "property:organization.nb-employees"
         ],
         "missed": [],
-        "selected": 29,
-        "chosen": 11,
-        "refs": 34
+        "selected": 25,
+        "chosen": 9,
+        "refs": 30
       },
       "columns": [
         "organization",
@@ -3141,11 +3118,11 @@
       "variant": "focused",
       "question": "revenue-over-300-billion",
       "prompt": {
-        "sha256": "40c7e89991ed71186879f70e43c51cf2dfb97e712c049f80e32c2709505ecef7",
-        "tokens_estimate": 5623
+        "sha256": "5b313095e36c5f286f2721d87bede66bbc3a65ded6b64865b6656508c98d2915",
+        "tokens_estimate": 6381
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)\nWHERE o.revenueCurrency = 'USD' AND o.revenueValue > 300000000000\nRETURN o.name AS organization, o.revenueValue AS revenue, o.revenueCurrency AS currency\nORDER BY revenue DESC, organization",
+        "cypher": "MATCH (o:Organization)\nWHERE o.revenueCurrency = 'USD' AND o.revenueValue > 300000000000\nRETURN o.name AS company, o.revenueValue AS revenue, o.revenueCurrency AS currency\nORDER BY revenue DESC",
         "search_text": null
       },
       "problem": null,
@@ -3158,11 +3135,11 @@
       "reason": "the same 7 rows; 2 extra columns ignored",
       "findings": [],
       "usage": {
-        "prompt": 4401,
-        "completion": 127,
-        "reasoning": 49,
+        "prompt": 5021,
+        "completion": 70,
+        "reasoning": 0,
         "cached": 0,
-        "total": 4528
+        "total": 5091
       },
       "retrieval": {
         "gold": [
@@ -3178,12 +3155,12 @@
           "property:organization.revenue-currency"
         ],
         "missed": [],
-        "selected": 15,
-        "chosen": 10,
-        "refs": 20
+        "selected": 20,
+        "chosen": 15,
+        "refs": 26
       },
       "columns": [
-        "organization",
+        "company",
         "revenue",
         "currency"
       ]
@@ -3193,11 +3170,11 @@
       "variant": "focused",
       "question": "funding-total-alibaba",
       "prompt": {
-        "sha256": "5a0848a4cc215975a3d43883683d986cbef2d689bc01da8c10bb4016e6170693",
-        "tokens_estimate": 7251
+        "sha256": "2c31ac6e28e4a088f25a7910a12ce18c736f1978f7144afcf66081c7610948a7",
+        "tokens_estimate": 7097
       },
       "reply": {
-        "cypher": "MATCH (:Organization {name: 'Alibaba Group'})-[:HAS_INVESTMENT]->(round:Investment)\nWHERE round.amount IS NOT NULL AND round.currency IS NOT NULL\nRETURN round.currency AS currency, sum(round.amount) AS totalRaised\nORDER BY currency",
+        "cypher": "MATCH (o:Organization {name: 'Alibaba Group'})-[:HAS_INVESTMENT]->(round:Investment)\nWHERE round.amount IS NOT NULL\nRETURN round.currency AS currency, sum(round.amount) AS total\nORDER BY currency",
         "search_text": null
       },
       "problem": null,
@@ -3210,11 +3187,11 @@
       "reason": "the same 2 rows",
       "findings": [],
       "usage": {
-        "prompt": 5669,
-        "completion": 71,
-        "reasoning": 0,
+        "prompt": 5550,
+        "completion": 116,
+        "reasoning": 44,
         "cached": 0,
-        "total": 5740
+        "total": 5666
       },
       "retrieval": {
         "gold": [
@@ -3234,13 +3211,13 @@
           "property:investment.currency"
         ],
         "missed": [],
-        "selected": 23,
-        "chosen": 13,
-        "refs": 28
+        "selected": 22,
+        "chosen": 14,
+        "refs": 27
       },
       "columns": [
         "currency",
-        "totalRaised"
+        "total"
       ]
     },
     {
@@ -3248,8 +3225,8 @@
       "variant": "focused",
       "question": "head-office-meta",
       "prompt": {
-        "sha256": "fda6497194653735af12de34b5e382582be225945ce32549a3a8eac0619d2aad",
-        "tokens_estimate": 6159
+        "sha256": "ec981472981ca60c3e2467e6941e9dd8026e78137a65b5e350d2e973f5532ecf",
+        "tokens_estimate": 6263
       },
       "reply": {
         "cypher": "MATCH (:Organization {name: 'Meta Platforms'})-[office:IN_CITY]->(city:City)\nWHERE office.isHeadOffice = true OR (office.isHeadOffice IS NULL AND office.isPrimary AND office.isCurrent)\nRETURN city.name AS city, office.address AS address, coalesce(office.isHeadOffice, false) AS confirmedHeadOffice",
@@ -3265,11 +3242,11 @@
       "reason": "the same 1 row; 2 extra columns ignored",
       "findings": [],
       "usage": {
-        "prompt": 4882,
+        "prompt": 4971,
         "completion": 90,
         "reasoning": 0,
         "cached": 0,
-        "total": 4972
+        "total": 5061
       },
       "retrieval": {
         "gold": [
@@ -3285,14 +3262,13 @@
           "property:organization.name",
           "relationship:in-city",
           "property:in-city.is-head-office",
-          "node:city"
-        ],
-        "missed": [
+          "node:city",
           "property:city.name"
         ],
-        "selected": 20,
-        "chosen": 8,
-        "refs": 24
+        "missed": [],
+        "selected": 21,
+        "chosen": 9,
+        "refs": 26
       },
       "columns": [
         "city",
@@ -3305,11 +3281,11 @@
       "variant": "focused",
       "question": "head-office-ups",
       "prompt": {
-        "sha256": "205f5e440a5f79a604f8d295d2f9793352269a460f3d26261ec43e5c4149e9ef",
-        "tokens_estimate": 5829
+        "sha256": "6b47584ec0c41b0d66d4b2badecde403e7d470b2b19f4b41716e91dc6320ec2a",
+        "tokens_estimate": 5996
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'UPS United Parcel Service' LIMIT 10) SCORE AS score WITH o MATCH (o)-[office:IN_CITY]->(city:City) WHERE office.isHeadOffice = true OR (office.isHeadOffice IS NULL AND office.isPrimary AND office.isCurrent) RETURN o.name AS organization, city.name AS city, office.address AS address, coalesce(office.isHeadOffice, false) AS confirmedHeadOffice",
+        "cypher": "MATCH (o:Organization {name: 'UPS'})-[office:IN_CITY]->(city:City)\nWHERE office.isHeadOffice = true OR (office.isHeadOffice IS NULL AND office.isPrimary AND office.isCurrent)\nRETURN city.name AS city, city.id AS cityId, office.address AS address, coalesce(office.isHeadOffice, false) AS confirmedHeadOffice",
         "search_text": null
       },
       "problem": null,
@@ -3317,16 +3293,16 @@
       "contract": [],
       "ran": true,
       "error": null,
-      "rows": 23,
-      "verdict": "wrong",
-      "reason": "23 distinct rows where the answer has 2; 21 rows not in the answer (such as \"Grove\")",
+      "rows": 2,
+      "verdict": "correct",
+      "reason": "the same 2 rows; 3 extra columns ignored",
       "findings": [],
       "usage": {
-        "prompt": 4628,
-        "completion": 420,
-        "reasoning": 294,
+        "prompt": 4764,
+        "completion": 97,
+        "reasoning": 0,
         "cached": 0,
-        "total": 5048
+        "total": 4861
       },
       "retrieval": {
         "gold": [
@@ -3346,18 +3322,17 @@
           "property:in-city.is-head-office",
           "property:in-city.is-primary",
           "property:in-city.is-current",
-          "node:city"
-        ],
-        "missed": [
+          "node:city",
           "property:city.name"
         ],
-        "selected": 17,
+        "missed": [],
+        "selected": 19,
         "chosen": 10,
-        "refs": 21
+        "refs": 24
       },
       "columns": [
-        "organization",
         "city",
+        "cityId",
         "address",
         "confirmedHeadOffice"
       ]
@@ -3367,11 +3342,11 @@
       "variant": "focused",
       "question": "naics-retail-count",
       "prompt": {
-        "sha256": "3f373ccae0a411ac25bcfb716c141d0a20c70d6fe242bc143733c4892bdb23ed",
-        "tokens_estimate": 5176
+        "sha256": "613bcaffc9fade66bcc8fdc7b0ee761f0a28c186f395df4650ac477e29e5fe3b",
+        "tokens_estimate": 6176
       },
       "reply": {
-        "cypher": "MATCH (sector:NAICSCode {level: 1, name: 'Retail Trade'})\nMATCH (o:Organization)-[:CLASSIFIED_AS]->(sector)\nWHERE o.importance IS NOT NULL\nRETURN count(DISTINCT o) AS organizations",
+        "cypher": "MATCH (sector:NAICSCode {level: 1, name: 'Retail Trade'})<-[:BROADER*0..4]-(code:NAICSCode)\nMATCH (o:Organization)-[:CLASSIFIED_AS]->(code)\nRETURN count(DISTINCT o) AS organizations",
         "search_text": null
       },
       "problem": null,
@@ -3384,11 +3359,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4016,
-        "completion": 180,
-        "reasoning": 103,
+        "prompt": 4812,
+        "completion": 78,
+        "reasoning": 0,
         "cached": 0,
-        "total": 4196
+        "total": 4890
       },
       "retrieval": {
         "gold": [
@@ -3406,9 +3381,9 @@
           "property:naics-code.name"
         ],
         "missed": [],
-        "selected": 13,
+        "selected": 20,
         "chosen": 14,
-        "refs": 18
+        "refs": 25
       },
       "columns": [
         "organizations"
@@ -3419,8 +3394,8 @@
       "variant": "focused",
       "question": "naics-sector-of-513210",
       "prompt": {
-        "sha256": "53194e9e237f2c6e9d2f8434f83d933ae7598a78719baa995ca76a13f188084b",
-        "tokens_estimate": 5573
+        "sha256": "26b03c2c02c119773de8179c468f8ea3dab907ef70213674a723344557dca1e6",
+        "tokens_estimate": 6145
       },
       "reply": {
         "cypher": "MATCH (n:NAICSCode {code: '513210'})-[:BROADER*1..4]->(sector:NAICSCode {level: 1}) RETURN sector.code AS code, sector.name AS name",
@@ -3436,11 +3411,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4326,
-        "completion": 63,
-        "reasoning": 0,
+        "prompt": 4796,
+        "completion": 120,
+        "reasoning": 51,
         "cached": 0,
-        "total": 4389
+        "total": 4916
       },
       "retrieval": {
         "gold": [
@@ -3458,9 +3433,9 @@
           "property:naics-code.name"
         ],
         "missed": [],
-        "selected": 15,
+        "selected": 21,
         "chosen": 12,
-        "refs": 20
+        "refs": 26
       },
       "columns": [
         "code",
@@ -3472,11 +3447,11 @@
       "variant": "focused",
       "question": "revenue-2020-microsoft",
       "prompt": {
-        "sha256": "a0eb4d1a0fc50ce57362c2a85840d458208598de2e6a1e16b8127d5bccaff467",
-        "tokens_estimate": 5784
+        "sha256": "7a2fed5dcd9c5b6431c57e1758836179189437ac8037da1857d8cd4f5c010734",
+        "tokens_estimate": 6423
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Microsoft'})-[:REPORTED]->(r:AnnualRevenue)\nWHERE r.year = 2020\nRETURN r.value AS revenue, r.currency AS currency",
+        "cypher": "MATCH (o:Organization {name: 'Microsoft Corporation'})-[:REPORTED]->(r:AnnualRevenue)\nWHERE r.year = 2020\nRETURN r.value AS revenue, r.currency AS currency",
         "search_text": null
       },
       "problem": null,
@@ -3484,16 +3459,16 @@
       "contract": [],
       "ran": true,
       "error": null,
-      "rows": 1,
-      "verdict": "correct",
-      "reason": "the same 1 row",
+      "rows": 0,
+      "verdict": "wrong",
+      "reason": "no rows; the answer has 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4495,
-        "completion": 59,
+        "prompt": 5029,
+        "completion": 60,
         "reasoning": 0,
         "cached": 0,
-        "total": 4554
+        "total": 5089
       },
       "retrieval": {
         "gold": [
@@ -3515,9 +3490,9 @@
           "property:annual-revenue.currency"
         ],
         "missed": [],
-        "selected": 15,
-        "chosen": 12,
-        "refs": 20
+        "selected": 21,
+        "chosen": 14,
+        "refs": 26
       },
       "columns": [
         "revenue",
@@ -3529,11 +3504,11 @@
       "variant": "focused",
       "question": "revenue-peak-year-intel",
       "prompt": {
-        "sha256": "0dbdd2e456edcaa34f48d0845866fc5074b8fa91d7294ad6eec6822b7db92ff4",
-        "tokens_estimate": 5553
+        "sha256": "5ac21989d8db346d9408f3a7067464d4dbc17344571eff93a97f0eb89e930c8f",
+        "tokens_estimate": 6918
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Intel'})-[:REPORTED]->(r:AnnualRevenue)\nWHERE r.currency = 'USD'\nRETURN r.year AS year, r.value AS revenue\nORDER BY revenue DESC\nLIMIT 1",
+        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'Intel' LIMIT 10) SCORE AS score MATCH (o)-[:REPORTED]->(r:AnnualRevenue) WHERE r.currency = 'USD' RETURN r.year AS year, r.value AS revenue, r.currency AS currency ORDER BY revenue DESC LIMIT 1",
         "search_text": null
       },
       "problem": null,
@@ -3543,14 +3518,14 @@
       "error": null,
       "rows": 1,
       "verdict": "correct",
-      "reason": "the same 1 row",
+      "reason": "the same 1 row; 1 extra column ignored",
       "findings": [],
       "usage": {
-        "prompt": 4368,
-        "completion": 68,
-        "reasoning": 0,
+        "prompt": 5473,
+        "completion": 437,
+        "reasoning": 342,
         "cached": 0,
-        "total": 4436
+        "total": 5910
       },
       "retrieval": {
         "gold": [
@@ -3572,13 +3547,14 @@
           "property:annual-revenue.currency"
         ],
         "missed": [],
-        "selected": 17,
-        "chosen": 11,
-        "refs": 22
+        "selected": 25,
+        "chosen": 17,
+        "refs": 30
       },
       "columns": [
         "year",
-        "revenue"
+        "revenue",
+        "currency"
       ]
     },
     {
@@ -3626,8 +3602,8 @@
         ],
         "missed": [],
         "selected": 15,
-        "chosen": 11,
-        "refs": 18
+        "chosen": 15,
+        "refs": 20
       },
       "columns": [
         "patents"
@@ -3638,11 +3614,11 @@
       "variant": "focused",
       "question": "patents-fujitsu-applicants",
       "prompt": {
-        "sha256": "e1231bb81fdddd6488a9e1dd9c2c007f5607078b424590248e313c0238c05f1e",
-        "tokens_estimate": 5646
+        "sha256": "8339a83d5983fae5b755991b628205259b985a34e9f0288f72f166aec999e0b5",
+        "tokens_estimate": 6034
       },
       "reply": {
-        "cypher": "MATCH (applicant:Organization)-[:APPLIED_FOR]->(p:Patent)<-[:ASSIGNED]-(owner:Organization {name: 'Fujitsu'}) WHERE applicant.name <> 'Fujitsu' RETURN DISTINCT applicant.name AS organization ORDER BY organization",
+        "cypher": "MATCH (applicant:Organization)-[:APPLIED_FOR]->(p:Patent)<-[:ASSIGNED]-(owner:Organization {name: 'Fujitsu'}) WHERE applicant <> owner RETURN DISTINCT applicant.name AS organization ORDER BY organization",
         "search_text": null
       },
       "problem": null,
@@ -3655,11 +3631,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4397,
-        "completion": 70,
+        "prompt": 4712,
+        "completion": 65,
         "reasoning": 0,
         "cached": 0,
-        "total": 4467
+        "total": 4777
       },
       "retrieval": {
         "gold": [
@@ -3677,9 +3653,9 @@
           "node:patent"
         ],
         "missed": [],
-        "selected": 13,
-        "chosen": 12,
-        "refs": 18
+        "selected": 15,
+        "chosen": 17,
+        "refs": 21
       },
       "columns": [
         "organization"
@@ -3732,8 +3708,8 @@
         ],
         "missed": [],
         "selected": 14,
-        "chosen": 12,
-        "refs": 18
+        "chosen": 15,
+        "refs": 19
       },
       "columns": [
         "citingPatents"
@@ -3804,8 +3780,8 @@
       "variant": "focused",
       "question": "word-bank-count",
       "prompt": {
-        "sha256": "e5a3443face59ccb8af160be7a0c38f99e82acce3e35ab209469e98ad738aba0",
-        "tokens_estimate": 5502
+        "sha256": "9a755cf33b5a5451afe59df03e924c5e5e3ec22dbdb3b88043f1c893d5fa6071",
+        "tokens_estimate": 5827
       },
       "reply": {
         "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'bank' LIMIT 1000) SCORE AS score\nRETURN count(o) AS organizations",
@@ -3821,11 +3797,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4331,
-        "completion": 244,
-        "reasoning": 184,
+        "prompt": 4602,
+        "completion": 190,
+        "reasoning": 130,
         "cached": 0,
-        "total": 4575
+        "total": 4792
       },
       "retrieval": {
         "gold": [
@@ -3835,9 +3811,9 @@
           "node:organization"
         ],
         "missed": [],
-        "selected": 11,
+        "selected": 16,
         "chosen": 10,
-        "refs": 16
+        "refs": 21
       },
       "columns": [
         "organizations"
@@ -3848,11 +3824,11 @@
       "variant": "focused",
       "question": "ceo-costco",
       "prompt": {
-        "sha256": "70879709ccd92725a848b3a5db37547436c0023ecf887ca1ed6b2ec91dfafa69",
-        "tokens_estimate": 5972
+        "sha256": "ac92e18239350e209a89d0caaf5cd5f194e8abc3c5fc87e2efb2e149f5503894",
+        "tokens_estimate": 5897
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)-[:HAS_CEO]->(ceo:Person) WHERE o.name = 'Costco' RETURN ceo.name AS chief_executive",
+        "cypher": "MATCH (o:Organization {name: 'Costco'})-[:HAS_CEO]->(ceo:Person) RETURN ceo.name AS chief_executive",
         "search_text": null
       },
       "problem": null,
@@ -3865,11 +3841,11 @@
       "reason": "no rows; the answer has 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4723,
-        "completion": 52,
+        "prompt": 4659,
+        "completion": 51,
         "reasoning": 0,
         "cached": 0,
-        "total": 4775
+        "total": 4710
       },
       "retrieval": {
         "gold": [
@@ -3885,9 +3861,9 @@
           "property:person.name"
         ],
         "missed": [],
-        "selected": 15,
+        "selected": 14,
         "chosen": 8,
-        "refs": 20
+        "refs": 19
       },
       "columns": [
         "chief_executive"
@@ -3898,11 +3874,11 @@
       "variant": "focused",
       "question": "ceo-hyundai",
       "prompt": {
-        "sha256": "97d9f4c0f6d32588371a305a3a85fbf76ccac7ac5ff2b348a4dd55e87400f268",
-        "tokens_estimate": 5474
+        "sha256": "f7449e4f369f01cfdfb8936c4381db93d963280cfe2918e69ca064e616ef4a0b",
+        "tokens_estimate": 5618
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)-[:HAS_CEO]->(ceo:Person) WHERE o.name = 'Hyundai Motor Company' RETURN ceo.name AS ceo",
+        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'hyundai' LIMIT 10) SCORE AS score OPTIONAL MATCH (o)-[:HAS_CEO]->(ceo:Person) RETURN o.name AS organization, ceo.name AS ceo ORDER BY score DESC",
         "search_text": null
       },
       "problem": null,
@@ -3910,16 +3886,16 @@
       "contract": [],
       "ran": true,
       "error": null,
-      "rows": 0,
-      "verdict": "wrong",
-      "reason": "no rows; the answer has 1 row",
+      "rows": 1,
+      "verdict": "correct",
+      "reason": "the same 1 row; 1 extra column ignored",
       "findings": [],
       "usage": {
-        "prompt": 4280,
-        "completion": 52,
-        "reasoning": 0,
+        "prompt": 4389,
+        "completion": 110,
+        "reasoning": 25,
         "cached": 0,
-        "total": 4332
+        "total": 4499
       },
       "retrieval": {
         "gold": [
@@ -3936,10 +3912,11 @@
         ],
         "missed": [],
         "selected": 13,
-        "chosen": 7,
+        "chosen": 8,
         "refs": 18
       },
       "columns": [
+        "organization",
         "ceo"
       ]
     },
@@ -3948,12 +3925,12 @@
       "variant": "focused",
       "question": "news-boeing-labour",
       "prompt": {
-        "sha256": "eab17499bfd7aeb53026947e2da77ce19e2499d59b3e3640027ce3d4e6529c91",
-        "tokens_estimate": 6593
+        "sha256": "04978d74a886d58d08e1db4319b133598fc7d796dbac49afe61a2972c5de0c83",
+        "tokens_estimate": 7823
       },
       "reply": {
-        "cypher": "MATCH (:Organization {name: 'Boeing'})<-[:MENTIONS]-(a:Article)-[:HAS_CHUNK]->(c:Chunk)\nSEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 2)\nSCORE AS score\nRETURN a.title AS article, c.text AS passage\nORDER BY score DESC",
-        "search_text": "strikes and labor union talks at Boeing"
+        "cypher": "MATCH (:Organization {name: 'Boeing'})<-[:MENTIONS]-(a:Article)-[:HAS_CHUNK]->(c:Chunk) SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 2) SCORE AS score RETURN a.title AS article, c.text AS passage ORDER BY score DESC",
+        "search_text": "Boeing worker strikes, labor unions, and union contract negotiations"
       },
       "problem": null,
       "message": null,
@@ -3965,11 +3942,11 @@
       "reason": "the same 2 rows",
       "findings": [],
       "usage": {
-        "prompt": 5156,
-        "completion": 132,
-        "reasoning": 31,
+        "prompt": 6105,
+        "completion": 140,
+        "reasoning": 39,
         "cached": 0,
-        "total": 5288
+        "total": 6245
       },
       "retrieval": {
         "gold": [
@@ -3991,14 +3968,13 @@
           "property:article.title",
           "relationship:has-chunk",
           "node:chunk",
+          "property:chunk.text",
           "property:chunk.embedding"
         ],
-        "missed": [
-          "property:chunk.text"
-        ],
-        "selected": 24,
-        "chosen": 7,
-        "refs": 29
+        "missed": [],
+        "selected": 32,
+        "chosen": 13,
+        "refs": 37
       },
       "columns": [
         "article",
@@ -4010,11 +3986,11 @@
       "variant": "focused",
       "question": "news-toyota-rivals-batteries",
       "prompt": {
-        "sha256": "066e729d436e44ea7561d3b130d5434e43a1547123d1d4b187a386d139db170e",
-        "tokens_estimate": 7148
+        "sha256": "34aa42a9abac3f81fb787ba0839f01d4c180d6a69637dc014a9f710ce6a74dea",
+        "tokens_estimate": 7395
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)<-[:MENTIONS]-(a:Article)-[:HAS_CHUNK]->(c:Chunk)\nWHERE EXISTS { MATCH (:Organization {name: 'Toyota Motor'})-[:HAS_COMPETITOR]-(o) }\nSEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 3) SCORE AS score\nRETURN o.name AS competitor, a.title AS article, c.text AS passage\nORDER BY score DESC",
+        "cypher": "MATCH (:Organization {name: 'Toyota Motor'})-[:HAS_COMPETITOR]-(comp:Organization)<-[:MENTIONS]-(a:Article)-[:HAS_CHUNK]->(c:Chunk) SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 3) SCORE AS score RETURN comp.name AS competitor, a.title AS article, c.text AS passage ORDER BY score DESC",
         "search_text": "rising battery costs for electric vehicles"
       },
       "problem": null,
@@ -4022,16 +3998,16 @@
       "contract": [],
       "ran": true,
       "error": null,
-      "rows": 3,
+      "rows": 6,
       "verdict": "correct",
-      "reason": "the same 3 rows",
+      "reason": "the same 3 rows; repeated rows ignored",
       "findings": [],
       "usage": {
-        "prompt": 5614,
-        "completion": 496,
-        "reasoning": 373,
+        "prompt": 5796,
+        "completion": 534,
+        "reasoning": 423,
         "cached": 0,
-        "total": 6110
+        "total": 6330
       },
       "retrieval": {
         "gold": [
@@ -4055,14 +4031,13 @@
           "property:article.title",
           "relationship:has-chunk",
           "node:chunk",
+          "property:chunk.text",
           "property:chunk.embedding"
         ],
-        "missed": [
-          "property:chunk.text"
-        ],
-        "selected": 31,
-        "chosen": 14,
-        "refs": 36
+        "missed": [],
+        "selected": 33,
+        "chosen": 18,
+        "refs": 38
       },
       "columns": [
         "competitor",

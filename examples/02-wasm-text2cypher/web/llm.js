@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * llm.js: the in-browser model's pure parts: which models, pinned where, and how one question
- * becomes one request and one reply becomes one query. The engine itself is WebLLM
- * (@mlc-ai/web-llm, pinned in package.json) in llm.worker.js; this module never imports it, so the
- * Node harness reads it too.
+ * llm.js: the in-browser model's pure parts: which models, pinned where, and how one request of
+ * web/providers.js becomes one WebLLM chat request and its reply the text chatTransport reads. The
+ * engine itself is WebLLM (@mlc-ai/web-llm, pinned in package.json) in llm.worker.js, driven by
+ * web/webllm.js; this module never imports it, so the Node harness reads it too.
  *
  *   MODELS               the two models the page offers, default first: weights on the Hugging Face Hub
  *                        at a pinned revision, the WebGPU model library at a pinned commit of
@@ -11,22 +11,20 @@
  *                        the chat config and the tokenizer
  *   DEFAULT_MODEL        MODELS[0].id
  *   appConfig(models)    WebLLM's AppConfig for them (model_list of ModelRecords)
- *   RESPONSE_SCHEMA      the reply's JSON Schema: {"cypher": "<one query>"}
- *   request(briefing, question)   the chat.completions request body
- *   repairRequest(briefing, question, reply, problem)   one more turn: what was wrong, fix it
- *   parseReply(text)     the query in a reply (JSON first; a fenced or bare query as a fallback)
+ *   CONTEXT_WINDOW, MAX_TOKENS   the context the models get, and a reply's share of it
+ *   chatRequest(request) the chat.completions body for {system, user, schema}
+ *   replyText(content)   a reply's content without the think block Qwen3.5 opens with (W5)
  *   webgpuStatus(nav)    {ok, reason, adapter}: whether this browser can run the models
  *
- * The briefing (briefing.js) stays byte-identical to the source app's prompt: it is the system
- * message as written. WebLLM's JSON mode needs the model told to answer in JSON, so that one line
- * goes in the user message, after the question.
+ * The page gives these models the focused prompt (web/prompts.js focusedPrompt): the full grounded
+ * prompt does not fit their context.
  */
 
 const HF = 'https://huggingface.co/mlc-ai';
 /** mlc-ai/binary-mlc-llm-libs at a pinned commit (2026-11-16), the v0_2_87 libraries WebLLM 0.2.89 uses. */
 export const MODEL_LIB_BASE = 'https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/5b7251f3bdce957be2a7bf73a6f6c560d9874df4/web-llm-models/v0_2_87/base/';
 
-/** The context the briefing needs: the grounded briefing is about 3k tokens, WebLLM's default 4096. */
+/** The context the models get, above WebLLM's default 4096: the focused prompt is about 5k tokens (harness/prompts.mjs). */
 export const CONTEXT_WINDOW = 8192;
 
 /**
@@ -108,86 +106,42 @@ export function appConfig(models = MODELS) {
   };
 }
 
-/** The reply's shape, enforced by WebLLM's grammar-constrained decoding (XGrammar). */
-export const RESPONSE_SCHEMA = Object.freeze({
-  type: 'object',
-  properties: { cypher: { type: 'string' } },
-  required: ['cypher'],
-  additionalProperties: false,
-});
-
-/** The one line the user message adds so JSON mode has its instruction. */
-export const JSON_INSTRUCTION = 'Answer with JSON only: {"cypher": "<the single read-only Cypher query>"}';
-
-/** The token budget for a reply: one query. */
+/** The token budget for a reply: one query and its search_text (harness/prompts.mjs budgets the prompt with it). */
 export const MAX_TOKENS = 512;
 
 /**
- * The chat.completions request body for one question. In WebLLM 0.2.89 a JSON Schema goes in
- * response_format as {type: 'json_object', schema: '<the schema as a string>'}; extra_body
- * enable_thinking: false prefills an empty think block so a Qwen3.x model answers at once.
- * @param {string} briefing @param {string} question
+ * The chat.completions body for one request of web/providers.js ({system, user, schema}): the prompt
+ * as the system message, the question as the user message, the reply's JSON Schema in
+ * response_format as WebLLM 0.2.89 takes it ({type: 'json_object', schema: '<the schema as a
+ * string>'}, NOTES W2; the prompt's own instructions tell the model to answer in JSON, as JSON mode
+ * wants). extra_body enable_thinking: false prefills an empty think block, so a Qwen3.5 model
+ * answers at once. Greedy and seeded, so one question gets one answer.
+ * @param {{system: string, user: string, schema: Record<string, any>}} request
  */
-export function request(briefing, question) {
+export function chatRequest({ system, user, schema }) {
   return {
     messages: [
-      { role: 'system', content: briefing },
-      { role: 'user', content: `${question}\n\n${JSON_INSTRUCTION}` },
+      { role: 'system', content: system },
+      { role: 'user', content: user },
     ],
     temperature: 0,
     seed: 0,
     max_tokens: MAX_TOKENS,
     stream: false,
-    response_format: { type: 'json_object', schema: JSON.stringify(RESPONSE_SCHEMA) },
+    response_format: { type: 'json_object', schema: JSON.stringify(schema) },
     extra_body: { enable_thinking: false },
   };
 }
 
-/**
- * The request for one repair (the page's "repair once" option, off by default): the same
- * conversation, the model's first reply, and what was wrong with its query, the ontology check's
- * issues or Relate's error, verbatim. The page sends it at most once per query, and for both
- * variants alike, so the comparison stays fair.
- * @param {string} briefing @param {string} question @param {string} reply  the first reply's text
- * @param {string} problem
- */
-export function repairRequest(briefing, question, reply, problem) {
-  const body = request(briefing, question);
-  return {
-    ...body,
-    messages: [
-      ...body.messages,
-      { role: 'assistant', content: reply },
-      { role: 'user', content: `That query failed: ${problem}\nFix it. ${JSON_INSTRUCTION}` },
-    ],
-  };
-}
+/** The empty think block a Qwen3.5 reply opens with even with thinking off (NOTES W5). */
+const THINK = /^\s*(?:<think>[\s\S]*?<\/think>\s*)+/u;
 
 /**
- * The query in a reply. A Qwen3.x reply opens with the empty `<think>…</think>` block that turning
- * thinking off prefills (NOTES.md W5): it is dropped first. Then JSON {"cypher": …}, the whole
- * text or its first {…} object; otherwise, like the source app's generate_cypher, the body of a
- * ``` fence or the whole text. A trailing `;` is dropped.
- * @param {string} text
+ * A reply's content without the think block, as the JSON text web/providers.js chatTransport parses.
+ * @param {string} content
  */
-export function parseReply(text) {
-  const t = String(text ?? '').replace(/^\s*(?:<think>[\s\S]*?<\/think>\s*)+/u, '').trim();
-  let q = null;
-  const brace = t.indexOf('{');
-  for (const candidate of [t, brace >= 0 ? t.slice(brace, t.lastIndexOf('}') + 1) : '']) {
-    if (q !== null || !candidate) continue;
-    try {
-      const v = JSON.parse(candidate);
-      if (v && typeof v === 'object' && typeof v.cypher === 'string') q = v.cypher;
-    } catch { /* not JSON: try the next form */ }
-  }
-  if (q === null) {
-    const m = /```(?:cypher)?\s*([\s\S]*?)```/.exec(t);
-    q = m ? m[1] : t;
-  }
-  q = q.trim();
-  while (q.endsWith(';')) q = q.slice(0, -1).trimEnd();
-  return q;
+export function replyText(content) {
+  return String(content ?? '').replace(THINK, '').trim();
 }
 
 /**

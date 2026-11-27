@@ -38,7 +38,7 @@ let engine = null;
 
 /**
  * A fresh in-memory store, loaded from the document's tables by its plan. Throws (LoadError, or the
- * engine's error) when the load does not complete: the handle is freed, never reused (ADR-0013).
+ * engine's error) when the load does not complete: the handle is freed, never reused (ADR-0022).
  * @param {Record<string, any>} doc @param {string} file
  */
 export async function buildStore(doc, file) {

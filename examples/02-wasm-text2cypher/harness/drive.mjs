@@ -3,29 +3,37 @@
 /**
  * harness/drive.mjs: example 02's browser section. Headless Chromium (Playwright's) against dist/,
  * served as GitHub Pages serves it (lib/serve.mjs: the sub-path, no custom headers, the page's own
- * CSP <meta>), in canned mode (?llm=canned: CI has no GPU, and model output is not byte-stable).
+ * CSP <meta>), in recorded mode with ?test=1 (CI has no GPU, and a model's output is not byte-stable).
  *
- *   node harness/drive.mjs [--out out/browser.txt]          (after npm run build)
- *   node harness/drive.mjs --smoke --base-url <deployed URL> (a deployed site: boots, asks, no CSP errors)
+ *   node harness/drive.mjs [--out out/browser.txt]          (after npm run build and the session section)
+ *   node harness/drive.mjs --smoke --base-url <deployed URL> (a deployed site: boots, loads, asks one question)
  *   node harness/drive.mjs --smoke --screenshot screenshot.png   (after npm run build: also retake the picture
  *                                                                 the site's index page shows, 1280x800)
+ *   --sample              ask the ten suggested questions only, not all 43 (quicker, while iterating)
  *
  * What it checks, printed deterministically (no timings, ports or paths):
- *   - the page boots: Relate's version, the ontology through the SDK (its checks tab), the graph
- *     drawn by NVL, no console errors and no CSP violations;
- *   - every suggested question through the Ask path (window.ex02.answer, as the button runs it):
- *     both queries, their checks and rows, and the A/B notes; one through the real button and chip;
- *   - the rows equal the Node section's for the same queries (out/queries.json from harness/run.mjs);
- *   - the "Run your own Cypher" box: a read, a write the ontology check blocks, a syntax error
- *     Relate cannot plan, and a query with a name the ontology lacks (Relate's advisory notes);
- *   - without ?llm=canned, in a browser whose WebGPU cannot run the models (headless Chromium has no
- *     16-bit shaders), the page falls back to the canned answers and says why.
- * A check that fails prints `drive.mjs: FAIL: …` on stderr and exits 1, after writing the report.
+ *   - the page boots with no console error and no CSP violation, every request goes to its own origin
+ *     (no model, no hub), and the store's load completes with the nodes and relationships the data's
+ *     manifest lists;
+ *   - every one of the 43 known questions, asked through window.ex02.ask (the path the chips and the
+ *     Ask button take): for each side the query on the page is the recorded reply's, the rows the page
+ *     holds and draws are what the Node harness got for it (out/session-asks.json, from harness/session.mjs),
+ *     and the verdict and the differences are the harness's, in the state and in the DOM;
+ *   - the real controls: a chip, the Ask box with a typed known question, a typed question the
+ *     recording lacks (Ask disabled, and why), the prompt dialog, and the focused prompt's retrieval dialog;
+ *   - the Ontology view opens an entry and shows its description as the document wrote it, and an
+ *     entry opened from a difference lands on that entry;
+ *   - the in-browser provider is offered, unavailable under ?test=1 with a reason, and no model, worker
+ *     or request for one is made; without ?test=1 it is offered or unavailable, still with no model;
+ *   - what the page stored: names in localStorage, sessionStorage, IndexedDB and Cache Storage, all `ex02`.
+ * Not covered (no GPU in CI; README, "Testing"): the in-browser model itself, WebGPU, the model download
+ * and its cache. A check that fails prints `drive.mjs: FAIL: …` on stderr and exits 1, after writing the report.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import yaml from 'js-yaml';
 import { chromium } from 'playwright';
 import { start } from '../../../lib/serve.mjs';
 
@@ -33,6 +41,7 @@ const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (/** @type {string} */ k, /** @type {string|null} */ d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const smoke = args.includes('--smoke');
+const sample = args.includes('--sample');
 const outFile = opt('--out', path.join(EX, 'out', 'browser.txt'));
 const baseUrl = opt('--base-url', null);
 const shot = opt('--screenshot', null);
@@ -46,139 +55,344 @@ function check(ok, what) {
   if (!ok) { failed++; process.stderr.write(`drive.mjs: FAIL: ${what}\n`); }
   return ok ? 'yes' : 'NO';
 }
-/** JSON with object keys sorted (harness/run.mjs canon). @param {unknown} v @returns {string} */
+/** JSON with object keys sorted. @param {unknown} v @returns {string} */
 function canon(v) {
   if (Array.isArray(v)) return `[${v.map(canon).join(',')}]`;
   if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(/** @type {any} */ (v)[k])}`).join(',')}}`;
   return JSON.stringify(v);
 }
+const one = (/** @type {string} */ s) => s.replace(/\s+/g, ' ').trim();
+const clip = (/** @type {string} */ s, n = 100) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+// the page's number format (web/dom.js fmt) and the text a scalar cell shows (valueNode); null for what is not a scalar
+const NUM = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 });
+const CLIP = 140;
+/** @param {any} v @returns {string | null} */
+function cellText(v) {
+  if (v === null || v === undefined) return 'null';
+  if (typeof v === 'boolean') return String(v);
+  if (typeof v === 'number') return Number.isInteger(v) && Math.abs(v) < 10000 ? String(v) : NUM.format(v);
+  if (typeof v === 'string') return v.length > CLIP ? `${v.slice(0, CLIP).trimEnd()}… more` : v;
+  return null;
+}
+const ROWS_SHOWN = 50;
 
 const server = baseUrl ? null : await start({ example: '02-wasm-text2cypher' });
 const writeReport = () => {
   const text = `${lines.join('\n')}\n`;
   if (smoke) process.stdout.write(text);
-  else fs.writeFileSync(/** @type {string} */ (outFile), text);
+  else fs.mkdirSync(path.dirname(/** @type {string} */ (outFile)), { recursive: true }), fs.writeFileSync(/** @type {string} */ (outFile), text);
 };
 const base = baseUrl ?? /** @type {any} */ (server).base;
+const origin = new URL(base).origin;
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext(shot ? { viewport: { width: 1280, height: 800 } } : {});
+  // every securitypolicyviolation the page raises, whatever the console says
+  await ctx.addInitScript(() => {
+    /** @type {any} */ (window).__csp = [];
+    document.addEventListener('securitypolicyviolation', (e) => /** @type {any} */ (window).__csp.push(`${e.violatedDirective}: ${e.blockedURI}`));
+  });
   const page = await ctx.newPage();
   /** @type {string[]} */ const problems = [];
+  /** @type {string[]} */ const requested = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-  await page.goto(`${base}?llm=canned`);
-  await page.waitForFunction(() => ['1', 'failed'].includes(document.body.dataset.ready ?? ''), null, { timeout: 120000 });
-  const ready = await page.evaluate(() => document.body.dataset.ready);
-  say('# Example 02 in headless Chromium (harness/drive.mjs): dist/ as GitHub Pages serves it, ?llm=canned');
-  say('');
-  say(`boots: ${check(ready === '1', 'the page boots')}; Relate ${await page.evaluate(() => document.body.dataset.relate)}; llm ${await page.evaluate(() => document.body.dataset.llm)}`);
-  say(`header: ${await page.textContent('[data-testid="mode"]')}`);
-  const nodes = await page.$$eval('#ontology details', (d) => d.length);
-  say(`ontology browser: ${nodes} collapsible entries (nodes, relationships, cookbook)`);
-  await page.click('[data-testid="tab-checks"]');
-  const sets = await page.$$eval('#checks .set', (els) => els.map((e) => [...e.children].map((c) => c.textContent?.trim()).join(' ')));
-  say(`checks tab (the Ontology Graph Spec SDK): ${sets.join('; ')}`);
-  check(sets.includes('decode clean') && sets.includes('core clean'), 'the SDK reports decode and core clean');
-  await page.waitForFunction(() => document.querySelectorAll('#graph canvas').length > 0, null, { timeout: 30000 }).catch(() => {});
-  say(`the graph: NVL drew ${check((await page.$$eval('#graph canvas', (c) => c.length)) > 0, 'NVL draws the graph') === 'yes' ? 'it' : 'nothing'}`);
-  const counts = await page.evaluate(async () => {
-    const ex = /** @type {any} */ (window).ex02;
-    const n = await ex.run('MATCH (n) RETURN count(n) AS n');
-    const r = await ex.run('MATCH ()-[r]->() RETURN count(r) AS n');
-    return [n.rows[0]?.n, r.rows[0]?.n];
-  });
-  say(`the store: ${counts[0]} nodes, ${counts[1]} relationships`);
+  page.on('request', (r) => requested.push(r.url()));
+  page.on('dialog', (d) => d.dismiss());
 
-  if (smoke && shot) {
-    // one question asked, its two queries and what the ontology changed in view
-    await page.click('#chips .chip >> nth=3');
-    await page.waitForFunction(() => document.body.dataset.busy === '0' && !(/** @type {HTMLElement} */ (document.querySelector('#compare'))).hidden, null, { timeout: 30000 });
-    await page.evaluate(() => document.querySelector('#ask')?.scrollIntoView({ block: 'start' }));
-    await page.waitForTimeout(1200);
-    await page.screenshot({ path: path.resolve(shot) });
-    say(`screenshot: ${shot}`);
-  }
+  await page.goto(`${base}?test=1&provider=recorded`);
+  await page.waitForFunction(() => ['1', 'failed'].includes(document.body.dataset.ready ?? ''), null, { timeout: 180000 });
+  const booted = await page.evaluate(() => ({ ready: document.body.dataset.ready, boot: document.body.dataset.boot, view: document.body.dataset.view,
+    title: document.title, phase: document.querySelector('[data-testid="load-status"]')?.getAttribute('data-phase') }));
+  say('# Example 02 in headless Chromium (harness/drive.mjs): dist/ as GitHub Pages serves it, ?test=1, recorded answers');
+  say('');
+  say('## boot and the store');
+  say(`the page boots and the store's load completes (phase ${booted.phase}): ${check(booted.ready === '1' && booted.boot === 'ready' && booted.phase === 'complete', 'the page boots and the store completes')}`);
+  say(`title: ${booted.title}`);
+
+  // the manifest the page loaded, read again: its totals are what the store must hold
+  const manifest = await page.evaluate(async () => {
+    const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/tables\/manifest\.json$/.test(n));
+    return url ? { url, json: await (await fetch(url)).json() } : null;
+  });
+  const eng = await page.evaluate(() => /** @type {any} */ (window).ex02.store().engine);
+  const totals = manifest?.json?.totals ?? {};
+  say(`the manifest: ${manifest ? 'loaded by the page' : 'NOT FOUND'}; it lists ${NUM.format(totals.nodeCount ?? 0)} nodes and ${NUM.format(totals.relationshipCount ?? 0)} relationships`);
+  say(`the store holds ${NUM.format(eng.nodes ?? 0)} nodes and ${NUM.format(eng.relationships ?? 0)} relationships, phase ${eng.phase}, Relate ${eng.version}: counts equal the manifest's: ${check(!!manifest && eng.nodes === totals.nodeCount && eng.relationships === totals.relationshipCount && eng.phase === 'complete', 'the store counts equal the manifest totals')}`);
+  const loadLine = one(await page.textContent('[data-testid="load-status"]') ?? '');
+  say(`the status line says: ${loadLine}`);
+  check(loadLine.includes(NUM.format(totals.nodeCount ?? 0)) && loadLine.includes(NUM.format(totals.relationshipCount ?? 0)), 'the status line shows the manifest counts');
+
+  const doc = /** @type {any} */ (yaml.load(fs.readFileSync(path.join(EX, 'data', 'companies.ontology.yaml'), 'utf8'), { schema: yaml.CORE_SCHEMA }));
+  const questions = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'questions.json'), 'utf8')).questions;
+
   if (!smoke) {
+    const session = JSON.parse(fs.readFileSync(path.join(EX, 'out', 'session-asks.json'), 'utf8'));
+    const recorded = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'recorded', session.model), 'utf8'));
+    /** @type {Map<string, any>} */ const harness = new Map(session.asks.map((/** @type {any} */ a) => [a.id, a]));
+    const chosen = sample ? questions.filter((/** @type {any} */ q) => q.suggested) : questions;
     say('');
-    say('## every suggested question, as the Ask button answers it (canned answers; rows sorted by canonical JSON)');
-    const canned = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'canned.json'), 'utf8'));
-    const node = JSON.parse(fs.readFileSync(path.join(EX, 'out', 'queries.json'), 'utf8'));
-    const byCypher = new Map(node.queries.map((/** @type {any} */ q) => [q.cypher, q.rows]));
-    let same = 0;
-    let compared = 0;
-    for (const q of canned.suggested) {
-      const res = await page.evaluate((question) => /** @type {any} */ (window).ex02.answer(question), q);
-      say('', `### ${q}`);
-      for (const [k, r] of /** @type {const} */ ([['grounded', res.with], ['bare', res.without]])) {
-        const rows = r.rows.map(canon).sort();
-        say(`${k}: ${r.cypher.replace(/\n\s*/g, ' ')}`);
-        say(`  checks: ${r.issues.length ? `blocked: ${r.issues.join('; ')}` : 'pass'}${r.notes.length ? `; Relate: ${r.notes.join('; ')}` : ''}${r.error ? `; error: ${r.error}` : ''}`);
-        say(`  ${rows.length} row(s)`);
-        for (const row of rows) say(`    ${row}`);
-        if (byCypher.has(r.cypher)) {
-          compared++;
-          if (canon(byCypher.get(r.cypher)) === canon(rows)) same++;
+    say(`## every ${sample ? 'suggested' : 'known'} question with a recorded answer (${chosen.length} of ${questions.length}), asked as the Ask button asks it`);
+    say(`the recording is ${recorded.model} (effort ${recorded.effort}); the harness's answers are out/session-asks.json from harness/session.mjs`);
+    say('per side: the query on the page is the recording\'s, the rows the page holds and draws are the harness\'s (cells compared where a cell is text, a number, a boolean or null), the verdict and the differences too');
+    say('');
+    let allSame = 0;
+    /** @type {string[]} */ const mismatches = [];
+    for (const q of chosen) {
+      const h = harness.get(q.id);
+      const st = await page.evaluate((input) => /** @type {any} */ (window).ex02.ask(input), { question: q.question, questionId: q.id });
+      await page.waitForFunction(() => ['schema', 'grounded'].every((v) => document.querySelector(`[data-testid="side-${v}"]`)?.getAttribute('data-stage') === 'done')
+        && !document.querySelector('[data-testid="differences-pending"]'), null, { timeout: 60000 });
+      const dom = await page.evaluate((limit) => {
+        const t = (/** @type {string} */ id) => document.querySelector(`[data-testid="${id}"]`);
+        /** @type {Record<string, any>} */ const sides = {};
+        for (const v of ['schema', 'grounded']) {
+          const rows = t(`${v}-rows`);
+          sides[v] = {
+            query: t(`${v}-query`)?.querySelector('pre.cypher')?.textContent ?? null,
+            outcome: t(`${v}-status`)?.getAttribute('data-outcome') ?? null,
+            rowsAttr: rows?.getAttribute('data-rows') ?? null,
+            columns: [...(rows?.querySelectorAll('thead th') ?? [])].map((th) => th.childNodes[0]?.textContent ?? ''),
+            body: [...(rows?.querySelectorAll('tbody tr') ?? [])].slice(0, limit).map((tr) => [...tr.children].map((td) => td.textContent ?? '')),
+            verdict: t(`${v}-verdict`)?.getAttribute('data-verdict') ?? null,
+            verdictText: t(`${v}-verdict`)?.textContent ?? null,
+          };
+        }
+        return {
+          asked: t('asked-question')?.textContent ?? null,
+          sides,
+          differences: [...document.querySelectorAll('[data-testid="difference"]')].map((d) => ({ kind: d.getAttribute('data-kind'), element: d.getAttribute('data-element') })),
+          none: !!t('differences-none'),
+        };
+      }, ROWS_SHOWN);
+      /** @type {string[]} */ const bad = [];
+      if (!h) bad.push('the harness has no such question');
+      if (dom.asked !== q.question) bad.push(`the page shows another question: ${dom.asked}`);
+      if (st.phase !== 'done') bad.push(`the ask ended ${st.phase}: ${st.error}`);
+      const summary = [];
+      for (const v of /** @type {const} */ (['schema', 'grounded'])) {
+        const s = st.sides[v];
+        const hs = h?.sides?.[v];
+        const want = recorded.replies?.[q.id]?.[v]?.reply?.cypher ?? null;
+        if (want === null) bad.push(`${v}: the recording has no query`);
+        if (s.reply?.cypher !== want) bad.push(`${v}: the state's query is not the recorded one`);
+        if (dom.sides[v].query !== want) bad.push(`${v}: the query drawn is not the recorded one`);
+        if (hs) {
+          if (hs.cypher !== want) bad.push(`${v}: the harness ran another query`);
+          if (s.run.outcome !== hs.runOutcome) bad.push(`${v}: run ${s.run.outcome}, the harness ${hs.runOutcome}`);
+          if (canon(s.run.rows) !== canon(hs.rows)) bad.push(`${v}: the rows the page holds differ from the harness's`);
+          if ((s.run.total ?? null) !== hs.total) bad.push(`${v}: total ${s.run.total}, the harness ${hs.total}`);
+          if (canon(s.run.columns) !== canon(hs.columns)) bad.push(`${v}: columns differ`);
+          if ((s.score?.verdict ?? null) !== hs.verdict) bad.push(`${v}: verdict ${s.score?.verdict}, the harness ${hs.verdict}`);
+          if (s.score?.reason !== hs.reason) bad.push(`${v}: the scorer's reason differs`);
+          if (dom.sides[v].verdict !== hs.verdict) bad.push(`${v}: the verdict drawn is ${dom.sides[v].verdict}, the harness ${hs.verdict}`);
+          // the words the visitor reads, and the mark, say what the verdict says
+          if (hs.verdict && dom.sides[v].verdictText !== null) {
+            const text = dom.sides[v].verdictText;
+            const ok = hs.verdict === 'correct';
+            if (!text.startsWith(`${ok ? '✓' : '✗'}${ok ? 'Matches the reference answer' : 'Does not match the reference answer'}`)) bad.push(`${v}: the verdict reads "${text.slice(0, 40)}", the harness ${hs.verdict}`);
+          }
+          if (dom.sides[v].outcome !== hs.runOutcome) bad.push(`${v}: the status drawn says ${dom.sides[v].outcome}, the harness ${hs.runOutcome}`);
+          if (hs.rows.length) {
+            const shown = Math.min(hs.rows.length, ROWS_SHOWN);
+            if (dom.sides[v].rowsAttr !== String(hs.rows.length)) bad.push(`${v}: the table holds ${dom.sides[v].rowsAttr} rows, the harness ${hs.rows.length}`);
+            if (dom.sides[v].body.length !== shown) bad.push(`${v}: ${dom.sides[v].body.length} rows drawn, wanted ${shown}`);
+            if (canon(dom.sides[v].columns) !== canon(hs.columns)) bad.push(`${v}: the table's columns differ`);
+            dom.sides[v].body.forEach((/** @type {string[]} */ cells, /** @type {number} */ i) => hs.columns.forEach((/** @type {string} */ c, /** @type {number} */ j) => {
+              const w = cellText(hs.rows[i][c]);
+              if (w !== null && cells[j] !== w) bad.push(`${v}: row ${i + 1}, ${c}: drawn ${JSON.stringify(clip(cells[j] ?? ''))}, the harness ${JSON.stringify(clip(w))}`);
+            }));
+          }
+          summary.push(`${v} ${hs.runOutcome === 'rows' || hs.runOutcome === 'empty' ? `${hs.total} row${hs.total === 1 ? '' : 's'}` : hs.runOutcome} ${hs.verdict ?? '-'}`);
         }
       }
-      say(`notes: ${res.notes.join(' | ')}`);
+      if (h) {
+        if (canon(st.differences) !== canon(h.differences)) bad.push('the differences in the state differ from the harness\'s');
+        const wantDom = h.differences.map((/** @type {any} */ d) => ({ kind: d.kind, element: d.element ?? '' }));
+        if (canon(dom.differences.map((d) => ({ kind: d.kind, element: d.element ?? '' }))) !== canon(wantDom)) bad.push('the differences drawn differ from the harness\'s');
+        if (!h.differences.length && !dom.none) bad.push('no difference to list, and the page does not say so');
+      }
+      const diffs = (h?.differences ?? []).map((/** @type {any} */ d) => d.kind);
+      say(`${q.id.padEnd(34)} ${summary.join(' | ')} | differences: ${diffs.length ? diffs.join(', ') : 'none'} ${bad.length ? 'NO' : 'ok'}`);
+      for (const b of bad) { mismatches.push(`${q.id}: ${b}`); say(`    MISMATCH: ${b}`); }
+      if (!bad.length) allSame++;
     }
-    say('', `the rows equal the Node section's (out/queries.json) for the same query: ${check(same === compared && compared > 0, 'browser rows equal Node rows')} (${same} of ${compared})`);
+    say('');
+    say(`${allSame} of ${chosen.length} questions agree with the recording and the harness in query, rows, verdict and differences: ${check(allSame === chosen.length && mismatches.length === 0, `every asked question agrees (${mismatches.slice(0, 3).join('; ')})`)}`);
 
-    say('', '## the Ask button and a chip');
-    await page.click('#chips .chip >> nth=3');
-    await page.waitForFunction(() => document.body.dataset.busy === '0' && !(/** @type {HTMLElement} */ (document.querySelector('#compare'))).hidden, null, { timeout: 30000 });
-    const q = await page.inputValue('[data-testid="question"]');
-    const withText = (await page.textContent('[data-testid="card-with"]')) ?? '';
-    const withoutText = (await page.textContent('[data-testid="card-without"]')) ?? '';
-    say(`chip 4 asks ${JSON.stringify(q)}: the cards show both queries and their rows: ${check(withText.includes('WITH the ontology') && withoutText.includes('WITHOUT the ontology') && /row\(s\)/.test(withText), 'the cards render')}`);
-    say(`comparison: ${(await page.$$eval('[data-testid="compare"] li', (li) => li.map((x) => x.textContent?.trim()))).join(' | ')}`);
-
-    say('', '## run your own Cypher (the same checks, the same store)');
-    await page.click('#own summary');
-    for (const [label, cypher] of [
-      ['a read', "MATCH (p:Person)-[:CEO_OF]->(c:Company) RETURN p.name AS ceo, c.name AS company ORDER BY company"],
-      ['a write', "MATCH (c:Company {id: 'halcyon'}) DETACH DELETE c"],
-      ['a syntax error', 'MATCH (c:Company RETURN c'],
-      ['an unknown property', "MATCH (c:Company) WHERE c.revenue > 10 RETURN c.name"],
-    ]) {
-      await page.fill('[data-testid="own-cypher"]', cypher);
-      await page.click('[data-testid="own-run"]');
-      await page.waitForSelector('[data-testid="own-card"]:not([hidden])');
-      await page.waitForTimeout(200);
-      const card = await page.$eval('[data-testid="own-card"]', (el) => ({
-        verdicts: [...el.querySelectorAll('.verdict')].map((v) => v.textContent?.trim()),
-        exec: el.querySelector('.exec')?.textContent?.trim(),
-        rows: [...el.querySelectorAll('table.rows tr')].slice(1).map((tr) => [...tr.children].map((td) => td.textContent).join(' / ')),
-      }));
-      say(`${label}: ${cypher}`);
-      for (const v of card.verdicts) say(`  ${v}`);
-      say(`  ${card.exec}`);
-      for (const r of card.rows) say(`    ${r}`);
+    // ---- the real controls ---------------------------------------------------------------------------
+    say('');
+    say('## the controls: a chip, the Ask box, a question the recording lacks, the prompt and the retrieval');
+    const chip = page.locator('[data-testid="chip"]').nth(2);
+    const chipId = await chip.getAttribute('data-id');
+    await chip.click();
+    await page.waitForFunction((id) => /** @type {any} */ (window).ex02.store().ask?.questionId === id && /** @type {any} */ (window).ex02.store().ask?.phase === 'done', chipId, { timeout: 60000 });
+    const chipQ = questions.find((/** @type {any} */ q) => q.id === chipId);
+    say(`the third chip (${chipId}) asks ${JSON.stringify(chipQ.question)}: both sides drawn: ${check((await page.locator('[data-testid="schema-query"] pre.cypher').count()) === 1 && (await page.locator('[data-testid="grounded-query"] pre.cypher').count()) === 1 && (await page.inputValue('[data-testid="question"]')) === chipQ.question, 'a chip asks its question')}`);
+    const promptSizes = [];
+    for (const v of ['schema', 'grounded']) {
+      await page.click(`[data-testid="${v}-prompt-view"]`);
+      await page.waitForSelector('[data-testid="prompt-dialog"]');
+      const text = await page.textContent('[data-testid="prompt-text"]') ?? '';
+      const claim = (await page.textContent(`[data-testid="${v}-prompt"]`)) ?? '';
+      promptSizes.push(`${v}: ${text.length >= 1000 ? 'the whole prompt' : 'TOO SHORT'} (${/about [\d,]+ tokens/.exec(claim)?.[0] ?? 'no size'})`);
+      check(text.length >= 1000 && text.includes(chipQ.question) === false, `the ${v} prompt dialog shows the system prompt`);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('[data-testid="prompt-dialog"]', { state: 'detached' });
     }
-    const after = await page.evaluate(async () => (await /** @type {any} */ (window).ex02.run('MATCH (n) RETURN count(n) AS n')).rows[0]?.n);
-    say(`the store afterwards: ${after} nodes (unchanged: ${check(after === counts[0], 'the store is unchanged')})`);
+    say(`the prompt dialogs open and close: ${promptSizes.join('; ')}`);
 
-    say('', '## without ?llm=canned, where WebGPU cannot run the models');
+    // a typed known question, through the box and the Ask button (case and the final ? do not matter)
+    const typed = questions.find((/** @type {any} */ q) => q.id === 'ceo-microsoft');
+    await page.fill('[data-testid="question"]', typed.question.toLowerCase().replace(/\?$/, ''));
+    const enabled = await page.locator('[data-testid="ask"]').isEnabled();
+    await page.click('[data-testid="ask"]');
+    await page.waitForFunction(() => /** @type {any} */ (window).ex02.store().ask?.phase === 'done' && !/** @type {any} */ (window).ex02.store().busy, null, { timeout: 60000 });
+    const typedAsk = await page.evaluate(() => { const a = /** @type {any} */ (window).ex02.store().ask; return { id: a.questionId, known: a.known, q: a.question }; });
+    say(`a known question typed in lower case, without its ?: Ask enabled ${enabled}; asked as ${typedAsk.id} (${typedAsk.known ? 'known' : 'NOT known'}), question restored to its own text: ${check(enabled && typedAsk.id === 'ceo-microsoft' && typedAsk.known && typedAsk.q === typed.question, 'a typed known question is matched')}`);
+    // a question the recording lacks
+    await page.fill('[data-testid="question"]', 'Which organizations are based in Lisbon?');
+    const lack = await page.evaluate(() => ({ disabled: /** @type {HTMLButtonElement} */ (document.querySelector('[data-testid="ask"]')).disabled, hint: document.querySelector('[data-testid="ask-hint"]')?.textContent ?? '', state: document.querySelector('[data-testid="ask-hint"]')?.getAttribute('data-state') }));
+    say(`a question the recording lacks: Ask disabled ${lack.disabled}; the page says: ${JSON.stringify(clip(lack.hint, 90))}: ${check(lack.disabled && lack.state === 'blocked' && /known questions only/.test(lack.hint), 'a question the recording lacks is refused with a reason')}`);
+
+    // the focused prompt on the recording: retrieval runs and is shown; the grounded reply was recorded for the full prompt, so it is stale
+    const f = session.focused;
+    const fst = await page.evaluate((input) => /** @type {any} */ (window).ex02.ask(input), { question: f.question, questionId: f.id, choice: { grounded: 'focused' } });
+    await page.waitForSelector('[data-testid="retrieved"]');
+    const retrievedText = one(await page.textContent('[data-testid="retrieved"]') ?? '');
+    await page.click('[data-testid="retrieved"]');
+    await page.waitForSelector('[data-testid="retrieval-dialog"]');
+    const listed = await page.locator('[data-testid="retrieval-dialog"] [data-testid="open-entry"]').count();
+    await page.keyboard.press('Escape');
+    const stale = await page.evaluate(() => ({ outcome: document.querySelector('[data-testid="grounded-status"]')?.getAttribute('data-outcome'), schema: document.querySelector('[data-testid="schema-status"]')?.getAttribute('data-outcome') }));
+    say(`the focused prompt, ${f.id}: retrieval ${fst.retrieval.mode}, ${fst.retrieval.elements.length} elements (the harness: ${f.mode}, ${f.elements}); the button says ${JSON.stringify(retrievedText)}; the dialog lists ${listed}; the grounded reply is ${stale.outcome} (the recording was made for the full prompt), the schema side ${stale.schema}`);
+    check(fst.retrieval.mode === f.mode && fst.retrieval.elements.length === f.elements && listed === f.elements && stale.outcome === 'stale' && f.groundedReply === 'stale' && f.schemaReply === 'ok', 'the focused retrieval equals the harness\'s');
+
+    // ---- the Ontology view ----------------------------------------------------------------------------
+    say('');
+    say('## the Ontology view');
+    await page.click('[data-testid="tab-ontology"]');
+    await page.waitForSelector('[data-testid="onto-entry-title"]');
+    const entryNow = async () => page.evaluate(() => {
+      const e = document.querySelector('[data-testid="onto-entry"]');
+      return { ref: e?.getAttribute('data-ref') ?? '', focus: e?.getAttribute('data-focus') ?? '', title: e?.querySelector('[data-testid="onto-entry-title"] code')?.textContent ?? '',
+        desc: e?.querySelector('.entry-desc')?.textContent ?? '', props: e?.querySelectorAll('[data-testid="onto-property"]').length ?? 0,
+        focused: [...(e?.querySelectorAll('[data-testid="onto-property"].focus') ?? [])].map((p) => p.getAttribute('data-ref')) };
+    });
+    /** @param {string} ref */
+    const definition = (ref) => { const [kind, id] = ref.split(':'); return (kind === 'node' ? doc.nodes : doc.relationships)?.[id]; };
+    const first = await entryNow();
+    say(`the first entry, ${first.ref} (${first.title}): its description is the document's: ${check(!!first.desc && first.desc === definition(first.ref)?.description, 'the first entry shows its description')}; ${first.props} properties listed`);
+    say(`  "${clip(first.desc, 110)}"`);
+    await page.waitForFunction(() => /** @type {any} */ (window).ex02.ontologyStats()?.nodes > 0, null, { timeout: 30000 });
+    await page.waitForFunction(() => /** @type {any} */ (window).ex02.ontologyStats()?.outside?.length === 0, null, { timeout: 10000 }).catch(() => {});
+    const picture = await page.evaluate(() => /** @type {any} */ (window).ex02.ontologyStats());
+    const nodeTypes = Object.keys(doc.nodes).length;
+    const relTypes = Object.keys(doc.relationships).length;
+    say(`NVL holds ${picture.nodes} node types and ${picture.relationships} relationship types (the document has ${nodeTypes} and ${relTypes}), ${picture.outside.length} outside its panel: ${check(picture.nodes === nodeTypes && picture.relationships === relTypes && picture.outside.length === 0, 'NVL holds every type of the document, inside its panel')}`);
+    const relItem = page.locator('[data-testid="onto-index-item"][data-ref^="relationship:"]').first();
+    const relRef = await relItem.getAttribute('data-ref');
+    await relItem.click();
+    await page.waitForFunction((ref) => document.querySelector('[data-testid="onto-entry"]')?.getAttribute('data-ref') === ref, relRef);
+    const rel = await entryNow();
+    say(`a relationship type from the index, ${rel.ref}: its description is the document's: ${check(!!rel.desc && rel.desc === definition(rel.ref)?.description, 'a relationship entry shows its description')}`);
+    const sdk = await page.waitForFunction(() => { const s = document.querySelector('[data-testid="onto-status"]')?.textContent ?? ''; return /Checked by|failed|could not/i.test(s) ? s : null; }, null, { timeout: 60000 }).then((j) => j.jsonValue()).catch(() => 'no answer');
+    say(`the Ontology Graph Spec SDK's check of the document: ${one(String(sdk))}: ${check(/it decodes, with no core issue, and no issue in the stricter sets/.test(String(sdk)), 'the SDK check finds no issue')}`);
+
+    // an entry opened from a difference: ask a question that has differences on a property and one on a relationship, click each
+    await page.click('[data-testid="tab-ask"]');
+    /** @type {string[]} */ const landed = [];
+    for (const wanted of [{ id: 'board-size-ibm', prefix: 'property:' }, { id: 'competitors-count-microsoft', prefix: 'relationship:' }]) {
+      const wq = questions.find((/** @type {any} */ q) => q.id === wanted.id);
+      await page.evaluate((input) => /** @type {any} */ (window).ex02.ask(input), { question: wq.question, questionId: wq.id });
+      const link = page.locator(`[data-testid="difference"] [data-testid="open-entry"][data-ref^="${wanted.prefix}"]`).first();
+      if (!(await link.count())) { landed.push(`${wanted.id}: no ${wanted.prefix} entry among the differences`); check(false, `${wanted.id} has a ${wanted.prefix} difference to open`); await page.click('[data-testid="tab-ask"]'); continue; }
+      const ref = /** @type {string} */ (await link.getAttribute('data-ref'));
+      await link.click();
+      await page.waitForFunction(() => document.body.dataset.view === 'ontology');
+      const e = await entryNow();
+      const holder = ref.startsWith('property:') ? `${doc.nodes[ref.split(':')[1].split('.')[0]] ? 'node' : 'relationship'}:${ref.split(':')[1].split('.')[0]}` : ref;
+      const okEntry = e.ref === holder && (ref === holder ? true : e.focus === ref && e.focused.includes(ref)) && !!e.desc && e.desc === definition(holder)?.description;
+      landed.push(`${ref} opens ${e.ref}${e.focus ? ` with ${e.focus} marked` : ''}, "${clip(e.desc, 60)}" ${check(okEntry, `an entry opened from a difference (${ref}) lands on it`)}`);
+      await page.click('[data-testid="tab-ask"]');
+    }
+    for (const l of landed) say(`from a difference: ${l}`);
+  }
+
+  // ---- the providers -----------------------------------------------------------------------------------
+  say('');
+  say('## the in-browser provider (no model is loaded)');
+  const prov = await page.evaluate(() => ({
+    recorded: document.querySelector('[data-testid="provider-recorded-state"]')?.textContent,
+    browser: document.querySelector('[data-testid="provider-browser-state"]')?.textContent,
+    browserLabel: document.querySelector('[data-testid="provider-browser"]')?.closest('label')?.getAttribute('title') ?? '',
+    browserDisabled: /** @type {HTMLInputElement | null} */ (document.querySelector('[data-testid="provider-browser"]'))?.disabled,
+    load: !!document.querySelector('[data-testid="load-model"]'),
+  }));
+  say(`under ?test=1 the recorded provider is ${prov.recorded}, the in-browser one is ${prov.browser} and cannot be chosen (${prov.browserDisabled}), saying why: ${JSON.stringify(prov.browserLabel.replace(/^[^:]*: /, ''))}: ${check(prov.recorded === 'default' && prov.browser === 'unavailable' && prov.browserDisabled === true && /\S/.test(prov.browserLabel) && !prov.load, 'the in-browser provider is unavailable with a reason, and offers no load button')}`);
+
+  if (!smoke && !shot) {
     const page2 = await ctx.newPage();
     page2.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-    await page2.goto(base);
-    await page2.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 120000 });
-    await page2.waitForFunction(() => !/Checking/.test(document.querySelector('[data-testid="gpu"]')?.textContent ?? ''), null, { timeout: 30000 });
-    const canCanned = await page2.evaluate(() => {
-      const c = /** @type {HTMLInputElement} */ (document.querySelector('[data-testid="use-canned"]'));
-      return { checked: c.checked, disabled: c.disabled, llm: document.body.dataset.llm, load: /** @type {HTMLButtonElement} */ (document.querySelector('[data-testid="load-model"]')).disabled };
-    });
-    const gpuText = (await page2.textContent('[data-testid="gpu"]')) ?? '';
-    say(`the model panel says there is no usable WebGPU and the canned answers stand in: ${check(/^No usable WebGPU here/.test(gpuText) && canCanned.checked && canCanned.disabled && canCanned.load && canCanned.llm === 'canned', 'the no-WebGPU fallback')}`);
+    page2.on('request', (r) => requested.push(r.url()));
+    await page2.goto(`${base}?provider=recorded`);
+    await page2.waitForFunction(() => document.body.dataset.boot === 'ready', null, { timeout: 60000 });
+    await page2.waitForFunction(() => !/loading|checking/i.test(document.querySelector('[data-testid="provider-browser-state"]')?.textContent ?? 'loading'), null, { timeout: 30000 });
+    const st2 = await page2.evaluate(() => ({ state: document.querySelector('[data-testid="provider-browser-state"]')?.textContent ?? '', title: document.querySelector('[data-testid="provider-browser"]')?.closest('label')?.getAttribute('title') ?? '', load: document.querySelector('[data-testid="load-model"]')?.hasAttribute('disabled') ?? null }));
+    const offered = st2.state === 'not loaded' || st2.state === 'ready' || (st2.state === 'unavailable' && /\S/.test(st2.title));
+    say(`without ?test=1 it is offered ("not loaded") or unavailable with a reason (this machine's WebGPU decides which): ${check(offered, 'the in-browser provider is offered or unavailable with a reason')}; no model is loaded either way`);
     await page2.close();
   }
-  const csp = problems.filter((p) => /Content Security Policy|Refused to/.test(p));
-  say('', `console errors: ${problems.length ? problems.join(' | ') : 'none'}; CSP violations: ${check(csp.length === 0, 'no CSP violations') === 'yes' ? 'none' : csp.length}`);
+
+  // ---- the smoke path: one question, and the picture -------------------------------------------------------
+  if (smoke) {
+    const q = questions.find((/** @type {any} */ x) => x.id === 'competitors-count-microsoft') ?? questions[0];
+    const st = await page.evaluate((input) => /** @type {any} */ (window).ex02.ask(input), { question: q.question, questionId: q.id });
+    await page.waitForFunction(() => ['schema', 'grounded'].every((v) => document.querySelector(`[data-testid="side-${v}"]`)?.getAttribute('data-stage') === 'done'));
+    say('');
+    say('## one question');
+    say(`${q.id}: schema ${st.sides.schema.run.outcome} ${st.sides.schema.score?.verdict}, grounded ${st.sides.grounded.run.outcome} ${st.sides.grounded.score?.verdict}: ${check(st.phase === 'done' && st.sides.grounded.score?.verdict === 'correct', 'the grounded side answers the smoke question')}`);
+    if (shot) {
+      await page.evaluate(() => { const el = document.querySelector('[data-testid="asked"]'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'instant' }); });
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: path.resolve(shot) });
+      say(`screenshot: ${shot}`);
+    }
+  }
+
+  // ---- what the page stored and asked for ---------------------------------------------------------------------
+  say('');
+  say('## storage, requests, errors');
+  if (!smoke || !shot) {
+    await page.click('#theme');   // the one thing the page stores for the visitor unprompted
+    await page.waitForTimeout(100);
+  }
+  const stored = await page.evaluate(async () => {
+    const ls = []; for (let i = 0; i < localStorage.length; i++) ls.push(localStorage.key(i));
+    const ss = []; for (let i = 0; i < sessionStorage.length; i++) ss.push(sessionStorage.key(i));
+    const idb = indexedDB.databases ? (await indexedDB.databases()).map((d) => d.name) : [];
+    const caches_ = 'caches' in window ? await caches.keys() : [];
+    return { ls: ls.sort(), ss: ss.sort(), idb: idb.sort(), caches: caches_.sort(), csp: /** @type {any} */ (window).__csp ?? [] };
+  });
+  const names = [...stored.ls, ...stored.ss, ...stored.idb, ...stored.caches].map(String);
+  say(`localStorage: ${stored.ls.length ? stored.ls.join(', ') : 'none'}`);
+  say(`sessionStorage: ${stored.ss.length ? stored.ss.join(', ') : 'none'}`);
+  say(`IndexedDB: ${stored.idb.length ? stored.idb.join(', ') : 'none'}`);
+  say(`Cache Storage: ${stored.caches.length ? stored.caches.join(', ') : 'none'}`);
+  say(`every name carries the ex02 prefix: ${check(names.every((n) => /^ex02[-.]/.test(n)), `a storage name without the ex02 prefix: ${names.filter((n) => !/^ex02[-.]/.test(n)).join(', ')}`)}`);
+  const own = requested.filter((u) => u.startsWith(origin));
+  const foreign = requested.filter((u) => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:'));
+  const modelish = requested.filter((u) => /huggingface|\.hf\.co|llm\.worker|web-llm|mlc|raw\.githubusercontent/i.test(u));
+  say(`requests: every one to the page's own origin${foreign.length ? '' : ''}: ${check(foreign.length === 0 && own.length > 0, `requests to another origin: ${foreign.slice(0, 3).join(' ')}`)}; for a model, its worker or the hub: ${modelish.length ? modelish.length : 'none'}${check(modelish.length === 0, `a model was fetched: ${modelish.slice(0, 3).join(' ')}`) === 'yes' ? '' : ' NO'}`);
+  const csp = [...problems.filter((p) => /Content Security Policy|Refused to/.test(p)), ...stored.csp];
+  say(`console errors: ${problems.length ? problems.join(' | ') : 'none'}; CSP violations: ${csp.length ? csp.join(' | ') : 'none'}`);
+  check(csp.length === 0, 'no CSP violations');
   check(problems.length === 0, 'no console or page errors');
 } catch (e) {
   failed++;
   process.stderr.write(`drive.mjs: FAIL: ${String(/** @type {any} */ (e)?.message ?? e).split('\n')[0]}\n`);
+  say('', `the run stopped: ${String(/** @type {any} */ (e)?.message ?? e).split('\n')[0]}`);
 } finally {
   await browser.close();
   await server?.close();

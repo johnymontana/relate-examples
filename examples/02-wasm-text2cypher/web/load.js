@@ -1,23 +1,6 @@
 // @ts-check
 /**
- * load.js: the demo graph into a Relate store, and the store back out as the page's graph.
- *
- *   applySchema(db, exec, doc)          the ontology's schema statements (ddl.js schemaStatements), in order
- *   loadGraph(db, exec, graph, doc)     schema, then data/demo-graph.json's nodes and edges with the same
- *                                       MERGEs the source app's load_demo.py ran against Neo4j;
- *                                       returns {statements, nodes, relationships}
- *   graphPayload(db, exec, doc)         {nodes: [{id, label, group, color, props}], edges: [{from, to,
- *                                       type, props}]}: the source app's /api/graph shape, read from the
- *                                       store with Cypher, sorted by id (nodes) and (from, type, to) (edges)
- *
- * `exec` is lib/relate_wasm.mjs's exec (one statement; an error envelope throws). The store is
- * in-memory and rebuilt on every visit, so there is no completion marker: Relate's WASM build has
- * no transactions (every statement autocommits), and a half-loaded store is simply loaded again.
- *
- * Shared by the engine worker and the Node harness.
- *
- * The tables into the store (the second half of this file, for data/companies.ontology.yaml; it
- * uses nothing from the first half, so either half can be deleted on its own):
+ * load.js: the tables into a Relate store, driven by the ontology document (data/companies.ontology.yaml).
  *
  *   loadPlan(doc, {batch})            the load as plain JSON data: every step in order, each with its
  *                                     statement, file, columns and their conversions, batch size and
@@ -29,69 +12,13 @@
  * A plan runs the same in a browser worker, in Node and natively (harness/store.py reads the same
  * JSON): `exec(statement, params)` returns {rows, stats} (or a promise of it) and throws on an
  * engine error; `readFile(name)` resolves a file of the plan's directory as bytes.
+ *
+ * Shared by the engine worker and the Node harness.
  */
-import { checkName, readbackDiff, schemaStatements, storeSchema } from './ddl.js';
+import { checkName, readbackDiff, storeSchema } from './ddl.js';
 import { parseCsv } from './csv.js';
-import { nodeColours } from './ontology.js';
 
-/** The default colour of a label the ontology gives none (the source app's). */
-export const DEFAULT_COLOUR = '#4C8EDA';
-
-/** Dynamic labels and types (NOTES.md): one statement for every label and every type. */
-export const MERGE_NODE = 'MERGE (n:$($label) {id: $id}) SET n += $props';
-/**
- * `supported` is a probability: toFloat() keeps it FLOAT even when a value is integral, since an
- * integral JS number binds as INTEGER (and the graph type declares FLOAT).
- */
-export const MERGE_EDGE = 'MATCH (a {id: $f}), (b {id: $t}) MERGE (a)-[r:$($type)]->(b) '
-  + 'SET r += $props SET r.supported = toFloat($props.supported)';
-
-/**
- * @typedef {(db: any, query: string, params?: object|null, opts?: {allowNull?: boolean}) => {columns: string[], rows: any[], stats: Record<string, number>}} Exec
- * @typedef {{nodes: Array<{id: string, label: string, props: Record<string, any>}>, edges: Array<{from: string, type: string, to: string, props: Record<string, any>}>}} DemoGraph
- */
-
-/** @param {any} db @param {Exec} exec @param {Record<string, any>} doc */
-export function applySchema(db, exec, doc) {
-  const statements = schemaStatements(doc);
-  for (const s of statements) exec(db, s);
-  return statements.length;
-}
-
-/** @param {any} db @param {Exec} exec @param {DemoGraph} graph @param {Record<string, any>} doc */
-export function loadGraph(db, exec, graph, doc) {
-  const statements = applySchema(db, exec, doc);
-  let nodes = 0;
-  let relationships = 0;
-  for (const n of graph.nodes) {
-    exec(db, MERGE_NODE, { label: n.label, id: n.id, props: n.props });
-    nodes++;
-  }
-  for (const e of graph.edges) {
-    if (typeof e.props?.supported !== 'number') throw new Error(`edge ${e.from}-${e.type}->${e.to} has no numeric supported`);
-    const { rows } = exec(db, `${MERGE_EDGE} RETURN count(r) AS n`, { f: e.from, t: e.to, type: e.type, props: e.props });
-    if (rows[0]?.n !== 1) throw new Error(`edge ${e.from}-${e.type}->${e.to}: an end node is missing`);
-    relationships++;
-  }
-  return { statements, nodes, relationships };
-}
-
-const NODES_Q = 'MATCH (n) RETURN n.id AS id, labels(n) AS labels, properties(n) AS props ORDER BY id';
-const EDGES_Q = 'MATCH (a)-[r]->(b) RETURN a.id AS from, type(r) AS type, b.id AS to, properties(r) AS props '
-  + 'ORDER BY from, type, to';
-
-/** @param {any} db @param {Exec} exec @param {Record<string, any>} doc */
-export function graphPayload(db, exec, doc) {
-  const colours = nodeColours(doc);
-  const nodes = exec(db, NODES_Q).rows.map((r) => {
-    const group = r.labels[0];
-    return { id: r.id, label: r.props.name ?? r.id, group, color: colours[group] ?? DEFAULT_COLOUR, props: r.props };
-  });
-  const edges = exec(db, EDGES_Q).rows.map((r) => ({ from: r.from, to: r.to, type: r.type, props: r.props }));
-  return { nodes, edges };
-}
-
-// ---- the tables into the store, driven by the document (data/companies.ontology.yaml) ------------
+// ---- the plan --------------------------------------------------------------------------------------
 //
 // The plan is plain data, so the browser worker, the Node harness and the native twin
 // (harness/store.py) run the very same steps. Every identifier in a statement passed ddl.js's
@@ -100,7 +27,7 @@ export function graphPayload(db, exec, doc) {
 // A plan runs on a fresh store only (its first step checks the store is empty). Relationship
 // mappings in CREATE mode are therefore safe: a load that stops partway is never resumed or
 // repeated on the same store, it is thrown away with its handle and run again in a fresh one
-// (ADR-0013: the store is in memory and rebuilt on every visit), and the resolved report
+// (ADR-0022: the store is in memory and built on every visit), and the resolved report
 // (`complete: true`) is the completion marker ADR-0006 asks for. Every table's primary key is
 // checked unique before its first batch, so CREATE cannot write a relationship twice.
 //

@@ -10,10 +10,11 @@
  * depends on nothing but its inputs, and nothing time- or host-dependent is written) and runs from
  * any sub-path: every URL in it is relative. Layout:
  *
- *   index.html style.css favicon.svg     the page (web/)
+ *   index.html style.css            the page (web/)
  *   app.js engine.worker.js llm.worker.js   the page's modules and its two workers, each bundled by esbuild
  *                                   from web/ and lib/; the heavy packages stay outside them (EXTERNAL),
- *                                   imported from the versioned directories below
+ *                                   imported from the versioned directories below, the SDK, NVL and
+ *                                   WebLLM only when the page first needs them
  *   assets/relate-<ver>/            relate.js, relate_bg.wasm, trap.js and snippets/relate-wasm-<hash>/js/opfs.js from npm's
  *                                   @relate/relate-wasm (the lockfile's integrity is the pin; lib/relate_wasm.mjs check()
  *                                   refuses any other version), and LICENSE.txt (data/LICENSE-relate.txt, sha256-pinned)
@@ -23,7 +24,15 @@
  *   assets/nvl-<ver>/               nvl.js and HierarchicalLayout.worker.js (web/vendor-entry.mjs, as example 01 bundles them),
  *                                   their .LEGAL.txt, NVL-LICENSE.txt, each bundled npm package's licence and THIRD_PARTY-npm.txt
  *   assets/js-yaml-<ver>/           js-yaml.js (its ESM build) and LICENSE.txt
- *   data/                           corporate-events.ontology.yaml, demo-graph.json, canned.json, SOURCE.md
+ *   assets/public-sans-<ver>/       Public Sans (variable, latin) and its licence
+ *   assets/ibm-plex-mono-<ver>/     IBM Plex Mono (400, 500, 600, latin) and its licence
+ *   assets/relate-brand-<ver>/      Relate's logo, favicons and mascot (data/brand/), with the brand kit's README.txt
+ *   assets/companies-<hash>/        what the page reads, as data/ holds it: companies.ontology.yaml,
+ *                                   companies.schema.json, questions.json, embeddings.json, recorded/<model>.json,
+ *                                   SOURCE.md and tables/ (manifest.json and every file it lists). <hash> is the
+ *                                   first 12 hex of a sha256 over every file's path and sha256, so a new export,
+ *                                   document or recording is a new URL; app.js is given the directory
+ *                                   (__EX02_DATA__), and the engine worker reads the tables relative to it
  *   THIRD_PARTY.md
  *
  * Directories under assets/ are versioned: a new version is a new URL, so GitHub Pages' 10-minute
@@ -45,17 +54,24 @@ export const RELATE = '1.3.0';
 const MODULES = path.join(EX, 'node_modules');
 /** Relate's LICENSE at tag v<RELATE> (https://github.com/relatedb/relate/blob/v1.3.0/LICENSE): its sha256 (as example 01 pins it). */
 const RELATE_LICENSE_SHA256 = 'ac87d12e27d69f09130a7b4178e48e995ab131e4b476aa188e58ffac7ed7fab3';
-/** The page's modules (bundled) and static files; any other web/ file is an error. */
+/** The page's entries (bundled), the modules they import, and its static files; any other web/ file is an error. */
 const ENTRIES = ['app.js', 'engine.worker.js', 'llm.worker.js'];
-const MODULES_IN = ['briefing.js', 'canned.js', 'compare.js', 'conformance.js', 'csv.js', 'ddl.js', 'llm.js', 'load.js', 'ontology.js', 'py.js', 'run.js', 'validate.js'];
-/**
- * The companies Text2Cypher modules, built beside the page and run by the harness; the page does not import
- * them yet, so nothing of theirs ships (except lint.js and score.js, which compare.js imports and the bundle carries).
- */
-const MODULES_BESIDE = ['lint.js', 'ontograph.js', 'prompts.js', 'providers.js', 'score.js'];
-const STATIC = ['index.html', 'style.css', 'favicon.svg'];
+const MODULES_IN = ['ask-events.js', 'compare.js', 'conformance.js', 'csv.js', 'ddl.js', 'dom.js', 'engine.js', 'engine-client.js', 'lint.js',
+  'llm.js', 'load.js', 'ontograph.js', 'ontology.js', 'page-providers.js', 'prompts.js', 'providers.js', 'score.js', 'session.js',
+  'state.js', 'view-ask.js', 'view-ontology.js', 'webllm.js'];
+const STATIC = ['index.html', 'style.css'];
 const INPUTS = ['vendor-entry.mjs'];
-const DATA = ['corporate-events.ontology.yaml', 'demo-graph.json', 'canned.json', 'SOURCE.md'];
+/** The Relate brand kit this page uses (data/brand/README.txt names the version). */
+export const BRAND = '1.0';
+const BRAND_FILES = ['relate-logo-navy.svg', 'relate-logo-white.svg', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png',
+  'archie-mascot.svg', 'archie-mascot-flair.svg', 'README.txt'];
+/** The font files the page's @font-face rules name, by package. */
+const FONTS = /** @type {Record<string, {dir: string, files: string[]}>} */ ({
+  '@fontsource-variable/public-sans': { dir: 'public-sans', files: ['public-sans-latin-wght-normal.woff2'] },
+  '@fontsource/ibm-plex-mono': { dir: 'ibm-plex-mono', files: ['ibm-plex-mono-latin-400-normal.woff2', 'ibm-plex-mono-latin-500-normal.woff2', 'ibm-plex-mono-latin-600-normal.woff2'] },
+});
+/** What the page reads from data/, beside tables/ (which ships as its manifest lists it). */
+const DATA = ['companies.ontology.yaml', 'companies.schema.json', 'questions.json', 'embeddings.json', 'recorded/gpt-6.2-sol.json', 'SOURCE.md'];
 /** The Kotlin libraries compiled into the SDK (neo4j/ontology-graph-spec release/v0.13.0, gradle/libs.versions.toml). */
 const OGS_SDK_RUNTIME = [
   'Kotlin standard library 2.3.20 (JetBrains, Apache-2.0)',
@@ -84,6 +100,9 @@ export function assetDirs() {
     ogs: `assets/ontology-graph-spec-${version('@neo4j/ontology-graph-spec')}`,
     nvl: `assets/nvl-${version('@neo4j-nvl/base')}`,
     yaml: `assets/js-yaml-${version('js-yaml')}`,
+    sans: `assets/public-sans-${version('@fontsource-variable/public-sans')}`,
+    mono: `assets/ibm-plex-mono-${version('@fontsource/ibm-plex-mono')}`,
+    brand: `assets/relate-brand-${BRAND}`,
   };
 }
 
@@ -100,7 +119,35 @@ export async function verifyInputs() {
     try { got = version(pkg); } catch { got = null; }
     if (got !== want) problems.push(`node_modules/${pkg} is ${got ?? 'missing'}, package.json pins ${want}: run npm ci --omit=peer`);
   }
+  // the page's stylesheet declares the brand's colours as the brand kit gives them
+  const css = fs.readFileSync(path.join(EX, 'web/style.css'), 'utf8');
+  for (const [name, hex] of Object.entries(JSON.parse(fs.readFileSync(path.join(EX, 'data/brand/relate-colors.json'), 'utf8')))) {
+    if (!new RegExp(`--relate-${name}:\\s*${hex};`, 'i').test(css)) problems.push(`web/style.css does not declare --relate-${name}: ${hex} (data/brand/relate-colors.json)`);
+  }
   return problems;
+}
+
+/**
+ * The files of assets/companies-<hash>/: [published path inside it, source path], sorted, and the
+ * directory's name. tables/ is its manifest and exactly the files it lists, each checked against
+ * the manifest's byte count and sha256.
+ */
+export function dataFiles() {
+  const dir = path.join(EX, 'data');
+  /** @type {Array<[string, string]>} */ const files = DATA.map((f) => [f, path.join(dir, f)]);
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'tables/manifest.json'), 'utf8'));
+  files.push(['tables/manifest.json', path.join(dir, 'tables/manifest.json')]);
+  for (const [name, t] of Object.entries(/** @type {Record<string, any>} */ (manifest.tables ?? {}))) {
+    const from = path.join(dir, 'tables', name);
+    if (!fs.existsSync(from)) throw new BuildError(`data/tables/${name}: listed in the manifest, missing on disk`);
+    const bytes = fs.readFileSync(from);
+    if (bytes.length !== t.bytes || sha256(bytes) !== t.sha256) throw new BuildError(`data/tables/${name}: not the file the manifest describes (bytes or sha256)`);
+    files.push([`tables/${name}`, from]);
+  }
+  files.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const digest = createHash('sha256');
+  for (const [to, from] of files) digest.update(`${to}\0${sha256(fs.readFileSync(from))}\n`);
+  return { files, name: `companies-${digest.digest('hex').slice(0, 12)}` };
 }
 
 /** Relate's files in the npm package. */
@@ -161,10 +208,11 @@ export async function build(out = path.join(EX, 'dist')) {
   const problems = await verifyInputs();
   if (problems.length) throw new BuildError(`the page's inputs are not ready:\n  ${problems.join('\n  ')}`);
   const web = path.join(EX, 'web');
-  const known = new Set([...ENTRIES, ...MODULES_IN, ...MODULES_BESIDE, ...STATIC, ...INPUTS]);
+  const known = new Set([...ENTRIES, ...MODULES_IN, ...STATIC, ...INPUTS]);
   const extra = fs.readdirSync(web).filter((f) => !known.has(f));
   if (extra.length) throw new BuildError(`web/${extra[0]} is not listed in build.mjs: add it, or keep it out of web/`);
   const dirs = assetDirs();
+  const data = dataFiles();
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
   /** @param {string} to @param {string|Buffer} data */
@@ -247,6 +295,15 @@ export async function build(out = path.join(EX, 'dist')) {
   copy(`${dirs.yaml}/js-yaml.js`, path.join(MODULES, 'js-yaml/dist/js-yaml.mjs'));
   copy(`${dirs.yaml}/LICENSE.txt`, path.join(MODULES, 'js-yaml/LICENSE'));
 
+  // the brand's typefaces, each with its licence (SIL Open Font License 1.1)
+  for (const [pkg, f] of Object.entries(FONTS)) {
+    const to = `assets/${f.dir}-${version(pkg)}`;
+    for (const file of f.files) copy(`${to}/${file}`, path.join(MODULES, pkg, 'files', file));
+    copy(`${to}/LICENSE.txt`, path.join(MODULES, pkg, 'LICENSE'));
+  }
+  // the brand kit's files
+  for (const f of BRAND_FILES) copy(`${dirs.brand}/${f}`, path.join(EX, 'data/brand', f));
+
   // the page's modules
   await esbuild.build({
     ...common,
@@ -254,6 +311,7 @@ export async function build(out = path.join(EX, 'dist')) {
     entryPoints: ENTRIES.map((f) => path.join(web, f)),
     outdir: out,
     legalComments: 'none',
+    define: { __EX02_DATA__: JSON.stringify(`./assets/${data.name}/`), __EX02_BRAND__: JSON.stringify(`./${dirs.brand}/`) },
     plugins: [externals({
       'js-yaml': `${dirs.yaml}/js-yaml.js`,
       '@neo4j/ontology-graph-spec': `${dirs.ogs}/ontology-graph-spec.js`,
@@ -262,7 +320,14 @@ export async function build(out = path.join(EX, 'dist')) {
     })],
   });
   for (const f of STATIC) copy(f, path.join(web, f));
-  for (const f of DATA) copy(`data/${f}`, path.join(EX, 'data', f));
+  // every assets/ path the page and its stylesheet name must be a file this build wrote
+  for (const f of STATIC) {
+    for (const m of fs.readFileSync(path.join(web, f), 'utf8').matchAll(/assets\/[A-Za-z0-9._/@-]+\.[a-z0-9]+/g)) {
+      if (!fs.existsSync(path.join(out, m[0]))) throw new BuildError(`web/${f} names ${m[0]}, which the build does not write (a version moved?)`);
+    }
+  }
+  // the companies data, byte for byte, under its content-named directory
+  for (const [to, from] of data.files) copy(`assets/${data.name}/${to}`, from);
   copy('THIRD_PARTY.md', path.join(EX, 'THIRD_PARTY.md'));
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
 

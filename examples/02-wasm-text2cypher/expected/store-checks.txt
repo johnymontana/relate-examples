@@ -301,7 +301,7 @@ ranges      24 references to 24 elements; all exist: yes
 cookbook    65 references to 52 elements; all exist: yes
 guidance and cookbook ids are unique: yes
 
-50 relationship patterns written in guidance and descriptions all pass the ontology check (web/validate.js): yes
+50 relationship patterns written in guidance and descriptions all pass the linter (web/lint.js): yes
 
 ## The cookbook: every worked query, run on the store
 

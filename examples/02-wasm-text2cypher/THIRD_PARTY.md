@@ -13,8 +13,10 @@ Shipped in `dist/` (what the GitHub Pages site serves for this example):
 | `assets/ontology-graph-spec-0.13.0/`: `ontology-graph-spec.js`, `LICENSE.txt`, `THIRD_PARTY.txt` | the Ontology Graph Spec SDK 0.13.0 (npm `@neo4j/ontology-graph-spec`), minified into one module, with the Kotlin libraries compiled into it (listed in `THIRD_PARTY.txt`) | Apache-2.0 (`LICENSE.txt`: neo4j/ontology-graph-spec's `LICENSE` at release/v0.13.0); the Kotlin libraries Apache-2.0 |
 | `assets/nvl-2.0.0/`: `nvl.js`, `HierarchicalLayout.worker.js`, their `.LEGAL.txt`, the files those refer to (`base.mjs.LICENSE.txt`, `dagre.esm.js.LEGAL.txt`), `NVL-LICENSE.txt`, `THIRD_PARTY-npm.txt` and one `LICENSE-<package>-<version>.txt` per bundled npm package | NVL 2.0.0, the Neo4j Visualization Library, bundled from the same entry example 01 uses (only packages that put bytes into the bundle are shipped and listed) | proprietary, used with Neo4j's permission (confirmed by the repository owner on 2026-10-08); the dependencies MIT, ISC, Unlicense |
 | `assets/js-yaml-4.3.2/`: `js-yaml.js`, `LICENSE.txt` | js-yaml 4.3.2 | MIT |
-| `data/corporate-events.ontology.yaml`, `data/demo-graph.json`, `data/canned.json`, `data/SOURCE.md` | the ontology, the demo graph and the reference queries of the repository owner's ontospec-knowledge-graph-extraction project (`data/SOURCE.md`); the companies, people and events are fictional | this repository's licence |
-| `app.js`, `engine.worker.js`, `llm.worker.js`, `index.html`, `style.css`, `favicon.svg` | this repository: `web/` and `lib/` bundled by esbuild; `briefing.js`, `validate.js`, `ddl.js`, `compare.js` and `canned.js` port the source project's Python | this repository's licence |
+| `assets/public-sans-5.3.0/`: `public-sans-latin-wght-normal.woff2`, `LICENSE.txt`; `assets/ibm-plex-mono-5.3.0/`: `ibm-plex-mono-latin-{400,500,600}-normal.woff2`, `LICENSE.txt` | Public Sans 5.3.0 and IBM Plex Mono 5.3.0, from the npm packages `@fontsource-variable/public-sans` and `@fontsource/ibm-plex-mono` | SIL Open Font License 1.1 |
+| `assets/relate-brand-1.0/`: the logo (navy and white), `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, the mascot (plain and flair), `README.txt` | the Relate brand kit v1.0 (November 2026), copied unmodified from `data/brand/`, supplied by the repository owner | Relate's trademarks, used as the kit's `README.txt` says; not under this repository's licence |
+| `assets/companies-<hash>/`: `companies.ontology.yaml`, `companies.schema.json`, `questions.json`, `embeddings.json`, `recorded/gpt-6.2-sol.json`, `SOURCE.md`, `tables/` | the companies2 slice (`data/tables/`, a dated snapshot of Neo4j's public companies2 demo database: `data/SOURCE.md`; the owner cleared the article text for publishing), its two documents, the scored questions, the committed all-MiniLM-L6-v2 vectors (the news chunks' as the source stored them, `embedding_sbert`; the ontology's, the questions' and the search texts' made by `harness/embed.mjs`, below) and gpt-6.2-sol's recorded replies to this repository's prompts | this repository's licence for what it wrote; the data as `data/SOURCE.md` describes it (a public demo database; the article text cleared for publishing by the repository owner); the vectors are output of all-MiniLM-L6-v2 (Apache-2.0) |
+| `app.js`, `engine.worker.js`, `llm.worker.js`, `index.html`, `style.css` | this repository: `web/` and `lib/` bundled by esbuild | this repository's licence |
 
 Fetched by the page at run time, never shipped:
 
@@ -24,13 +26,9 @@ Fetched by the page at run time, never shipped:
 | the WebGPU model libraries `Qwen3.5-2B-q4f16_1_cs1k-webgpu.wasm` and `Qwen3.5-4B-q4f16_1_cs1k-webgpu.wasm` | `mlc-ai/binary-mlc-llm-libs` at commit `5b7251f` (raw.githubusercontent.com), checked against SRI hashes | the repository carries no licence file, so the libraries are fetched from it and not redistributed here |
 
 Not shipped:
-- `data/tables/`, `data/companies.ontology.yaml` and `data/companies.schema.json`: the companies2
-  slice and its documents, which the page does not load yet (`data/SOURCE.md` says where the data
-  comes from; the owner cleared the article text for publishing);
 - `data/ontology-spec/`: the Ontology Graph Spec 1.1.0 JSON Schema, verbatim from
   neo4j/ontology-graph-spec at `release/v0.13.0` (Apache-2.0, `data/LICENSE-ontology-graph-spec.txt`;
   `data/ontology-spec/SOURCE.md`), read by `harness/document.mjs` and `harness/introspect.mjs`;
-- `data/reference/` (the Python originals the ports are held to);
 - `data/LICENSE-*.txt` (they ship under `assets/`);
 - the harnesses and the development tools.
 
@@ -54,6 +52,4 @@ None of these is shipped:
   The replies it recorded (`data/recorded/`, `data/eval/`) are the model's output on this
   repository's prompts;
 - the native Relate 1.3.0 `relate-db` Python binding (Apache-2.0), the repository's engine: the
-  native section;
-- Python with PyYAML and jsonschema, in a throwaway uv env: `harness/capture_reference.py`, run by
-  hand against the source project.
+  native sections;

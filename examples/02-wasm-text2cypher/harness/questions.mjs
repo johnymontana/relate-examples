@@ -12,7 +12,7 @@
  *      and the cookbook kept apart (no question or gold query is a cookbook entry's)
  *   2. the elements: every reference resolves in the document, and each gold query uses exactly the
  *      elements it lists (labels, relationship types, the properties its variables read, indexes)
- *   3. every gold query on the store built from the document: the ontology check (web/validate.js)
+ *   3. every gold query on the store built from the document: the linter (web/lint.js)
  *      accepts it, it runs, writes nothing, aliases every column, returns plain values and a
  *      non-empty, non-trivial answer, gives the same rows twice, has an ORDER BY wherever it returns
  *      more than one row or has a LIMIT, and a final LIMIT does not cut through a tie on its first
@@ -42,7 +42,7 @@ import path from 'node:path';
 import process from 'node:process';
 import * as rw from '../../../lib/relate_wasm.mjs';
 import { readCompare, score } from '../web/score.js';
-import { validateCypher } from '../web/validate.js';
+import { lint } from '../web/lint.js';
 import { buildStore, EX, openDocument, RELATE } from './companies.mjs';
 
 const QUESTIONS = path.join(EX, 'data/questions.json');
@@ -349,8 +349,8 @@ const golds = new Map();
     }
     /** @type {string[]} */
     const problems = [];
-    const issues = validateCypher(q.gold, doc);
-    if (issues.length) problems.push(`the ontology check refuses it: ${issues.join('; ')}`);
+    const issues = lint(q.gold, doc).map((f) => `${f.rule}: ${f.message}`);
+    if (issues.length) problems.push(`the linter flags it: ${issues.join('; ')}`);
     /** @type {any} */
     let r;
     try {

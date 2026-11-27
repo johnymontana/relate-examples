@@ -10,9 +10,13 @@
  *   - for every question with a vector, what `retrieve` returns: each element with why it was
  *     chosen (vector score, alias phrase, or the hop and the element it came from), in a stable
  *     order, scores rounded to three decimals;
- *   - where a question lists the `elements` of its gold query: the recall of the vector search
- *     alone, the alias match alone and the two combined, at k = 5, 10 and 20, and of the focused
- *     slice `retrieve` returns (with its size).
+ *   - where a question lists the `elements` of its gold query: the recall of three ranked lists (the
+ *     vector search alone, the alias match alone and the two combined) at k = 5, 10 and 20, and of
+ *     the three selections `retrieve` makes (the alias match alone, the vector search alone, and
+ *     both, which ships), with their sizes; that the combination keeps every element the alias
+ *     match alone selects (D19);
+ *   - the same for data/paraphrases.json: ten questions reworded in words the ontology does not use,
+ *     each measured against the gold elements of the question it rewords, apart from the totals.
  * Timing and memory go to stderr, never into the file. A question of data/questions.json with no vector
  * prints `PIN: retrieval: ...` on stderr and the run exits 1 (after writing the file); the file itself
  * pins the rest, through run.sh's diff.
@@ -65,9 +69,12 @@ const byRef = new Map(els.map((e) => [e.ref, e]));
 const embeddings = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'embeddings.json'), 'utf8'));
 const questions = readQuestions();
 const devFile = arg('--questions') != null;
+const pfile = path.join(EX, 'data', 'paraphrases.json');
+/** @type {Array<{id: string, of: string, question: string}>} */
+const paraphrases = devFile || !fs.existsSync(pfile) ? [] : JSON.parse(fs.readFileSync(pfile, 'utf8')).paraphrases;
 
 /** text -> vector, from the file; in development, a question the file lacks is embedded now. */
-const known = await vectorsFor(embeddings, [...els.map((e) => e.text), ...questions.map((q) => q.question)]);
+const known = await vectorsFor(embeddings, [...els.map((e) => e.text), ...questions.map((q) => q.question), ...paraphrases.map((p) => p.question)]);
 if (devFile) {
   const lacking = questions.map((q) => q.question).filter((t) => !known.has(t));
   if (lacking.length) (await embedTexts(lacking)).forEach((v, i) => known.set(lacking[i], v));
@@ -110,22 +117,85 @@ const cosine = (/** @type {number} */ x) => (2 * x - 1).toFixed(2);
 L.push(`defaults: ${DEFAULTS.k} schema elements from the ${DEFAULTS.fetch} nearest at a floor of ${DEFAULTS.floor} (cosine ${cosine(DEFAULTS.floor)}), within ${DEFAULTS.margin} of the best, notes and entries as seeds from ${DEFAULTS.noteFloor} (cosine ${cosine(DEFAULTS.noteFloor)}), at most ${DEFAULTS.notes} guidance notes and ${DEFAULTS.recipes} cookbook entries in all, ${DEFAULTS.textK} full-text hits, a phrase shared by more than ${DEFAULTS.ambiguous} elements is ambiguous`);
 L.push('');
 
+
 /** @param {any} w */
 const showWhy = (w) => (w.by === 'vector' ? `vector ${w.score.toFixed(3)}`
   : w.by === 'alias' ? `${w.whole ? 'alias' : 'word'} '${w.phrase}'${w.ambiguous ? ' (ambiguous, owner chosen)' : ''}`
     : `${w.role} of ${w.from}`);
 
-/** @type {Record<string, number[]>} */
-const sums = { vector: [0, 0, 0], alias: [0, 0, 0], combined: [0, 0, 0] };
-let scored = 0;
-let focusedHit = 0;
-let focusedGold = 0;
-let focusedSize = 0;
-let focusedSeeds = 0;
-let baselineHit = 0;
-let baselineSize = 0;
-let asked = 0;
+const MODES = /** @type {const} */ (['alias', 'vector', 'combined']);
+const schemaRef = (/** @type {string} */ ref) => { const el = byRef.get(ref); return !!el && (el.kind === 'node' || el.kind === 'relationship' || el.kind === 'property'); };
+
+/**
+ * One question measured: the three ranked lists (the vector search alone, no floor; the alias match
+ * alone, whole phrases; the combination: the alias list, then the vector hits it lacks) and the three
+ * selections retrieve makes (alias alone, vector alone, both), each against the gold elements.
+ * @param {string} question @param {number[]} vector @param {string[]} goldRefs
+ */
+function measure(question, vector, goldRefs) {
+  const gold = [...new Set(goldRefs.map(resolve))].filter((r) => /^(node|relationship|property):/.test(r));
+  const rows = seedRows(exec, { question, vector, fetch: els.length, textK: els.length, floor: 0 });
+  const v = rows.filter((r) => r.by === 'vector' && schemaRef(r.ref)).sort((a, b) => a.rank - b.rank).map((r) => r.ref);
+  const a = rows.filter((r) => r.by === 'words' && schemaRef(r.ref)).sort((x, y) => x.rank - y.rank)
+    .filter((r) => phraseMatches(/** @type {any} */ (byRef.get(r.ref)), question).length).map((r) => r.ref);
+  const c = [...a, ...v.filter((ref) => !a.includes(ref))];
+  const recall = (/** @type {string[]} */ list, /** @type {number} */ k) => gold.filter((g) => list.slice(0, k).includes(g)).length / gold.length;
+  const ranked = { vector: KS.map((k) => recall(v, k)), alias: KS.map((k) => recall(a, k)), combined: KS.map((k) => recall(c, k)) };
+  const selections = {
+    alias: retrieve(exec, els, { question, vector: null }),
+    vector: retrieve(exec, els, { question, vector, words: false }),
+    combined: retrieve(exec, els, { question, vector }),
+  };
+  /** @type {Record<string, {size: number, got: number, missing: string[], seeds: number}>} */
+  const sel = {};
+  for (const m of MODES) {
+    const got = new Set(selections[m].elements.map((e) => e.ref));
+    sel[m] = { size: got.size, got: gold.filter((g) => got.has(g)).length, missing: gold.filter((g) => !got.has(g)), seeds: selections[m].elements.filter((e) => e.seed).length };
+  }
+  // the combination keeps everything the alias match alone selects (D19)
+  const aliasRefs = selections.alias.elements.map((e) => e.ref);
+  const combinedRefs = new Set(selections.combined.elements.map((e) => e.ref));
+  const keeps = aliasRefs.every((r) => combinedRefs.has(r));
+  return { gold, ranked, sel, res: selections.combined, keeps };
+}
+
+/** Running sums of a set of measured questions. */
+function tally() {
+  return {
+    n: 0, gold: 0, full: { alias: 0, vector: 0, combined: 0 },
+    ranked: { vector: [0, 0, 0], alias: [0, 0, 0], combined: [0, 0, 0] },
+    got: { alias: 0, vector: 0, combined: 0 }, size: { alias: 0, vector: 0, combined: 0 }, seeds: { alias: 0, vector: 0, combined: 0 },
+  };
+}
+/** @param {ReturnType<typeof tally>} t @param {ReturnType<typeof measure>} m */
+function add(t, m) {
+  t.n++;
+  t.gold += m.gold.length;
+  for (const k of /** @type {const} */ (['vector', 'alias', 'combined'])) m.ranked[k].forEach((x, i) => { t.ranked[k][i] += x; });
+  for (const k of MODES) {
+    t.got[k] += m.sel[k].got; t.size[k] += m.sel[k].size; t.seeds[k] += m.sel[k].seeds;
+    if (!m.sel[k].missing.length) t.full[k]++;
+  }
+}
+/** @param {ReturnType<typeof measure>} m */
+const selCells = (m) => MODES.map((k) => `${String(m.sel[k].size).padStart(3)} ${String(m.sel[k].got).padStart(2)}`).join(' | ');
+/** @param {ReturnType<typeof tally>} t @param {string} what */
+function summary(t, what) {
+  const out = [`mean over ${t.n} ${what}: ranked recall at ${KS.join(', ')}: vector ${t.ranked.vector.map((s) => pct(s / t.n)).join(' ')} | alias ${t.ranked.alias.map((s) => pct(s / t.n)).join(' ')} | combined ${t.ranked.combined.map((s) => pct(s / t.n)).join(' ')}`];
+  const names = { alias: 'the alias match alone', vector: 'the vector search alone', combined: 'the combination (shipped)' };
+  for (const k of MODES) {
+    out.push(`  ${names[k].padEnd(26)} ${String(t.got[k]).padStart(3)} of ${t.gold} gold elements (${pct(t.got[k] / t.gold).trim()}%), every one for ${t.full[k]} of ${t.n}, ${(t.size[k] / t.n).toFixed(1)} elements per question (${(t.seeds[k] / t.n).toFixed(1)} chosen by search)`);
+  }
+  return out;
+}
+
+const header = `${'question'.padEnd(30)} ${'n'.padStart(2)}  ${KS.map((k) => `v@${k}`.padStart(5)).join(' ')} | ${KS.map((k) => `a@${k}`.padStart(5)).join(' ')} | ${KS.map((k) => `c@${k}`.padStart(5)).join(' ')} || alias:size got | vector | both`;
+const row = (/** @type {string} */ id, /** @type {ReturnType<typeof measure>} */ m) => `${id.padEnd(30)} ${String(m.gold.length).padStart(2)}  ${m.ranked.vector.map(pct).join(' ')} | ${m.ranked.alias.map(pct).join(' ')} | ${m.ranked.combined.map(pct).join(' ')} || ${selCells(m)}`;
+
+const main = tally();
 /** @type {string[]} */ const table = [];
+let asked = 0;
+let lost = 0;
 
 const noVector = process.argv.includes('--no-vector');
 for (const q of questions) {
@@ -137,56 +207,61 @@ for (const q of questions) {
     continue;
   }
   asked++;
-  const res = retrieve(exec, els, { question: q.question, vector });
+  if (!q.elements || !vector) {
+    const res = retrieve(exec, els, { question: q.question, vector });
+    L.push(`## ${q.id}: ${q.question}`, `${res.mode}: ${res.elements.length} elements, ${res.elements.filter((e) => e.seed).length} chosen by search`);
+    for (const e of res.elements) L.push(`  ${e.ref.padEnd(46)} ${e.seed ? 'seed' : 'hop '}  ${e.why.map(showWhy).join(' · ')}`);
+    L.push('');
+    continue;
+  }
+  const m = measure(q.question, vector, q.elements);
+  const res = m.res;
   L.push(`## ${q.id}: ${q.question}`);
   L.push(`${res.mode}: ${res.elements.length} elements, ${res.elements.filter((e) => e.seed).length} chosen by search`);
   for (const e of res.elements) L.push(`  ${e.ref.padEnd(46)} ${e.seed ? 'seed' : 'hop '}  ${e.why.map(showWhy).join(' · ')}`);
-
-  if (q.elements) {
-    const gold = [...new Set(q.elements.map(resolve))].filter((r) => /^(node|relationship|property):/.test(r));
-    // the three lists, each ranked: the vector search alone (no floor), the whole-phrase alias matches alone, and both fused by reciprocal rank
-    const rank = () => {
-      const rows = seedRows(exec, { question: q.question, vector, fetch: els.length, textK: els.length, floor: 0 });
-      const schema = (/** @type {string} */ ref) => { const el = byRef.get(ref); return !!el && (el.kind === 'node' || el.kind === 'relationship' || el.kind === 'property'); };
-      const v = rows.filter((r) => r.by === 'vector' && schema(r.ref)).sort((a, b) => a.rank - b.rank).map((r) => r.ref);
-      const a = rows.filter((r) => r.by === 'words' && schema(r.ref)).sort((x, y) => x.rank - y.rank)
-        .filter((r) => phraseMatches(/** @type {any} */ (byRef.get(r.ref)), q.question).length).map((r) => r.ref);
-      /** @type {Map<string, number>} */ const f = new Map();
-      for (const list of [v, a]) list.forEach((ref, i) => f.set(ref, (f.get(ref) ?? 0) + 1 / (60 + i + 1)));
-      const c = [...f].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map((x) => x[0]);
-      return { v, a, c };
-    };
-    const r = rank();
-    const recall = (/** @type {string[]} */ list, /** @type {number} */ k) => gold.filter((g) => list.slice(0, k).includes(g)).length / gold.length;
-    const cells = {
-      vector: KS.map((k) => recall(r.v, k)), alias: KS.map((k) => recall(r.a, k)), combined: KS.map((k) => recall(r.c, k)),
-    };
-    const got = new Set(res.elements.map((e) => e.ref));
-    const hit = gold.filter((g) => got.has(g));
-    const missing = gold.filter((g) => !got.has(g));
-    L.push(`  gold (${gold.length}): recall at ${KS.join(', ')}: vector ${cells.vector.map(pct).join(' ')} | alias ${cells.alias.map(pct).join(' ')} | combined ${cells.combined.map(pct).join(' ')}`);
-    L.push(`  focused slice: ${res.elements.length} elements hold ${hit.length} of ${gold.length} gold${missing.length ? `; missing ${missing.join(', ')}` : ''}`);
-    scored++;
-    // the same selection without the vector search (the alias match alone, D19): what the vector stage adds
-    const bare = new Set(retrieve(exec, els, { question: q.question, vector: null }).elements.map((e) => e.ref));
-    baselineHit += gold.filter((g) => bare.has(g)).length; baselineSize += bare.size;
-    for (const key of /** @type {const} */ (['vector', 'alias', 'combined'])) cells[key].forEach((x, i) => { sums[key][i] += x; });
-    focusedHit += hit.length; focusedGold += gold.length; focusedSize += res.elements.length; focusedSeeds += res.elements.filter((e) => e.seed).length;
-    table.push(`${q.id.padEnd(28)} ${String(gold.length).padStart(2)}  ${cells.vector.map(pct).join(' ')} | ${cells.alias.map(pct).join(' ')} | ${cells.combined.map(pct).join(' ')} | ${String(res.elements.length).padStart(3)} ${String(hit.length).padStart(2)}`);
-  }
+  L.push(`  gold (${m.gold.length}): ranked recall at ${KS.join(', ')}: vector ${m.ranked.vector.map(pct).join(' ')} | alias ${m.ranked.alias.map(pct).join(' ')} | combined ${m.ranked.combined.map(pct).join(' ')}`);
+  for (const k of MODES) L.push(`  ${`${k} selection:`.padEnd(20)} ${String(m.sel[k].size).padStart(3)} elements hold ${m.sel[k].got} of ${m.gold.length} gold${m.sel[k].missing.length ? `; missing ${m.sel[k].missing.join(', ')}` : ''}`);
+  if (!m.keeps) { lost++; process.stderr.write(`PIN: retrieval: ${q.id}: the combination drops an element the alias match alone selects (D19)\n`); process.exitCode = 1; }
+  add(main, m);
+  table.push(row(q.id, m));
   L.push('');
 }
 
-if (scored) {
+if (main.n) {
   L.push('# Recall against the gold queries\' elements', '');
-  L.push('Per question, the share of the gold elements (node types, relationship types, properties; an index counts as its node type) found in the first k of: the vector search alone,');
-  L.push('the alias match alone (a whole alias, name or label in the question), and the two fused by reciprocal rank, each ranked among the node types, relationship types and properties alone. `slice` is the size of what retrieve returns, `got` the gold elements in it.', '');
-  L.push(`${'question'.padEnd(28)} ${'n'.padStart(2)}  ${KS.map((k) => `v@${k}`.padStart(5)).join(' ')} | ${KS.map((k) => `a@${k}`.padStart(5)).join(' ')} | ${KS.map((k) => `c@${k}`.padStart(5)).join(' ')} | slice got`);
-  L.push(...table);
-  L.push('', `mean over ${scored} questions: vector ${sums.vector.map((s) => pct(s / scored)).join(' ')} | alias ${sums.alias.map((s) => pct(s / scored)).join(' ')} | combined ${sums.combined.map((s) => pct(s / scored)).join(' ')}`);
-  L.push(`focused slice: ${focusedHit} of ${focusedGold} gold elements (${pct(focusedHit / focusedGold).trim()}%), ${(focusedSize / scored).toFixed(1)} elements per question (${(focusedSeeds / scored).toFixed(1)} chosen by search), of ${els.length}`);
-  L.push(`the same without the vector search (the alias match alone): ${baselineHit} of ${focusedGold} gold elements (${pct(baselineHit / focusedGold).trim()}%), ${(baselineSize / scored).toFixed(1)} elements per question`);
-} else if (!asked) {
+  L.push('Per question, the share of the gold elements (node types, relationship types, properties; an index counts as its node type) found in the first k of three ranked lists, each among the');
+  L.push('node types, relationship types and properties alone: the vector search alone, the alias match alone (a whole alias, name or label in the question), and the combination (the alias list,');
+  L.push('then the vector hits it lacks). Then the three selections retrieve makes, each as `size got`: the alias match alone (no vector), the vector search alone (no words), and both (what ships).', '');
+  L.push(header, ...table, '');
+  L.push(...summary(main, 'questions'));
+  L.push(`the combination keeps every element the alias match alone selects: ${lost ? `NO (${lost} questions)` : 'yes'}`);
+}
+
+// ---- paraphrases: the same questions in words the ontology does not use (data/paraphrases.json)
+if (paraphrases.length && !noVector) {
+  L.push('', '# Paraphrases (data/paraphrases.json): questions reworded away from the ontology\'s words', '');
+  L.push('Each rewords a question of data/questions.json and is measured against its gold elements, as above. Not part of the totals above.', '');
+  const para = tally();
+  /** @type {string[]} */ const ptable = [];
+  for (const p of paraphrases) {
+    const of = questions.find((q) => q.id === p.of);
+    const vector = known.get(p.question) ?? null;
+    if (!of?.elements || !vector) {
+      L.push(`${p.id}: ${!of ? `no question ${p.of}` : 'no vector in data/embeddings.json: run node harness/embed.mjs'}`);
+      process.stderr.write(`PIN: retrieval: paraphrase ${p.id}: ${!of ? `no question ${p.of}` : 'no vector'}\n`);
+      process.exitCode = 1;
+      continue;
+    }
+    const m = measure(p.question, vector, of.elements);
+    L.push(`${p.id}: ${p.question}`);
+    for (const k of MODES) L.push(`  ${`${k} selection:`.padEnd(20)} ${String(m.sel[k].size).padStart(3)} elements hold ${m.sel[k].got} of ${m.gold.length} gold${m.sel[k].missing.length ? `; missing ${m.sel[k].missing.join(', ')}` : ''}`);
+    if (!m.keeps) { process.stderr.write(`PIN: retrieval: ${p.id}: the combination drops an element the alias match alone selects (D19)\n`); process.exitCode = 1; }
+    add(para, m);
+    ptable.push(row(p.id, m));
+  }
+  L.push('', header, ...ptable, '', ...summary(para, 'paraphrases'));
+}
+if (!asked) {
   L.push('(no question with a vector yet: data/questions.json is missing or its texts are not in data/embeddings.json)');
 }
 L.push('');

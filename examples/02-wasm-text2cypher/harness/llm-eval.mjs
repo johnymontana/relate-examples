@@ -3,8 +3,8 @@
 /**
  * harness/llm-eval.mjs: a hosted model asked the scored questions (data/questions.json) under each
  * prompt variant, and every reply linted, run on the companies store and scored against the gold
- * result (web/score.js). Local and opt-in: run.sh never runs it. The in-browser models' older
- * evaluation, on the earlier demo, is harness/llm-eval-webllm.mjs.
+ * result (web/score.js). Local and opt-in: run.sh never runs it. The in-browser
+ * models' evaluation, on the page, is harness/llm-eval-webllm.mjs.
  *
  *   node harness/llm-eval.mjs [--run <model>:<variant>[,<variant>...]]... [--questions <id>,<id>...]
  *        [--record] [--out data/eval] [--concurrency 4] [--max-spend 12] [--plan]

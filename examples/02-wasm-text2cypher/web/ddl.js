@@ -1,42 +1,31 @@
 // @ts-check
 /**
- * ddl.js: the ontology compiled into schema statements Relate enforces.
- *
- *   graphTypeStatement(doc)   ALTER CURRENT GRAPH TYPE SET { … }: every node label with its typed
- *                             properties (NOT NULL from `key` and `must_exist`) and every relationship
- *                             type with its one source and one target label and typed properties
- *   graphTypeSpec(doc)        the { … } body alone, as SHOW CURRENT GRAPH TYPE prints it
- *   constraintStatements(doc) indexStatements(doc) allStatements(doc)
- *                             a byte for byte port of the source app's cypher.py (constraints, then
- *                             indexes), checked against data/reference/ddl.cypher on every run
- *   schemaStatements(doc)     [graph type, ...allStatements]: the order the store applies them
- *
- * The order matters. A successful ALTER CURRENT GRAPH TYPE SET drops every constraint the store had,
- * and once a label is in the graph type, an existence constraint on it outside the graph type is
- * refused (IncompatibleGraphTypeDependence) unless the graph type already says NOT NULL (NOTES.md).
- * So the graph type goes first and carries the existence rules; the DDL after it re-states them (a
- * no-op) and adds the key and unique constraints and the indexes.
- *
- * Shared by the engine worker and the Node harness: imports ontology.js and py.js only.
- *
- * The store's schema (the second half of this file, for documents written longhand, such as
- * data/companies.ontology.yaml; the first half it shares are `DdlError`, `map`, `bt` and `graphTypeOf`, with
- * the `GRAPH_TYPE_SCALARS` and `VECTOR_COORDS` tables that `graphTypeOf` reads):
+ * ddl.js: the store's schema, compiled from the ontology document into statements Relate enforces.
  *
  *   storeSchema(doc)          {elements, constraintItems, graphType, readback, constraints, indexes}:
  *                             the graph type (ALTER statement, its elements and the SHOW CURRENT GRAPH
  *                             TYPE text expected once the KEY and UNIQUE constraints exist), then one
  *                             statement per constraint and per index, each with the stats it must move
  *   readbackDiff(want, got)   the lines of two graph-type texts that differ ([] when equal)
+ *   graphTypeOf(prop, where)  one ontology property type as a graph-type property type
  *   IDENT, checkName(s, where)   the strict name pattern every identifier passes before a statement
+ *
+ * The order matters. A successful ALTER CURRENT GRAPH TYPE SET drops every constraint the store had
+ * (P2), and once a label is in the graph type, an existence constraint on it outside the graph type is
+ * refused unless the graph type already says NOT NULL (P1). So the graph type goes first and carries
+ * the existence rules; the statements after it re-state them (a no-op) and add the key and unique
+ * constraints and the indexes.
+ *
+ * The document is read as written (data/companies.ontology.yaml): `labels.identifier`, each property's
+ * explicit `name` (the database name, never the id), and longhand `constraints:`.
  *
  * Shared labels: an optional or implied label with a node entry of its own (Investor, Place) is a
  * node type of its own, and a relationship that ends at that entry is declared from or to the shared
  * label (a graph type allows one source and one target label per relationship type: 01's R16).
  * NOT NULL comes from the document's KEY and EXISTS constraints; no shorthand flag is read.
+ *
+ * Shared by the engine worker and the Node harness; imports nothing.
  */
-import { iterConstraints, iterIndexes, legalRelationships, nodeLabel } from './ontology.js';
-import { cmpStr, truthy } from './py.js';
 
 export class DdlError extends Error {
   /** @param {string} message */
@@ -51,7 +40,7 @@ const map = (m) => (m && typeof m === 'object' && !Array.isArray(m) ? /** @type 
 
 // ---- the graph type ------------------------------------------------------------------------------
 
-/** Spec scalar types a Relate 1.3.0 graph type accepts as property types (probes.txt). */
+/** Spec scalar types a Relate 1.3.0 graph type accepts as property types (P4). */
 const GRAPH_TYPE_SCALARS = new Set(['STRING', 'INTEGER', 'FLOAT', 'BOOLEAN', 'DATE', 'DURATION', 'POINT',
   'LOCAL DATETIME', 'LOCAL TIME', 'ZONED DATETIME', 'ZONED TIME', 'UUID']);
 /** Spec vector coordinate types a graph type accepts, as VECTOR<T>(dimension). */
@@ -81,161 +70,7 @@ export function graphTypeOf(prop, where) {
 /** @param {string} s */
 const bt = (s) => `\`${s.replaceAll('`', '``')}\``;
 
-/**
- * ` {…}` for a property map, sorted by name as the engine prints it; '' when there are none.
- * @param {Record<string, any>} props @param {string} where
- */
-function propsSpec(props, where) {
-  const items = Object.entries(props).sort((a, b) => cmpStr(a[0], b[0])).map(([pid, p]) =>
-    `${bt(pid)} :: ${graphTypeOf(p, `${where}.${pid}`)}${truthy(p.key) || truthy(p.must_exist) ? ' NOT NULL' : ''}`);
-  return items.length ? ` {${items.join(', ')}}` : '';
-}
-
-/**
- * The graph type's elements: node types sorted by label, then relationship types sorted by type
- * (code-point order). Throws DdlError when a relationship type has two signatures (a graph type
- * allows one source and one target label per type) or a property type has no graph-type form.
- * @param {Record<string, any>} doc
- */
-export function graphTypeElements(doc) {
-  const nodes = Object.entries(map(doc.nodes)).map(([nid, n]) => {
-    const label = nodeLabel(n);
-    return [label, `(:${bt(label)} =>${propsSpec(map(n.properties), `nodes.${nid}.properties`)})`];
-  });
-  /** @type {Map<string, string>} */
-  const rels = new Map();
-  const legal = legalRelationships(doc);
-  for (const [rid, rel] of Object.entries(map(doc.relationships))) {
-    const sig = legal[rid];
-    if (rels.has(sig.type)) throw new DdlError(`relationships.${rid}: ${sig.type} has more than one signature; a graph type allows one`);
-    rels.set(sig.type, `(:${bt(sig.from)} =>)-[:${bt(sig.type)} =>${propsSpec(map(rel.properties), `relationships.${rid}.properties`)}]->(:${bt(sig.to)} =>)`);
-  }
-  nodes.sort((a, b) => cmpStr(a[0], b[0]));
-  const relList = [...rels.entries()].sort((a, b) => cmpStr(a[0], b[0]));
-  return [...nodes.map((x) => x[1]), ...relList.map((x) => x[1])];
-}
-
-/**
- * The graph type body in the layout SHOW CURRENT GRAPH TYPE prints (one element per line), so the
- * store's readback can be compared with it as text. The readback also lists, after the elements,
- * every key and unique constraint created on a graph-typed label as a CONSTRAINT item (NOTES.md);
- * readbackElements() strips those.
- * @param {Record<string, any>} doc
- */
-export function graphTypeSpec(doc) {
-  const elements = graphTypeElements(doc);
-  return elements.length ? `{\n  ${elements.join(',\n  ')}\n}` : '{}';
-}
-
-/**
- * A SHOW CURRENT GRAPH TYPE specification split into its elements and its CONSTRAINT items.
- * @param {string} spec
- */
-export function readbackElements(spec) {
-  const items = spec.split('\n').slice(1, -1).map((l) => l.trim().replace(/,$/, ''));
-  return { elements: items.filter((x) => !x.startsWith('CONSTRAINT ')), constraints: items.filter((x) => x.startsWith('CONSTRAINT ')) };
-}
-
-/** @param {Record<string, any>} doc */
-export function graphTypeStatement(doc) {
-  return `ALTER CURRENT GRAPH TYPE SET ${graphTypeSpec(doc)}`;
-}
-
-// ---- constraints and indexes (cypher.py) ---------------------------------------------------------
-
-/** @type {Record<string, string>} */
-const CONSTRAINT_KIND = { KEY: 'NODE KEY', UNIQUE: 'UNIQUE', EXISTS: 'NOT NULL' };
-
-/** @param {string[]} props @param {string} v */
-function propsCypher(props, v) {
-  return props.length === 1 ? `${v}.${props[0]}` : '(' + props.map((p) => `${v}.${p}`).join(', ') + ')';
-}
-
-/** One CREATE CONSTRAINT per declared constraint. @param {Record<string, any>} doc */
-export function constraintStatements(doc) {
-  const out = [];
-  for (const c of iterConstraints(doc)) {
-    let target;
-    let req;
-    if (c.element === 'node') {
-      target = `FOR (n:${c.labelOrType})`;
-      const kind = CONSTRAINT_KIND[c.type];
-      if (kind === undefined) throw new DdlError(`constraint ${c.name}: type ${c.type} has no DDL here`);
-      req = c.type === 'EXISTS' ? `REQUIRE ${propsCypher(c.properties, 'n')} IS NOT NULL`
-        : `REQUIRE ${propsCypher(c.properties, 'n')} IS ${kind}`;
-    } else {
-      target = `FOR ()-[r:${c.labelOrType}]-()`;
-      if (c.type === 'EXISTS') req = `REQUIRE ${propsCypher(c.properties, 'r')} IS NOT NULL`;
-      else if (c.type === 'KEY') req = `REQUIRE ${propsCypher(c.properties, 'r')} IS RELATIONSHIP KEY`;
-      else req = `REQUIRE ${propsCypher(c.properties, 'r')} IS ${c.type}`;
-    }
-    out.push(`CREATE CONSTRAINT ${c.name} IF NOT EXISTS ${target} ${req}`);
-  }
-  return out;
-}
-
-/** The OPTIONS clause for FULLTEXT and VECTOR indexes. @param {import('./ontology.js').Index} idx */
-function indexOptions(idx) {
-  if (idx.type === 'FULLTEXT') {
-    const analyzer = idx.options['fulltext.analyzer'];
-    if (truthy(analyzer)) return " OPTIONS {indexConfig: {`fulltext.analyzer`: '" + analyzer + "'}}";
-  }
-  if (idx.type === 'VECTOR') {
-    const dims = idx.options['vector.dimensions'];
-    const sim = idx.options['vector.similarity_function'] ?? 'cosine';
-    const cfg = [];
-    if (truthy(dims)) cfg.push(`\`vector.dimensions\`: ${Math.trunc(Number(dims))}`);
-    cfg.push(`\`vector.similarity_function\`: '${sim}'`);
-    return ' OPTIONS {indexConfig: {' + cfg.join(', ') + '}}';
-  }
-  return '';
-}
-
-/** One CREATE … INDEX per index declared in extensions. @param {Record<string, any>} doc */
-export function indexStatements(doc) {
-  const out = [];
-  for (const idx of iterIndexes(doc)) {
-    const props = idx.properties.map((p) => `n.${p}`).join(', ');
-    if (idx.element === 'node') {
-      if (idx.type === 'FULLTEXT') {
-        out.push(`CREATE FULLTEXT INDEX ${idx.name} IF NOT EXISTS FOR (n:${idx.labelOrType}) ON EACH [${props}]` + indexOptions(idx));
-      } else if (idx.type === 'VECTOR') {
-        out.push(`CREATE VECTOR INDEX ${idx.name} IF NOT EXISTS FOR (n:${idx.labelOrType}) ON n.${idx.properties[0]}` + indexOptions(idx));
-      } else if (idx.type === 'TEXT') {
-        out.push(`CREATE TEXT INDEX ${idx.name} IF NOT EXISTS FOR (n:${idx.labelOrType}) ON (${props})`);
-      } else {
-        const kw = idx.type === 'POINT' ? 'POINT INDEX' : idx.type === 'LOOKUP' ? 'LOOKUP INDEX' : 'INDEX';
-        out.push(`CREATE ${kw} ${idx.name} IF NOT EXISTS FOR (n:${idx.labelOrType}) ON (${props})`);
-      }
-    } else {
-      const propsR = idx.properties.map((p) => `r.${p}`).join(', ');
-      const kw = { FULLTEXT: 'FULLTEXT INDEX', TEXT: 'TEXT INDEX', VECTOR: 'VECTOR INDEX', POINT: 'POINT INDEX' }[idx.type] ?? 'INDEX';
-      out.push(kw === 'FULLTEXT INDEX'
-        ? `CREATE ${kw} ${idx.name} IF NOT EXISTS FOR ()-[r:${idx.labelOrType}]-() ON EACH [${propsR}]`
-        : `CREATE ${kw} ${idx.name} IF NOT EXISTS FOR ()-[r:${idx.labelOrType}]-() ON (${propsR})`);
-    }
-  }
-  return out;
-}
-
-/** Constraints first, then indexes: the source app's full DDL. @param {Record<string, any>} doc */
-export function allStatements(doc) {
-  return [...constraintStatements(doc), ...indexStatements(doc)];
-}
-
-/** Everything the store applies, in order. @param {Record<string, any>} doc */
-export function schemaStatements(doc) {
-  return [graphTypeStatement(doc), ...allStatements(doc)];
-}
-
-// ---- the store's schema, from a longhand document (data/companies.ontology.yaml) ----------------
-//
-// Everything below reads the document as written: `labels.identifier`, each property's explicit
-// `name` (the database name, never the id), and longhand `constraints:`. It shares exactly these with the
-// code above: `DdlError`, `map`, `bt` and `graphTypeOf` (which reads `GRAPH_TYPE_SCALARS` and
-// `VECTOR_COORDS`). Everything else above (propsSpec, graphTypeElements, graphTypeSpec, readbackElements,
-// graphTypeStatement, constraintStatements, indexStatements, allStatements, schemaStatements) can be
-// deleted on its own, and those four names and two tables must stay.
+// ---- the store's schema -------------------------------------------------------------------------
 
 /**
  * The strict pattern for every label, relationship type, property, constraint and index name that

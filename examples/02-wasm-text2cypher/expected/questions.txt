@@ -6,22 +6,22 @@
 
 tag                questions  suggested  meaning
 control                   15          2  the schema and the instructions both variants get are enough: labels, relationship ends, property names and types
-dialect                    4          2  a control that rests on a rule of Relate's Cypher which the shared instructions state (a descending sort puts nulls first, a vector SEARCH is written inside the pattern that restricts it, a full-text text is whole words); the ontology adds nothing, so it is not a trap
+dialect                    4          0  a control that rests on a rule of Relate's Cypher which the shared instructions state (a descending sort puts nulls first, a vector SEARCH is written inside the pattern that restricts it, a full-text text is whole words); the ontology adds nothing, so it is not a trap
 direction                  6          1  a relationship between two nodes of one label, whose direction only the ontology states
-one-way                    3          1  a symmetric link stored from one side only, or a pair of inverse links each partly recorded
+one-way                    3          3  a symmetric link stored from one side only, or a pair of inverse links each partly recorded
 funding-round              4          1  the funding round is a node between the recipient and its investors, who are organizations or people
-vocabulary                 6          1  a coded value whose spelling only the ontology lists (form types, round series, patent status, exchanges)
-alias                      3          0  the question's word is not the property's name (ticker, HQ)
-money                      4          1  an amount in plain currency units, in the currency stored beside it
+vocabulary                 6          3  a coded value whose spelling only the ontology lists (form types, round series, patent status, exchanges)
+alias                      3          3  the question's word is not the property's name (ticker, HQ)
+money                      4          0  an amount in plain currency units, in the currency stored beside it
 head-office                2          1  the headquarters flag, missing on most organizations, and the fallback to current primary offices
 naics                      2          0  the NAICS tree: sectors spanning several codes, classification at every level, BROADER from narrow to broad
-yearly-revenue             2          1  revenue of a given year, or over time, is an AnnualRevenue node, not the headline figure
-applicant-owner            3          0  a patent's applicant (APPLIED_FOR) and owner (ASSIGNED) are separate and can differ
+yearly-revenue             2          0  revenue of a given year, or over time, is an AnnualRevenue node, not the headline figure
+applicant-owner            3          1  a patent's applicant (APPLIED_FOR) and owner (ASSIGNED) are separate and can differ
 citations                  2          0  CITES runs from the citing patent to the cited one
-full-text                  2          1  names compare exactly; a word in a name is found through the full-text index
+full-text                  2          0  names compare exactly; a word in a name is found through the full-text index
 
 controls: 15 of 43, 4 of them resting on a rule of Relate's Cypher the shared instructions state; traps, questions that test something the schema and the instructions cannot say: 28
-suggested (10): chain-above-youtube [direction]; competitors-count-microsoft [one-way]; investors-people-google [funding-round]; annual-report-filers [vocabulary]; headcount-top-three [control, dialect]; revenue-over-300-billion [money]; head-office-meta [head-office]; revenue-2020-microsoft [yearly-revenue]; ceo-costco [full-text]; news-boeing-labour [control, dialect]
+suggested (10): ceo-microsoft [control]; founded-boeing [control]; customers-goldman-sachs [direction, one-way]; competitors-count-microsoft [one-way]; partners-nike [one-way]; grants-energy-department [funding-round, vocabulary]; ticker-ba-nyse [alias, vocabulary]; listed-tokyo [alias, vocabulary]; head-office-ups [head-office, alias]; patents-count-microsoft [applicant-owner]
 no question or gold query is one of the cookbook's 16 entries: yes
 
 ## The elements each gold query uses, against the document

@@ -22,13 +22,14 @@
  * elements(doc)         the entries, in the document's order, each with its references resolved
  * SCHEMA                the statements that give an ontology store its graph type and indexes
  * writeOntology         puts the entries into a store through exec(statement, params)
- * retrieve              the slice for a question: vector SEARCH fused with a full-text SEARCH on the
- *                       words, then the hops each hit needs, each element with why it was chosen
+ * retrieve              the slice for a question: every alias hit of a full-text SEARCH on its words,
+ *                       to which the vector SEARCH only adds, then the hops each seed needs, each
+ *                       element with why it was chosen
  * vectorsFor            the vectors of data/embeddings.json for some texts, checked against MODEL
  *
  * Retrieval rests on NOTES.md P28 (the vector search returns k rows however poor the match: filter
  * on the score), P29 (a full-text search ORs whole words with no stemming, and its text is a
- * query: content words only, `NO_WORDS` when there are none) and P30 (the two searches fused in one
+ * query: content words only, `NO_WORDS` when there are none) and P30 (the two searches in one
  * statement); R16 (a graph type allows one source and one target label per relationship type, which
  * is why every entry carries the one label Element and its `kind` is a property). The recipe and its
  * numbers are D19.
@@ -383,13 +384,12 @@ export async function vectorsFor(file, texts) {
 export const DEFAULTS = Object.freeze({ fetch: 60, k: 8, textK: 12, floor: 0.6, noteFloor: 0.7, margin: 0.15, notes: 3, recipes: 2, ambiguous: 4 });
 
 /**
- * The seeds: one statement, two searches fused by reciprocal rank (k = 60). The vector index finds
- * the elements whose meaning is nearest the question's (kept at $floor and above: P28), the
- * full-text index finds those that share a word with it (P29); each list is ranked and the ranks are
- * added, so an element both find comes first. Chosen over chaining the two searches (the second
- * would only see the first's hits: it could never add an element the first missed) and over adding
- * scores (BM25 is unbounded, a vector score lies in 0..1). A zero vector finds nothing (P28) and
- * NO_WORDS finds nothing (P29), which is how one search is switched off.
+ * The seeds: one statement, two searches, each list ranked on its own. The vector index finds the
+ * elements whose meaning is nearest the question's (kept at $floor and above: P28), the full-text
+ * index finds those that share a word with it (P29). `retrieve` keeps every alias hit and lets the
+ * vector hits only add to them; chaining the two searches would let the second see only the first's
+ * hits. A zero vector finds nothing (P28) and NO_WORDS finds nothing (P29), which is how one search
+ * is switched off.
  */
 export const SEEDS = `CALL () {
   MATCH (e:Element)
@@ -460,140 +460,216 @@ export function phraseMatches(el, question) {
  * selection: {ref, by: 'vector'|'words', rank, score}. `score` is the engine's (1 + cosine) / 2 for
  * the vector search and null for the words.
  * @param {(statement: string, params?: Record<string, any>) => {rows: Array<Record<string, any>>}} exec
- * @param {{question: string, vector?: number[]|null, fetch?: number, textK?: number, floor?: number}} input
+ * `words: false` switches the full-text search off (NO_WORDS), a null vector the vector search.
+ * @param {{question: string, vector?: number[]|null, words?: boolean, fetch?: number, textK?: number, floor?: number}} input
  * @returns {Array<{ref: string, by: 'vector'|'words', rank: number, score: number|null}>}
  */
-export function seedRows(exec, { question, vector = null, fetch = DEFAULTS.fetch, textK = DEFAULTS.textK, floor = DEFAULTS.floor }) {
-  const t = terms(question);
+export function seedRows(exec, { question, vector = null, words: useWords = true, fetch = DEFAULTS.fetch, textK = DEFAULTS.textK, floor = DEFAULTS.floor }) {
+  const t = useWords ? terms(question) : '';
   if (!vector && !t) return [];
   const rows = exec(SEEDS, { vector: vector ?? new Array(DIMS).fill(0), terms: t || NO_WORDS, k: fetch, textK, floor }).rows;
   return rows.map((r) => ({ ref: r.ref, by: r.by, rank: Number(r.rank), score: r.score == null ? null : Number(r.score) }));
 }
 
 /**
- * The elements to put in a focused prompt for a question, each with why it was chosen.
+ * @typedef {{by: 'vector', score: number} | {by: 'alias', phrase: string, whole: boolean, ambiguous?: boolean} | {by: 'hop', role: string, from: string}} Why
+ * @typedef {{rrf: number, why: Why[], seed: boolean}} Chosen
+ */
+
+/** @param {Chosen} entry @param {Why} w */
+const addWhy = (entry, w) => {
+  const k = JSON.stringify(w);
+  if (!entry.why.some((x) => JSON.stringify(x) === k)) entry.why.push(w);
+};
+
+/**
+ * The alias seeds: every full-text hit whose whole phrase (label or type, name, an alias) the question
+ * holds, or, failing that, that shares a content word with it (`whole: false`, half the weight). A
+ * phrase that many elements share ('name') counts only for an element whose owner is a seed of `owners`
+ * or an alias seed itself.
+ * @param {Array<{ref: string, by: string, rank: number}>} rows @param {string} question
+ * @param {{byRef: Map<string, Element>, shared: Map<string, number>}} ix @param {number} ambiguous
+ * @param {Set<string>} owners
+ * @returns {Map<string, {rrf: number, why: Why[]}>}
+ */
+function aliasSeeds(rows, question, { byRef, shared }, ambiguous, owners) {
+  /** @type {Map<string, {rrf: number, why: Why[]}>} */ const out = new Map();
+  const qWords = new Set(words(question).map(fold));
+  /** @type {Array<{ref: string, rank: number, phrase: string, whole: boolean, ambiguous: boolean}>} */ const hits = [];
+  for (const r of rows.filter((x) => x.by === 'words').sort((a, b) => a.rank - b.rank)) {
+    const el = byRef.get(r.ref);
+    if (!el) continue;
+    const whole = phraseMatches(el, question);
+    if (whole.length) hits.push({ ref: r.ref, rank: r.rank, phrase: whole[0], whole: true, ambiguous: (shared.get(whole[0]) ?? 0) > ambiguous });
+    else {
+      const word = el.phrases.flatMap((p) => words(p).map(fold)).find((w) => qWords.has(w) && !STOP.has(w));
+      if (word) hits.push({ ref: r.ref, rank: r.rank, phrase: word, whole: false, ambiguous: false });
+    }
+  }
+  for (const h of hits) {
+    if (h.ambiguous) continue;
+    out.set(h.ref, { rrf: (1 / (60 + h.rank)) * (h.whole ? 1 : 0.5), why: [{ by: 'alias', phrase: h.phrase, whole: h.whole }] });
+  }
+  for (const h of hits) {
+    if (!h.ambiguous) continue;
+    const owner = byRef.get(h.ref)?.holder;
+    if (owner && (out.has(owner) || owners.has(owner))) out.set(h.ref, { rrf: (1 / (60 + h.rank)) * 0.5, why: [{ by: 'alias', phrase: h.phrase, whole: true, ambiguous: true }] });
+  }
+  return out;
+}
+
+/**
+ * The vector seeds, nearest first: the `k` nearest node types, relationship types and properties at
+ * or above `floor` and within `margin` of the best of them, and the guidance notes and cookbook
+ * entries at `noteFloor` or above while `taken` of their kind (already chosen) stays under the cap.
+ * @param {Array<{ref: string, by: string, rank: number, score: number|null}>} rows
+ * @param {Map<string, Element>} byRef @param {typeof DEFAULTS} o @param {(kind: 'guidance'|'cookbook') => number} taken
+ * @returns {Map<string, {rrf: number, why: Why[]}>}
+ */
+function vectorSeeds(rows, byRef, o, taken) {
+  /** @type {Map<string, {rrf: number, why: Why[]}>} */ const out = new Map();
+  const group = (/** @type {Element} */ el) => (el.kind === 'guidance' ? 'guidance' : el.kind === 'cookbook' ? 'cookbook' : 'schema');
+  const cap = { guidance: o.notes, cookbook: o.recipes };
+  const vectorRows = rows.filter((r) => r.by === 'vector').sort((a, b) => a.rank - b.rank);
+  const best = vectorRows.find((r) => { const e = byRef.get(r.ref); return e && group(e) === 'schema'; })?.score ?? 0;
+  let schema = 0;
+  /** @type {Record<string, number>} */ const notes = { guidance: 0, cookbook: 0 };
+  for (const r of vectorRows) {
+    const el = byRef.get(r.ref);
+    if (!el) continue;
+    const g = group(el);
+    const score = /** @type {number} */ (r.score);
+    if (g === 'schema') {
+      if (schema >= o.k || score < best - o.margin) continue;
+      schema++;
+    } else {
+      if (score < o.noteFloor || taken(/** @type {'guidance'|'cookbook'} */ (g)) + notes[g] >= cap[g]) continue;
+      notes[g]++;
+    }
+    out.set(r.ref, { rrf: 1 / (60 + r.rank), why: [{ by: 'vector', score: round(score) }] });
+  }
+  return out;
+}
+
+/**
+ * A selection grown from its seeds through the ontology store (one HOPS statement): a relationship
+ * type's two ends and its own properties, a property's owner, what a note or an entry uses, and the
+ * notes and entries that use a seed (the ones that use most seeds first, up to the caps counted with
+ * what `base` already holds); then every node type's finders, and every relationship type between two
+ * different node types of the selection. `base`, a selection made earlier, is kept whole.
+ * @param {(statement: string, params?: Record<string, any>) => {rows: Array<Record<string, any>>}} exec
+ * @param {Element[]} els @param {Map<string, Element>} byRef @param {Map<string, {rrf: number, why: Why[]}>} seeds
+ * @param {typeof DEFAULTS} o @param {Map<string, Chosen>} base
+ * @returns {Map<string, Chosen>}
+ */
+function grow(exec, els, byRef, seeds, o, base) {
+  /** @type {Map<string, Chosen>} */
+  const all = new Map([...base].map(([ref, v]) => [ref, { rrf: v.rrf, why: [...v.why], seed: v.seed }]));
+  for (const [ref, c] of seeds) {
+    const entry = all.get(ref) ?? { rrf: 0, why: [], seed: true };
+    all.set(ref, entry);
+    entry.seed = true;
+    entry.rrf = Math.max(entry.rrf, c.rrf);
+    for (const w of c.why) addWhy(entry, w);
+  }
+  if (!seeds.size) return all;
+  const cap = { guidance: o.notes, cookbook: o.recipes };
+  const count = (/** @type {'guidance'|'cookbook'} */ g) => [...all.keys()].filter((r) => byRef.get(r)?.kind === g).length;
+  const refs = [...seeds.keys()];
+  const hops = exec(HOPS, { refs }).rows.map((r) => ({ seed: String(r.seed), role: String(r.role), ref: String(r.ref) }));
+  // the notes and entries that use seeds: the ones that use the most seeds first, within what the caps leave
+  /** @type {Map<string, Set<string>>} */ const usedBy = new Map();
+  for (const h of hops) if (h.role === 'used-by') usedBy.set(h.ref, (usedBy.get(h.ref) ?? new Set()).add(h.seed));
+  /** @param {'guidance'|'cookbook'} kind */
+  const pick = (kind) => [...usedBy].filter(([ref]) => byRef.get(ref)?.kind === kind && !all.has(ref))
+    .sort((a, b) => b[1].size - a[1].size || (a[0] < b[0] ? -1 : 1)).slice(0, Math.max(0, cap[kind] - count(kind))).map(([ref]) => ref);
+  const allowed = new Set([...pick('guidance'), ...pick('cookbook')]);
+  for (const h of hops) {
+    if (h.role === 'used-by' && !allowed.has(h.ref) && !all.get(h.ref)?.why.some((w) => w.by === 'hop' && w.role === 'used-by')) continue;
+    // a node type brings what it is found by, not all its properties: they are the prompt's to choose from
+    if (h.role === 'property' && byRef.get(h.seed)?.kind !== 'relationship') continue;
+    if (!byRef.has(h.ref)) continue;
+    const entry = all.get(h.ref) ?? { rrf: 0, why: [], seed: false };
+    all.set(h.ref, entry);
+    if (!(entry.seed && h.role === 'used-by')) addWhy(entry, { by: 'hop', role: h.role, from: h.seed });
+  }
+  // every node type of the selection, a seed or not, brings what it is found by
+  const nodes = new Set([...all.keys()].filter((ref) => byRef.get(ref)?.kind === 'node'));
+  for (const el of els) {
+    if (el.kind !== 'property' || !el.finder || !nodes.has(/** @type {string} */ (el.holder))) continue;
+    const entry = all.get(el.ref) ?? { rrf: 0, why: [], seed: false };
+    all.set(el.ref, entry);
+    if (!entry.why.some((w) => w.by === 'hop' && w.role === 'finder')) entry.why.push({ by: 'hop', role: 'finder', from: /** @type {string} */ (el.holder) });
+  }
+  // the relationship types that join two different node types of the selection
+  for (const el of els) {
+    if (el.kind !== 'relationship' || all.has(el.ref) || el.from === el.to) continue;
+    if (!all.has(/** @type {string} */ (el.from)) || !all.has(/** @type {string} */ (el.to))) continue;
+    all.set(el.ref, { rrf: 0, why: [{ by: 'hop', role: 'between', from: /** @type {string} */ (el.from) }], seed: false });
+  }
+  return all;
+}
+
+/**
+ * The elements to put in a focused prompt for a question, each with why it was chosen (D19).
  *
- * Seeds: the `k` nearest node types, relationship types and properties at or above the floor; the
- * guidance notes and cookbook entries at `noteFloor` or above; and the full-text hits whose whole
- * phrase (label or type, name, an alias) the question holds. A phrase that many elements share
- * ('name') counts only for an element whose owner is a seed too. Without a vector only the phrase
- * matches remain, and then a hit that shares a single word with the question is kept as well
- * (`whole: false`).
+ * Two searches find the seeds, in one statement (SEEDS). The alias match comes first and is always
+ * kept: every full-text hit whose whole phrase (label or type, name, an alias) the question holds,
+ * and every hit that shares a content word with it (`whole: false`); a phrase that many elements share
+ * ('name') counts only for an element whose owner is a seed too. That selection is grown through the
+ * store (`grow`: a relationship type's ends and properties, a property's owner, what a note or an
+ * entry uses and the notes and entries that use a seed, within `notes` and `recipes`, every node
+ * type's finders, every relationship type between two node types of the selection).
  *
- * Then the hops of the seeds: a relationship type's two ends and its own properties, a property's
- * owner, the properties a node type is found by (its KEY and UNIQUE properties, the ones its
- * FULLTEXT and VECTOR indexes cover), what a note or an entry uses, and the notes and entries that
- * use a seed, the ones that use most seeds first, up to `notes` and `recipes` in all. Last, every
- * relationship type between two different node types in the slice joins it ('between'): a
- * question about an organization's news needs Article and Chunk, and so HAS_CHUNK.
+ * The vector search then only adds: the `k` nearest node types, relationship types and properties at
+ * or above the floor and within `margin` of the best, and the notes and entries at `noteFloor` or
+ * above while the caps allow, are seeds of a second growth that keeps the first selection whole. So
+ * the combination holds everything the alias match alone holds, and an element the vector search
+ * reaches is extra. (An earlier recipe fused the two ranked lists by reciprocal rank and kept a
+ * single-word hit only without a vector; on the 43 questions it held fewer of the gold elements than
+ * the alias match alone: D19.)
+ *
+ * `vector: null` is the alias match alone ('words'), `words: false` the vector search alone
+ * ('vector'), both given the combination ('hybrid').
  *
  * Elements come back by kind (node types, relationship types, properties, notes, entries), then
  * by reference: the order is a function of the question and the store, not of the engine.
  *
  * @param {(statement: string, params?: Record<string, any>) => {rows: Array<Record<string, any>>}} exec the ontology store's
  * @param {Element[]} els the entries the store was written from
- * @param {{question: string, vector?: number[]|null} & Partial<typeof DEFAULTS>} input
- * @returns {{mode: 'hybrid'|'words', elements: Array<{ref: string, kind: Kind, label: string, seed: boolean, rrf: number, why: Array<{by: 'vector', score: number}|{by: 'alias', phrase: string, whole: boolean, ambiguous?: boolean}|{by: 'hop', role: string, from: string}>}>}}
+ * @param {{question: string, vector?: number[]|null, words?: boolean} & Partial<typeof DEFAULTS>} input
+ * @returns {{mode: 'hybrid'|'words'|'vector', elements: Array<{ref: string, kind: Kind, label: string, seed: boolean, rrf: number, why: Why[]}>}}
  */
 export function retrieve(exec, els, input) {
   const o = { ...DEFAULTS, ...input };
-  const { byRef, shared } = indexOf(els);
+  const ix = indexOf(els);
+  const { byRef } = ix;
   const hasVector = !!input.vector;
-  const rows = seedRows(exec, { question: input.question, vector: input.vector, fetch: o.fetch, textK: o.textK, floor: o.floor });
-  const question = input.question;
-  const group = (/** @type {Element} */ el) => (el.kind === 'guidance' ? 'guidance' : el.kind === 'cookbook' ? 'cookbook' : 'schema');
-  const cap = { guidance: o.notes, cookbook: o.recipes };
-
-  /** @type {Map<string, {rrf: number, why: any[]}>} */
-  const chosen = new Map();
-  const take = (/** @type {string} */ ref) => { let c = chosen.get(ref); if (!c) chosen.set(ref, c = { rrf: 0, why: [] }); return c; };
-  const count = (/** @type {'guidance'|'cookbook'} */ g) => [...chosen.keys()].filter((r) => byRef.get(r)?.kind === g).length;
-
-  // the vector hits, nearest first: k among the schema elements, a few notes and entries above noteFloor
-  const vectorRows = rows.filter((r) => r.by === 'vector').sort((a, b) => a.rank - b.rank);
-  let schema = 0;
-  const best = vectorRows.find((r) => { const e = byRef.get(r.ref); return e && group(e) === 'schema'; })?.score ?? 0;
-  for (const r of vectorRows) {
-    const el = byRef.get(r.ref);
-    if (!el) continue;
-    const g = group(el);
-    if (g === 'schema') { if (schema >= o.k || /** @type {number} */ (r.score) < best - o.margin) continue; schema++; } else if (/** @type {number} */ (r.score) < o.noteFloor || count(g) >= cap[g]) continue;
-    const c = take(r.ref);
-    c.rrf += 1 / (60 + r.rank);
-    c.why.push({ by: 'vector', score: round(/** @type {number} */ (r.score)) });
-  }
-  // the full-text hits: whole phrases (and, with no vector, a shared word)
-  /** @type {Array<{ref: string, rank: number, phrase: string, whole: boolean, ambiguous: boolean}>} */
-  const aliasHits = [];
-  const qWords = new Set(words(question).map(fold));
-  for (const r of rows.filter((x) => x.by === 'words').sort((a, b) => a.rank - b.rank)) {
-    const el = byRef.get(r.ref);
-    if (!el) continue;
-    const whole = phraseMatches(el, question);
-    if (whole.length) aliasHits.push({ ref: r.ref, rank: r.rank, phrase: whole[0], whole: true, ambiguous: (shared.get(whole[0]) ?? 0) > o.ambiguous });
-    else if (!hasVector) {
-      const word = el.phrases.flatMap((p) => words(p).map(fold)).find((w) => qWords.has(w) && !STOP.has(w));
-      if (word) aliasHits.push({ ref: r.ref, rank: r.rank, phrase: word, whole: false, ambiguous: false });
+  const useWords = input.words !== false;
+  const rows = seedRows(exec, { question: input.question, vector: input.vector, words: useWords, fetch: o.fetch, textK: o.textK, floor: o.floor });
+  // the alias match, grown on its own: kept whole whatever the vector search adds
+  const alias = aliasSeeds(rows, input.question, ix, o.ambiguous, new Set());
+  let all = grow(exec, els, byRef, alias, o, new Map());
+  if (hasVector) {
+    const kinds = (/** @type {'guidance'|'cookbook'} */ g) => [...all.keys()].filter((r) => byRef.get(r)?.kind === g).length;
+    const vec = vectorSeeds(rows, byRef, o, kinds);
+    // an ambiguous phrase whose owner only the vector search found counts now
+    const more = aliasSeeds(rows, input.question, ix, o.ambiguous, new Set(vec.keys()));
+    /** @type {Map<string, {rrf: number, why: Why[]}>} */
+    const seeds = new Map([...alias].map(([ref, c]) => [ref, { rrf: c.rrf, why: [...c.why] }]));
+    for (const [ref, c] of more) if (!seeds.has(ref)) seeds.set(ref, { rrf: c.rrf, why: [...c.why] });
+    for (const [ref, c] of vec) {
+      const s = seeds.get(ref) ?? { rrf: 0, why: [] };
+      seeds.set(ref, { rrf: s.rrf + c.rrf, why: [...c.why, ...s.why] });
     }
-  }
-  for (const h of aliasHits) {
-    if (h.ambiguous) continue;
-    const c = take(h.ref);
-    c.rrf += (1 / (60 + h.rank)) * (h.whole ? 1 : 0.5);
-    c.why.push({ by: 'alias', phrase: h.phrase, whole: h.whole });
-  }
-  for (const h of aliasHits) {
-    if (!h.ambiguous) continue;
-    const owner = byRef.get(h.ref)?.holder;
-    if (owner && chosen.has(owner)) {
-      const c = take(h.ref);
-      c.rrf += (1 / (60 + h.rank)) * 0.5;
-      c.why.push({ by: 'alias', phrase: h.phrase, whole: true, ambiguous: true });
-    }
-  }
-
-  const seeds = [...chosen.keys()];
-  /** @type {Map<string, {rrf: number, why: any[], seed: boolean}>} */
-  const all = new Map([...chosen].map(([ref, c]) => [ref, { rrf: c.rrf, why: c.why, seed: true }]));
-  if (seeds.length) {
-    const hops = exec(HOPS, { refs: seeds }).rows.map((r) => ({ seed: String(r.seed), role: String(r.role), ref: String(r.ref) }));
-    // the notes and entries that use seeds: the ones that use the most seeds first, within what the caps leave
-    /** @type {Map<string, Set<string>>} */ const usedBy = new Map();
-    for (const h of hops) if (h.role === 'used-by') usedBy.set(h.ref, (usedBy.get(h.ref) ?? new Set()).add(h.seed));
-    /** @param {'guidance'|'cookbook'} kind */
-    const pick = (kind) => [...usedBy].filter(([ref]) => byRef.get(ref)?.kind === kind && !chosen.has(ref))
-      .sort((a, b) => b[1].size - a[1].size || (a[0] < b[0] ? -1 : 1)).slice(0, Math.max(0, cap[kind] - count(kind))).map(([ref]) => ref);
-    const allowed = new Set([...pick('guidance'), ...pick('cookbook')]);
-    for (const h of hops) {
-      if (h.role === 'used-by' && !allowed.has(h.ref)) continue;
-      // a node type brings what it is found by, not all its properties: they are the prompt's to choose from
-      if (h.role === 'property' && byRef.get(h.seed)?.kind !== 'relationship') continue;
-      if (!byRef.has(h.ref)) continue;
-      const entry = all.get(h.ref) ?? { rrf: 0, why: [], seed: false };
-      all.set(h.ref, entry);
-      if (!(entry.seed && h.role === 'used-by')) entry.why.push({ by: 'hop', role: h.role, from: h.seed });
-    }
-    // every node type of the slice, a seed or not, brings what it is found by
-    const nodes = [...all.keys()].filter((ref) => byRef.get(ref)?.kind === 'node');
-    for (const el of els) {
-      if (el.kind !== 'property' || !el.finder || !nodes.includes(/** @type {string} */ (el.holder))) continue;
-      const entry = all.get(el.ref) ?? { rrf: 0, why: [], seed: false };
-      all.set(el.ref, entry);
-      if (!entry.why.some((w) => w.by === 'hop' && w.role === 'finder')) entry.why.push({ by: 'hop', role: 'finder', from: /** @type {string} */ (el.holder) });
-    }
-    // the relationship types that join two different node types of the slice
-    for (const el of els) {
-      if (el.kind !== 'relationship' || all.has(el.ref) || el.from === el.to) continue;
-      if (!all.has(/** @type {string} */ (el.from)) || !all.has(/** @type {string} */ (el.to))) continue;
-      all.set(el.ref, { rrf: 0, why: [{ by: 'hop', role: 'between', from: /** @type {string} */ (el.from) }], seed: false });
-    }
+    all = grow(exec, els, byRef, seeds, o, all);
   }
   const rank = (/** @type {any} */ w) => (w.by === 'vector' ? 0 : w.by === 'alias' ? 1 : 2);
   const out = [...all].map(([ref, v]) => {
     const el = /** @type {Element} */ (byRef.get(ref));
-    const why = [...v.why].sort((a, b) => rank(a) - rank(b) || (a.role ?? '').localeCompare(b.role ?? '') || (a.from ?? '').localeCompare(b.from ?? ''));
+    const why = [...v.why].sort((a, b) => rank(a) - rank(b) || (/** @type {any} */ (a).role ?? '').localeCompare(/** @type {any} */ (b).role ?? '') || (/** @type {any} */ (a).from ?? '').localeCompare(/** @type {any} */ (b).from ?? ''));
     return { ref, kind: el.kind, label: el.label, seed: v.seed, rrf: round(v.rrf, 5), why };
   });
   out.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
-  return { mode: hasVector ? 'hybrid' : 'words', elements: out };
+  return { mode: hasVector ? (useWords ? 'hybrid' : 'vector') : 'words', elements: out };
 }

@@ -27,7 +27,7 @@ ok  refused: text after a closing quote: "text after a closing quote (record 1, 
 ok  the error names its record and line: "a quote inside an unquoted cell (record 3, line 4)"
 ok  every table (47) round-trips byte for byte through parseCsv and an RFC 4180 minimal-quoting writer: yes
 
-## The schema (store.cypher)
+## The schema (ddl.cypher)
 
 graph type: 17 node types (shared labels: Investor, Place), 26 relationship types
 read back equal to the derived one, text for text: yes (43 elements, 18 CONSTRAINT items)

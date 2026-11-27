@@ -5,7 +5,7 @@ into a fresh `.rl` bundle and must reproduce the WASM store's counts and content
         --work work --out out
 
 Reads store-plan.json and store-wasm.json (written by harness/store.mjs), the tables the plan names,
-and manifest.json. Writes OUT/store-native.txt (byte-stable: no paths, timings or ids) and the bundle
+and manifest.json. Writes OUT/native.txt (byte-stable: no paths, timings or ids) and the bundle
 WORK/companies.rl. The bundle is built as WORK/companies.building.rl and renamed only once the whole
 plan ran and every check passed (the counts, the digest against WASM's, the changes and their
 undoing), so a `companies.rl` is always a complete, verified store (the file's completion marker); a
@@ -257,7 +257,7 @@ def main() -> int:
     ap.add_argument("--plan", required=True, help="store-plan.json from harness/store.mjs")
     ap.add_argument("--wasm", required=True, help="store-wasm.json from harness/store.mjs")
     ap.add_argument("--work", required=True, help="the directory for companies.rl")
-    ap.add_argument("--out", required=True, help="the directory for store-native.txt")
+    ap.add_argument("--out", required=True, help="the directory for native.txt")
     a = ap.parse_args()
     spec = json.loads(Path(a.plan).read_text(encoding="utf-8"))
     wasm = json.loads(Path(a.wasm).read_text(encoding="utf-8"))
@@ -346,8 +346,8 @@ def main() -> int:
     conn.close()
     if failed:
         # the rename is the completion marker: a store that failed a check stays companies.building.rl
-        (out / "store-native.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
-        print(f"store.py: wrote store-native.txt; {building.name} not renamed (PIN failures)", file=sys.stderr)
+        (out / "native.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
+        print(f"store.py: wrote native.txt; {building.name} not renamed (PIN failures)", file=sys.stderr)
         return 1
     os.replace(building, final)
     ro = relate.connect(str(final), read_only=True)
@@ -376,8 +376,8 @@ def main() -> int:
         pin(f"P22 changed: two builds of one plan give {'other rows' if not same_rows else 'the same rows'} and {'the same bytes' if same_bytes else 'other bytes'}")
     L.append(f"two builds of one two-statement plan, each closed and reopened read-only: the same rows: {yes(same_rows)}; different bytes: {yes(not same_bytes)} (NOTES.md P22: a bundle's bytes are not a content address, so the digest above is)")
 
-    (out / "store-native.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
-    print(f"store.py: wrote store-native.txt and {final.name}{' (with PIN failures)' if failed else ''}", file=sys.stderr)
+    (out / "native.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
+    print(f"store.py: wrote native.txt and {final.name}{' (with PIN failures)' if failed else ''}", file=sys.stderr)
     return 1 if failed else 0
 
 

@@ -509,11 +509,13 @@ function readChains(s) {
  * READ_PROCEDURES; `CALL { ... }` is a subquery and is left alone.
  */
 export const WRITE_CLAUSE = /(?<![\p{L}\p{N}_.$])(CREATE|MERGE|DELETE|DETACH|DROP|SET|REMOVE|LOAD\s+CSV)(?![\p{L}\p{N}_])(?!\s*:(?!:))/giu;
-/** The procedures that only read. */
-export const READ_PROCEDURES = Object.freeze(['db.labels', 'db.relationshipTypes', 'db.propertyKeys', 'db.indexes', 'db.constraints', 'db.schema.visualization', 'db.schema.nodeTypeProperties', 'db.schema.relTypeProperties']);
+/** The procedures whose SHOW PROCEDURES mode is READ on Relate 1.3.0 (web/engine.js reads the modes itself for the guard). */
+export const READ_PROCEDURES = Object.freeze(['db.awaitIndex', 'db.awaitIndexes', 'db.index.fulltext.awaitEventuallyConsistentIndexRefresh', 'db.index.fulltext.listAvailableAnalyzers',
+  'db.index.fulltext.queryNodes', 'db.index.fulltext.queryRelationships', 'db.index.vector.queryNodes', 'db.index.vector.queryRelationships', 'db.info', 'db.labels', 'db.ping',
+  'db.prepareForReplanning', 'db.propertyKeys', 'db.relationshipTypes', 'db.schema.nodeTypeProperties', 'db.schema.relTypeProperties', 'db.schema.visualization', 'db.stats.retrieve']);
 const CALL_PROCEDURE = /(?<![\p{L}\p{N}_.$])CALL\s+([\p{L}_][\p{L}\p{N}_.]*)\s*\(/giu;
-/** @param {string} s the masked query: its backticked names become underscores */
-const writeText = (s) => s.replace(/`[^`]*`/g, (m) => '_'.repeat(m.length));
+/** @param {string} s the masked query: its backticked names become U+0001, which is neither an identifier character nor a space, so `SET`o`` is still a SET */
+const writeText = (s) => s.replace(/`[^`]*`/g, (m) => '\u0001'.repeat(m.length));
 const NAME = '[\\p{L}_][\\p{L}\\p{N}_]*';
 const ACCESS = new RegExp(`(?<![\\p{L}\\p{N}_.\`$])(${NAME})\\.(\`[^\`]+\`|${NAME})`, 'gu');
 const ALIAS = new RegExp(`(${NAME})\\.(${NAME})\\s+AS\\s+(${NAME})`, 'giu');
