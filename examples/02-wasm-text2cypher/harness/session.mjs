@@ -10,7 +10,7 @@
  *   1. the protocol, through a MessageChannel as the page's worker would carry it (web/engine.js
  *      attach, web/engine-client.js): init, build with its progress and store events, a query sent
  *      before the build's first reply (served at a batch boundary while the deferred steps load),
- *      status, the reserved and unknown ops, a null parameter;
+ *      status, a malformed checks or profile request and an unknown op, a null parameter;
  *   2. the transfer form: a node with a vector, a vector column, dates and points with their column
  *      types, the row limit, a long string, and every result surviving structured cloning;
  *   3. the guard: writes of many shapes, each refused before it runs (the linter's write-clause rule,

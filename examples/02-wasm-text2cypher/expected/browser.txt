@@ -128,6 +128,122 @@ customers-goldman-sachs, from "See what each query used": both 3, only the schem
 the focused prompt (customers-goldman-sachs): what retrieval selected listed with its scores, 21 (the harness: 21), and marked R on the picture: yes
 at 390 pixels wide: the picture is 356 by 552, narrowed and stretched (true), 0 types outside it, 0 circles touching another, the smallest label at least 12 pixels tall, no sideways scroll: yes
 
+## the Ontology view's Checks section (D50 to D53)
+the Organization entry in Explore says it has 45 checks (the harness: 45), none run yet: yes
+  "·45 checks of its rules can be run on the store in this tab. See them in Checks"
+the arrow key moves from Explore to Checks, with the focus, and hides Explore: yes
+opening the section runs nothing: the run is idle, 251 of 251 rows not run yet (the harness: 251 checks): yes
+1. the specification: 7 SDK sets, each with its rules and its result on both documents, the harness's: yes
+   core              30 rules  curated 0 issues, schema 0 issues
+   labelled           3 rules  curated 0 issues, schema 0 issues
+   consistentSchema  11 rules  curated 0 issues, schema 0 issues
+   mappable           5 rules  curated 0 issues, schema nothing to check
+   bulkImportable     4 rules  curated 0 issues, schema 0 issues
+   wellConstrained    4 rules  curated 0 issues, schema 0 issues
+   structuredImport  29 rules  curated 0 issues, schema nothing to check
+   what the comparison found is the harness's: yes
+2. Run: the checks ran through the engine, 251 of 251 (done), the store never written to (0 rebuilds), and no request left the page (0 made): yes
+   "All 251 checks ran on the store in this tab, and the 3 rules below as well."
+   the tiles: 251 checks, 251 hold, 0 broken, 0 could not run, the harness's: yes
+   the summary is the harness's: yes
+   "All 251 checks ran: 251 hold, 0 are broken."
+   "Read them with care: Relate itself enforces 181 of them on every write, so those confirm the engine; 20 only describe this slice, their figures read from it; t…"
+   what a check can show: 181 enforced, 20 describe the slice, 50 test the data, in the legend and the bar: yes
+   10 kinds, each with its checks, those that hold and its standings, the harness's: yes
+   each stacked bar (all checks, each kind) is as long as its share of the largest and each segment its count: yes
+   43 elements in the table, each with its checks, the harness's: yes
+   a table under each chart (standings, kinds) and the elements as a table: yes
+4. every check: 251 rows, each with its result, its standing, why, and the store's extent where it has one, the harness's: yes
+   each of the 43 groups says its count of checks and how they went, the harness's: yes
+   e.g. property:organization.importance#range: tests, the store: 78.348 to 100
+   its three queries open on request: yes
+3. what a broken rule looks like: 3 rules the document does not make, each with how many break it and the first of them, the harness's: yes
+   stock-symbol-required: 238 of 398 organizations break it; first Artis Ventures
+   one-ceo: 261 of 398 organizations break it; In the store, each has 0 to 1.; first Artis Ventures · has 0
+   employees-from-1000: 14 of 398 organizations break it; In the store, the values run 37 to 2,870,000.; first Sequoia Capital · 569
+from Explore, :HAS_CHUNK says 3 of its 3 checks hold, and its link lands on them: 3 shown, its group open (relationship:has-chunk): yes
+a check's link opens its entry in Explore (relationship:has-chunk): yes
+at 390 pixels wide the section has no sideways scroll, and nothing in it runs past the screen but a table in its own frame: yes
+
+## the Ontology view's Document section (D54 to D56)
+the arrow key moves from Checks to Document, with the focus (document), and the arrow back returns: yes
+yaml/written: 3045 lines drawn (3045), 149798 bytes, the text drawn is the harness's (sha d3ac96e85470): yes
+yaml/longhand: 3387 lines drawn (3387), 153977 bytes, the text drawn is the harness's (sha d687b9c742a8): yes
+yaml/shorthand: 3374 lines drawn (3374), 153730 bytes, the text drawn is the harness's (sha 22b9a5a6ed6e): yes
+json/written: 6918 lines drawn (6918), 212943 bytes, the text drawn is the harness's (sha a085bc772ea3): yes
+json/longhand: 6861 lines drawn (6861), 283898 bytes, the text drawn is the harness's (sha 0e0063cf7f4e): yes
+json/shorthand: 6835 lines drawn (6835), 283287 bytes, the text drawn is the harness's (sha bda0132c5c30): yes
+the contents list has 51 parts, each with its line and length, the harness's: yes
+  node:organization: Enter on its entry brings line 48 into view, "organization:", and the list marks it: yes
+  relationship:has-ceo: Enter on its entry brings line 1143 into view, "has-ceo:", and the list marks it: yes
+  custom:cookbook: Enter on its entry brings line 2796 into view, "cookbook:", and the list marks it: yes
+the frame takes the keyboard (PageDown moves it down): yes
+Copy puts the shown text on the clipboard (Copied 3,045 lines.): yes
+what the SDK offers says it left out 51 values, put in 0 and changed 0, and that shorthand folds 13 labels and 0 flags against 59 named constraints, the harness's: yes
+10 kinds of addition, each counted in both documents, where it sits, and under which node and relationship types, the harness's: yes
+   descriptions  schema only 0, curated 127: Where: the document as a whole, 17 node types, 26 relationship types and 83 properties (28,651 characters of …
+   aliases       schema only 0, curated 488: Where: 17 node types, 26 relationship types and 74 properties (on 117 elements)
+   vocabularies  schema only 0, curated 55: Where: 54 properties and 1 index (6 lists of allowed values (117 values); 10 notes saying what values mean (1…
+   rules         schema only 0, curated 26: Where: 9 node types, 25 relationship types, 32 properties and 3 indexes (naming 69 elements)
+   examples      schema only 0, curated 16: Where: 7 node types, 19 relationship types, 24 properties and 2 indexes (naming 52 elements)
+   counts        schema only 0, curated 11: Where: 10 relationship types (on 10 relationship types)
+   labels        schema only 0, curated 4: Where: 4 node types (on 4 node types)
+   references    schema only 0, curated 63: Where: 12 node types, 16 relationship types and 35 properties
+   display       schema only 0, curated 17: Where: 17 node types (17 caption properties)
+   loading       schema only 0, curated 47: Where: the document as a whole (141 columns; 47 mappings; 7 loading settings)
+"Inside the two prompts" opens the prompt dialog from here: yes
+  :HAS_CEO: both say (:Organization)-[:HAS_CEO]->(:Person) · 0 properties. Open it in Expl…; 6 facets and 0 properties, each with what each document holds, the harness's: yes
+  :Investor: both say label :Investor · 1 property · 0 indexes · key uri. Open it in Explore; 7 facets and 1 properties, each with what each document holds, the harness's: yes
+  :Organization: both say label :Organization · 23 properties · 7 indexes · key uri. Open it in…; 7 facets and 23 properties, each with what each document holds, the harness's: yes
+5 files offered: companies.ontology.yaml, companies.ontology.json, companies.aura-data-importer.json, companies.relate-schema.cypher, companies.schema.json: yes
+  companies.ontology.yaml: saved as companies.ontology.yaml, 149798 bytes, sha-256 d3ac96e85470, the harness's: yes
+  companies.ontology.json: saved as companies.ontology.json, 212943 bytes, sha-256 a085bc772ea3, the harness's: yes
+  companies.aura-data-importer.json: saved as companies.aura-data-importer.json, 297186 bytes, sha-256 bbcc2a73e869, the harness's: yes
+  companies.relate-schema.cypher: saved as companies.relate-schema.cypher, 12825 bytes, sha-256 40c2957c3382, the harness's: yes
+  companies.schema.json: saved as companies.schema.json, 28411 bytes, sha-256 44cee17fd4df, the harness's: yes
+the YAML and the schema-only document are the committed files, byte for byte: yes
+at 390 pixels wide there is no sideways scroll, the frame stays on the screen and nothing else runs past it: yes
+
+## the Evidence view (D47 to D49)
+the evidence file is fetched when the view is first shown, not before (0 requests before, 1 after): yes
+1. accuracy: 18 bars (14 measured, the rest "not asked"), each model's right answers and words the harness's: yes
+   its summary is the harness's: yes
+   "From the schema alone to the whole ontology, every hosted model answered more questions right: gpt-6.2-sol 33 to 42, gpt-6.2-astra 35 to 43, gpt-6.1-…"
+   "In the browser, with the focused prompt against the schema alone: Qwen3.5 4B from 7 to 25 and Qwen3.5 2B from 0 to 5, of 43."
+   the paired counts (wrong to right, right to wrong, McNemar p) of 6 comparisons, the harness's: yes
+   each accuracy bar is drawn as long as its share of the 43 (a not-asked bar is empty): yes
+2. controls against traps: 14 rows, each meter the harness's: yes; the summary: yes
+   each controls and traps meter is drawn as long as its share: yes
+   by tag, for each of the 7 choices of whose answers, every tag's bars in the harness's order (traps by the hosted models' lift, then the controls): yes
+   The 4 hosted models together: 14 tags equal; gpt-6.2-sol: 14 tags equal; gpt-6.2-astra: 14 tags equal; gpt-6.1-terra: 14 tags equal; gpt-6-luna: 14 tags equal; Qwen3.5 4B: 14 tags equal; Qwen3.5 2B: 14 tags equal
+3. the grid: 43 questions by 14 cells, every mark's verdict, symbol and spoken label the harness's (✓ right 415, ✗ wrong 118, ! did not run 58, – no query 11): yes
+   and every mark is its reply's in data/eval/evidence.json: yes; 602 marks in all
+   the four groups over the grid are the harness's: yes (wrong for every hosted model with the schema alone: 7; wrong for a hosted model even when grounded: 5; right with the schema alone, wrong when grounded: 4; traps every hosted model got right with the schema alone: 12)
+   each of its 3 orders puts the rows where the harness does: yes
+   a group's question brings its row into view, marked, with the keyboard on it: yes
+   the keyboard: one tab stop in the grid (1), and right, right, down, End, Home and up move it as the grid pattern does: yes
+   a mark opens what that model wrote and why it was scored so (its verdict, reason, query, findings and the question's 14 cells), no stray null: yes
+     right (gpt-6.2-sol, schema only: right): 0 findings as the file has it
+     wrong (Qwen3.5 4B, schema only: wrong): 1 findings as the file has it
+     from inside it, the same question's gpt-6.2-sol, schema opens in its place
+     failed (Qwen3.5 2B, schema only: did not run): 2 findings as the file has it
+     none (Qwen3.5 2B, schema only: no query): 0 findings as the file has it
+4. the ablations: 12 bars, each the harness's count without the layer and its change against the whole prompt: yes; the summary: yes
+   each ablation bar is drawn from the middle, as long as its change against the largest (7), to the left for fewer right: yes
+   a question an ablation lost opens that ablation's reply: yes
+5. the prompts' tokens: 5 rows of 43 dots, each dot where its question's prompt is and each mean the harness's: yes; their words: yes
+   the focused prompt's saving set against its accuracy: yes; what the cells were billed: yes
+     4,920 tokens against 17,090 (71% fewer): 43 of 43 right against 42 (+1)
+     4,920 tokens against 17,090 (71% fewer): 40 of 43 right against 41 (−1)
+     5,110 tokens against 2,360 for the schema alone: 25 of 43 right against 7 (+18)
+     5,110 tokens against 2,360 for the schema alone: 5 of 43 right against 0 (+5)
+   retrieval, on the questions and the paraphrases, by words, by meaning and both: yes; and when the focused rows were measured: yes
+6. the limits: each of the 8 beside the section it qualifies, in the harness's words: yes; all listed in the last section: yes
+   a table of numbers under every chart: ev-acc-table, ev-split-table, ev-tags-table, ev-abl-table, ev-tokens-table, ev-saving-table, ev-retrieval-table: yes
+from the Ask view, "See how this question went for every model" on grants-energy-department lands on its row, marked, in view, with the keyboard on it: yes
+a row's question asks it on the Ask view with the recorded answers (customers-goldman-sachs: schema wrong, grounded correct), as the harness's session and the grid's gpt-6.2-sol marks (wrong, right) have it: yes
+at 390 pixels wide: no sideways scroll on the page (none), the grid scrolls inside its frame (true) with its question column sticky and a line saying so (true), no figure or label clipped (0): yes
+
 ## the in-browser provider (no model is loaded)
 under ?test=1 the recorded provider is default, the in-browser one is unavailable and cannot be chosen (true), saying why: "turned off by ?test=1": yes
 without ?test=1 it is offered ("not loaded") or unavailable with a reason (this machine's WebGPU decides which): yes; no model is loaded either way

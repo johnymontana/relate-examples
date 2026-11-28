@@ -17,6 +17,9 @@
  *     match alone selects (D19);
  *   - the same for data/paraphrases.json: ten questions reworded in words the ontology does not use,
  *     each measured against the gold elements of the question it rewords, apart from the totals.
+ * It also writes <dir>/retrieval.json (not diffed): the totals of the three selections, on the questions
+ * and on the paraphrases, which harness/evidence.mjs puts into data/eval/evidence.json (the Evidence
+ * view's figures: D47) and checks there.
  * Timing and memory go to stderr, never into the file. A question of data/questions.json with no vector
  * prints `PIN: retrieval: ...` on stderr and the run exits 1 (after writing the file); the file itself
  * pins the rest, through run.sh's diff.
@@ -227,6 +230,11 @@ for (const q of questions) {
   L.push('');
 }
 
+/** The totals of a tally, for retrieval.json. @param {ReturnType<typeof tally>} t */
+const totals = (t) => ({ n: t.n, gold: t.gold, ...Object.fromEntries(MODES.map((k) => [k, { got: t.got[k], full: t.full[k], size: t.size[k], seeds: t.seeds[k] }])) });
+/** @type {Record<string, any>} */ const json = { format: 1, questions: null, paraphrases: null };
+if (main.n) json.questions = totals(main);
+
 if (main.n) {
   L.push('# Recall against the gold queries\' elements', '');
   L.push('Per question, the share of the gold elements (node types, relationship types, properties; an index counts as its node type) found in the first k of three ranked lists, each among the');
@@ -260,11 +268,13 @@ if (paraphrases.length && !noVector) {
     ptable.push(row(p.id, m));
   }
   L.push('', header, ...ptable, '', ...summary(para, 'paraphrases'));
+  json.paraphrases = totals(para);
 }
 if (!asked) {
   L.push('(no question with a vector yet: data/questions.json is missing or its texts are not in data/embeddings.json)');
 }
 L.push('');
 fs.writeFileSync(path.join(out, 'retrieval.txt'), L.join('\n'));
+fs.writeFileSync(path.join(out, 'retrieval.json'), `${JSON.stringify(json, null, 1)}\n`);
 db.free();
 void textKey;

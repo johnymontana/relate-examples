@@ -172,6 +172,16 @@ diffed+=(ddl.cypher store.txt)
 node_section store-checks harness/store-checks.mjs --out out
 diffed+=(store-checks.txt)
 
+node_section checks harness/checks.mjs --out out      # after store-checks.mjs (its store-checks.json); before drive.mjs (checks.json)
+diffed+=(checks.txt)
+
+# ---- the Ontology view's Document section -> out/docview.txt, out/docview.json -----------------------------------
+# The six forms of the document, the highlighter, the parts a reader jumps to, the five downloads (the Relate script
+# run on a fresh store), and what curation added to the schema-only document, counted twice (D54 to D56). After store.mjs
+# (out/ddl.cypher); out/docview.json (not diffed) is what drive.mjs compares the page and its downloads with.
+node_section docview harness/docview.mjs --out out
+diffed+=(docview.txt)
+
 # ---- the introspected schema -> out/introspect.txt ------------------------------------------------------------
 # data/companies.schema.json must be what the engine's catalogue says of the loaded store (regenerate with
 # `node harness/introspect.mjs`); the curated document must have exactly its structure; what it adds is counted.
@@ -219,6 +229,14 @@ diffed+=(retrieval.txt)
 node_section recorded harness/recorded.mjs --out out
 diffed+=(recorded.txt)
 
+# ---- the Evidence view's file -> out/evidence.txt -------------------------------------------------------------------
+# data/eval/evidence.json must be what data/eval/results.json, data/questions.json and retrieval's totals (out/retrieval.json,
+# from the retrieval section above) give, byte for byte (regenerate: node harness/retrieval.mjs --out out && node
+# harness/evidence.mjs); its counts must equal results.json's own aggregates; every number and verdict the Evidence view
+# shows, from web/evidence.js (D47 to D49). Also writes out/evidence-view.json (not diffed) for drive.mjs.
+node_section evidence harness/evidence.mjs --check --out out
+diffed+=(evidence.txt)
+
 # ---- the engine, its client and the session -> out/session.txt ----------------------------------------------------
 # web/engine.js (the two stores, the protocol, the guard, the transfer form of rows) served on a MessageChannel to
 # web/engine-client.js, as the page's worker will be; web/session.js asking every recorded question with the recorded
@@ -249,7 +267,8 @@ diffed+=(ask-view.txt)
 # one of the 43 known questions asked and compared with out/session-asks.json (query, rows, verdict, differences),
 # the chips, the Ask box, the prompt and retrieval dialogs, the Ontology view and an entry opened from a difference,
 # the Explore section against out/explore.json (the figures beside each entry, the searches, what each query used),
-# inside the two prompts and results drawn as graphs against out/ask-view.json, the in-browser provider offered or unavailable with no model loaded, and every storage name `ex02`.
+# inside the two prompts and results drawn as graphs against out/ask-view.json, the Evidence view against
+# out/evidence-view.json, the in-browser provider offered or unavailable with no model loaded, and every storage name `ex02`.
 if check_browser; then
   if ! npm run --silent build > out/build.err 2>&1; then
     tail -n 20 out/build.err >&2

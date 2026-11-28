@@ -4,11 +4,13 @@
  * harness/store-checks.mjs: the companies store against its own document, on Relate's WASM build.
  * From the example's directory:
  *
- *   node harness/store-checks.mjs [--out DIR]          writes DIR/store-checks.txt (default: out/)
+ *   node harness/store-checks.mjs [--out DIR]          writes DIR/store-checks.txt (default: out/), and
+ *                                                      DIR/store-checks.json (every result; not diffed),
+ *                                                      which harness/checks.mjs compares the engine's with
  *
  *   1. every rule the document states that a store can break (web/conformance.js: types, EXISTS,
- *      KEY, one_of, patterns, relationship ends and their counts), checked on the loaded store;
- *      the store must break none of them
+ *      KEY, one_of, patterns, ranges, relationship ends and their counts), checked on the loaded store;
+ *      the store must break none of them; a range's or a count's extent printed under it
  *   1b. the numbers and examples the descriptions state (harness/fixtures/description-claims.json):
  *      each quoted from the document, each a query with its value; the store must give it
  *   2. every element the meaning layer names (guidance, vocabulary, ranges, cookbook) exists
@@ -48,6 +50,8 @@ const shown = (/** @type {any} */ v) => {
 };
 
 const { doc, file } = openDocument();
+/** Every result of sections 1, for harness/checks.mjs (the engine's `checks` op must give the same). @type {any[]} */
+const resultsJson = [];
 const own = doc.extensions?.custom?.['relate-examples'] ?? {};
 const L = [`# The companies store against ${path.relative(EX, file)} (harness/store-checks.mjs, Relate ${RELATE} WASM)`, ''];
 
@@ -65,6 +69,7 @@ L.push(`the store: ${store.nodes} nodes, ${store.relationships} relationships, l
   const results = await run(checks, (text, params) => store.query(text, params), { examples: 3 });
   process.stderr.write(`store-checks.mjs: ${checks.length} checks in ${Math.round(performance.now() - t1)} ms\n`);
   const s = summary(results);
+  resultsJson.push(...results);
   L.push(`${s.checks} checks: ${s.held} hold, ${s.broken} broken, ${s.errors} refused by the engine`);
   for (const [k, v] of Object.entries(s.byKind)) L.push(`  ${k.padEnd(9)} ${String(v.checks).padStart(3)} checks, ${v.held} hold, ${v.broken} broken, ${v.errors} refused`);
   L.push(`not checked (${skipped.length}): ${skipped.map((x) => `${x.element} ${x.kind} (${x.reason})`).join('; ') || 'nothing'}`);
@@ -73,10 +78,12 @@ L.push(`the store: ${store.nodes} nodes, ${store.relationships} relationships, l
     const ok = r.violations === 0;
     if (!ok) pin(`the store breaks the document: ${r.id}: ${r.error ?? `${r.violations} violations`}`);
     L.push(`${ok ? 'holds ' : 'BROKEN'} ${r.id}: ${r.says}${ok ? '' : `: ${r.error ?? `${r.violations} violations`}`}`);
+    if (r.extent) L.push(`    the store: ${r.extent.least === null ? 'no value' : `${r.extent.least} to ${r.extent.most}`}; the bounds it sets reached: ${[r.extent.atMin, r.extent.atMax].filter((x) => x !== null).map((x) => (x ? 'yes' : 'no')).join(', ')}`);
     for (const e of r.examples) L.push(`    ${e.id}${e.detail === null ? '' : `: ${e.detail}`}`);
   }
   // the reverse: every value a one_of lists occurs in the store
   const used = await run(coverage(doc), (text, params) => store.query(text, params), { examples: 3 });
+  resultsJson.push(...used);
   const unused = used.filter((r) => r.violations !== 0);
   L.push('', `${used.length} one_of lists, each value of which must occur in the store: ${used.length - unused.length} complete, ${unused.length} not`);
   for (const r of unused) {
@@ -332,6 +339,16 @@ const PROBES = [
     want: '[{"whole":false,"dot":false,"search":true,"anchored":false}] | refused: type error: InvalidArgumentType: the regex operator requires string operands | refused: semantic error: invalid regular expression',
   },
   {
+    row: 'P39', what: 'what a range compares: a FLOAT with an INTEGER parameter by value, a DATE and a ZONED DATETIME with date() and datetime() of their text, a string with a number is null (no violation), null IS :: INTEGER is true; min() of DATEs compared with date($x), and min() of nothing is null',
+    run: (q) => [
+      q("RETURN 2000000.0 < $i AS f_lt_i, 2000000.0 = $i AS f_eq_i, date('1477-01-01') = date($d) AS d_eq, datetime('2000-02-25T05:20:00Z') = datetime($t) AS t_eq, 'x' < $i AS s_lt_n, null IS :: INTEGER AS null_int",
+        { i: 2000000, d: '1477-01-01', t: '2000-02-25T05:20:00Z' }),
+      q("UNWIND [date('2020-01-02'), date('2019-05-01')] AS d WITH min(d) AS m RETURN m AS least, m = date($x) AS reached", { x: '2019-05-01' }),
+      q('UNWIND [] AS d WITH min(d) AS m RETURN m AS least, m = $x AS reached', { x: 1 }),
+    ].join(' | '),
+    want: '[{"f_lt_i":false,"f_eq_i":true,"d_eq":true,"t_eq":true,"s_lt_n":null,"null_int":true}] | [{"least":"2019-05-01","reached":true}] | [{"least":null,"reached":null}]',
+  },
+  {
     row: 'P20', what: 'a vector SEARCH in a MATCH with a pattern ranks only the nodes the pattern reaches, not the whole index',
     run: (q) => {
       q("CREATE VECTOR INDEX v FOR (n:C) ON (n.e) OPTIONS {indexConfig: {`vector.dimensions`: 2, `vector.similarity_function`: 'cosine'}}");
@@ -360,5 +377,6 @@ const PROBES = [
 
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'store-checks.txt'), `${L.join('\n')}\n`);
+fs.writeFileSync(path.join(out, 'store-checks.json'), `${JSON.stringify({ results: resultsJson })}\n`);
 process.stderr.write(`store-checks.mjs: wrote store-checks.txt${failed ? ' (with PIN failures)' : ''}\n`);
 process.exitCode = failed ? 1 : 0;

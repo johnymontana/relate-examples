@@ -14,6 +14,7 @@
  * page's README lists them.
  */
 import { stageText } from './ask-events.js';
+import { TAG_NAMES, TAG_WORDS } from './evidence.js';
 import { OPENAI_MEASURED, OPENAI_TIMEOUT_MS } from './page-providers.js';
 import { isEngineFailure, isNotJudged } from './session.js';
 import { cypherBlock, fmt, h, openDialog, passageLayout, passageList, plural, resultTable, tokens } from './dom.js';
@@ -165,7 +166,7 @@ export function mount(root, ctx) {
       const qs = list.filter((q) => (q.tags ?? []).includes(tag));
       if (!qs.length) continue;
       grid.append(h('section', { class: 'browse-group', dataset: { tag } },
-        h('h3', null, tag.replace(/-/g, ' '), h('span', { class: 'count' }, String(qs.length))),
+        h('h3', null, /** @type {any} */ (TAG_NAMES)[tag] ?? tag.replace(/-/g, ' '), h('span', { class: 'count' }, String(qs.length))),
         h('p', { class: 'browse-tag' }, words),
         h('ul', null, qs.map((q) => h('li', null, h('button', { type: 'button', class: 'link q-link', testid: 'browse-question', dataset: { id: q.id }, on: { click: () => askKnown(q) } }, q.question))))));
     }
@@ -512,10 +513,13 @@ export function mount(root, ctx) {
       h('p', { class: 'kicker' }, 'Question'),
       h('h2', { class: 'asked', testid: 'asked-question' }, a.question));
     if (q) {
-      const tagRow = h('div', { class: 'tags' }, (q.tags ?? []).map((/** @type {string} */ tg) => h('span', { class: `tag t-${tg}`, title: tags[tg] ?? '' }, tg.replace(/-/g, ' '))));
+      const tagRow = h('div', { class: 'tags' }, (q.tags ?? []).map((/** @type {string} */ tg) => h('span', { class: `tag t-${tg}`, title: /** @type {any} */ (TAG_WORDS)[tg] ? `Tests: ${/** @type {any} */ (TAG_WORDS)[tg]}` : tags[tg] ?? '' }, /** @type {any} */ (TAG_NAMES)[tg] ?? tg.replace(/-/g, ' '))));
       const needs = q.needs && q.needs !== 'nothing' ? h('p', { class: 'needs' }, h('b', null, 'The trap: '), q.needs) : h('p', { class: 'needs' }, h('b', null, 'A control: '), 'the schema alone is enough for this one.');
       const gold = h('details', { class: 'gold' }, h('summary', null, 'The reference query'), cypherBlock(String(q.gold)));
-      echo.append(tagRow, needs, gold);
+      // one ask is an anecdote: the evaluation asked this question of every model under every prompt (D48)
+      const evidence = h('p', { class: 'see-evidence-line' }, h('button', { type: 'button', class: 'link', testid: 'see-evidence', on: { click: () => actions.showEvidence(q.id) } }, 'See how this question went for every model'),
+        h('span', { class: 'note small' }, ' in the evaluation'));
+      echo.append(tagRow, needs, gold, evidence);
     } else {
       echo.append(h('p', { class: 'needs' }, 'Your own question: there is no reference answer, so only the two queries are compared.'));
     }
@@ -585,7 +589,7 @@ export function mount(root, ctx) {
       const name = s.prompt.name === 'schema-only' ? 'schema only' : s.prompt.name === 'focused' ? 'focused' : 'the whole ontology';
       const all = a.choice?.grounded === 'focused' ? FOCUSED_LAYERS : LAYERS;
       const off = v === 'grounded' && a.choice?.layers ? all.filter((l) => !a.choice.layers.includes(l)) : [];
-      prompt.append(...[h('span', null, `Prompt: ${name}, ${tokens(s.prompt.tokens)}`), sideBar(ctx, a, v),
+      prompt.append(...[h('span', null, `Prompt: ${name}, ${tokens(s.prompt.tokens)}`, h('span', { class: 'note small' }, ' (the page\'s estimate, which runs high; the Evidence view has the count OpenAI reported)')), sideBar(ctx, a, v),
         off.length ? h('span', { class: 'without', testid: `${v}-without`, dataset: { off: off.join(',') } }, `without: ${withoutWords(off)}`) : null,
         h('button', { type: 'button', class: 'link', testid: `${v}-prompt-view`, on: { click: () => openPromptView(ctx, { side: v }) } }, 'Inside the prompt')].filter((x) => x !== null));
       if (focused && a.retrieval) {

@@ -30,7 +30,7 @@ import * as sdk from '@neo4j/ontology-graph-spec';
 import { createOgs } from '../../../lib/ogs.mjs';
 import * as rw from '../../../lib/relate_wasm.mjs';
 import { CsvError, parseCsv } from '../web/csv.js';
-import { storeSchema } from '../web/ddl.js';
+import { schemaLines, storeSchema } from '../web/ddl.js';
 import { LoadError, loadPlan, runPlan } from '../web/load.js';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -602,12 +602,7 @@ async function main() {
   // ---- the files
   const cypher = [
     `// The companies store: the statements web/load.js loadPlan derives from ${shown}, in the order the load runs them.`,
-    '// 1. The graph type (web/ddl.js storeSchema).',
-    `${schema.graphType};`,
-    '// 2. Constraints: KEY ones create a constraint; EXISTS and PROPERTY_TYPE ones are accepted as no-ops, because the graph type carries them.',
-    ...schema.constraints.map((c) => `${c.statement};`),
-    '// 3. Indexes, before the data (LOOKUP ones are built in).',
-    ...schema.indexes.map((x) => `${x.statement};`),
+    ...schemaLines(schema),
     `// 4. The mappings (extensions.data_source_mappings.${loadingExt.mapping_set}), each in batches of ${plan.batch} rows as $rows; deferred ones last.`,
     ...plan.steps.filter((s) => 'file' in s).map((s) => `// ${/** @type {any} */ (s).id} (${s.phase}): ${/** @type {any} */ (s).file}${/** @type {any} */ (s).vectors ? ` and ${/** @type {any} */ (s).vectors.file}` : ''}\n${s.statement};`),
     '',

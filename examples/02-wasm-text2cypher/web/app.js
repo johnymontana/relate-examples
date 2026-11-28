@@ -12,8 +12,10 @@
  * URL parameters:
  *   ?test=1               no animation, no pacing, no model (the browser test: deterministic)
  *   ?provider=recorded    the provider an ask uses: recorded (the default), browser or openai (no key comes with it)
- *   ?view=ontology        the view to open (ask, the default, or ontology)
+ *   ?view=ontology        the view to open (ask, the default, ontology or evidence)
+ *   ?section=checks       with ?view=ontology: the Ontology view's section (explore, the default, checks or document)
  *   ?entry=<ref>          the ontology entry to open, as the document names it (node:organization)
+ *   ?question=<id>        with ?view=evidence: the question whose row the Evidence view brings into view
  *   ?ask=<question id>    ask that question of data/questions.json once the page is ready
  *
  * What it keeps in the browser: the theme (ex02.theme) and the in-browser model picked (ex02.model),
@@ -27,14 +29,15 @@
  * search_text. Under ?test=1 it is never started (D30).
  *
  * window.ex02 is the browser test's handle: {ready, store: () => state, ask(input), openEntry(ref, opts?),
- * search(text), showUses(), showView(id), ontologyStats(), graphStats(side), graphExpand(side, id), setLayer(layer, on),
- * embedInTab(texts)}; `ready` resolves when the documents are in and
+ * search(text), showUses(), showView(id), showEvidence(id?), evidenceStats(), ontologyStats(), graphStats(side), graphExpand(side, id), setLayer(layer, on),
+ * showChecks(ref?), runChecks(), checksStats(), documentStats(), embedInTab(texts)}; `ready` resolves when the documents are in and
  * the session can ask. embedInTab runs the model in the tab on any texts, committed or not, for
  * `node harness/embed.mjs --page`; under ?test=1 it rejects.
  */
 import yaml from 'js-yaml';
 import { createOgs, VALIDATION_SETS } from '../../../lib/ogs.mjs';
 import { failAsk, reduceAsk, startAsk } from './ask-events.js';
+import { WHAT_IF, rulesOf, runInBatches, specReport, suite } from './checks.js';
 import { fmt, h } from './dom.js';
 import { createTabEmbedder, pageEmbed } from './embedder.js';
 import { layersFor } from './anatomy.js';
@@ -45,6 +48,7 @@ import { createProviders } from './page-providers.js';
 import { committedVectors, createSession } from './session.js';
 import { createStore } from './state.js';
 import * as askView from './view-ask.js';
+import * as evidenceView from './view-evidence.js';
 import * as ontologyView from './view-ontology.js';
 import { createBrowserModel } from './webllm.js';
 
@@ -75,8 +79,11 @@ const readLocal = (key) => { try { return localStorage.getItem(key); } catch { r
 /** @param {string} key @param {string} value */
 const writeLocal = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage is off */ } };
 
+const VIEW_IDS = ['ask', 'ontology', 'evidence'];
+/** The Ontology view's sections (D50, D54): what the document says, whether it is true of the data, and the file itself. */
+const SECTION_IDS = ['explore', 'checks', 'document'];
 const store = createStore({
-  view: params.get('view') === 'ontology' ? 'ontology' : 'ask',
+  view: VIEW_IDS.includes(params.get('view') ?? '') ? /** @type {string} */ (params.get('view')) : 'ask',
   entry: params.get('entry'),
   provider: ['browser', 'openai'].includes(params.get('provider') ?? '') ? /** @type {string} */ (params.get('provider')) : 'recorded',
   providers: /** @type {Record<string, any>} */ ({}),
@@ -96,6 +103,17 @@ const store = createStore({
   lit: /** @type {string | null} */ (null),
   /** The grounded prompt's layers switched off for a live model's next ask (D41); the recording ignores them. */
   layersOff: /** @type {string[]} */ ([]),
+  /** The question the Evidence view brings into view ({question, seq}: a new seq each time it is asked for), or null. */
+  evidence: /** @type {{question: string, seq: number} | null} */ (params.get('view') === 'evidence' && params.get('question') ? { question: /** @type {string} */ (params.get('question')), seq: 1 } : null),
+  /** The Ontology view's section: 'explore', 'checks' or 'document' (D50, D54). */
+  section: SECTION_IDS.includes(params.get('section') ?? '') ? /** @type {string} */ (params.get('section')) : 'explore',
+  /**
+   * The store checks (D50): {state: 'idle'|'running'|'stopped'|'done'|'failed', done, total, results: {id: Result},
+   * whatIf: Result[] | null, error, seq}. Nothing runs until the visitor asks.
+   */
+  checks: /** @type {any} */ ({ state: 'idle', done: 0, total: 0, results: {}, whatIf: null, error: null, seq: 0 }),
+  /** The entry whose checks the Checks section shows (an Explore entry's link), or null for all. */
+  checksFor: /** @type {string | null} */ (null),
 });
 
 // ---- the theme -------------------------------------------------------------------------------------
@@ -124,6 +142,7 @@ function initTheme() {
 const VIEWS = [
   { id: 'ask', label: 'Ask', mount: (root, c) => askView.mount(root, c) },
   { id: 'ontology', label: 'Ontology', mount: (root, c) => ontologyView.mount(root, c) },
+  { id: 'evidence', label: 'Evidence', mount: (root, c) => evidenceView.mount(root, c) },
 ];
 /** @type {Record<string, any>} */ const mounted = {};
 /** @type {any} */ let ctx = null;
@@ -212,6 +231,12 @@ let searchSeq = 0;
 /** Each entry's profile, once Relate has counted it (web/profile.js): ref -> Promise. A failure is not kept. @type {Map<string, Promise<any>>} */
 const profiles = new Map();
 /** @type {any} */ let providers = null;
+/** The Evidence view's file (data/eval/evidence.json), fetched the first time the view is shown; a failure is not kept. @type {Promise<any> | null} */
+let evidenceFile = null;
+/** The documents against the specification (web/checks.js specReport), once the SDK has run; a failure is not kept. @type {Promise<any> | null} */
+let specFile = null;
+/** Set by Stop: the run ends at the next batch boundary. */
+let checksStop = false;
 /** @type {ReturnType<typeof createTabEmbedder> | null} */ let tabEmbedder = null;
 let seq = 0;
 /** @type {(v: any) => void} */ let markReady = () => {};
@@ -294,6 +319,7 @@ const actions = {
    */
   openEntry(ref, opts = {}) {
     store.set({ entry: ref, ...(opts.lit !== undefined && (opts.lit !== 'ask' || store.get().ask) ? { lit: opts.lit } : {}) });
+    actions.showSection('explore');
     actions.showView('ontology');
     if (!TEST) {
       const url = new URL(location.href);
@@ -302,6 +328,84 @@ const actions = {
       history.replaceState(null, '', url);
     }
   },
+  /**
+   * The Evidence view, with a question's row in view (the Ask view's "See how this question went for
+   * every model", D48).
+   * @param {string | null} [questionId]
+   */
+  showEvidence(questionId = null) {
+    if (questionId) store.set({ evidence: { question: questionId, seq: (store.get().evidence?.seq ?? 0) + 1 } });
+    actions.showView('evidence');
+    if (!TEST && questionId) {
+      const url = new URL(location.href);
+      url.searchParams.set('question', questionId);
+      history.replaceState(null, '', url);
+    }
+  },
+  /**
+   * A known question on the Ask view (the Evidence view's rows, D48): it is put in the box and asked when
+   * the chosen provider can answer at once (the recorded answers, a model already loaded, a key held);
+   * otherwise it waits in the box for the visitor, as a link with ?ask= does.
+   * @param {string} questionId
+   */
+  askQuestion(questionId) {
+    const q = ctx?.questions?.questions?.find((/** @type {any} */ x) => x.id === questionId);
+    if (!q) return;
+    actions.showView('ask');
+    if (store.get().busy) return;
+    mounted.ask?.setQuestion?.(q.question);
+    const st = providers?.get(store.get().provider)?.status();
+    if (st?.available && !st.needs && (st.ready || store.get().provider === 'recorded')) void actions.ask({ question: q.question, questionId: q.id });
+  },
+  /** @param {string} id the Ontology view's section */
+  showSection(id) {
+    if (!SECTION_IDS.includes(id)) return;
+    store.set({ section: id });
+    if (!TEST) {
+      const url = new URL(location.href);
+      if (id === SECTION_IDS[0]) url.searchParams.delete('section'); else url.searchParams.set('section', id);
+      history.replaceState(null, '', url);
+    }
+  },
+  /**
+   * The Checks section, showing one entry's checks (an Explore entry's link) or all of them.
+   * @param {string | null} [ref]
+   */
+  showChecks(ref = null) {
+    store.set({ checksFor: ref });
+    actions.showSection('checks');
+    actions.showView('ontology');
+  },
+  /**
+   * Run the document's checks on the store (D50): web/checks.js runInBatches through the engine's
+   * `checks` op, BATCH at a time, so the page draws each batch and can stop between them; then the
+   * what-if rules. The op waits until the store is complete. Resolves the final state.
+   */
+  async runChecks() {
+    await ready;
+    const now = store.get().checks;
+    if (now.state === 'running') return now;
+    checksStop = false;
+    const mySeq = now.seq + 1;
+    const ids = ctx.checkIds;
+    const mine = () => store.get().checks.seq === mySeq;
+    const put = (/** @type {any} */ patch) => { if (mine()) store.set({ checks: { ...store.get().checks, ...patch } }); };
+    store.set({ checks: { state: 'running', done: 0, total: ids.length, results: {}, whatIf: null, error: null, seq: mySeq } });
+    try {
+      const { stopped } = await runInBatches((op, a) => gatedEngine.call(op, a), ids, {
+        onResults: (rs, done) => put({ done, results: { ...store.get().checks.results, ...Object.fromEntries(rs.map((r) => [r.id, r])) } }),
+        stopped: () => checksStop || !mine(),
+      });
+      if (stopped) { put({ state: 'stopped' }); return store.get().checks; }
+      const w = await gatedEngine.call('checks', { whatIf: WHAT_IF.map((x) => x.id) });
+      put({ state: 'done', whatIf: w.results });
+    } catch (e) {
+      put({ state: 'failed', error: first(e) });
+    }
+    return store.get().checks;
+  },
+  /** Stop a run of the checks at the next batch boundary. */
+  stopChecks() { checksStop = true; },
   /** The Ontology view's picture lights what the last ask's two queries used (D39). */
   showUses() {
     if (!store.get().ask) return;
@@ -340,7 +444,8 @@ const actions = {
       // the address follows the tab: a reload or a shared link opens the view that was showing
       const url = new URL(location.href);
       if (id === VIEWS[0].id) { url.searchParams.delete('view'); url.searchParams.delete('entry'); } else url.searchParams.set('view', id);
-      if (id !== 'ontology') url.searchParams.delete('entry');
+      if (id !== 'ontology') { url.searchParams.delete('entry'); url.searchParams.delete('section'); } else if (store.get().section !== 'explore') url.searchParams.set('section', store.get().section);
+      if (id !== 'evidence') url.searchParams.delete('question');
       history.replaceState(null, '', url);
     }
   },
@@ -367,14 +472,16 @@ async function boot() {
   drawLoad();
   showCurrent();
 
-  const [docText, schemaDoc, questions, recording, embeddings, manifest, evalSummary] = await Promise.all([
-    fetchData('companies.ontology.yaml', 'text'), fetchData('companies.schema.json', 'json'), fetchData('questions.json', 'json'),
+  const [docText, schemaText, questions, recording, embeddings, manifest, evalSummary] = await Promise.all([
+    fetchData('companies.ontology.yaml', 'text'), fetchData('companies.schema.json', 'text'), fetchData('questions.json', 'json'),
     fetchData(RECORDING, 'json'), fetchData('embeddings.json', 'json'), fetchData('tables/manifest.json', 'json'),
     // the evaluation's layer ablations, quoted by the prompt view; without them it says less, and nothing else changes
     fetchData('eval/summary.txt', 'text').catch(() => null),
   ]);
   // the document as lib/ogs.mjs parse reads it: YAML's core schema, one document (so the prompts hash as the recording's did)
   const doc = /** @type {Record<string, any>} */ (yaml.load(docText, { schema: yaml.CORE_SCHEMA }));
+  // the schema-only document, as committed (the Document section offers its bytes)
+  const schemaDoc = JSON.parse(schemaText);
 
   // the engine: init, then the store, built in the worker while the page is already usable
   const engine = createEngineClient({
@@ -428,11 +535,16 @@ async function boot() {
   };
   const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: { model: String(recording?.model ?? ''), schema: billed('schema'), grounded: billed('grounded') } };
   ctx = {
-    store, actions, doc, schemaDoc, questions, manifest, providers, evalSummary,
+    store, actions, doc, schemaDoc, docText, schemaText, questions, manifest, providers, evalSummary,
     counts: rowCounts,
     promptSizes,
     brand: (/** @type {string} */ f) => `${BRAND}${f}`,
     sourceUrl: dataUrl('SOURCE.md'),
+    loadEvidence: () => {
+      evidenceFile ??= fetchData('eval/evidence.json', 'json');
+      evidenceFile.catch(() => { evidenceFile = null; });
+      return evidenceFile;
+    },
     manifestUrl: dataUrl('tables/manifest.json'),
     documentUrl: dataUrl('companies.ontology.yaml'),
     loadNvl: () => import('vendor:nvl'),
@@ -456,6 +568,21 @@ async function boot() {
       for (const i of issues) c[i.set] = (c[i.set] ?? 0) + 1;
       return { sdk: SDK_VERSION, counts: c, issues };
     },
+    /** The SDK's reader and writer for the Document section (D54), loaded when first asked for; a failure is not kept. */
+    ogs: () => import('@neo4j/ontology-graph-spec').then((sdk) => createOgs({ yaml, sdk, sdkVersion: SDK_VERSION })),
+    /** Both documents against the SDK's validation sets (the Checks section, D50), run once, when first asked for. */
+    spec: () => {
+      specFile ??= (async () => {
+        const sdk = await import('@neo4j/ontology-graph-spec');
+        const ogs = createOgs({ yaml, sdk, sdkVersion: SDK_VERSION });
+        return { sdk: SDK_VERSION, ...specReport({ validate: ogs.validate, rules: rulesOf(sdk), documents: [{ id: 'curated', name: 'The curated document', doc }, { id: 'schema', name: 'The schema-only document', doc: schemaDoc }] }) };
+      })();
+      specFile.catch(() => { specFile = null; });
+      return specFile;
+    },
+    /** The ids of every check the Checks section runs, in its order (web/checks.js suite). */
+    checkIds: suite(doc).checks.map((c) => c.id),
+    schemaUrl: dataUrl('companies.schema.json'),
   };
   store.set({ data: { questions: questions.questions.length }, boot: { state: 'ready', error: null } });
   document.body.dataset.boot = 'ready';
@@ -479,11 +606,23 @@ async function boot() {
   search: (/** @type {string} */ text) => actions.search(text),
   showUses: () => actions.showUses(),
   showView: (/** @type {string} */ id) => actions.showView(id),
+  /** The Evidence view, with a question's row in view. @param {string} [id] */
+  showEvidence: (/** @type {string | undefined} */ id) => actions.showEvidence(id ?? null),
+  /** What the Evidence view holds: {loaded, rows, hit, focus}. */
+  evidenceStats: () => mounted.evidence?.stats?.() ?? null,
   ontologyStats: () => mounted.ontology?.stats?.() ?? null,
+  /** What the Document section holds: {format, form, lines, parts, part, ...} (D54). */
+  documentStats: () => mounted.ontology?.documentStats?.() ?? null,
+  /** What the Checks section holds: {state, done, total, shown, open, filters}. */
+  checksStats: () => mounted.ontology?.checksStats?.() ?? null,
   /** A side's result graph, read back (D42). @param {'schema' | 'grounded'} v */
   graphStats: (/** @type {'schema' | 'grounded'} */ v) => mounted.ask?.graphStats?.(v) ?? null,
   /** Open a node of a side's graph and show its next neighbours. @param {'schema' | 'grounded'} v @param {string} id */
   graphExpand: (/** @type {'schema' | 'grounded'} */ v, /** @type {string} */ id) => mounted.ask?.graphExpand?.(v, id) ?? null,
+  /** The Checks section, for one entry or all (D50). @param {string} [ref] */
+  showChecks: (/** @type {string | undefined} */ ref) => actions.showChecks(ref ?? null),
+  /** Run the store checks and resolve their final state. */
+  runChecks: () => actions.runChecks(),
   /** Switch a layer of the grounded prompt for a live model's next ask (D41). @param {string} layer @param {boolean} on */
   setLayer: (/** @type {string} */ layer, /** @type {boolean} */ on) => actions.setLayer(layer, on),
   /** The model in the tab on these texts, whether or not they have a committed vector. @param {string[]} texts */

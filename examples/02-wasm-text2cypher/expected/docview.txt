@@ -1,0 +1,123 @@
+# The Ontology view's Document section (harness/docview.mjs)
+
+## The six forms the document is shown in (web/docforms.js)
+
+yaml/written       YAML as written     3045 lines  149798 bytes  sha-256 d3ac96e854704cd2
+yaml/longhand      YAML, longhand      3387 lines  153977 bytes  sha-256 d687b9c742a83848
+yaml/shorthand     YAML, shorthand     3374 lines  153730 bytes  sha-256 22b9a5a6ed6ed884
+json/written       JSON as written     6918 lines  212943 bytes  sha-256 a085bc772ea3164d
+json/longhand      JSON, longhand      6861 lines  283898 bytes  sha-256 0e0063cf7f4e7068
+json/shorthand     JSON, shorthand     6835 lines  283287 bytes  sha-256 bda0132c5c30f7ad
+
+the YAML as written is the file, byte for byte (149794 characters): yes
+the JSON as written parses to the document the YAML parses to: yes
+the SDK's longhand in YAML and in JSON parse to the same value: yes
+the SDK's shorthand in YAML and in JSON parse to the same value: yes
+
+what the SDK's rewrite of the file (its longhand JSON read back) left out, put in or changed:
+  left out  29 × nullable: true
+  left out  19 × mode: "MERGE"
+  left out   1 × spatial.wgs-84.max: [180,90]
+  left out   1 × spatial.wgs-84.min: [-180,-90]
+  left out   1 × vector.similarity_function: "cosine"
+  in all 51 values left out; 0 put in; 0 changed
+nothing put in and nothing changed, only values equal to the SDK's own defaults left out: yes
+what the SDK's shorthand folded: 13 node types now carry a single `label`, 0 properties now carry a key, unique or must_exist flag, 0 constraints left the constraints maps (59 named ones stay)
+the shorthand read back through the SDK as longhand is the longhand text, byte for byte: yes
+the document names every constraint, so the shorthand folds none into a flag, as its own conventions say: yes
+
+## The highlighter (web/docforms.js highlight)
+
+yaml/written        3045 lines, joined again the same: yes;  3623 keys (the value has 3623): yes; 2700 strings, 245 numbers and words, 44 comments (44 comment lines in the file: yes)
+yaml/longhand       3387 lines, joined again the same: yes;  3572 keys (the value has 3572): yes; 3057 strings, 200 numbers and words, 0 comments
+yaml/shorthand      3374 lines, joined again the same: yes;  3559 keys (the value has 3559): yes; 3057 strings, 200 numbers and words, 0 comments
+json/written        6918 lines, joined again the same: yes;  3623 keys (the value has 3623): yes; 3077 strings, 233 numbers and words, 0 comments
+json/longhand       6861 lines, joined again the same: yes;  3572 keys (the value has 3572): yes; 3057 strings, 200 numbers and words, 0 comments
+json/shorthand      6835 lines, joined again the same: yes;  3559 keys (the value has 3559): yes; 3057 strings, 200 numbers and words, 0 comments
+
+## The parts a reader jumps to (web/docforms.js outline)
+
+the document has 51 parts: 1 for its identity, 17 node types, 26 relationship types, 7 extensions
+
+yaml/written       51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 3,045 lines: yes
+    identity               line     1,   47 lines: # Companies: an Ontology Graph Spec 1.1 
+    node:organization      line    48,  247 lines:   organization:
+    relationship:has-ceo   line  1143,   12 lines:   has-ceo:
+    tables                 line  1399,  422 lines:   data_source_tables:
+    custom:guidance        line  2274,  256 lines:       guidance:
+    custom:cookbook        line  2796,  250 lines:       cookbook:
+yaml/longhand      51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 3,387 lines: yes
+yaml/shorthand     51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 3,374 lines: yes
+json/written       51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 6,918 lines: yes
+json/longhand      51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 6,861 lines: yes
+json/shorthand     51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 6,835 lines: yes
+yaml as written: 1411 key paths located, to six keys deep
+json as written: 2190 key paths located, to six keys deep
+
+## The downloads (web/docforms.js buildDownloads)
+
+5 files, each generated from the document by the code the page runs: yes
+companies.ontology.yaml               149798 bytes   3045 lines  sha-256 d3ac96e854704cd2  text/yaml
+companies.ontology.json               212943 bytes   6918 lines  sha-256 a085bc772ea3164d  application/json
+companies.aura-data-importer.json     297186 bytes   7398 lines  sha-256 bbcc2a73e869f1f3  application/json
+companies.relate-schema.cypher         12825 bytes    127 lines  sha-256 40c2957c33827b34  text/plain
+companies.schema.json                  28411 bytes   1316 lines  sha-256 44cee17fd4df8e82  application/json
+
+the YAML is the committed file: yes
+the JSON is the document, the SDK reads it and finds no core issue: yes
+the schema-only document is the committed file: yes
+the Aura Data Importer file: data model version 3.0.0, 17 node labels, 26 relationship types, 59 constraints, 18 indexes, with mappings
+  it is the SDK's own export (yes), has a label and a type for each of the document's 17 node types and 26 relationship types (yes), and names none of the document's own extensions (none found: yes)
+the Relate script: 59 constraints and 18 indexes after the graph type of 43 elements; 5 comment lines
+  its statements are, line for line, those harness/store.mjs writes at the top of ddl.cypher: yes
+  run on an empty store, its 78 statements give the graph type the document derives, read back text for text: yes; and 18 constraints of its own (18 keys and unique constraints written): yes
+
+## What curation added (web/curation.js)
+
+kind              schema only  curated  where it sits
+Descriptions             0      127  descriptions: the document as a whole, 17 node types, 26 relationship types and 83 properties (28,651 characters of text)
+Other names              0      488  aliases: 17 node types, 26 relationship types and 74 properties (on 117 elements)
+Vocabularies             0       55  elements: 54 properties and 1 index (6 lists of allowed values (117 values); 10 notes saying what values mean (101 values explained); 24 patterns; 24 ranges)
+Rules and guidance       0       26  rules: 9 node types, 25 relationship types, 32 properties and 3 indexes (naming 69 elements)
+Worked examples          0       16  worked examples: 7 node types, 19 relationship types, 24 properties and 2 indexes (naming 52 elements)
+Declared counts          0       11  ends: 10 relationship types (on 10 relationship types)
+Shared labels            0        4  labels: 4 node types (on 4 node types)
+Reference links          0       63  links: 12 node types, 16 relationship types and 35 properties
+Display settings         0       17  node types: 17 node types (17 caption properties)
+Tables and mappings      0       47  tables: the document as a whole (141 columns; 47 mappings; 7 loading settings)
+
+descriptions: 127, counted again by hand 127: yes
+aliases: 488, by hand 488: yes
+rules: 26, by hand 26; worked examples: 16, by hand 16: yes
+declared counts: 11 ends, by hand 11: yes
+reference links: 63, by hand 63; display settings: 17, by hand 17: yes
+tables: 47, by hand 47
+the schema-only document has none of these kinds (0, 0, 0, 0, 0, 0, 0, 0, 0, 0): yes
+every description, alias, reference and tables-and-mappings count sits under a holder, and the holders add up (descriptions 127, aliases 488, references 63): yes
+
+### Every node type and relationship type, in both documents
+
+43 types compared; each has a twin in the schema-only document (43) with the same structure, property by property: type, key, required, unique, indexed (43), over 83 properties: yes
+what the schema-only document holds beyond structure, in all of them: 0 facts: yes
+
+:HAS_CEO: both say (:Organization)-[:HAS_CEO]->(:Person) · 0 properties
+  What it means                schema only: nothing   curated: The organization (from) is led by the person (to) as chief executive:…
+  Other names                  schema only: nothing   curated: CEO, chief executive, chief executive officer, led by, run by, boss, …
+  Reference link               schema only: nothing   curated: https://en.wikipedia.org/wiki/Chief_executive_officer
+  Declared counts              schema only: nothing   curated: going out: each :Organization has at most 1
+  Rules that name it           schema only: nothing   curated: guidance:direction-carries-meaning
+  Worked examples that use it  schema only: nothing   curated: cookbook:name-full-text-search
+
+:Investor: both say label :Investor · 1 property · 0 indexes · key uri
+  What it means                schema only: nothing   curated: The Investor role: a second label on every Organization (268) and Per…
+  Other names                  schema only: nothing   curated: backer, funder, financier, lender, venture capitalist, VC, investor
+  Reference link               schema only: nothing   curated: https://schema.org/funder
+  Shared labels                schema only: nothing   curated: nothing
+  Display                      schema only: nothing   curated: colour #C7E5B1 · at (-560, -60) · theme money · caption: uri
+  Rules that name it           schema only: nothing   curated: guidance:funding-round-is-a-node, guidance:received-versus-made
+  Worked examples that use it  schema only: nothing   curated: cookbook:funding-rounds-and-investors, cookbook:investor-portfolio
+  property uri (STRING, key): curated adds what it means, other names
+
+:Organization.name (STRING, required, unique, indexed): curated adds what it means, other names, reference link, rules that name it, worked examples that use it
+
+a cypher check of the schema-only document's own claim: the two documents have exactly the same labels, types and properties (introspect.txt pins it; here 43 types matched by label or by type and ends)

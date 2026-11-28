@@ -6,7 +6,7 @@
  *   node harness/conformance.mjs [--out DIR]        writes DIR/conformance.txt (default: out/)
  *
  * harness/fixtures/conformance.ontology.yaml has rules of every kind the module checks (type, EXISTS,
- * KEY, UNIQUE, one_of, pattern, count, ends); some the rows below keep and some they break. A scratch
+ * KEY, UNIQUE, one_of, pattern, range, count, ends); some the rows below keep and some they break. A scratch
  * store in Relate 1.3.0 WASM, without a graph type (the engine would refuse the rows that break the
  * types), is given the rows, and every check runs against it. Each check's violations are compared with the number the
  * rows were written to produce: a broken rule that is not caught, or a holding rule that is
@@ -86,7 +86,7 @@ function fill(db) {
   node(db, 'Company', good('c2', 'c2', 'Beta Corp', { status: 'closed' }));
   node(db, 'Company', good('c2b', 'c2', 'Dup Corp'));                                                  // the same uri as c2
   node(db, 'Company', good('c3', 'c3', 'Dup Corp', { summary: undefined, founded: '2020-01-01', embedding: V([1, 0]) })); // same name; no summary; a string for a date; two dimensions
-  node(db, 'Company', good('c4', 'c4', 'Delta Corp', { summary: undefined, updated: D('2020-01-02'), status: 'pending', embedding: [1.5, 0.5, 0.5] })); // no summary; a date for a datetime; an outsider; a list for a vector
+  node(db, 'Company', good('c4', 'c4', 'Delta Corp', { summary: undefined, updated: D('2020-01-02'), status: 'pending', embedding: [1.5, 0.5, 0.5], employees: 5000 })); // no summary; a date for a datetime; an outsider; a list for a vector; out of range
   node(db, 'Company', good('c5', 'c5', 'Echo Corp', { location: 'nowhere', code: 'zz99', employees: '12' }));
   node(db, 'Company', good('c6', 'c6', 'Foxtrot Corp', { tags: [1, 2], score: 2, active: 'yes', status: ['active'], code: ['AB12'] })); // lists where a one_of and a pattern want a string
   node(db, 'Company', good('c7', 'c7', 'Golf Corp', { uri: undefined }));                              // no uri
@@ -128,6 +128,8 @@ const BROKEN = {
   'property:company.status#one_of': 2,
   'property:company.code#type': 1,
   'property:company.code#pattern': 2,
+  'property:company.employees#range': 1,
+  'property:works-at.since#range': 1,
   'constraint:company.company-uri-key#key-present': 1,
   'constraint:company.company-uri-key#key-unique': 1,
   'constraint:company.company-summary-exists#EXISTS': 2,
@@ -173,6 +175,7 @@ for (const kind of KINDS) {
   const c = list.find((x) => x.kind === kind && (kind !== 'count' || x.id.includes('.from')));
   if (!c) { L.push(`${kind}: no check of this kind`); pin(`the fixture has no ${kind} check`); continue; }
   L.push('', `### ${kind}: ${c.id}`, c.says, '  count:', ...c.count.text.split('\n').map((s) => `    ${s}`), `    params ${JSON.stringify(c.count.params)}`, '  list:', ...c.list.text.split('\n').map((s) => `    ${s}`), `    params ${JSON.stringify(c.list.params)}`);
+  if (c.extent) L.push('  extent:', ...c.extent.text.split('\n').map((s) => `    ${s}`), `    params ${JSON.stringify(c.extent.params)}`, `  bounds ${JSON.stringify(c.bounds)}`);
 }
 
 L.push('', '## Kinds and what the module leaves out');
@@ -184,13 +187,13 @@ L.push(`not checked (${skips.length}): ${skips.length ? skips.map((x) => `${x.el
 L.push('', '## Broken rules: caught, with their violations');
 for (const r of results.filter((x) => x.id in BROKEN)) {
   const want = /** @type {Record<string, number>} */ (BROKEN)[r.id];
-  L.push(`${r.violations === want ? 'caught' : 'WRONG '} ${r.id}: ${r.says}: ${r.violations} violations (written to give ${want})`);
+  L.push(`${r.violations === want ? 'caught' : 'WRONG '} ${r.id}: ${r.says}: ${r.violations} violations (written to give ${want})${r.extent ? `; extent ${JSON.stringify(r.extent)}` : ''}`);
   for (const e of r.examples) L.push(`    ${e.id}${e.detail === null ? '' : `: ${e.detail}`}`);
   if (r.violations !== want) pin(`${r.id} found ${r.violations ?? r.error}, written to find ${want}`);
 }
 L.push('', '## Holding rules: passed');
 for (const r of results.filter((x) => !(x.id in BROKEN))) {
-  L.push(`${r.violations === 0 ? 'holds ' : 'WRONG '} ${r.id}: ${r.says}${r.violations === 0 ? '' : `: ${r.violations ?? r.error}`}`);
+  L.push(`${r.violations === 0 ? 'holds ' : 'WRONG '} ${r.id}: ${r.says}${r.violations === 0 ? '' : `: ${r.violations ?? r.error}`}${r.extent ? `; extent ${JSON.stringify(r.extent)}` : ''}`);
   if (r.violations !== 0) pin(`${r.id} reported ${r.violations ?? r.error} on a rule the rows keep`);
 }
 for (const id of Object.keys(BROKEN)) if (!results.some((r) => r.id === id)) pin(`${id} is no check of the fixture`);
@@ -204,6 +207,8 @@ const hostile = [
   ['a relationship type', (d) => { d.relationships['has-ceo'].type = 'HAS_CEO]-() DETACH DELETE (a'; }],
   ['a vector dimension', (d) => { d.nodes.company.properties.embedding.dimension = '3) OR true //'; }],
   ['a count', (d) => { d.relationships['has-ceo'].from.max_count = '1 OR true'; }],
+  ['a range bound', (d) => { d.extensions.custom['relate-examples'].ranges[0].min = '0 OR true'; }],
+  ['a range on no property', (d) => { d.extensions.custom['relate-examples'].ranges[0].element = 'property:company.nothing'; }],
   ['a constraint naming no property', (d) => { d.nodes.company.constraints['company-name-exists'].properties = ['nothing']; }],
 ];
 for (const [what, mutate] of hostile) {

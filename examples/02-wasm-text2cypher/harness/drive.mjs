@@ -29,6 +29,19 @@
  *     example search (and a typed one, by its words alone), what each query of an ask used, from the Ask
  *     view's action, with the marks on the picture, the focused prompt's retrieval with its scores, and the
  *     picture at a phone's width;
+ *   - the Checks section (D50 to D53), against out/checks.json from harness/checks.mjs: nothing runs until asked; the
+ *     SDK's sets on both documents and what the comparison found; a run of every check through the engine, its
+ *     progress, the totals, the standings, every kind and element, every row's result, standing and extent, the three
+ *     what-if rules with their first violations; an Explore entry's count of its checks and its link landing on them; a
+ *     check's link opening its entry; the section tabs from the keyboard; a table under every chart; 390 pixels wide;
+ *   - the Document section (D54 to D56), against out/docview.json from harness/docview.mjs: the six forms, the contents
+ *     list and its jumps, Copy, what the SDK offers, every kind of addition in both documents, an element's two versions,
+ *     and the five downloads equal, byte for byte, to what the harness generates; 390 pixels wide;
+ *   - the Evidence view (D47 to D49), against out/evidence-view.json from harness/evidence.mjs: the evidence file
+ *     fetched only when the view is shown; every bar, meter, mark, group, order, ablation, dot and retrieval figure
+ *     the visitor reads equal to the harness's; a mark's answer as the file has it; the grid's keyboard; every
+ *     limit beside the section it qualifies; a table under every chart; the Ask view's link landing on the
+ *     question's row, a row asking its question on the Ask view; the view at a phone's width;
  *   - the in-browser provider is offered, unavailable under ?test=1 with a reason, and no model, worker
  *     or request for one is made; without ?test=1 it is offered or unavailable, still with no model;
  *   - what the page stored: names in localStorage, sessionStorage, IndexedDB and Cache Storage, all `ex02`.
@@ -48,6 +61,8 @@ import yaml from 'js-yaml';
 import { chromium } from 'playwright';
 import { start } from '../../../lib/serve.mjs';
 import { passageFields, passageLayout } from '../web/dom.js';
+import { STANDING_ORDER, extentWords, groupWords, rowWords } from '../web/checks.js';
+import { share } from '../web/evidence.js';
 import { SEARCH_EXAMPLES, askOverlay, carriedWords, endWords, rangeWords } from '../web/explore.js';
 import { entry as entryOf, index as indexOf, themes as themesOf } from '../web/ontology.js';
 
@@ -69,6 +84,11 @@ function check(ok, what) {
   if (!ok) { failed++; process.stderr.write(`drive.mjs: FAIL: ${what}\n`); }
   return ok ? 'yes' : 'NO';
 }
+/** Drawn lengths (percent) against the lengths the numbers give, within a rounding: a bar can be wrong while its words are right. @param {Array<number | string | null>} got @param {Array<number | string | null>} want */
+const lengthsEqual = (got, want) => got.length === want.length && got.length > 0 && got.every((x, i) => (typeof x === 'number' && typeof want[i] === 'number' ? Math.abs(x - want[i]) < 0.05 : x === want[i]));
+/** @param {number} c @param {number} n */
+const frac = (c, n) => (100 * c) / Math.max(1, n);
+
 /** JSON with object keys sorted. @param {unknown} v @returns {string} */
 function canon(v) {
   if (Array.isArray(v)) return `[${v.map(canon).join(',')}]`;
@@ -106,6 +126,7 @@ const origin = new URL(base).origin;
 const browser = await chromium.launch({ env: { ...process.env, OPENAI_API_KEY: '' } });
 try {
   const ctx = await browser.newContext(shot ? { viewport: { width: 1280, height: 800 } } : {});
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin }).catch(() => {});
   // every securitypolicyviolation the page raises, whatever the console says
   await ctx.addInitScript(() => {
     /** @type {any} */ (window).__csp = [];
@@ -523,6 +544,436 @@ try {
     await page.evaluate(() => /** @type {any} */ (window).ex02.openEntry('node:organization'));
   }
 
+  /**
+   * The Checks section (NOTES D50 to D53), compared with what harness/checks.mjs computed (out/checks.json): the
+   * SDK's sets, the run, every figure and row the visitor reads, the what-ifs, and the ways in and out.
+   */
+  async function checksSection() {
+    const C = JSON.parse(fs.readFileSync(path.join(EX, 'out', 'checks.json'), 'utf8'));
+    const V = C.view;
+    say('');
+    say('## the Ontology view\'s Checks section (D50 to D53)');
+    await page.click('[data-testid="tab-ontology"]');
+    // an Explore entry says how many checks it has, before any has run
+    await page.evaluate(() => /** @type {any} */ (window).ex02.openEntry('node:organization'));
+    const line0 = await page.evaluate(() => { const l = document.querySelector('[data-testid="onto-checks"]'); return { checks: l?.getAttribute('data-checks'), held: l?.getAttribute('data-held'), text: (l?.textContent ?? '').replace(/\s+/g, ' ').trim() }; });
+    say(`the Organization entry in Explore says it has ${line0.checks} checks (the harness: ${C.entries['node:organization']}), none run yet: ${check(Number(line0.checks) === C.entries['node:organization'] && line0.held === '', 'the entry\'s count of checks differs')}`);
+    say(`  "${clip(line0.text, 120)}"`);
+    // the section tabs, from the keyboard
+    await page.focus('[data-testid="onto-tab-explore"]');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForSelector('[data-testid="ck-sets"]', { timeout: WAIT_MS });
+    const tabs = await page.evaluate(() => ({ section: /** @type {any} */ (window).ex02.store().section, focus: document.activeElement?.getAttribute('data-testid'), explore: document.querySelector('[data-testid="onto-section-explore"]')?.hasAttribute('hidden'), selected: document.querySelector('[data-testid="onto-tab-checks"]')?.getAttribute('aria-selected') }));
+    say(`the arrow key moves from Explore to Checks, with the focus, and hides Explore: ${check(tabs.section === 'checks' && tabs.focus === 'onto-tab-checks' && tabs.explore === true && tabs.selected === 'true', `the section tabs (${JSON.stringify(tabs)})`)}`);
+    const idle = await page.evaluate(() => ({ state: /** @type {any} */ (window).ex02.store().checks.state, pending: document.querySelectorAll('[data-testid="ck-row"][data-outcome="pending"]').length, rows: document.querySelectorAll('[data-testid="ck-row"]').length }));
+    say(`opening the section runs nothing: the run is ${idle.state}, ${idle.pending} of ${idle.rows} rows not run yet (the harness: ${V.total.checks} checks): ${check(idle.state === 'idle' && idle.pending === V.total.checks && idle.rows === V.total.checks, 'checks ran before they were asked for, or a row is missing')}`);
+
+    // 1. the specification
+    await page.waitForFunction(() => document.querySelector('[data-testid="ck-spec"]')?.getAttribute('data-done') === '1', null, { timeout: WAIT_MS });
+    const sets = await page.$$eval('[data-testid="ck-set"]', (els) => els.map((e) => ({ set: e.getAttribute('data-set'), rules: Number(e.getAttribute('data-rules')),
+      results: [...e.querySelectorAll('[data-testid="ck-set-result"]')].map((r) => ({ id: r.getAttribute('data-doc'), issues: Number(r.getAttribute('data-issues')), vacuous: r.getAttribute('data-vacuous') === 'true' })) })));
+    const setsWant = C.spec.sets.map((/** @type {any} */ x) => ({ set: x.set, rules: x.rules.length, results: x.results.map((/** @type {any} */ r) => ({ id: r.id, issues: r.issues.length, vacuous: r.vacuous })) }));
+    say(`1. the specification: ${sets.length} SDK sets, each with its rules and its result on both documents, the harness's: ${check(canon(sets) === canon(setsWant), 'the SDK sets differ from harness/checks.mjs')}`);
+    for (const x of sets) say(`   ${x.set.padEnd(17)} ${String(x.rules).padStart(2)} rules  ${x.results.map((r) => `${r.id} ${r.vacuous ? 'nothing to check' : `${r.issues} issues`}`).join(', ')}`);
+    const findings = await page.$$eval('[data-testid="ck-spec-findings"] p', (els) => els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));
+    say(`   what the comparison found is the harness's: ${check(canon(findings) === canon(C.spec.findings), 'the findings differ')}`);
+
+    // 2. the run
+    const t0 = requested.length;
+    await page.click('[data-testid="ck-run-go"]');
+    await page.waitForFunction(() => ['done', 'failed', 'stopped'].includes(document.querySelector('[data-testid="ck-section-store"]')?.closest('.onto-checks-panel')?.getAttribute('data-state') ?? ''), null, { timeout: WAIT_MS });
+    const run = await page.evaluate(() => ({ state: /** @type {any} */ (window).ex02.store().checks.state, now: document.querySelector('[data-testid="ck-progress"]')?.getAttribute('aria-valuenow'), max: document.querySelector('[data-testid="ck-progress"]')?.getAttribute('aria-valuemax'),
+      status: document.querySelector('[data-testid="ck-run-status"]')?.textContent ?? '', rebuilds: /** @type {any} */ (window).ex02.store().engine.rebuilds }));
+    say(`2. Run: the checks ran through the engine, ${run.now} of ${run.max} (${run.state}), the store never written to (${run.rebuilds} rebuilds), and no request left the page (${requested.length - t0} made): ${check(run.state === 'done' && Number(run.now) === V.total.checks && run.rebuilds === 0 && requested.slice(t0).every((u) => u.startsWith(origin)), `the run (${JSON.stringify(run)})`)}`);
+    say(`   "${one(run.status)}"`);
+    const tiles = await page.$$eval('[data-testid="ck-tile"]', (els) => Object.fromEntries(els.map((e) => [e.getAttribute('data-tile'), Number(e.getAttribute('data-n'))])));
+    say(`   the tiles: ${tiles.checks} checks, ${tiles.held} hold, ${tiles.broken} broken, ${tiles.refused} could not run, the harness's: ${check(tiles.checks === V.total.checks && tiles.held === V.total.held && tiles.broken === V.total.broken && tiles.refused === V.total.refused, 'a tile differs')}`);
+    const words = await page.$$eval('[data-testid="ck-summary-words"] p', (els) => els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));
+    say(`   the summary is the harness's: ${check(canon(words) === canon(V.summary), 'the summary differs')}`);
+    for (const w of words) say(`   "${clip(w, 160)}"`);
+    const legend = await page.$$eval('[data-testid="ck-legend-item"]', (els) => Object.fromEntries(els.map((e) => [e.getAttribute('data-standing'), Number(e.getAttribute('data-n'))])));
+    const bar0 = await page.evaluate(() => { const b = /** @type {HTMLElement} */ (document.querySelector('[data-testid="ck-standing-bar"]')); return { ...b.dataset }; });
+    say(`   what a check can show: ${legend.enforced} enforced, ${legend.describes} describe the slice, ${legend.tests} test the data, in the legend and the bar: ${check(legend.enforced === V.total.enforced && legend.describes === V.total.describes && legend.tests === V.total.tests && Number(bar0.enforced) === V.total.enforced && Number(bar0.describes) === V.total.describes && Number(bar0.tests) === V.total.tests && !bar0.unknown, 'the standings differ')}`);
+    const kinds = await page.$$eval('[data-testid="ck-kind"]', (els) => els.map((e) => { const b = /** @type {HTMLElement} */ (e.querySelector('[data-testid="ck-kind-bar"]')); return [e.getAttribute('data-kind'), Number(e.getAttribute('data-checks')), Number(e.getAttribute('data-held')), Number(e.getAttribute('data-broken')), Number(b.dataset.enforced ?? 0), Number(b.dataset.describes ?? 0), Number(b.dataset.tests ?? 0)]; }));
+    say(`   ${kinds.length} kinds, each with its checks, those that hold and its standings, the harness's: ${check(canon(kinds) === canon(V.byKind.map((/** @type {any} */ k) => [k.kind, k.checks, k.held, k.broken, k.enforced, k.describes, k.tests])), 'a kind differs')}`);
+    const stacks = await page.$$eval('[data-testid="ck-standing-bar"], [data-testid="ck-kind-bar"]', (els) => els.map((e) => ({ kind: e.getAttribute('data-testid'), w: parseFloat(/** @type {HTMLElement} */ (e).style.width), segs: [...e.querySelectorAll('.ck-seg')].map((x) => [/ck-s-(\w+)/.exec(x.className)?.[1], parseFloat(/** @type {HTMLElement} */ (x).style.flexGrow)]) })));
+    const maxKind = Math.max(...V.byKind.map((/** @type {any} */ k) => k.checks));
+    const stackOf = (/** @type {any} */ t, /** @type {number} */ of) => ({ w: Math.max(2, frac(t.checks, of)), segs: [...STANDING_ORDER.map((st) => [st, t[st]]), ['unknown', t.checks - t.enforced - t.tests - t.describes]].filter(([, n]) => n > 0) });
+    const stacksWant = [{ kind: 'ck-standing-bar', ...stackOf(V.total, V.total.checks) }, ...V.byKind.map((/** @type {any} */ k) => ({ kind: 'ck-kind-bar', ...stackOf(k, maxKind) }))];
+    say(`   each stacked bar (all checks, each kind) is as long as its share of the largest and each segment its count: ${check(stacks.length === stacksWant.length && stacks.every((x, i) => x.kind === stacksWant[i].kind && Math.abs(x.w - stacksWant[i].w) < 0.05 && canon(x.segs) === canon(stacksWant[i].segs)), `a stacked bar (${JSON.stringify(stacks[0])})`)}`);
+    const els = await page.$$eval('[data-testid="ck-element"]', (rs) => rs.map((e) => [e.getAttribute('data-ref'), Number(e.getAttribute('data-checks')), Number(e.getAttribute('data-held'))]));
+    say(`   ${els.length} elements in the table, each with its checks, the harness's: ${check(canon(els) === canon(V.byHolder.map((/** @type {any} */ x) => [x.ref, x.checks, x.held])), 'an element differs')}`);
+    const tables = await page.evaluate(() => ['ck-standing-table', 'ck-kinds-table', 'ck-element-table'].map((t) => !!document.querySelector(`[data-testid="${t}"] table, table[data-testid="${t}"]`)));
+    say(`   a table under each chart (standings, kinds) and the elements as a table: ${check(tables.every(Boolean), 'a chart has no table')}`);
+    const byId = (/** @type {any[]} */ a) => [...a].sort((x, y) => (x.id < y.id ? -1 : 1));
+    const rows = await page.$$eval('[data-testid="ck-row"]', (rs) => rs.map((e) => ({ id: e.getAttribute('data-id'), outcome: e.getAttribute('data-outcome'), standing: e.getAttribute('data-standing'), violations: e.getAttribute('data-violations'),
+      extent: (e.querySelector('.ck-extent')?.textContent ?? ''), why: (e.querySelector('.ck-why')?.textContent ?? ''),
+      mark: e.querySelector('.ck-mark')?.textContent ?? '', result: e.querySelector('.ck-result-words')?.textContent ?? '', badge: e.querySelector('.ck-badge')?.textContent ?? '' })));
+    const rowsWant = V.rows.map((/** @type {any} */ r) => ({ id: r.id, outcome: r.outcome, standing: r.standing ?? '', violations: r.violations === null ? '' : String(r.violations), extent: r.extent ? `the store: ${extentWords(r.extent, /year/i.test(r.element))}` : '', why: r.why, ...rowWords(r) }));
+    say(`4. every check: ${rows.length} rows, each with its result, its standing, why, and the store's extent where it has one, the harness's: ${check(canon(byId(rows)) === canon(byId(rowsWant)), `a row differs (${byId(rows).filter((r, i) => canon(r) !== canon(byId(rowsWant)[i])).slice(0, 2).map((r) => r.id).join(', ')})`)}`);
+    const groupsNow = await page.$$eval('[data-testid="ck-group"]', (gs) => gs.map((g) => ({ ref: g.getAttribute('data-ref'), count: g.querySelector('summary .count')?.textContent ?? '', out: g.querySelector('[data-testid="ck-group-out"]')?.textContent ?? '' })));
+    const groupsWant = V.byHolder.map((/** @type {any} */ x) => { const w = groupWords(x); return { ref: x.ref, count: w.count, out: `${w.mark}${w.words}` }; });
+    say(`   each of the ${groupsNow.length} groups says its count of checks and how they went, the harness's: ${check(canon(groupsNow) === canon(groupsWant), `a group's summary differs (${groupsNow.find((g, i) => canon(g) !== canon(groupsWant[i]))?.ref})`)}`);
+    const rr = rows.find((r) => r.id === 'property:organization.importance#range');
+    say(`   e.g. ${rr?.id}: ${rr?.standing}, ${rr?.extent}`);
+    // a query behind a check opens when asked for, and is the statement the module builds
+    await page.click('[data-testid="ck-group"][data-ref="node:organization"] > summary');
+    await page.click('[data-testid="ck-row"][data-id="property:organization.importance#range"] .ck-detail > summary');
+    await page.click('[data-testid="ck-row"][data-id="property:organization.importance#range"] [data-testid="ck-queries"] > summary');
+    await page.waitForSelector('[data-testid="ck-row"][data-id="property:organization.importance#range"] [data-testid="ck-queries"] pre.cypher');
+    const qs = await page.$$eval('[data-testid="ck-row"][data-id="property:organization.importance#range"] [data-testid="ck-queries"] pre.cypher', (ps) => ps.map((p) => p.textContent ?? ''));
+    say(`   its three queries open on request: ${check(qs.length === 3 && qs[0].includes('n.`importance` < $min') && qs[2].includes('min(n.`importance`) = $min AS atMin'), 'a check\'s queries')}`);
+
+    // 3. the what-ifs
+    const wi = await page.$$eval('[data-testid="ck-whatif"]', (cs) => cs.map((c) => ({ id: c.getAttribute('data-id'), words: c.querySelector('[data-testid="ck-whatif-words"] b')?.textContent ?? null, extent: c.querySelector('[data-testid="ck-whatif-extent"]')?.textContent ?? null,
+      examples: [...c.querySelectorAll('[data-testid="ck-whatif-examples"] li')].map((l) => l.textContent ?? '') })));
+    const wiWant = C.whatIf.map((/** @type {any} */ x) => ({ id: x.id, words: x.words, extent: x.extent, examples: x.examples }));
+    say(`3. what a broken rule looks like: ${wi.length} rules the document does not make, each with how many break it and the first of them, the harness's: ${check(canon(wi) === canon(wiWant), 'a what-if differs')}`);
+    for (const x of wi) say(`   ${x.id}: ${x.words}${x.extent ? `; ${x.extent}` : ''}; first ${clip(x.examples[0] ?? '', 40)}`);
+
+    // the ways in and out: an Explore entry's link lands on its checks; a check's link opens its entry
+    await page.evaluate(() => /** @type {any} */ (window).ex02.openEntry('relationship:has-chunk'));
+    const line1 = await page.evaluate(() => { const l = document.querySelector('[data-testid="onto-checks"]'); return { checks: l?.getAttribute('data-checks'), held: l?.getAttribute('data-held') }; });
+    await page.click('[data-testid="onto-checks-link"]');
+    await page.waitForFunction(() => /** @type {any} */ (window).ex02.store().section === 'checks');
+    const landed = await page.evaluate(() => /** @type {any} */ (window).ex02.ontologyStats && /** @type {any} */ (window).ex02.checksStats());
+    say(`from Explore, :HAS_CHUNK says ${line1.held} of its ${line1.checks} checks hold, and its link lands on them: ${landed?.shown.length} shown, its group open (${landed?.open.join(', ')}): ${check(Number(line1.checks) === C.entries['relationship:has-chunk'] && line1.held === line1.checks && landed?.shown.length === C.entries['relationship:has-chunk'] && canon(landed?.open) === canon(['relationship:has-chunk']), `the entry's link (${JSON.stringify(landed)})`)}`);
+    await page.click('[data-testid="ck-row"][data-id="relationship:has-chunk.from#count"] .ck-row-meta .entry-link');
+    const back = await page.evaluate(() => ({ section: /** @type {any} */ (window).ex02.store().section, entry: document.querySelector('[data-testid="onto-entry"]')?.getAttribute('data-ref') }));
+    say(`a check's link opens its entry in Explore (${back.entry}): ${check(back.section === 'explore' && back.entry === 'relationship:has-chunk', 'a check\'s link does not open its entry')}`);
+    // at a phone's width
+    await page.click('[data-testid="onto-tab-checks"]');
+    await page.click('[data-testid="ck-filter-clear"]');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    const phone = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, wide: [...document.querySelectorAll('#onto-section-checks *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > 391 && !e.closest('.table-wrap') && !e.closest('pre'); }).length }));
+    say(`at 390 pixels wide the section has no sideways scroll, and nothing in it runs past the screen but a table in its own frame: ${check(phone.scroll <= 390 && phone.wide === 0, `the section at a phone's width (${JSON.stringify(phone)})`)}`);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.click('[data-testid="onto-tab-explore"]');
+  }
+
+  /**
+   * The Document section (NOTES D54 to D56), compared with what harness/docview.mjs computed (out/docview.json): the
+   * six forms, the contents list, the copy button, what the SDK offers, the kinds of addition in both documents, an
+   * element's two versions, and the five downloads, byte for byte.
+   */
+  async function documentSection() {
+    const D = JSON.parse(fs.readFileSync(path.join(EX, 'out', 'docview.json'), 'utf8'));
+    say('');
+    say('## the Ontology view\'s Document section (D54 to D56)');
+    await page.click('[data-testid="tab-ontology"]');
+    await page.click('[data-testid="onto-tab-checks"]');
+    await page.focus('[data-testid="onto-tab-checks"]');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForSelector('[data-testid="doc-frame"] .dl-l', { timeout: WAIT_MS });
+    const tabs = await page.evaluate(() => ({ section: /** @type {any} */ (window).ex02.store().section, focus: document.activeElement?.getAttribute('data-testid'), checks: document.querySelector('[data-testid="onto-section-checks"]')?.hasAttribute('hidden') }));
+    say(`the arrow key moves from Checks to Document, with the focus (${tabs.section}), and the arrow back returns: ${check(tabs.section === 'document' && tabs.focus === 'onto-tab-document' && tabs.checks === true, `the section tabs (${JSON.stringify(tabs)})`)}`);
+    await page.keyboard.press('ArrowLeft');
+    check((await page.evaluate(() => /** @type {any} */ (window).ex02.store().section)) === 'checks', 'ArrowLeft goes back to Checks');
+    await page.click('[data-testid="onto-tab-document"]');
+    await page.waitForFunction(() => document.querySelector('[data-testid="doc-sdk-offers"]')?.getAttribute('data-ready') === '1');
+
+    // 1. the forms
+    const frameNow = () => page.evaluate(() => { const f = /** @type {HTMLElement} */ (document.querySelector('[data-testid="doc-frame"]')); return { format: f.dataset.format, form: f.dataset.form, lines: Number(f.dataset.lines), rendered: f.querySelectorAll('.dl-l').length,
+      text: [...f.querySelectorAll('.dl-l')].map((l) => l.textContent ?? '').join('\n'), words: document.querySelector('[data-testid="doc-words"]')?.textContent ?? '', stats: document.querySelector('[data-testid="doc-stats"]')?.getAttribute('data-bytes') }; });
+    for (const format of ['yaml', 'json']) {
+      for (const form of ['written', 'longhand', 'shorthand']) {
+        await page.click(`[data-testid="doc-format-${format}"]`);
+        await page.click(`[data-testid="doc-form-${form}"]`);
+        await page.waitForFunction((k) => { const f = /** @type {HTMLElement | null} */ (document.querySelector('[data-testid="doc-frame"]')); return f?.dataset.format === k[0] && f?.dataset.form === k[1]; }, [format, form]);
+        const f = await frameNow();
+        const want = D.forms[`${format}/${form}`];
+        const joined = `${f.text}\n`;
+        const crypto = await import('node:crypto');
+        const sha = crypto.createHash('sha256').update(joined, 'utf8').digest('hex');
+        say(`${format}/${form}: ${f.lines} lines drawn (${f.rendered}), ${f.stats} bytes, the text drawn is the harness's (sha ${sha.slice(0, 12)}): ${check(f.lines === want.lines && f.rendered === want.lines && Number(f.stats) === want.bytes && sha === want.sha, `the ${format}/${form} form differs from harness/docview.mjs`)}`);
+      }
+    }
+    // 2. the contents list and the keyboard
+    await page.click('[data-testid="doc-format-yaml"]');
+    await page.click('[data-testid="doc-form-written"]');
+    await page.waitForFunction(() => /** @type {any} */ (window).ex02.documentStats().form === 'written' && /** @type {any} */ (window).ex02.documentStats().format === 'yaml');
+    const toc = await page.$$eval('[data-testid="doc-toc-item"]', (els) => els.map((e) => [e.getAttribute('data-part'), Number(e.getAttribute('data-line')), Number(e.getAttribute('data-lines'))]));
+    const wantToc = D.forms['yaml/written'].outline.map((/** @type {any} */ p) => [p.id, p.line + 1, p.lines]);
+    say(`the contents list has ${toc.length} parts, each with its line and length, the harness's: ${check(canon(toc) === canon(wantToc), 'the contents list differs')}`);
+    for (const id of ['node:organization', 'relationship:has-ceo', 'custom:cookbook']) {
+      await page.focus(`[data-testid="doc-toc-item"][data-part="${id}"]`);
+      await page.keyboard.press('Enter');
+      const j = await page.evaluate((pid) => { const f = /** @type {HTMLElement} */ (document.querySelector('[data-testid="doc-frame"]')); const hit = f.querySelector('.dl-l.hit'); const fr = f.getBoundingClientRect(); const hr = hit?.getBoundingClientRect();
+        return { line: hit?.getAttribute('data-n'), text: (hit?.textContent ?? '').trim(), visible: !!hr && hr.top >= fr.top - 1 && hr.top < fr.bottom, reading: document.querySelector('[data-testid="doc-reading"]')?.getAttribute('data-part'), pid, current: document.querySelector('.dl-part-link[aria-current="true"]')?.getAttribute('data-part') }; }, id);
+      const p = D.forms['yaml/written'].outline.find((/** @type {any} */ x) => x.id === id);
+      say(`  ${id}: Enter on its entry brings line ${j.line} into view, "${clip(j.text, 40)}", and the list marks it: ${check(Number(j.line) === p.line + 1 && j.visible && j.reading === id && j.current === id, `jump to ${id} (${JSON.stringify(j)})`)}`);
+    }
+    // the frame is reachable and scrolls from the keyboard
+    await page.focus('[data-testid="doc-frame"]');
+    const before = await page.evaluate(() => /** @type {any} */ (window).ex02.documentStats().top);
+    await page.keyboard.press('PageDown');
+    await page.waitForTimeout(150);
+    const after = await page.evaluate(() => /** @type {any} */ (window).ex02.documentStats().top);
+    say(`the frame takes the keyboard (PageDown moves it ${after > before ? 'down' : 'not at all'}): ${check(after > before, 'the frame does not scroll from the keyboard')}`);
+    // copy
+    await page.click('[data-testid="doc-copy"]');
+    await page.waitForFunction(() => (document.querySelector('[data-testid="doc-copy-status"]')?.textContent ?? '') !== '');
+    const copied = await page.evaluate(async () => ({ clip: await navigator.clipboard.readText().catch(() => null), status: document.querySelector('[data-testid="doc-copy-status"]')?.textContent ?? '' }));
+    say(`Copy puts the shown text on the clipboard (${copied.status}): ${check(copied.clip === fs.readFileSync(path.join(EX, 'data', 'companies.ontology.yaml'), 'utf8'), 'the clipboard is not the file')}`);
+    // what the SDK offers
+    const rw = await page.$eval('[data-testid="doc-sdk-rewrite"]', (e) => ({ ...(/** @type {HTMLElement} */ (e)).dataset }));
+    const fo = await page.$eval('[data-testid="doc-sdk-folds"]', (e) => ({ ...(/** @type {HTMLElement} */ (e)).dataset }));
+    say(`what the SDK offers says it left out ${rw.dropped} values, put in ${rw.added} and changed ${rw.changed}, and that shorthand folds ${fo.labels} labels and ${fo.flags} flags against ${fo.kept} named constraints, the harness's: ${check(Number(rw.dropped) === D.rewrite.droppedTotal && Number(rw.added) === 0 && Number(rw.changed) === 0 && Number(fo.labels) === D.folds.labels && Number(fo.flags) === D.folds.flags && Number(fo.kept) === D.folds.constraintsKept, 'what the SDK offers differs')}`);
+
+    // 3. what people added
+    const kinds = await page.$$eval('[data-testid="cur-kind"]', (els) => els.map((e) => ({ kind: e.getAttribute('data-kind'), schema: Number(e.getAttribute('data-schema')), curated: Number(e.getAttribute('data-curated')), elements: Number(e.getAttribute('data-elements')),
+      sits: (e.querySelector('[data-testid="cur-sits"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(), layer: e.querySelector('[data-testid="cur-layer"]')?.getAttribute('data-layer') ?? '',
+      holders: [...e.querySelectorAll('[data-testid="cur-holders"] .chip')].map((c) => [c.getAttribute('data-ref') ?? 'document', Number(c.querySelector('.chip-n')?.textContent?.replace(/,/g, ''))]) })));
+    const wantKinds = D.curation.map((/** @type {any} */ k) => ({ kind: k.id, schema: k.schema, curated: k.curated, elements: k.elements, sits: `Where: ${k.where}${k.detail.length ? ` (${k.detail.join('; ')})` : ''}`, layer: k.layer ?? '', holders: k.holders }));
+    say(`${kinds.length} kinds of addition, each counted in both documents, where it sits, and under which node and relationship types, the harness's: ${check(canon(kinds) === canon(wantKinds), 'the kinds differ from harness/docview.mjs')}`);
+    for (const k of kinds) say(`   ${String(k.kind).padEnd(13)} schema only ${k.schema}, curated ${k.curated}: ${clip(k.sits, 110)}`);
+    const link = await page.evaluate(async () => { document.querySelector('[data-testid="doc-inside-prompts"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise((r) => setTimeout(r, 300)); const d = document.querySelector('[data-testid="prompt-dialog"]'); const ok = !!d && d.hasAttribute('open'); d?.querySelector('button.close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); return ok; });
+    say(`"Inside the two prompts" opens the prompt dialog from here: ${check(link, 'the link to the two prompts does not open it')}`);
+    for (const ref of ['relationship:has-ceo', 'node:investor', 'node:organization']) {
+      await page.selectOption('[data-testid="cur-pick"]', ref);
+      const c = await page.evaluate(() => ({ ref: document.querySelector('[data-testid="cur-compare"]')?.getAttribute('data-ref'), shared: (document.querySelector('[data-testid="cur-shared"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        facets: [...document.querySelectorAll('[data-testid="cur-facet"]')].map((r) => [r.getAttribute('data-facet'), r.getAttribute('data-schema'), r.getAttribute('data-curated')]),
+        props: [...document.querySelectorAll('[data-testid="cur-prop"]')].map((r) => [r.getAttribute('data-name'), Number(r.getAttribute('data-adds')), r.getAttribute('data-same')]) }));
+      const w = D.compare[ref];
+      const wantFacets = w.rows.map((/** @type {any} */ r) => [r.facet, r.schema === null ? '' : '1', (r.refs ? r.refs.length : r.curated === null ? 0 : 1) > 0 ? '1' : '']);
+      const wantProps = w.properties.map((/** @type {any} */ p) => [p.name, p.adds.length, String(p.same)]);
+      say(`  ${w.title}: both say ${clip(c.shared.replace(/^.*?both documents say /, ''), 70)}; ${c.facets.length} facets and ${c.props.length} properties, each with what each document holds, the harness's: ${check(c.ref === ref && canon(c.facets) === canon(wantFacets) && canon(c.props) === canon(wantProps) && c.shared.includes(w.shared.join(' · ')), `the comparison of ${ref} differs`)}`);
+    }
+    // 4. the downloads, byte for byte
+    const crypto = await import('node:crypto');
+    const items = await page.$$eval('[data-testid="dl-item"]', (els) => els.map((e) => ({ id: e.getAttribute('data-id'), file: e.getAttribute('data-file'), bytes: Number(e.getAttribute('data-bytes')) })));
+    say(`${items.length} files offered: ${items.map((i) => i.file).join(', ')}: ${check(canon(items.map((i) => [i.id, i.file, i.bytes])) === canon(D.downloads.map((/** @type {any} */ d) => [d.id, d.file, d.bytes])), 'the list of downloads differs')}`);
+    for (const d of D.downloads) {
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`[data-testid="dl-get"][data-file="${d.file}"]`)]);
+      const p = await dl.path();
+      const bytes = fs.readFileSync(/** @type {string} */ (p));
+      const sha = crypto.createHash('sha256').update(bytes).digest('hex');
+      say(`  ${d.file}: saved as ${dl.suggestedFilename()}, ${bytes.length} bytes, sha-256 ${sha.slice(0, 12)}, the harness's: ${check(dl.suggestedFilename() === d.file && bytes.length === d.bytes && sha === d.sha, `the download ${d.file} differs from what harness/docview.mjs generates`)}`);
+    }
+    const fileOf = (/** @type {string} */ f) => fs.readFileSync(path.join(EX, 'data', f), 'utf8');
+    const dls = await Promise.all(['yaml', 'schema'].map(async (id) => { const d = D.downloads.find((/** @type {any} */ x) => x.id === id); return [id, d.sha]; }));
+    say(`the YAML and the schema-only document are the committed files, byte for byte: ${check(dls.every(([id, sha]) => sha === crypto.createHash('sha256').update(fileOf(id === 'yaml' ? 'companies.ontology.yaml' : 'companies.schema.json'), 'utf8').digest('hex')), 'a download is not its committed file')}`);
+
+    // at a phone's width
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    const phone = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth,
+      wide: [...document.querySelectorAll('#onto-section-document *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > 391 && !e.closest('.table-wrap') && !e.closest('.dl-frame'); }).length,
+      frameInside: (() => { const r = document.querySelector('[data-testid="doc-frame"]')?.getBoundingClientRect(); return !!r && r.right <= 391 && r.left >= 0; })() }));
+    say(`at 390 pixels wide there is no sideways scroll, the frame stays on the screen and nothing else runs past it: ${check(phone.scroll <= 390 && phone.wide === 0 && phone.frameInside, `the section at a phone's width (${JSON.stringify(phone)})`)}`);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.click('[data-testid="onto-tab-explore"]');
+  }
+
+  /**
+   * The Evidence view (NOTES D47 to D49), compared with what harness/evidence.mjs computed from the committed
+   * evidence file (out/evidence-view.json): every number and verdict the visitor reads, the grid's marks and
+   * orders, a mark's answer, the keyboard, the limits beside their sections, the two links to and from the
+   * Ask view, and the view at a phone's width.
+   * @param {any[]} questions @param {any} session
+   */
+  async function evidenceSection(questions, session) {
+    const { view: V, orders } = JSON.parse(fs.readFileSync(path.join(EX, 'out', 'evidence-view.json'), 'utf8'));
+    const evidence = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'eval', 'evidence.json'), 'utf8'));
+    say('');
+    say('## the Evidence view (D47 to D49)');
+    const before = requested.filter((u) => /\/eval\/evidence\.json$/.test(u)).length;
+    await page.click('[data-testid="tab-evidence"]');
+    await page.waitForFunction(() => document.querySelector('#view-evidence')?.getAttribute('data-loaded') === '1', null, { timeout: WAIT_MS });
+    const fetched = requested.filter((u) => /\/eval\/evidence\.json$/.test(u)).length;
+    say(`the evidence file is fetched when the view is first shown, not before (${before} requests before, ${fetched} after): ${check(before === 0 && fetched === 1, 'the evidence file is fetched once, when the view is shown')}`);
+    const text = (/** @type {string} */ sel) => page.$$eval(sel, (els) => els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));
+
+    // 1. accuracy
+    const acc = await page.$$eval('[data-testid="ev-acc-bar"]', (els) => els.map((e) => [e.getAttribute('data-model'), e.getAttribute('data-variant'), e.getAttribute('data-correct'), e.getAttribute('data-n'), (e.querySelector('.ev-bar-value')?.textContent ?? '').trim()]));
+    const accWant = V.accuracy.groups.flatMap((/** @type {any} */ g) => g.rows.flatMap((/** @type {any} */ r) => r.bars.map((/** @type {any} */ b) => [r.model, b.variant, b.measured ? String(b.correct) : '', b.measured ? String(b.n) : '', b.text])));
+    say(`1. accuracy: ${acc.length} bars (${accWant.filter((/** @type {any} */ b) => b[2]).length} measured, the rest "not asked"), each model's right answers and words the harness's: ${check(canon(acc) === canon(accWant), 'an accuracy bar differs from the harness')}`);
+    const accSay = await text('[data-testid="ev-acc-summary"] p');
+    say(`   its summary is the harness's: ${check(canon(accSay) === canon(V.accuracy.summary), 'the accuracy summary differs')}`);
+    for (const s of accSay) say(`   "${clip(s, 150)}"`);
+    const pairsNow = await page.$$eval('[data-testid="ev-pair"]', (els) => els.map((e) => [e.getAttribute('data-model'), e.getAttribute('data-gained'), e.getAttribute('data-lost'), (e.textContent ?? '').trim()]));
+    say(`   the paired counts (wrong to right, right to wrong, McNemar p) of ${pairsNow.length} comparisons, the harness's: ${check(canon(pairsNow) === canon(V.accuracy.pairs.map((/** @type {any} */ x) => [x.model, String(x.gained), String(x.lost), x.text])), 'a paired count differs')}`);
+    const accLen = await page.$$eval('[data-testid="ev-acc-bar"]', (els) => els.map((e) => { const f = /** @type {HTMLElement | null} */ (e.querySelector('.ev-fill')); return f ? parseFloat(f.style.width) : null; }));
+    say(`   each accuracy bar is drawn as long as its share of the 43 (a not-asked bar is empty): ${check(lengthsEqual(accLen, V.accuracy.groups.flatMap((/** @type {any} */ g) => g.rows.flatMap((/** @type {any} */ r) => r.bars.map((/** @type {any} */ b) => (b.measured ? frac(b.correct, b.n) : null))))), `an accuracy bar's length (${accLen.join(' ')})`)}`);
+
+    // 2. controls against traps, and by tag, for every choice of whose answers
+    const split = await page.$$eval('[data-testid="ev-split-row"]', (els) => els.map((e) => [e.getAttribute('data-model'), e.getAttribute('data-variant'),
+      ...[...e.querySelectorAll('[data-testid="ev-split-meter"]')].map((m) => `${m.getAttribute('data-part')} ${m.getAttribute('data-c')}/${m.getAttribute('data-n')} ${(m.querySelector('.ev-bar-value')?.textContent ?? '').trim()}`)]));
+    const splitWant = V.split.rows.map((/** @type {any} */ r) => [r.model, r.variant, `controls ${r.controls.c}/${r.controls.n} ${r.controls.text} · ${share(r.controls.c, r.controls.n)}`, `traps ${r.traps.c}/${r.traps.n} ${r.traps.text} · ${share(r.traps.c, r.traps.n)}`]);
+    say(`2. controls against traps: ${split.length} rows, each meter the harness's: ${check(canon(split) === canon(splitWant), 'a controls or traps meter differs')}; the summary: ${check((await text('[data-testid="ev-split-summary"]'))[0] === V.split.summary, 'the split summary differs')}`);
+    const splitLen = await page.$$eval('[data-testid="ev-split-meter"] .ev-fill', (els) => els.map((e) => parseFloat(/** @type {HTMLElement} */ (e).style.width)));
+    say(`   each controls and traps meter is drawn as long as its share: ${check(lengthsEqual(splitLen, V.split.rows.flatMap((/** @type {any} */ r) => [frac(r.controls.c, r.controls.n), frac(r.traps.c, r.traps.n)])), `a meter's length (${splitLen.slice(0, 4).join(' ')} ...)`)}`);
+    /** @type {string[]} */ const tagLines = [];
+    let tagsOk = true;
+    for (const o of V.tags.options) {
+      await page.selectOption('[data-testid="ev-tags-select"]', o.id);
+      const rows = await page.$$eval('[data-testid="ev-tag-row"]', (els) => els.map((e) => [e.getAttribute('data-tag'), ...[...e.querySelectorAll('[data-testid="ev-tag-bar"]')].map((b) => `${b.getAttribute('data-variant')} ${b.getAttribute('data-correct')}/${b.getAttribute('data-n')} ${(b.querySelector('.ev-bar-value')?.textContent ?? '').trim()}`)]));
+      const want = o.rows.map((/** @type {any} */ r) => [r.tag, ...r.bars.map((/** @type {any} */ b) => `${b.variant} ${b.c}/${b.n} ${b.text}`)]);
+      const note = (await text('[data-testid="ev-tags-note"]'))[0] ?? '';
+      const tagLen = await page.$$eval('[data-testid="ev-tag-bar"] .ev-fill', (els) => els.map((e) => parseFloat(/** @type {HTMLElement} */ (e).style.width)));
+      const tagLenWant = o.rows.flatMap((/** @type {any} */ r) => r.bars.filter((/** @type {any} */ b) => b.n !== null).map((/** @type {any} */ b) => frac(b.c, b.n)));
+      const ok = canon(rows) === canon(want) && note === o.note && lengthsEqual(tagLen, tagLenWant);
+      tagsOk &&= ok;
+      tagLines.push(`${o.label}: ${rows.length} tags ${ok ? 'equal' : 'DIFFER'}`);
+    }
+    await page.selectOption('[data-testid="ev-tags-select"]', V.tags.options[0].id);
+    say(`   by tag, for each of the ${V.tags.options.length} choices of whose answers, every tag's bars in the harness's order (traps by the hosted models' lift, then the controls): ${check(tagsOk, 'a tag row differs for some choice')}`);
+    say(`   ${tagLines.join('; ')}`);
+
+    // 3. the grid
+    const gridDom = await page.$$eval('[data-testid="ev-row"]', (rows) => rows.map((r) => [r.getAttribute('data-q'), (r.querySelector('[data-testid="ev-q"]')?.textContent ?? '').trim(),
+      ...[...r.querySelectorAll('[data-testid="ev-mark"]')].map((m) => `${m.getAttribute('data-cell')} ${m.getAttribute('data-mark')} ${m.textContent} ${m.getAttribute('aria-label')}`)]));
+    const gridWant = V.grid.rows.map((/** @type {any} */ r) => [r.id, r.question, ...r.marks.map((/** @type {any} */ m) => `${m.cell} ${m.mark} ${m.symbol} ${m.label}`)]);
+    const counts = Object.fromEntries(V.grid.legend.map((/** @type {any} */ m) => [m.mark, m.n]));
+    say(`3. the grid: ${gridDom.length} questions by ${V.grid.columns.length} cells, every mark's verdict, symbol and spoken label the harness's (${V.grid.legend.map((/** @type {any} */ m) => `${m.symbol} ${m.words} ${m.n}`).join(', ')}): ${check(canon(gridDom) === canon(gridWant), 'a mark of the grid differs')}`);
+    // every mark is also its reply's in the committed file, read here directly
+    const fileMarks = gridWant.every((/** @type {any} */ r) => r.slice(2).every((/** @type {string} */ m) => { const [cell, mark] = m.split(' '); return evidence.answers[cell][evidence.questions.indexOf(r[0])].mark === mark; }));
+    say(`   and every mark is its reply's in data/eval/evidence.json: ${check(fileMarks, 'a mark differs from the evidence file')}; ${Object.values(counts).reduce((a, b) => a + /** @type {number} */ (b), 0)} marks in all`);
+    const groupsDom = await page.$$eval('[data-testid="ev-group"]', (gs) => gs.map((g) => [g.getAttribute('data-group'), ...[...g.querySelectorAll('[data-testid="ev-group-item"]')].map((i) => i.getAttribute('data-q'))]));
+    const groupsWant = V.grid.groups.map((/** @type {any} */ g) => [g.id, ...g.items.map((/** @type {any} */ i) => i.id)]);
+    say(`   the four groups over the grid are the harness's: ${check(canon(groupsDom) === canon(groupsWant), 'a group over the grid differs')} (${V.grid.groups.map((/** @type {any} */ g) => `${g.title.toLowerCase()}: ${g.items.length}`).join('; ')})`);
+    let ordersOk = true;
+    for (const o of V.grid.orders) {
+      await page.selectOption('[data-testid="ev-grid-order"]', o.id);
+      const got = await page.$$eval('[data-testid="ev-row"]', (rows) => rows.map((r) => r.getAttribute('data-q')));
+      ordersOk &&= canon(got) === canon(orders[o.id]);
+    }
+    await page.selectOption('[data-testid="ev-grid-order"]', 'listed');
+    say(`   each of its ${V.grid.orders.length} orders puts the rows where the harness does: ${check(ordersOk, 'an order of the grid differs')}`);
+    // a group's question brings its row into view, marked, with the keyboard on it
+    const jump = V.grid.groups[0].items[0];
+    await page.click(`[data-testid="ev-group-item"][data-q="${jump.id}"]`);
+    const jumped = await page.evaluate(() => /** @type {any} */ (window).ex02.evidenceStats());
+    say(`   a group's question brings its row into view, marked, with the keyboard on it: ${check(jumped.hit === jump.id && jumped.focus === jump.id, 'a group item does not land on its row')}`);
+    // the keyboard: one tab stop; the arrows move between the buttons
+    const keys = [];
+    await page.focus(`[data-testid="ev-q"][data-q="${V.grid.rows[0].id}"]`);
+    for (const k of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'End', 'Home', 'ArrowUp']) {
+      await page.keyboard.press(k);
+      keys.push(await page.evaluate(() => { const a = /** @type {HTMLElement} */ (document.activeElement); return `${a.dataset.q}:${a.dataset.cell ?? 'question'}`; }));
+    }
+    const c0 = V.grid.columns;
+    const r0 = V.grid.rows[0].id;
+    const r1 = V.grid.rows[1].id;
+    const keysWant = [`${r0}:${c0[0].cell}`, `${r0}:${c0[1].cell}`, `${r1}:${c0[1].cell}`, `${r1}:${c0[c0.length - 1].cell}`, `${r1}:question`, `${r0}:question`];
+    const stops = await page.$$eval('[data-testid="ev-grid"] [tabindex="0"]', (els) => els.length);
+    say(`   the keyboard: one tab stop in the grid (${stops}), and right, right, down, End, Home and up move it as the grid pattern does: ${check(stops === 1 && canon(keys) === canon(keysWant), `the grid's keyboard: ${keys.join(' ')}`)}`);
+
+    // a mark's answer: one of each kind, then another cell of the same question from inside the dialog
+    /** @type {string[]} */ const opened = [];
+    let answersOk = true;
+    for (const kind of ['right', 'wrong', 'failed', 'none']) {
+      const r = V.grid.rows.find((/** @type {any} */ x) => x.marks.some((/** @type {any} */ m) => m.mark === kind));
+      const m = r.marks.find((/** @type {any} */ x) => x.mark === kind);
+      await page.click(`[data-testid="ev-mark"][data-q="${r.id}"][data-cell="${m.cell}"]`);
+      await page.waitForSelector('[data-testid="ev-mark-dialog"]');
+      const got = await page.evaluate(() => {
+        const d = document.querySelector('[data-testid="ev-mark-dialog"]');
+        return { cell: d?.querySelector('.ev-answer')?.getAttribute('data-cell'), mark: d?.querySelector('[data-testid="ev-answer-verdict"]')?.getAttribute('data-mark'), question: (d?.querySelector('[data-testid="ev-answer-question"]')?.textContent ?? '').trim(),
+          reason: (d?.querySelector('[data-testid="ev-answer-reason"]')?.textContent ?? '').trim(), query: (d?.querySelector('[data-testid="ev-answer-query"] pre')?.textContent ?? d?.querySelector('[data-testid="ev-answer-query"]')?.textContent ?? '').trim(),
+          findings: d?.querySelectorAll('[data-testid="ev-answer-findings"] li').length ?? 0, others: d?.querySelectorAll('[data-testid="ev-other"]').length ?? 0, read: !!d?.querySelector('[data-testid="ev-answer-read"]'),
+          stray: [...(d?.querySelectorAll('.ev-answer') ?? [])].some((x) => [...x.childNodes].some((n) => n.nodeType === 3 && /null/.test(n.textContent ?? ''))) };
+      });
+      const a = evidence.answers[m.cell][evidence.questions.indexOf(r.id)];
+      const q = questions.find((/** @type {any} */ x) => x.id === r.id);
+      const ok = got.cell === m.cell && got.mark === kind && got.question === q.question && got.reason === a.reason && (a.cypher ? got.query === a.cypher.trim() : /no query/.test(got.query))
+        && got.findings === a.findings.length && got.others === V.grid.columns.length && !got.stray;
+      answersOk &&= ok;
+      opened.push(`${kind} (${m.label}): ${a.findings.length} findings${got.read ? ', a note read from the replies' : ''} ${ok ? 'as the file has it' : 'DIFFERS'}`);
+      if (kind === 'wrong') {
+        const other = V.grid.columns.find((/** @type {any} */ c) => c.cell !== m.cell).cell;
+        await page.click(`[data-testid="ev-other"][data-cell="${other}"]`);
+        const now = await page.evaluate(() => ({ cell: document.querySelector('[data-testid="ev-mark-dialog"] .ev-answer')?.getAttribute('data-cell'), pressed: document.querySelector('[data-testid="ev-other"][aria-pressed="true"]')?.getAttribute('data-cell') }));
+        const okOther = now.cell === other && now.pressed === other;
+        answersOk &&= okOther;
+        opened.push(`from inside it, the same question's ${other.replace('|', ', ')} ${okOther ? 'opens in its place' : 'DOES NOT OPEN'}`);
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('[data-testid="ev-mark-dialog"]', { state: 'detached' });
+    }
+    say(`   a mark opens what that model wrote and why it was scored so (its verdict, reason, query, findings and the question's ${V.grid.columns.length} cells), no stray null: ${check(answersOk, 'a mark\'s answer differs from the file')}`);
+    for (const l of opened) say(`     ${l}`);
+
+    // 4. the ablations
+    const abl = await page.$$eval('[data-testid="ev-abl-bar"]', (els) => els.map((e) => [e.closest('[data-testid="ev-abl-row"]')?.getAttribute('data-layer'), e.getAttribute('data-model'), e.getAttribute('data-without'), e.getAttribute('data-delta'), (e.querySelector('.ev-bar-value')?.textContent ?? '').trim()]));
+    const ablWant = V.ablations.rows.flatMap((/** @type {any} */ r) => r.bars.map((/** @type {any} */ b) => [r.layer, b.model, String(b.without), String(b.delta), b.text]));
+    const ablSay = await text('[data-testid="ev-abl-summary"] p');
+    say(`4. the ablations: ${abl.length} bars, each the harness's count without the layer and its change against the whole prompt: ${check(canon(abl) === canon(ablWant), 'an ablation bar differs')}; the summary: ${check(canon(ablSay) === canon(V.ablations.summary), 'the ablation summary differs')}`);
+    const span = Math.max(3, ...V.ablations.rows.flatMap((/** @type {any} */ r) => r.bars.map((/** @type {any} */ b) => Math.abs(b.delta))));
+    const ablLen = await page.$$eval('[data-testid="ev-abl-bar"] .ev-dfill', (els) => els.map((e) => { const st = /** @type {HTMLElement} */ (e).style; return [parseFloat(st.width), st.right ? 'fewer' : 'more']; }));
+    const ablLenWant = V.ablations.rows.flatMap((/** @type {any} */ r) => r.bars.map((/** @type {any} */ b) => [(50 * Math.abs(b.delta)) / span, b.delta < 0 ? 'fewer' : 'more']));
+    say(`   each ablation bar is drawn from the middle, as long as its change against the largest (${span}), to the left for fewer right: ${check(ablLen.length === ablLenWant.length && ablLen.length > 0 && ablLen.every((x, i) => Math.abs(/** @type {number} */ (x[0]) - ablLenWant[i][0]) < 0.05 && x[1] === ablLenWant[i][1]), 'an ablation bar\'s length or side')}`);
+    const lost = V.ablations.rows.flatMap((/** @type {any} */ r) => r.bars.flatMap((/** @type {any} */ b) => b.lost.map((/** @type {any} */ x) => ({ layer: r.layer, model: b.model, id: x.id }))))[0];
+    if (lost) {
+      await page.$eval(`[data-testid="ev-abl-row"][data-layer="${lost.layer}"] details`, (d) => d.setAttribute('open', ''));
+      await page.click(`[data-testid="ev-abl-q"][data-q="${lost.id}"][data-cell="${lost.model}|grounded-minus-${lost.layer}"]`);
+      await page.waitForSelector('[data-testid="ev-mark-dialog"]');
+      const cell = await page.$eval('[data-testid="ev-mark-dialog"] .ev-answer', (e) => e.getAttribute('data-cell'));
+      say(`   a question an ablation lost opens that ablation's reply: ${check(cell === `${lost.model}|grounded-minus-${lost.layer}`, 'an ablation question does not open its reply')}`);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('[data-testid="ev-mark-dialog"]', { state: 'detached' });
+    }
+
+    // 5. the cost
+    const strip = await page.$$eval('[data-testid="ev-strip-row"]', (els) => els.map((e) => [e.getAttribute('data-group'), e.getAttribute('data-variant'), e.getAttribute('data-mean'), e.querySelectorAll('.ev-dot').length,
+      ...[...e.querySelectorAll('.ev-dot')].map((d) => parseFloat(/** @type {HTMLElement} */ (d).style.left).toFixed(2))]));
+    const scale = Math.ceil(V.cost.scale / 5000) * 5000;
+    const stripWant = V.cost.tokens.map((/** @type {any} */ r) => [r.group, r.variant, String(r.mean), r.values.length, ...r.values.map((/** @type {number} */ t) => ((100 * t) / scale).toFixed(2))]);
+    const tokenRows = await text('[data-testid="ev-token-row"]');
+    say(`5. the prompts' tokens: ${strip.length} rows of ${V.of} dots, each dot where its question's prompt is and each mean the harness's: ${check(canon(strip) === canon(stripWant), 'a dot or a mean of the tokens strip differs')}; their words: ${check(canon(tokenRows) === canon(V.cost.tokens.map((/** @type {any} */ r) => `${r.prompt}${r.group === 'browser' ? ' (Qwen)' : ''}: ${r.text}`)), 'the tokens words differ')}`);
+    const saving = await text('[data-testid="ev-saving-row"] .ev-saving-text');
+    const billing = (await text('[data-testid="ev-billing"]'))[0] ?? '';
+    say(`   the focused prompt's saving set against its accuracy: ${check(canon(saving) === canon(V.cost.saving.map((/** @type {any} */ s) => s.text)), 'the saving rows differ')}; what the cells were billed: ${check(V.cost.billing.every((/** @type {any} */ b) => billing.includes(b.text)), 'the billing line differs')}`);
+    for (const s of saving) say(`     ${s}`);
+    const ret = await page.$$eval('[data-testid="ev-retrieval-row"]', (els) => els.map((e) => [e.closest('[data-testid="ev-retrieval"]')?.getAttribute('data-set'), e.getAttribute('data-mode'), e.getAttribute('data-got'), e.getAttribute('data-gold'), (e.querySelector('.ev-bar-value')?.textContent ?? '').trim(), (e.querySelector('.ev-ret-detail')?.textContent ?? '').trim()]));
+    const retWant = ['questions', 'paraphrases'].flatMap((k) => V.cost.retrieval[k].rows.map((/** @type {any} */ r) => [k, r.mode, String(r.got), String(r.gold), r.text, r.detail]));
+    say(`   retrieval, on the questions and the paraphrases, by words, by meaning and both: ${check(canon(ret) === canon(retWant), 'a retrieval figure differs')}; and when the focused rows were measured: ${check((await text('[data-testid="ev-retrieval-evaluated"]'))[0] === V.cost.retrieval.evaluated, 'the evaluated retrieval line differs')}`);
+
+    // 6. the limits: each beside the section it qualifies, and all of them listed
+    const limits = await page.$$eval('[data-testid="ev-limit"]', (els) => els.map((e) => [e.getAttribute('data-limit'), e.closest('section.ev-section')?.id ?? '', (e.textContent ?? '').replace(/\s+/g, ' ').trim()]));
+    const limitsWant = V.limits.map((/** @type {any} */ l) => [l.id, `ev-${l.for}`, `Read with care: ${l.title}. ${l.text}`.replace(/\s+/g, ' ').trim()]);
+    const listed = await page.$$eval('[data-testid="ev-limits-item"]', (els) => els.map((e) => e.getAttribute('data-limit')));
+    say(`6. the limits: each of the ${V.limits.length} beside the section it qualifies, in the harness's words: ${check(canon([...limits].sort()) === canon([...limitsWant].sort()), 'a limit is missing, misplaced or differs')}; all listed in the last section: ${check(canon(listed) === canon(V.limits.map((/** @type {any} */ l) => l.id)), 'the limits list differs')}`);
+    const tables = await page.$$eval('#view-evidence details.ev-table', (els) => els.map((e) => e.getAttribute('data-testid')));
+    say(`   a table of numbers under every chart: ${tables.join(', ')}: ${check(canon(tables) === canon(['ev-acc-table', 'ev-split-table', 'ev-tags-table', 'ev-abl-table', 'ev-tokens-table', 'ev-saving-table', 'ev-retrieval-table']), 'a chart has no table')}`);
+
+    // the Ask view's link lands on the question's row; a row asks its question on the Ask view
+    const link = session.asks.find((/** @type {any} */ a) => V.grid.groups[1].items.some((/** @type {any} */ i) => i.id === a.id)) ?? session.asks[0];
+    const lq = questions.find((/** @type {any} */ x) => x.id === link.id);
+    await page.click('[data-testid="tab-ask"]');
+    await askPage({ question: lq.question, questionId: lq.id });
+    await page.click('[data-testid="see-evidence"]');
+    const arrived = await page.waitForFunction((id) => document.body.dataset.view === 'evidence' && /** @type {any} */ (window).ex02.evidenceStats()?.hit === id, lq.id, { timeout: Math.min(WAIT_MS, 10000) }).then(() => true, () => false);
+    check(arrived, `the Ask view's "See how this question went for every model" link (${lq.id}) did not open the Evidence view on that question's row within 10 s`);
+    if (!arrived) throw new Error('the see-evidence link did not land');
+    const landed = await page.evaluate(() => { const s = /** @type {any} */ (window).ex02.evidenceStats(); const r = document.querySelector('tr.hit')?.getBoundingClientRect(); return { ...s, visible: !!r && r.top >= 0 && r.bottom <= window.innerHeight }; });
+    say(`from the Ask view, "See how this question went for every model" on ${lq.id} lands on its row, marked, in view, with the keyboard on it: ${check(landed.hit === lq.id && landed.focus === lq.id && landed.visible, 'the Ask view\'s link does not land on the question\'s row')}`);
+    const back = V.grid.rows.find((/** @type {any} */ r) => r.id !== lq.id && r.id === V.grid.groups[0].items[0].id) ?? V.grid.rows[1];
+    await page.click(`[data-testid="ev-q"][data-q="${back.id}"]`);
+    await page.waitForFunction((id) => document.body.dataset.view === 'ask' && /** @type {any} */ (window).ex02.store().ask?.questionId === id && /** @type {any} */ (window).ex02.store().ask?.phase === 'done', back.id, { timeout: WAIT_MS });
+    const asked = await page.evaluate(() => { const a = /** @type {any} */ (window).ex02.store().ask; return { schema: a.sides.schema.score?.verdict, grounded: a.sides.grounded.score?.verdict, box: /** @type {HTMLTextAreaElement} */ (document.querySelector('[data-testid="question"]')).value }; });
+    const h = session.asks.find((/** @type {any} */ a) => a.id === back.id);
+    const marks = V.grid.rows.find((/** @type {any} */ r) => r.id === back.id).marks;
+    const recMark = (/** @type {string} */ v) => marks.find((/** @type {any} */ m) => m.cell === `${session.model.replace(/\.json$/, '')}|${v}`)?.mark;
+    say(`a row's question asks it on the Ask view with the recorded answers (${back.id}: schema ${asked.schema}, grounded ${asked.grounded}), as the harness's session and the grid's ${session.model.replace(/\.json$/, '')} marks (${recMark('schema')}, ${recMark('grounded')}) have it: ${check(asked.box === questions.find((/** @type {any} */ x) => x.id === back.id).question && asked.schema === h.sides.schema.verdict && asked.grounded === h.sides.grounded.verdict
+      && (asked.schema === 'correct') === (recMark('schema') === 'right') && (asked.grounded === 'correct') === (recMark('grounded') === 'right'), 'a row\'s question is not asked on the Ask view as recorded')}`);
+
+    // at a phone's width: nothing scrolls sideways but the grid, whose question column stays put
+    await page.click('[data-testid="tab-evidence"]');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    const phone = await page.evaluate(() => {
+      const wrap = /** @type {HTMLElement} */ (document.querySelector('[data-testid="ev-grid-wrap"]'));
+      const cell = /** @type {HTMLElement} */ (document.querySelector('.ev-qcell'));
+      const clipped = [...document.querySelectorAll('#view-evidence .ev-bar-value, #view-evidence .ev-bar-label')].filter((e) => e.scrollWidth > e.clientWidth + 1).length;
+      return { page: document.documentElement.scrollWidth, wrap: wrap.scrollWidth > wrap.clientWidth, sticky: getComputedStyle(cell).position, clipped, hint: getComputedStyle(/** @type {HTMLElement} */ (document.querySelector('.ev-scroll-hint'))).display !== 'none' };
+    });
+    say(`at 390 pixels wide: no sideways scroll on the page (${phone.page <= 390 ? 'none' : phone.page}), the grid scrolls inside its frame (${phone.wrap}) with its question column ${phone.sticky} and a line saying so (${phone.hint}), no figure or label clipped (${phone.clipped}): ${check(phone.page <= 390 && phone.wrap && phone.sticky === 'sticky' && phone.hint && phone.clipped === 0, 'the Evidence view at a phone\'s width')}`);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.waitForTimeout(200);
+  }
+
   await page.goto(`${base}?test=1&provider=recorded`);
   await page.waitForFunction(() => ['1', 'failed'].includes(document.body.dataset.ready ?? ''), null, { timeout: WAIT_MS });
   const booted = await page.evaluate(() => ({ ready: document.body.dataset.ready, boot: document.body.dataset.boot, view: document.body.dataset.view,
@@ -802,6 +1253,9 @@ try {
     for (const l of landed) say(`from a difference: ${l}`);
 
     await exploreSection(doc, questions, session, recorded);
+    await checksSection();
+    await documentSection();
+    await evidenceSection(questions, session);
   }
 
   // ---- the providers -----------------------------------------------------------------------------------

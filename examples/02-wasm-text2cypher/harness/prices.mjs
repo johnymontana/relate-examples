@@ -2,7 +2,8 @@
 /**
  * harness/prices.mjs: what the hosted models cost, for the harnesses that call them by hand
  * (harness/llm-eval.mjs, harness/openai.mjs --live). USD per million tokens: input, cached input,
- * output (reasoning included), from the provider's price list. The page shows no price.
+ * output (reasoning included), from the provider's price list. The Ask view shows no price; the Evidence view quotes what each
+ * evaluated cell was billed, computed with costOf by harness/evidence.mjs (NOTES D47).
  */
 export const PRICES = /** @type {Record<string, [number, number, number]>} */ (Object.freeze({
   'gpt-6.2-astra': [8, 0.4, 40],

@@ -1,9 +1,13 @@
 // @ts-check
 /**
- * view-ontology.js (NOTES D28, D36 to D40): the Ontology view's Explore section, where a visitor comes to
- * understand the model, with the document shown beside the data it describes.
+ * view-ontology.js (NOTES D28, D36 to D40, D50, D54): the Ontology view. Three sections, chosen by the store's
+ * `section`: Explore, where a visitor comes to understand the model, with the document shown beside the
+ * data it describes (this file); Checks, whether the document is true of the data (web/view-checks.js); and
+ * Document, the artefact itself, what people added to what the database can say, and downloads
+ * (web/view-document.js). Checks and Document are mounted the first time each is shown.
  *
- *   mount(root, ctx)  ->  {show(), stats()}: NVL starts on the first show (it needs the panel's size)
+ *   mount(root, ctx)  ->  {show(), stats(), checksStats(), documentStats()}: NVL starts the first time Explore
+ *                         is shown (it needs the panel's size)
  *
  * What it draws, each part a function of the document (web/ontology.js, web/explore.js) or of what the
  * engine answered:
@@ -24,7 +28,10 @@
  * the entry is drawn as. NVL uses its `free` layout, so a node stays where it is put (03's N7), and works
  * in device pixels (03's N6). NVL draws to a canvas; a test reads its state back through stats().
  */
+import { entryChecks } from './checks.js';
 import { cypherBlock, fmt, h, plural } from './dom.js';
+import * as checksSection from './view-checks.js';
+import * as documentSection from './view-document.js';
 import { SEARCH_EXAMPLES, askOverlay, carriedWords, endWords, rangeWords, searchView } from './explore.js';
 import { MODEL } from './ontograph.js';
 import { displayName, entry, index as entryIndex, picture, themes } from './ontology.js';
@@ -86,10 +93,25 @@ export function mount(root, ctx) {
   // ---- the frame ----------------------------------------------------------------------------------
 
   const status = h('p', { class: 'note onto-status', testid: 'onto-status' }, 'Checking the document with the Ontology Graph Spec SDK…');
+  const statusLink = h('button', { type: 'button', class: 'link small', testid: 'onto-status-checks', on: { click: () => actions.showChecks(null) } }, 'See the checks');
   const head = h('div', { class: 'onto-head' },
     h('h1', null, 'The ontology'),
     h('p', { class: 'lede' }, `The companies model, written down as an Ontology Graph Spec 1.1 document: ${plural(pic.nodes.length, 'node type')} and ${plural(pic.rels.length, 'relationship type')}, each with what it means, what people call it, the values it takes and the rules a query writer should follow. The same document builds the store, grounds the prompt and drives the linter. Open any part of it to read what the document says beside what the store in this tab holds.`),
-    h('p', { class: 'onto-links' }, h('a', { href: ctx.documentUrl, target: '_blank', rel: 'noopener', testid: 'onto-document' }, 'Read the document (YAML)'), status));
+    h('p', { class: 'onto-links' }, h('a', { href: ctx.documentUrl, target: '_blank', rel: 'noopener', testid: 'onto-document' }, 'Read the document (YAML)'), status, statusLink));
+
+  // the sections: a tab list of its own inside the view (the arrow keys move between them)
+  const SECTIONS = /** @type {const} */ ([['explore', 'Explore', 'What the document says, beside what the store holds'], ['checks', 'Checks', 'Whether the document is true of the data'], ['document', 'Document', 'The file itself, what people added, downloads']]);
+  const sectionTabs = h('div', { class: 'onto-sections', role: 'tablist', 'aria-label': 'Sections of the Ontology view', testid: 'onto-sections' },
+    SECTIONS.map(([id, label, about]) => h('button', { type: 'button', role: 'tab', class: 'onto-section-tab', id: `onto-tab-${id}`, 'aria-controls': `onto-section-${id}`, testid: `onto-tab-${id}`, dataset: { section: id }, on: { click: () => actions.showSection(id) } },
+      h('span', { class: 'ost-label' }, label), h('span', { class: 'ost-about' }, about))));
+  sectionTabs.addEventListener('keydown', (e) => {
+    const i = SECTIONS.findIndex(([id]) => id === store.get().section);
+    const to = e.key === 'ArrowRight' ? (i + 1) % SECTIONS.length : e.key === 'ArrowLeft' ? (i + SECTIONS.length - 1) % SECTIONS.length : e.key === 'Home' ? 0 : e.key === 'End' ? SECTIONS.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    actions.showSection(SECTIONS[to][0]);
+    /** @type {HTMLElement} */ (sectionTabs.querySelector(`#onto-tab-${SECTIONS[to][0]}`)).focus();
+  });
 
   // the search
   const searchInput = /** @type {HTMLInputElement} */ (h('input', { type: 'search', id: 'onto-q', testid: 'onto-search-input', autocomplete: 'off', spellcheck: 'false', placeholder: 'funding, who owns a company, where is it based…', 'aria-describedby': 'onto-search-status' }));
@@ -132,7 +154,13 @@ export function mount(root, ctx) {
     group('Rules for a query writer', all.guidance, false, (r) => chip(r, displayName(doc, r), /** @type {any} */ (undefined))),
     group('Worked examples', all.cookbook, false, (r) => chip(r, displayName(doc, r), /** @type {any} */ (undefined))));
   const detail = h('aside', { class: 'onto-detail', testid: 'onto-entry', 'aria-live': 'polite', 'aria-label': 'The open entry', tabindex: '-1' });
-  root.append(head, h('div', { class: 'onto-main' }, h('div', { class: 'onto-left' }, searchForm, litBar, stage, panel, legend, index), detail));
+  const explorePanel = h('div', { class: 'onto-main', id: 'onto-section-explore', role: 'tabpanel', 'aria-labelledby': 'onto-tab-explore', testid: 'onto-section-explore' },
+    h('div', { class: 'onto-left' }, searchForm, litBar, stage, panel, legend, index), detail);
+  const checksPanel = h('div', { class: 'onto-checks-panel', id: 'onto-section-checks', role: 'tabpanel', 'aria-labelledby': 'onto-tab-checks', testid: 'onto-section-checks', hidden: true });
+  const documentPanel = h('div', { class: 'onto-document-panel', id: 'onto-section-document', role: 'tabpanel', 'aria-labelledby': 'onto-tab-document', testid: 'onto-section-document', hidden: true });
+  root.append(head, sectionTabs, explorePanel, checksPanel, documentPanel);
+  /** @type {any} */ let checks = null;
+  /** @type {any} */ let documentView = null;
 
   // ---- the picture (NVL) --------------------------------------------------------------------------
 
@@ -416,6 +444,25 @@ export function mount(root, ctx) {
 
   /** The profile shown now, and the entry it belongs to. @type {{ref: string, slots: Map<string, HTMLElement>} | null} */
   let showing = null;
+  /** The open entry's line about its checks (D50), redrawn as a run of them comes back. @type {HTMLElement | null} */
+  let checkLine = null;
+
+  function drawCheckLine() {
+    if (!checkLine) return;
+    const ref = /** @type {string} */ (checkLine.dataset.ref);
+    const ids = entryChecks(doc, ref, ctx.checkIds);
+    const c = store.get().checks;
+    const got = ids.map((id) => c.results[id]).filter(Boolean);
+    const broken = got.filter((r) => r.error || r.violations > 0).length;
+    const ran = got.length === ids.length && ids.length > 0;
+    checkLine.dataset.checks = String(ids.length);
+    checkLine.dataset.held = ran ? String(ids.length - broken) : '';
+    const words = !ids.length ? 'The document states no rule of its own here that the store could break.'
+      : ran ? `${plural(ids.length, 'check')} of its rules ran on the store in this tab: ${broken ? `${fmt(broken)} broken` : 'every one holds'}.`
+        : `${plural(ids.length, 'check')} of its rules can be run on the store in this tab.`;
+    checkLine.replaceChildren(h('span', { class: `ck-mark ${ran ? (broken ? 'bad' : 'ok') : ''}`, 'aria-hidden': 'true' }, ran ? (broken ? '✗' : '✓') : '·'), h('span', null, `${words} `),
+      ids.length ? h('button', { type: 'button', class: 'link', testid: 'onto-checks-link', on: { click: () => actions.showChecks(ref) } }, ran ? 'See them' : 'See them in Checks') : null);
+  }
 
   /** The words a profile's slot shows while Relate has not counted it yet. */
   const pending = () => {
@@ -577,6 +624,11 @@ export function mount(root, ctx) {
       detail.append(h('p', { class: 'pattern' }, h('code', null, '('), link(e.from.ref, `:${e.from.label}`), h('code', null, `)-[:${e.type}]->(`), link(e.to.ref, `:${e.to.label}`), h('code', null, ')')));
     }
     if (e.description) detail.append(h('p', { class: 'entry-desc' }, e.description));
+    if (e.kind === 'node' || e.kind === 'relationship' || e.kind === 'vocabulary') {
+      checkLine = h('p', { class: 'entry-checks', testid: 'onto-checks', dataset: { ref: e.ref } });
+      detail.append(checkLine);
+      drawCheckLine();
+    } else checkLine = null;
 
     if (e.kind === 'guidance') {
       detail.append(h('h3', null, 'What it is about'), aboutList(e.elements));
@@ -727,7 +779,7 @@ export function mount(root, ctx) {
 
   /** An entry that was asked for: keyboard focus goes to it, and the page scrolls to it where the panel is not beside the picture. */
   function reveal() {
-    if (!store.get().entry || store.get().view !== 'ontology') return;
+    if (!store.get().entry || store.get().view !== 'ontology' || store.get().section !== 'explore') return;
     detail.focus({ preventScroll: true });
     if (window.matchMedia('(max-width: 1079px)').matches) {
       const row = /** @type {HTMLElement | null} */ (detail.querySelector('.prop.focus'));
@@ -737,6 +789,33 @@ export function mount(root, ctx) {
   }
 
   let started = false;
+  /** Show the section the store names; NVL starts the first time Explore is shown, Checks mounts the first time it is. */
+  function showSection() {
+    const id = store.get().section;
+    for (const b of sectionTabs.querySelectorAll('[role="tab"]')) {
+      const on = /** @type {HTMLElement} */ (b).dataset.section === id;
+      b.setAttribute('aria-selected', String(on));
+      /** @type {HTMLElement} */ (b).tabIndex = on ? 0 : -1;
+      b.classList.toggle('active', on);
+    }
+    explorePanel.hidden = id !== 'explore';
+    checksPanel.hidden = id !== 'checks';
+    documentPanel.hidden = id !== 'document';
+    root.dataset.section = id;
+    if (store.get().view !== 'ontology') return;
+    if (id === 'explore') {
+      if (!started) { started = true; startPicture(); } else fit();
+      reveal();
+    } else if (id === 'checks') {
+      checks ??= checksSection.mount(checksPanel, ctx);
+      checks.show();
+    } else {
+      documentView ??= documentSection.mount(documentPanel, ctx);
+      documentView.show();
+    }
+  }
+  store.on(['section'], () => showSection());
+  store.on(['checks'], () => drawCheckLine());
   store.on(['entry'], () => { drawEntry(); sync(); reveal(); });
   store.on(['search', 'lit', 'ask'], (/** @type {any} */ _s, /** @type {Set<string>} */ changed) => {
     if (changed.has('search') || changed.has('lit')) drawSearchStatus();
@@ -752,9 +831,13 @@ export function mount(root, ctx) {
   drawLegend();
   return {
     show() {
-      if (!started) { started = true; startPicture(); validate(); } else fit();
-      reveal();
+      validate();
+      showSection();
     },
+    /** What the Checks section holds, for a browser test. */
+    checksStats: () => checks?.stats?.() ?? null,
+    /** What the Document section holds, for a browser test. */
+    documentStats: () => documentView?.stats?.() ?? null,
     /** What NVL holds, for a browser test (NVL draws to a canvas: 03's N5). */
     stats() {
       if (!nvl) return null;

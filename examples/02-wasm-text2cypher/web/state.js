@@ -27,6 +27,12 @@
  *              used) or null (the model alone)
  *   layersOff  the grounded prompt's layers switched off for a live model's next ask (D41); the
  *              recording ignores them
+ *   evidence   {question, seq}: the question whose row the Evidence view brings into view (D48), a new
+ *              seq each time it is asked for, or null
+ *   section    the Ontology view's section: 'explore', 'checks' or 'document' (D50)
+ *   checks     the store checks (D50): {state: 'idle'|'running'|'stopped'|'done'|'failed', done, total,
+ *              results: {check id: web/conformance.js Result}, whatIf: [Result] | null, error, seq}
+ *   checksFor  the entry whose checks the Checks section shows (an Explore entry's link), or null
  */
 
 /**

@@ -33,7 +33,8 @@
  *   assets/relate-brand-<ver>/      Relate's logo, favicons and mascot (data/brand/), with the brand kit's README.txt
  *   assets/companies-<hash>/        what the page reads, as data/ holds it: companies.ontology.yaml,
  *                                   companies.schema.json, questions.json, embeddings.json, recorded/<model>.json,
- *                                   SOURCE.md, eval/summary.txt (the layer ablations the prompt view quotes) and
+ *                                   SOURCE.md, eval/summary.txt (the layer ablations the prompt view quotes),
+ *                                   eval/evidence.json (the Evidence view's, fetched when it is first shown) and
  *                                   tables/ (manifest.json and every file it lists). <hash> is the
  *                                   first 12 hex of a sha256 over every file's path and sha256, so a new export,
  *                                   document or recording is a new URL; app.js is given the directory
@@ -66,9 +67,9 @@ const ORT_LICENSE_SHA256 = '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa228
 const ORT_FILES = ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'];
 /** The page's entries (bundled), the modules they import, and its static files; any other web/ file is an error. */
 const ENTRIES = ['app.js', 'engine.worker.js', 'llm.worker.js', 'embed.worker.js'];
-const MODULES_IN = ['anatomy.js', 'ask-events.js', 'compare.js', 'conformance.js', 'csv.js', 'ddl.js', 'dom.js', 'embedder.js', 'engine.js', 'engine-client.js', 'explore.js', 'lint.js',
+const MODULES_IN = ['anatomy.js', 'ask-events.js', 'checks.js', 'compare.js', 'conformance.js', 'csv.js', 'curation.js', 'ddl.js', 'docforms.js', 'dom.js', 'embedder.js', 'engine.js', 'engine-client.js', 'evidence.js', 'explore.js', 'lint.js',
   'llm.js', 'load.js', 'ontograph.js', 'ontology.js', 'page-providers.js', 'profile.js', 'prompts.js', 'providers.js', 'resultgraph.js', 'score.js', 'session.js',
-  'state.js', 'uses.js', 'view-ask.js', 'view-graph.js', 'view-ontology.js', 'view-prompt.js', 'webllm.js'];
+  'state.js', 'uses.js', 'view-ask.js', 'view-checks.js', 'view-document.js', 'view-evidence.js', 'view-graph.js', 'view-ontology.js', 'view-prompt.js', 'webllm.js'];
 const STATIC = ['index.html', 'style.css'];
 const INPUTS = ['vendor-entry.mjs'];
 /** The Relate brand kit this page uses (data/brand/README.txt names the version). */
@@ -81,7 +82,7 @@ const FONTS = /** @type {Record<string, {dir: string, files: string[]}>} */ ({
   '@fontsource/ibm-plex-mono': { dir: 'ibm-plex-mono', files: ['ibm-plex-mono-latin-400-normal.woff2', 'ibm-plex-mono-latin-500-normal.woff2', 'ibm-plex-mono-latin-600-normal.woff2'] },
 });
 /** What the page reads from data/, beside tables/ (which ships as its manifest lists it). */
-const DATA = ['companies.ontology.yaml', 'companies.schema.json', 'questions.json', 'embeddings.json', 'recorded/gpt-6.2-sol.json', 'SOURCE.md', 'eval/summary.txt'];
+const DATA = ['companies.ontology.yaml', 'companies.schema.json', 'questions.json', 'embeddings.json', 'recorded/gpt-6.2-sol.json', 'SOURCE.md', 'eval/summary.txt', 'eval/evidence.json'];
 /** The Kotlin libraries compiled into the SDK (neo4j/ontology-graph-spec release/v0.13.0, gradle/libs.versions.toml). */
 const OGS_SDK_RUNTIME = [
   'Kotlin standard library 2.3.20 (JetBrains, Apache-2.0)',

@@ -55,7 +55,13 @@
  *            of the document (a node type, a relationship type, a property's holder, a vocabulary's
  *            property), every statement run as `query` runs a generated one, under the guard. It
  *            waits until the store is complete, so a figure never counts a half-loaded table (D37)
- *   checks   reserved for the store checks (web/conformance.js); today it fails with category 'unsupported'
+ *   checks   {ids?, whatIf?, examples?}  ->  {results: [web/conformance.js Result], store}: the document's
+ *            rules checked on the data store (web/checks.js suite: conformance.js plan and coverage), the
+ *            checks named by `ids`, in that order; or the what-if rules named by `whatIf` (web/checks.js
+ *            WHAT_IF: the document's own rules made stricter). The page names checks by id and never
+ *            sends a statement: the worker builds every statement from its own copy of the document, and
+ *            runs each through `query`, under the guard. `examples` (0 to 10, default 5) is how many
+ *            violations a broken rule lists. It waits until the store is complete, as `profile` does (D50)
  *
  * Progress  {store: 'ontology'|'data', step, steps, id, kind, phase, done, rows, generation}
  *           (runPlan's progress for the data store; one line for the ontology store)
@@ -113,6 +119,8 @@ import { lint } from './lint.js';
 import { loadPlan, runPlan } from './load.js';
 import { elements, retrieve, vectorsFor, writeOntology } from './ontograph.js';
 import { profileEntry } from './profile.js';
+import { suite, whatIfs } from './checks.js';
+import { run as runChecks } from './conformance.js';
 
 export const RELATE = '1.3.0';
 /** Rows a query sends by default, and at most. */
@@ -237,6 +245,8 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
   /** @type {{db: any, els: any[], report: any} | null} */ let onto = null;
   /** @type {Map<string, string>} */ let modes = new Map();
   /** @type {Set<(p: any) => void>} */ const sinks = new Set();
+  /** The document's checks and what-ifs, made once per build's document (web/checks.js). @type {{checks: Map<string, any>, whatIf: Map<string, any>} | null} */
+  let checkCache = null;
   const engine = {
     /** Called with each StoreStatus; attach() posts it. @type {(s: any) => void} */
     onStore: (/** @type {any} */ _s) => {},
@@ -360,6 +370,7 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
   async function startBuild(args) {
     if (!glue) await init();
     doc = args.doc;
+    checkCache = null;
     base = String(args.base ?? '');
     embeddingsFile = args.embeddings ?? null;
     // the ontology store
@@ -475,6 +486,38 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
     return profileEntry(d, ref, (cypher, params) => query({ cypher, params }));
   }
 
+  /**
+   * Checks of the document's rules on the data store (D50): named by id, built here from the document,
+   * each statement run through `query` (under the guard). Waits for the complete store.
+   * @param {any} args
+   */
+  async function checksOp(args) {
+    if (!doc) throw new EngineError('no store: send build first', 'not-built');
+    const ids = args?.ids ?? null;
+    const what = args?.whatIf ?? null;
+    if ((ids === null) === (what === null)) throw new EngineError('checks needs {ids} or {whatIf}', 'bad-request');
+    const named = /** @type {unknown} */ (ids ?? what);
+    if (!Array.isArray(named) || !named.length || named.some((x) => typeof x !== 'string')) throw new EngineError('checks: ids and whatIf are lists of names', 'bad-request');
+    const examples = args?.examples ?? 5;
+    if (!Number.isInteger(examples) || examples < 0 || examples > 10) throw new EngineError('checks: examples is 0 to 10', 'bad-request');
+    const d = /** @type {Record<string, any>} */ (doc);
+    checkCache ??= { checks: suite(d).byId, whatIf: new Map(whatIfs(d).map((w) => [w.id, w.check])) };
+    const from = ids ? checkCache.checks : checkCache.whatIf;
+    const list = named.map((id) => {
+      const c = from.get(id);
+      if (!c) throw new EngineError(`checks: no ${ids ? 'check' : 'what-if'} ${id}`, 'bad-request');
+      return c;
+    });
+    const g = await current('complete');
+    const exec = async (/** @type {string} */ cypher, /** @type {Record<string, any>} */ params) => {
+      const r = await query({ cypher, params });
+      if (r.outcome === 'rows' || r.outcome === 'empty') return r.rows;
+      throw new Error(r.error ?? r.outcome);
+    };
+    const results = await runChecks(list, exec, { examples });
+    return { results, store: { generation: g.gen, complete: g.phase === 'complete' } };
+  }
+
   /** @type {Record<string, (args: any) => any>} */
   const OPS_IMPL = {
     init,
@@ -483,7 +526,7 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
     query,
     explain,
     retrieve: retrieveOp,
-    checks: () => { throw new EngineError('checks: reserved for the store checks (web/conformance.js), not yet served', 'unsupported'); },
+    checks: checksOp,
     profile: profileOp,
   };
 
@@ -519,8 +562,8 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
         post({ id, waiting: true });
         try { await current('ready'); } catch { /* the op reports it */ }
         post({ id, started: true });
-      } else if (op === 'profile') {
-        // a profile counts the whole store: it waits for the last table, which is not time it runs (D25)
+      } else if (op === 'profile' || op === 'checks') {
+        // a profile or a check counts the whole store: it waits for the last table, which is not time it runs (D25)
         post({ id, waiting: true });
         try { await current('complete'); } catch { /* the op reports it */ }
         post({ id, started: true });

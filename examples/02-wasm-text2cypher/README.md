@@ -41,7 +41,7 @@ The larger decisions are ADRs in [`docs/adr/`](../../docs/adr/README.md):
 
 ## Using the page
 
-The page has two views, **Ask** and **Ontology**. A status line shows the store loading: about 8 to
+The page has three views, **Ask**, **Ontology** and **Evidence**. A status line shows the store loading: about 8 to
 9 seconds in headless Chromium for the whole load. The store answers as soon as the structured
 tables are in, while the news chunks are still loading.
 
@@ -111,9 +111,15 @@ tables are in, while the news chunks are still loading.
   entry behind it. When both answers match the reference, it says so first, and the ways the two
   queries were written differently follow as detail (D32).
 - **About the data** says where the data comes from, as of when, and what it holds.
+- **See how this question went for every model**, under a known question, opens the Evidence view on
+  that question's row (D48).
 
-**Ontology.** Where a visitor comes to understand the model: the document, shown beside the data it
-describes (D36 to D40).
+**Ontology.** Where a visitor comes to understand the model, in three sections: **Explore**, the
+document shown beside the data it describes (D36 to D40), **Checks**, whether the document is true
+of that data (D50 to D53), and **Document**, the file itself (D54 to D56). Tabs under the view's heading
+switch between them (the arrow keys too).
+
+*Explore.*
 - **The picture.** NVL draws the companies model from the document's own layout and colours. Each
   node type is sized by how many the store holds, and labelled under its circle, never broken inside
   a word. On a phone the layout is narrowed and stretched to fit the screen upright. A legend says
@@ -156,19 +162,100 @@ describes (D36 to D40).
   focused prompt. A list beside the picture says what both queries used, what only one did, each use
   against the rules in the linter's words, and retrieval's selection with its scores (D38).
 
+- **Its checks.** A node type, relationship type or vocabulary says how many of the document's rules
+  can be checked on it, and, once the checks have run, whether they hold; its link opens them in
+  Checks.
+
 On first view, the Ontology Graph Spec SDK checks the document and reports what it found: nothing,
-on the shipped document (D6, D28).
+on the shipped document (D6, D28). **See the checks**, beside that line, opens the Checks section.
+
+*Checks.* Is the document true of the data it claims to describe, and how do we know? Four parts:
+1. **The document against the specification.** Each of the SDK's validation sets the run uses (core,
+   labelled, consistent schema, mappable, bulk importable, well constrained, structured import), what
+   it checks in a sentence and the names of its rules, and its result on the curated document and on
+   the schema-only one, each issue linked to its element. Both pass every set. The schema-only document
+   passes the two import sets only because it has no tables or mappings for them to check, and no set
+   asks what an element means, so the sets cannot tell the two documents apart: the page says so (D50).
+2. **The store against the document.** **Run the 251 checks** has Relate run the document's rules as
+   queries on the store in this tab, a dozen at a time once the store has loaded, with a progress bar
+   and a Stop button; nothing runs until asked, and nothing is written. Then tiles (checks, hold,
+   broken, could not run), a sentence, and what each check can show (D51): **Relate enforces it** (181:
+   the store's graph type and constraints come from the same document, so a write that broke the rule
+   was refused), **describes this slice** (20: a range or count whose bounds are the slice's own least
+   and greatest values, read from the data, so it cannot fail on it) and **tests the data** (50: what
+   nothing holds the data to). By kind (types, required properties, keys, unique properties, allowed
+   values, listed values in use, patterns, ranges, counts per node, relationship ends) and by element,
+   each chart with its table. All 251 hold on the shipped data.
+3. **What a broken rule looks like.** The store refuses writes, so three rules the document does not
+   make, each one of its own made stricter, are checked on the same store by the same code: 238 of 398
+   organizations have no stock symbol, 261 no CEO, 14 fewer than 1,000 employees, each with the first
+   five and the query (D52). Each is labelled as an example, with what the document says instead.
+4. **Every check**, grouped by node and relationship type: what it asserts, its element (a link that
+   opens the entry in Explore), what it can show and why, the store's extent for a range or a count,
+   its result, and the queries behind it. Filters by element, kind, standing and result; what no check
+   can test is listed with the reason.
+
+*Document.* For the reader who wants the artefact itself. Three parts:
+1. **Read the document.** The file as YAML or JSON, in the form the SDK offers: *as written* (the file
+   itself with its comments; as JSON, the same content converted by the page), *longhand* and *shorthand*
+   (the SDK's own rewrite of the document, with constraints spelled out or folded into flags). A contents list
+   of 51 parts (identity, every node type and relationship type, the tables, the mappings, the rules,
+   vocabularies, ranges and worked examples) jumps to a part; the frame takes the keyboard and says which part
+   it is reading; **Copy this text** copies the form shown. Keys, strings, numbers and comments are coloured by
+   the page's own scanner. A panel says what the SDK really offers, with this document's numbers: its rewrite
+   leaves out 51 values that equal its own defaults and changes nothing else, and its shorthand folds 13 node
+   labels and no flag, because the document names all 59 of its constraints (D54).
+2. **What people added.** The schema-only document against the curated one, by kind of addition (descriptions,
+   other names, vocabularies, rules, worked examples, declared counts, shared labels, reference links, display
+   settings, tables and mappings): how many each document holds (counted by the same code, so the schema-only
+   document's zeros are counts), where each sits (by type of element, and under which node and relationship
+   types, each a link to its entry), one example, and which layer of the grounded prompt it feeds. It is the
+   difference the two prompts are built from, and links to "Inside the two prompts". Below, one node type or
+   relationship type at a time, with its two versions side by side: what both say, a row per facet with each
+   document's words or "nothing", and a row per property (D56).
+3. **Take it away.** Five files, each made from the document in the tab: the YAML, the JSON, the model in the
+   Aura Data Importer's format (which leaves out the rules, worked examples, vocabulary notes, ranges and
+   display settings), the Relate graph type with its constraints and indexes (the statements the page builds
+   its store with), and the schema-only document, each with what it is for (D55).
+
+**Evidence.** One ask is an anecdote; this view shows what the evaluation measured ("What the
+evaluation showed"), so a sceptical reader can judge the claim (D47 to D49). It reads
+`data/eval/evidence.json`, derived from `results.json`, fetched only when the view is first shown.
+Six sections, each with its numbers as a table under its chart:
+1. **Does grounding help, and how much?** Each model's right answers under each prompt, as a count
+   of 43 and a share, the hosted models and the in-browser ones apart; a prompt a model was not asked
+   says so, and why. Under it, for each lift, how many questions went wrong to right and how many
+   right to wrong, with an exact McNemar p value.
+2. **Where does it help?** Controls against traps for every model and prompt; then every tag with what
+   it tests in a few words, for the four hosted models together (schema only against the whole
+   ontology) or for any one model with every prompt it was asked.
+3. **Which questions, exactly?** A grid of the 43 questions against the 14 cells, each mark a symbol
+   (✓ right, ✗ wrong, ! did not run, – no query) with a spoken label. Over it, four lists read from
+   the marks: the questions every hosted model got wrong with the schema alone, those a hosted model
+   got wrong even when grounded, those grounding turned from right to wrong, and the traps every hosted
+   model passed with the schema alone. Three orders. A question opens on the Ask view (with the recorded
+   answers it is asked at once); a mark opens what that model wrote, the scorer's reason, the linter's
+   findings and the same question's other cells. The arrow keys move in the grid; it scrolls inside its
+   frame with its question column and heads in view.
+4. **Which part of the ontology does the work?** The layer ablations for gpt-6.2-sol and gpt-6-luna,
+   as the net change against the whole prompt, with the questions each one lost or gained. Each
+   section ends with a link back to the contents.
+5. **What does it cost?** Each question's prompt tokens under each prompt, as a strip; the focused
+   prompt's saving set against its accuracy; what OpenAI billed (the whole prompt was mostly cached, the
+   focused one not at all); and the retrieval the focused prompt rests on, on the questions and on the
+   paraphrases.
+6. **What are the limits?** All of them; each is also shown beside the numbers it qualifies.
 
 **URL parameters.**
 - `?test=1`: no animation, no pacing of recorded replies, no in-browser model and no embedding
   model. This is the browser test's mode.
 - `?provider=recorded|browser|openai`: which provider asks. No key ever comes with the URL.
-- `?view=ask|ontology` and `?entry=<ref>` (`node:organization`, `property:organization.name`,
+- `?view=ask|ontology|evidence`, with `?section=explore|checks|document` (the Ontology view's section), `?question=<question id>` (the Evidence view's row to show), and `?entry=<ref>` (`node:organization`, `property:organization.name`,
   `relationship:has-ceo`, `vocabulary:investment.series`, `guidance:names-are-exact`,
   `cookbook:parent-company`): which view and entry open.
 - `?ask=<question id>`: asks that question once the page is ready.
 
-Outside test mode, the page keeps `ask`, `view` and `entry` in the URL. It stores only `ex02.theme`
+Outside test mode, the page keeps `ask`, `view`, `section`, `entry` and `question` in the URL. It stores only `ex02.theme`
 and `ex02.model` in `localStorage`, and the embedding model's four files in the Cache API as
 `ex02-models`, once it has needed them. A loaded language model stays in WebLLM's own caches (W1).
 An OpenAI key is never stored: it stays in the tab's memory until Forget key or a reload.
@@ -298,8 +385,9 @@ ADR-0022):
 The structured tables load first, then the news chunks and their vectors. Relate refuses every
 write the document forbids (P3). The build takes about 4 to 6 seconds in Node and 8 to 9 seconds in
 headless Chromium. `harness/store.py` runs the same plan natively and reaches the same content
-digest (D12). `web/conformance.js` turns every rule of the document into Cypher checks (D14). None
-of the 222 is broken on the loaded store.
+digest (D12). `web/conformance.js` turns every rule of the document into Cypher checks (D14, D50). None
+of the 251 (245 rules and 6 lists whose every value must occur) is broken on the loaded store; the
+Ontology view's Checks section runs them in the tab.
 
 In the tab, the engine worker (`web/engine.js`, D25) holds two stores:
 - the data store;
@@ -307,7 +395,7 @@ In the tab, the engine worker (`web/engine.js`, D25) holds two stores:
 
 The Ontology view's figures come from the data store too: the engine's `profile` op builds an
 entry's statements from the document and runs each through the same guard as a generated query
-(D37).
+(D37), and its `checks` op does the same with the document's rules, named by id (D50).
 
 ## How a question becomes two queries
 
@@ -350,7 +438,9 @@ entry's statements from the document and runs each through the same guard as a g
 ## What the evaluation showed
 
 Every question was asked under each prompt. Each reply was linted, run on the store and scored
-against the reference query. The results are in `data/eval/results.json` and `summary.txt`.
+against the reference query. The results are in `data/eval/results.json` and `summary.txt`; the
+page's Evidence view shows all of it, reply by reply, from `data/eval/evidence.json`
+(`harness/evidence.mjs` derives it from `results.json`, and the run checks that it still does).
 - The hosted models: `harness/llm-eval.mjs` asked four OpenAI models, gpt-6.2-sol, gpt-6.2-astra,
   gpt-6.1-terra and gpt-6-luna, on 2026-11-26 and 2026-11-27. The first evaluation (sol and luna,
   with the layer ablations, reruns included) cost about $2.2. The cells added on the second day cost
@@ -406,23 +496,26 @@ What it showed:
   - Read against the replies, `naics-sector-of-513210` is not a direction fix: the schema-only reply
     walked `BROADER` the right way and picked the sector by the shape of its code, where the
     ontology says a sector is level 1.
-- **Grounding broke nothing for sol, astra and terra, and one question for luna.** luna's
-  schema-only reply to `ceo-costco` was right and its grounded and focused replies were wrong: they
-  match the exact name 'Costco', which the guidance warns against.
+- **Grounding broke nothing for sol, astra and terra; for luna, one question with the whole
+  ontology and two with the focused prompt.** luna's schema-only reply to `ceo-costco` was right and
+  its grounded and focused replies were wrong: they match the exact name 'Costco', which the guidance
+  warns against. Its schema-only reply to `revenue-2020-microsoft` was right too, and its focused one
+  wrong.
 - **Not every miss is the ontology's.** `word-bank-count` is a control. sol gets it wrong with the
   whole ontology, and with three of the layer ablations and with the schema alone, for a reason
   unrelated to the ontology: the replies write `\b` in a Cypher string, where it is a backspace,
   and count 0. The cells that pass wrote a full-text `SEARCH`, or a pattern that avoids or escapes
   `\b` (luna's grounded reply escapes it). sol's 42 of 43 grounded is this one miss.
-- **The focused prompt costs little accuracy for the hosted models, and saves about three quarters
-  of the prompt.** At about 4,900 tokens against 17,090, sol went from 42 to 43 and luna from 41 to
+- **The focused prompt costs little accuracy for the hosted models, and saves about 70% of the
+  prompt.** At about 4,900 tokens against 17,090 (71% fewer), sol went from 42 to 43 and luna from 41 to
   40. luna's focused miss list is `grants-energy-department`, `revenue-2020-microsoft` and
   `ceo-costco`; its grounded one is `revenue-over-300-billion` and `ceo-costco`. One run per cell:
   a difference of one or two is within noise.
   - The saving is in tokens, not in this table's dollars. The full prompt is the same for every
     question, and the API reported 97.6% of those prompt tokens as cached (sol: 716,940 of 734,889).
     The focused prompt changes with the question, and none of its tokens were cached. So sol's
-    focused cell cost $0.45 and its grounded cell $0.14. The page shows no price.
+    focused cell cost $0.45 and its grounded cell $0.14. The Ask view shows no price; the Evidence
+    view shows what each evaluated cell was billed.
 - **Qwen3.5 4B with the focused prompt gets 25 of 43; with the schema alone, 7.** It passes 10 of
   the 15 controls and 15 of the 28 traps. By tag, it gets all 3 one-way questions, both head-office
   and both yearly-revenue questions, 1 of 6 direction questions, 1 of 4 money questions and neither
@@ -449,9 +542,15 @@ What it showed:
   49 elements, and the vector search and the combination 46. That is where the vector stage earns
   its place.
 - **For sol, no single layer is the one that matters. For luna, the cookbook matters.** sol is at
-  the ceiling: leaving out a layer costs it at most one question, because the layers repeat each
-  other. luna lost 7 questions without the cookbook (34, against 41), and 3 or fewer without any
-  other layer.
+  the ceiling: leaving out a layer cost it nothing (it gained one question, `word-bank-count`, in
+  three of the ablations), because the layers repeat each other. luna was 7 questions down, net,
+  without the cookbook (34, against 41: 9 lost and 2 gained), and 3 or fewer without any other
+  layer. These are net changes: a question that flips for a reason unrelated to the layer, as
+  `word-bank-count` does, moves a count either way.
+- **The lift, paired.** Counting the same 43 questions under the two prompts, the Evidence view
+  gives for each model how many went from wrong to right and how many from right to wrong, with an
+  exact two-sided McNemar p value. With one run per cell it is a guide to what stands out from
+  noise, not a proof.
 - **What luna still gets wrong when told.** On `revenue-over-300-billion` it reads the yearly
   `AnnualRevenue` figures instead of the headline revenue. On `ceo-costco` it matches the exact
   name 'Costco', which the guidance warns against.
@@ -484,13 +583,14 @@ The limits, plainly:
   - the document stated three answers outright.
 
   Those were retagged and taken out of the document, and the questions moved to cases it does not
-  state. The citation guidance was also edited during the evaluation, next to the questions that
+  state. The citation guidance was also added during the evaluation, next to the questions that
   need it. Everything after the repair was re-run, the cells added on 2026-11-27 included.
 - Several traps are a cookbook entry's pattern with another entity (D23). They measure how well the
   document's examples transfer, which is what a cookbook is for.
-- Some traps are weak. A schema-only model passes `chain-above-youtube`, `predecessor-yum` and
-  `successor-merrill-lynch` anyway. A directed `HAS_COMPETITOR` passes
-  `news-toyota-rivals-batteries` by luck.
+- Some traps are weak. 12 of the 28 were answered right by all four hosted models with the schema
+  alone, so for those models they cannot show what grounding adds; among them
+  `chain-above-youtube`, `predecessor-yum` and `successor-merrill-lynch` (the Evidence view lists the
+  twelve). A directed `HAS_COMPETITOR` passes `news-toyota-rivals-batteries` by luck.
 - The schema-only baseline is names and types by design, with no sampled values (D16). Many
   Text2Cypher tools also show a sample of each low-cardinality property's values. That alone would
   likely close several vocabulary and alias traps. This comparison does not say how much of the
@@ -526,21 +626,24 @@ The native section needs the project env's `relate-db` 1.3.0 (`uv sync`); anothe
 |---|---|---|
 | `probes.txt` | `harness/probes.mjs` | P1, P2, P4, P5, P7 and P9, each a minimal repro on Relate 1.3.0 WASM. |
 | `document.txt` | `harness/document.mjs` | The curated document: the published JSON Schema, every SDK set with no issue, its round trips (what the Aura format loses, printed: Y5), the document against `data/tables/` cell by cell, its meaning counted, and Y4, Y7 and Y11. |
-| `conformance.txt` | `harness/conformance.mjs` | `web/conformance.js` on a fixture that keeps some rules of every kind and breaks others: each check finds exactly the violations written into it. |
+| `conformance.txt` | `harness/conformance.mjs` | `web/conformance.js` on a fixture that keeps some rules of every kind (ranges included, with their extents) and breaks others: each check finds exactly the violations written into it. |
 | `ddl.cypher`, `store.txt` | `harness/store.mjs` | The store on WASM: the statements in load order; `web/csv.js`; the graph type read back; every table against the manifest; the content digest and the changes it must see; the writes the graph type refuses (P3, P10); a load that stops or repeats; what the plan refuses. |
-| `store-checks.txt` | `harness/store-checks.mjs` | The loaded store against its document: every rule of `web/conformance.js` (222, none broken), every element the meaning names, every cookbook query (a row each, nothing written), and P11 to P20. |
+| `store-checks.txt` | `harness/store-checks.mjs` | The loaded store against its document: every rule of `web/conformance.js` (245, none broken; a range's or a count's extent under it) and the 6 lists' coverage, every element the meaning names, every cookbook query (a row each, nothing written), and P11 to P20 and P39. It also writes `out/store-checks.json` (not diffed), every result, for the checks section. |
+| `docview.txt`, `docview.json` | `harness/docview.mjs` | The Ontology view's Document section without a browser (D54 to D56): the six forms (`web/docforms.js`: the file, its content as JSON, the SDK's longhand and shorthand in YAML and in JSON), each parsing to the same document; what the SDK's rewrite left out (51 values equal to its defaults, none added or changed) and what its shorthand folded, read back through the SDK; the highlighter joined again equal to every line, with as many key pieces as the value has keys; the 51 parts located in each form, on the line that names each, in order, their lengths adding up; the five downloads (bytes and sha-256; the YAML and schema-only document equal the committed files; the Relate script equal to the statements of `ddl.cypher` and, run statement by statement on a fresh store, giving the graph type the document derives; the Aura file the SDK's export); every kind of addition counted in both documents (`web/curation.js`) against counts made another way, and all 43 node and relationship types compared with their twins (same structure, nothing else in the schema-only document). It writes `out/docview.json` (not diffed) for the browser section. |
+| `checks.txt` | `harness/checks.mjs` | The Ontology view's Checks section without a browser (D50 to D53): the SDK's sets on both documents, each with its rules (Y12), and what the comparison found; a broken copy's issues each linked to an entry; every check through the engine's `checks` op, batch by batch (one asked while the store loads waits), each result equal to `store-checks.json`'s, none refused, nothing written, and the requests the op refuses; the totals, standings, kinds and elements the section shows, every range and count with its standing and why, what each Explore entry says it has; the three what-if rules with their violations. It also writes `out/checks.json` (not diffed) for the browser section. |
 | `introspect.txt` | `harness/introspect.mjs --check` | `data/companies.schema.json` equal to what the engine's catalogue says; the data against it; the curated document's structure equal to it; what the curated document adds, by layer; Y6, Y8, Y9 and Y10. |
 | `embeddings.txt` | `harness/embed.mjs --check` | Every text searched by meaning (the Ontology view's example searches included) has its vector in `data/embeddings.json`, made with the pinned model and rounding, and every vector has its text (D20). |
 | `prompt-schema-only.txt`, `prompt-grounded.txt`, `prompt-focused.txt`, `prompts.txt` | `harness/prompts.mjs` | The three prompts as sent; sizes per variant and layer against an 8k context; that a layer switched off removes exactly its segments, and that the grounded prompt's structure is the schema-only prompt; the reply schema; every statement the instructions make about Relate's Cypher, run (P23 to P29). |
 | `questions.txt`, `questions-rows.json` | `harness/questions.mjs` | The 43 questions' shape and tags; every element reference resolved and equal to what its reference query uses; every reference query's rows on the store; `web/score.js` on edge cases, altered results and real wrong and right queries (D18). |
 | `lint.txt` | `harness/lint.mjs` | Every rule of `web/lint.js` on fixtures it must flag and must leave alone, `EXPLAIN` as a finding, the 16 cookbook queries unflagged, and `compareRuns` on query pairs run on the store (D22). |
-| `retrieval.txt` | `harness/retrieval.mjs` | The ontology store; a probe of the two searches (P28 to P30); for every question, what retrieval selects and why; the recall and size of the alias match alone, the vector search alone and the combination, on the questions and on `data/paraphrases.json` (D19). |
+| `retrieval.txt` | `harness/retrieval.mjs` | The ontology store; a probe of the two searches (P28 to P30); for every question, what retrieval selects and why; the recall and size of the alias match alone, the vector search alone and the combination, on the questions and on `data/paraphrases.json` (D19). It also writes `out/retrieval.json` (not diffed), the totals, for the evidence section. |
 | `recorded.txt` | `harness/recorded.mjs` | The recording replayed with the prompts as they are now (a stale one fails the run, saying how to re-record); every reply linted, run and scored; what `compareRuns` reports; `data/eval/results.json` checked for consistency; OpenAI's error replies intercepted, with no key kept (O4, O5) (D21). |
+| `evidence.txt` | `harness/evidence.mjs --check` | `data/eval/evidence.json` equal, byte for byte, to what `results.json`, `questions.json` and retrieval's totals give; every cell's counts, mean prompt tokens and cost equal `results.json`'s own aggregates, its counts by tag too; one token count per kind of model; then every number and verdict the Evidence view shows, from `web/evidence.js`: accuracy with the paired counts and McNemar p (recounted from `results.json`), controls and traps, every tag for every choice of whose answers, the grid's marks, groups and orders, the ablations with the questions each moved, the prompts' tokens, the saving, what was billed, retrieval, and the limits (D47 to D49). It also writes `out/evidence-view.json` (not diffed) for the browser section. |
 | `session.txt` | `harness/session.mjs` | `web/engine.js` served on a MessageChannel to `web/engine-client.js`: the protocol, a query answered while the chunks load, the transfer form of rows (P35); 27 write shapes refused and six reads passed, with the store's digest unchanged, and the counters on their own (P33, P34, D24); every recorded question asked through `web/session.js`; every ordinary failure a stated outcome, and a reply with nothing to judge (a refusal, a reply cut off, a provider error, a timeout, a cancel) not judged and not compared (D33); where a vector came from (made in the tab, or none and why: D30); a gold result that failed not kept; a worker that traps or times out replaced (D25). It also writes `out/session-asks.json` (not diffed) for the browser section. |
 | `openai.txt` | `harness/openai.mjs` | The OpenAI provider on the built page, in Chromium, with a fake key. Chromium reaches `api.openai.com` at a local HTTPS server (a host-resolver rule and a certificate openssl makes in `work/`), so its own CORS checks apply, preflight included (B1); every other host resolves to nothing. Checks the CSP (`api.openai.com` allowed, another origin blocked); the key check first, a refused key, the account's models filtered and ordered, gpt-6.2-sol chosen, a model the list lacks refused; one full ask, each request's URL, headers and body (the side's prompt and the question, the strict reply schema, `max_completion_tokens`, `reasoning_effort`, no `temperature`, `top_p` or `seed`, nothing from the store), the usage drawn; the focused switch; a layer switched off in the dialog, the next grounded request's system message equal to the prompt the harness builds without that layer, byte for byte; each failure with its words and advice, never judged, including a chat request refused without CORS headers (O4) and a timeout (Playwright's clock); Cancel, Forget key with a request in flight, a reload, and a redirect that must not be followed. After each step, the failures and Cancel included, the key must be in no storage (the origin private file system too), URL, console message, HTML, field, page state or message the page posts to a worker; the report is searched too before it is written. A worker's own console is not watched. |
 | `ask-view.txt` | `harness/ask-view.mjs` | The Ask view's two additions without a browser (D41, D42). Inside the two prompts: each part of the schema-only, grounded and focused prompts with its tokens and share; every division joined again is the prompt the session sends; each layer switched off removes exactly its segments, and the session sends that prompt for a choice with those layers; every meaning layer off is the schema-only prompt; what a focused prompt kept; the layer ablations read from `data/eval/summary.txt`, each count checked against `results.json`. A result as a graph: `web/lint.js` `shape` on fixtures; nodes, relationships and paths drawn as returned; every recorded answer's picture (its entities, the relationships between them, what both sides name, or why it names nothing), every node keyed by its type's key in its display colour, every relationship drawn counted again in the store (P37), and every relationship each expansion adds; an entity found only through a full-text `SEARCH` drawn; a caption with several values counted per value, none cut short by a common one (D43); a node's neighbours five at a time up to the limit; every read through the engine's guarded query. It also writes `out/ask-view.json` (not diffed) for the browser section. |
 | `explore.txt` | `harness/explore.mjs` | The Ontology view's Explore section without a browser (D36 to D39): all 95 entries of `web/ontology.js`, every element each names opening an entry, the direction rules and declared end counts; the engine's `profile` op through a MessageChannel, asked while the store loads (it waits) and on every node type, relationship type and vocabulary, each figure printed and checked against the manifest's counts, the KEY and EXISTS constraints, `one_of`, the declared ranges and end counts (P36), and every vocabulary value counted again by a statement of its own (D44); `web/uses.js` on every gold query (exactly the elements `data/questions.json` lists, none against the rules) and on the recording; the five example searches through `retrieve`, with their committed vectors and by their words alone, and a far-worded question by its words. It also writes `out/explore.json` (not diffed) for the browser section. |
-| `browser.txt` | `harness/drive.mjs` | The built page in headless Chromium, from `dist/` at the Pages sub-path with its production CSP, under `?test=1` with the recorded answers. Checks the boot with no console error or CSP violation, and every request to the page's own origin. Checks the store's counts against the manifest. Asks all 43 questions, and checks each side's query, rows, verdict and differences against `session-asks.json`, in the state and in the DOM: rows that carry a passage drawn as passages, field by field (D31), the search note with a committed vector, and "both match" leading where both answers are right (D32). Exercises a chip, the Ask box, a typed known question, a question the recording lacks, each side's "Inside the prompt" (its text the prompt it was sent) and the retrieval dialog, a question of one's own retrieved by its words (the embedding model is off under `?test=1`, and the side says so), and the passages switched to a table and back. Checks inside the two prompts against `out/ask-view.json`: the parts with their tokens and shares, the recording's switches disabled with the reason, each layer's measured cost as `summary.txt` has it, a live provider's switch changing the next prompt (and the Ask box saying so), a side saying what its prompt left out, and the focused prompt's kept and left; and results drawn as graphs on six questions (every node, caption, colour, relationship, note and reason, the `A B` marks, the keyboard list, and that no two captions overlap, none is cut to a few letters and none leaves the panel, at the desktop's width and at 390 pixels, with no stray `null` printed), a node opened from the list with its neighbours shown, and both at 390 pixels wide. Checks the Ontology view, with NVL holding all 17 node types and 26 relationship types inside its panel, a clean SDK check, and entries opened from differences with what the ask's queries used lit. Checks the Explore section against `out/explore.json`: every label whole under its circle, no two circles touching (at 1440 and at 390 pixels), the legend, every node type, relationship type and vocabulary opened with the figures the visitor reads (counts, how many carry each property, ranges, values, checks, the queries behind them, both ends) equal to the harness's, a property opening its holder marked, a rule and a worked example opening their elements, every example search grouped and lit as the harness found it, a typed search by its words alone under `?test=1`, what each query of two asks used from the Ask view's action (groups, uses against the rules, the marks on the picture, a loop's mark on its node type's label), the focused prompt's retrieval with its scores, and the picture at 390 pixels wide. Checks the in-browser provider, unavailable under `?test=1` with no model fetched, and that every storage name is `ex02`. |
+| `browser.txt` | `harness/drive.mjs` | The built page in headless Chromium, from `dist/` at the Pages sub-path with its production CSP, under `?test=1` with the recorded answers. Checks the boot with no console error or CSP violation, and every request to the page's own origin. Checks the store's counts against the manifest. Asks all 43 questions, and checks each side's query, rows, verdict and differences against `session-asks.json`, in the state and in the DOM: rows that carry a passage drawn as passages, field by field (D31), the search note with a committed vector, and "both match" leading where both answers are right (D32). Exercises a chip, the Ask box, a typed known question, a question the recording lacks, each side's "Inside the prompt" (its text the prompt it was sent) and the retrieval dialog, a question of one's own retrieved by its words (the embedding model is off under `?test=1`, and the side says so), and the passages switched to a table and back. Checks inside the two prompts against `out/ask-view.json`: the parts with their tokens and shares, the recording's switches disabled with the reason, each layer's measured cost as `summary.txt` has it, a live provider's switch changing the next prompt (and the Ask box saying so), a side saying what its prompt left out, and the focused prompt's kept and left; and results drawn as graphs on six questions (every node, caption, colour, relationship, note and reason, the `A B` marks, the keyboard list, and that no two captions overlap, none is cut to a few letters and none leaves the panel, at the desktop's width and at 390 pixels, with no stray `null` printed), a node opened from the list with its neighbours shown, and both at 390 pixels wide. Checks the Ontology view, with NVL holding all 17 node types and 26 relationship types inside its panel, a clean SDK check, and entries opened from differences with what the ask's queries used lit. Checks the Explore section against `out/explore.json`: every label whole under its circle, no two circles touching (at 1440 and at 390 pixels), the legend, every node type, relationship type and vocabulary opened with the figures the visitor reads (counts, how many carry each property, ranges, values, checks, the queries behind them, both ends) equal to the harness's, a property opening its holder marked, a rule and a worked example opening their elements, every example search grouped and lit as the harness found it, a typed search by its words alone under `?test=1`, what each query of two asks used from the Ask view's action (groups, uses against the rules, the marks on the picture, a loop's mark on its node type's label), the focused prompt's retrieval with its scores, and the picture at 390 pixels wide. Checks the Checks section against `out/checks.json`: an Explore entry's count of its checks, the section tabs from the keyboard, nothing run until asked, the SDK's sets and findings, a run through the engine with its progress and no write, the tiles, summary, standings, kinds and elements, every row's mark, result words, standing badge, why and extent and every group's summary, the stacked bars' drawn lengths, a check's queries opened, the three what-ifs with their first violations, an entry's link landing on its checks and a check's link opening its entry, and 390 pixels wide with no sideways scroll. Checks the Document section against `out/docview.json`: the section tabs from the keyboard, each of the six forms drawn with the text, lines and bytes the harness has (by hash), the contents list with its lines, Enter on an entry landing on its line with the list marking it, the frame under PageDown, Copy against the clipboard, what the SDK offers, every kind of addition with its counts, where, and holders, the link to the two prompts, three elements compared facet by facet and property by property, and each of the five files downloaded and compared byte for byte; and 390 pixels wide with no sideways scroll. Checks the Evidence view against `out/evidence-view.json`: the evidence file fetched only when the view is first shown; every accuracy bar, controls and traps meter, tag bar (for each choice of whose answers) and ablation bar, each drawn as long as its numbers say, the paired counts, grid mark (verdict, symbol, spoken label, and the evidence file's own mark), group, order, ablation bar, token dot and mean, saving, billed line and retrieval figure equal to the harness's; a group's question landing on its row; the grid's keyboard (one tab stop, the arrows, Home and End); a mark of each kind opening what the model wrote, as the file has it, and another cell from inside it; an ablation's lost question opening that ablation's reply; every limit beside the section it qualifies; a table under every chart; the Ask view's "See how this question went for every model" landing on the row, in view and focused, and a row asking its question on the Ask view with the recorded answers; and the view at 390 pixels wide (no sideways scroll but the grid's, its question column sticky, no figure clipped). Checks the in-browser provider, unavailable under `?test=1` with no model fetched, and that every storage name is `ex02`. |
 | `native.txt` | `harness/store.py` | The same plan on native Relate 1.3.0 into `work/companies.rl`: the same counts and content digest as WASM, the same changes moving it to the same digests, and the bundle renamed only once complete (P22). |
 | `questions-native.txt` | `harness/questions.py` | Every reference query on that bundle, opened read-only: the same rows in the same order as on WASM (P31). |
 
@@ -552,7 +655,9 @@ node harness/probes.mjs --out out
 node harness/document.mjs --out out
 node harness/conformance.mjs --out out
 node harness/store.mjs --out out                                    # also out/store-plan.json and store-wasm.json for store.py
-node harness/store-checks.mjs --out out
+node harness/store-checks.mjs --out out                             # also out/store-checks.json, for checks.mjs
+node harness/checks.mjs --out out                                   # after store-checks.mjs; before drive.mjs, which reads out/checks.json
+node harness/docview.mjs --out out                                  # after store.mjs (out/ddl.cypher); before drive.mjs, which reads out/docview.json
 node harness/introspect.mjs --check --out out
 node harness/embed.mjs --check --out out
 node harness/prompts.mjs --out out
@@ -560,6 +665,7 @@ node harness/questions.mjs --out out --vectors data/embeddings.json
 node harness/lint.mjs --out out
 node harness/retrieval.mjs --out out
 node harness/recorded.mjs --out out
+node harness/evidence.mjs --check --out out                         # after retrieval.mjs, which writes out/retrieval.json; before drive.mjs, which reads out/evidence-view.json
 node harness/session.mjs --out out                                  # before drive.mjs, which reads out/session-asks.json
 node harness/explore.mjs --out out                                  # before drive.mjs, which reads out/explore.json
 node harness/ask-view.mjs --out out                                 # before drive.mjs, which reads out/ask-view.json
@@ -586,6 +692,7 @@ committing.
 | the live OpenAI check | in this directory, `npm run build && bash -c 'source ../../scripts/env.sh && node harness/openai.mjs --live [--model gpt-6-luna] [--questions <id>,<id>]'` | Online, a few tenths of a cent. After a change to the OpenAI provider: the real page, the real API and `OPENAI_API_KEY` from the root `.env`, read in the Node process and typed with `page.fill`. No trace, video, HAR or screenshot is taken, and the key is never printed. It prints the verdicts, the usage and the spend, and changes no file. |
 | the in-browser models | `examples/02-wasm-text2cypher/run.sh --llm-eval`, or in this directory `npm run build && node harness/llm-eval-webllm.mjs [--model <id>] [--questions <id>,…] [--typed "<question>"] [--out <dir>]` | Locally, with a WebGPU-capable system Chrome. It changes no committed file: it writes `<dir>/<model>.txt` and `.json` (`out/llm/` by default), and about 50 to 65 minutes a model on 43 questions. |
 | add them to the evaluation | `node harness/llm-eval.mjs --import <dir>/<model>.json [--import …]` | (D34) After an in-browser run, to put its rows into `data/eval/results.json` and `summary.txt` (it asks no hosted model). |
+| the Evidence view's file | in this directory, `node harness/retrieval.mjs --out out && node harness/evidence.mjs` | (D47) After `data/eval/results.json` changes (evaluate, add), or anything that moves retrieval's figures (the document, `web/ontograph.js`, a question or a paraphrase): rewrites `data/eval/evidence.json`. Then make "What the evaluation showed" say what the view says. |
 | the screenshot | in this directory, `npm run build && node harness/drive.mjs --smoke --screenshot screenshot.png` | After a visible change: the picture on the Pages index card. |
 
 The order after a text changes is: record, embed, then `./run.sh --update` after reading the diff
@@ -599,7 +706,7 @@ GPU anyway. So the browser section uses the recorded answers and `?test=1`, and 
 around the model.
 
 `harness/drive.mjs` reads the page through these `data-testid` hooks:
-- **Shell:** `tabs`, `tab-ask`, `tab-ontology`, `view-ask`, `view-ontology`, and `load-status`
+- **Shell:** `tabs`, `tab-ask`, `tab-ontology`, `tab-evidence`, `view-ask`, `view-ontology`, `view-evidence`, and `load-status`
   (`data-phase` `documents|schema|load|deferred|verify|complete|failed|restarting`, `data-ready`).
   The body carries `data-boot=ready`, `data-ready=0|partial|1|failed` and `data-view`.
 - **Ask:**
@@ -634,8 +741,28 @@ around the model.
   - the differences: `differences-section`, `differences`, `difference` (`data-kind`,
     `data-element`), `differences-none`, `differences-both-correct`, `differences-secondary`, `differences-engine`, `differences-provider`,
     `differences-pending`, `open-entry` (`data-ref`);
-  - the dialogs and errors: `retrieval-dialog`, `ask-error`, `boot-error`.
+  - the dialogs and errors: `retrieval-dialog`, `ask-error`, `boot-error`;
+  - the way to the Evidence view: `see-evidence`.
 - **Ontology:**
+  - the sections: `onto-sections`, `onto-tab-explore`, `onto-tab-checks`, `onto-tab-document`, `onto-section-explore`, `onto-section-checks`, `onto-section-document`
+    (its root carries `data-state` and `data-done` of the run); on an entry `onto-checks` (`data-checks`, `data-held`) and
+    `onto-checks-link`; `onto-status-checks`;
+  - Checks: `ck-section-<spec|store|whatif|all>`, `ck-spec` (`data-done`), `ck-sets`, `ck-set` (`data-set`, `data-rules`)
+    with `ck-set-result` (`data-doc`, `data-issues`, `data-vacuous`) and `ck-issue` (`data-ref`), `ck-spec-findings`,
+    `ck-spec-error`; `ck-run`, `ck-run-go`, `ck-run-stop`, `ck-progress` (`aria-valuenow`), `ck-run-status` (`data-state`),
+    `ck-summary`, `ck-tile` (`data-tile`, `data-n`), `ck-summary-words`, `ck-standing-bar`, `ck-legend-item`
+    (`data-standing`, `data-n`), `ck-standing-table`, `ck-kinds`, `ck-kind` (`data-kind`, `data-checks`, `data-held`,
+    `data-broken`) with `ck-kind-bar`, `ck-kinds-table`, `ck-elements`, `ck-element-table`, `ck-element` (`data-ref`,
+    `data-checks`, `data-held`); `ck-whatifs`, `ck-whatif` (`data-id`, `data-violations`), `ck-whatif-result`,
+    `ck-whatif-words`, `ck-whatif-extent`, `ck-whatif-examples`; `ck-filter-<element|kind|standing|outcome>`,
+    `ck-filter-clear`, `ck-shown` (`data-shown`), `ck-groups`, `ck-group` (`data-ref`, `data-checks`, `data-held`),
+    `ck-row` (`data-id`, `data-kind`, `data-outcome`, `data-standing`, `data-violations`), `ck-queries`, `ck-skipped`;
+  - Document: `doc-section-<read|curation|take>`, `doc-format-<yaml|json>`, `doc-form-<written|longhand|shorthand>`, `doc-words`, `doc-stats`
+    (`data-lines`, `data-bytes`), `doc-frame` (`data-format`, `data-form`, `data-lines`), `doc-toc`, `doc-toc-item` (`data-part`,
+    `data-line`, `data-lines`), `doc-reading` (`data-part`), `doc-copy`, `doc-copy-status`, `doc-sdk-offers` (`data-ready`), `doc-sdk-rewrite`,
+    `doc-sdk-folds`, `doc-inside-prompts`; `cur-kinds`, `cur-kind` (`data-kind`, `data-schema`, `data-curated`, `data-elements`) with `cur-sits`,
+    `cur-layer`, `cur-holders`, `cur-example`; `cur-pick`, `cur-compare` (`data-ref`), `cur-shared`, `cur-facet` (`data-facet`), `cur-prop`
+    (`data-name`, `data-adds`, `data-same`); `dl-items`, `dl-item` (`data-id`, `data-file`, `data-bytes`), `dl-get`, `dl-saved`;
   - the entry: `onto-entry` (`data-ref`, `data-focus`, `data-kind`, `data-profile`
     `pending|done|failed`), `onto-entry-title`, `onto-count` (`data-value`), `onto-property`
     (`data-ref`) with `onto-figure` (`data-carried`, `data-of`), `onto-figure-words`,
@@ -653,12 +780,35 @@ around the model.
     `data-rule`), `onto-retrieved` and `onto-retrieved-item` (`data-ref`, `data-score`); on the Ask
     view, `see-on-ontology`;
   - the rest: `onto-index`, `onto-index-item` (`data-ref`), `onto-status`, `onto-document`.
+- **Evidence** (the view's root carries `data-loaded="1"` once drawn):
+  - the frame: `ev-loading`, `ev-error`, `ev-section-<accuracy|where|grid|ablations|cost|limits>`, `ev-limit`
+    (`data-limit`), `ev-limits-item` (`data-limit`), and a table under each chart: `ev-acc-table`, `ev-split-table`,
+    `ev-tags-table`, `ev-abl-table`, `ev-tokens-table`, `ev-saving-table`, `ev-retrieval-table`;
+  - accuracy: `ev-acc-summary`, `ev-acc-group` (`data-kind`), `ev-acc-row` (`data-model`), `ev-acc-bar` (`data-model`,
+    `data-variant`, `data-correct`, `data-n`);
+  - where: `ev-split-summary`, `ev-split-row` (`data-model`, `data-variant`) with `ev-split-meter` (`data-part`, `data-c`,
+    `data-n`); `ev-tags-select`, `ev-tags-note`, `ev-tags`, `ev-tag-row` (`data-tag`) with `ev-tag-bar` (`data-variant`,
+    `data-correct`, `data-n`);
+  - the grid: `ev-group` (`data-group`, `data-n`) with `ev-group-item` (`data-q`), `ev-grid-legend`, `ev-grid-order`,
+    `ev-grid-wrap`, `ev-grid`, `ev-row` (`data-q`), `ev-q` (`data-q`), `ev-mark` (`data-cell`, `data-mark`, `data-q`);
+    a mark's dialog `ev-mark-dialog` with `ev-answer-question`, `ev-answer-verdict` (`data-mark`), `ev-answer-reason`,
+    `ev-answer-read`, `ev-answer-query`, `ev-answer-error`, `ev-answer-findings`, `ev-other` (`data-cell`, `aria-pressed`)
+    and `ev-answer-ask`;
+  - the ablations: `ev-abl-summary`, `ev-abl-row` (`data-layer`), `ev-abl-bar` (`data-model`, `data-without`,
+    `data-delta`), `ev-abl-q` (`data-q`, `data-cell`);
+  - the cost: `ev-strip`, `ev-strip-row` (`data-group`, `data-variant`, `data-mean`), `ev-token-row`, `ev-saving-row`
+    (`data-model`, `data-from`), `ev-billing`, `ev-retrieval` (`data-set`) with `ev-retrieval-row` (`data-mode`,
+    `data-got`, `data-gold`), `ev-retrieval-evaluated`.
 
 `window.ex02` is the test's handle:
 - `ready`;
 - `store()`;
 - `ask({question, questionId?, choice?})`, which resolves to the finished ask;
 - `openEntry(ref, {lit?})`, `search(text)`, `showUses()` and `showView(id)`;
+- `documentStats()` (`{format, form, lines, parts, part, top, ...}`: the Document section's reader);
+- `showChecks(ref?)`, `runChecks()` (resolves the run's final state) and `checksStats()` (`{state, done, total, shown, open,
+  filters}`);
+- `showEvidence(questionId?)` and `evidenceStats()` (`{loaded, rows, hit, focus}`: the Evidence view's row marked and where the keyboard is);
 - `ontologyStats()`, NVL's state read back (what it holds, what is selected and lit, each lit
   type's marks, whether the picture is narrowed for a tall panel);
 - `graphStats(side)` and `graphExpand(side, id)`, a side's result graph read back, and a node of it
@@ -772,10 +922,10 @@ npx playwright install chromium    # Playwright 1.63.0's Chromium, for the brows
   - `js-yaml-4.3.2`;
   - `public-sans-5.3.0` and `ibm-plex-mono-5.3.0`;
   - `relate-brand-1.0`.
-- The data in `assets/companies-<12 hex>/` (13 MB). It is named by a hash of its files, so a data
+- The data in `assets/companies-<12 hex>/` (13 MB, the Evidence view's `eval/evidence.json` included). It is named by a hash of its files, so a data
   change is a new URL (D27).
 
-In all, 117 files and 44 MB. A first visit downloads about 21 MB. `build.mjs` bundles the
+In all, 118 files and 45 MB. A first visit downloads about 21 MB; the Evidence view's file (416 kB, 34 kB compressed) only when that view is opened. `build.mjs` bundles the
 page and its three workers with esbuild and keeps those packages external, so a code change never
 invalidates the versioned assets.
 
@@ -797,15 +947,8 @@ ChromeOS; Linux on some GPUs), Safari 26, or Firefox on Windows or macOS. It als
 
 ## Not built yet
 
-- More of the page:
-  - the Evidence view (the evaluation's results);
-  - the Ontology view's Checks section (the document's rules against the store) and its Document
-    section (formats, the diff against the schema-only document, downloads, including a native
-    `companies.rl`).
 - The layer switches change only a live model's prompt: the recording cannot answer a prompt it was
   not made for, so the page shows what a layer's absence cost only as the evaluation measured it.
-
-  The engine's `checks` op is reserved for the Checks section (D25).
 
 ## Credits and licences
 
@@ -830,10 +973,10 @@ ChromeOS; Linux on some GPUs), Safari 26, or Firefox on Windows or macOS. It als
 
 | Path | What |
 |---|---|
-| `web/` | The page: `index.html`, `style.css`, `app.js` (the entry: data, engine client, session, tabs, URL, `window.ex02`), `state.js` (the one store), `ask-events.js` (session events into state), `view-ask.js`, `view-prompt.js` (inside the two prompts), `view-graph.js` (a result as a graph), `view-ontology.js`, `dom.js`, `page-providers.js` (the three providers; the OpenAI key lives in its closure), `webllm.js` and `embedder.js` (where a vector comes from: the committed file, else the model in the tab). The workers: `engine.worker.js` (Relate, serving `engine.js`), `llm.worker.js` (WebLLM) and `embed.worker.js` (Transformers.js). The modules the page and the harnesses share: `engine.js` and `engine-client.js`, `session.js`, `ddl.js`, `load.js` and `csv.js` (the store), `conformance.js`, `ontology.js` (the document's words for the Ontology view and the linter), `ontograph.js` (retrieval), `profile.js` (what the store holds of an entry), `uses.js` (what a query uses), `anatomy.js` (what each prompt is made of), `resultgraph.js` (a result as a graph), `explore.js` (the Explore section's words and groups, the example searches), `prompts.js`, `providers.js`, `llm.js`, `lint.js`, `score.js` and `compare.js`. `vendor-entry.mjs` is NVL's bundle entry. |
-| `data/` | `tables/` (the slice and its manifest), `SOURCE.md`, `companies.ontology.yaml`, `companies.schema.json`, `questions.json`, `paraphrases.json` (retrieval's reworded questions), `embeddings.json`, `recorded/` (the replayed answers), `eval/` (the evaluation's evidence), `ontology-spec/` (the vendored JSON Schema), `brand/` (the Relate brand kit's files), `LICENSE-*.txt` |
-| `harness/` | The run's sections: `probes.mjs`, `document.mjs`, `conformance.mjs`, `store.mjs` and its native twin `store.py`, `store-checks.mjs`, `introspect.mjs`, `embed.mjs`, `prompts.mjs`, `questions.mjs` and its twin `questions.py`, `lint.mjs` with `lint-fixtures.mjs`, `retrieval.mjs`, `recorded.mjs`, `session.mjs`, `explore.mjs`, `ask-view.mjs`, `drive.mjs` and `openai.mjs` (Chromium), with `companies.mjs` (shared) and `fixtures/`. By hand: `fetch.py` and `export.py`, `llm-eval.mjs` (the hosted models, with its worker `llm-eval-store.mjs` and `prices.mjs`, which `openai.mjs --live` shares), `openai.mjs --live` (the real API), `llm-eval-webllm.mjs` (the in-browser models, WebGPU) and `embed.mjs` without `--check` (`--page`: the page's embedder against the committed vectors). |
+| `web/` | The page: `index.html`, `style.css`, `app.js` (the entry: data, engine client, session, tabs, URL, `window.ex02`), `state.js` (the one store), `ask-events.js` (session events into state), `view-ask.js`, `view-prompt.js` (inside the two prompts), `view-graph.js` (a result as a graph), `view-ontology.js` (its sections and Explore), `view-checks.js` (the Ontology view's Checks section), `view-document.js` (its Document section), `view-evidence.js` (the Evidence view), `dom.js`, `page-providers.js` (the three providers; the OpenAI key lives in its closure), `webllm.js` and `embedder.js` (where a vector comes from: the committed file, else the model in the tab). The workers: `engine.worker.js` (Relate, serving `engine.js`), `llm.worker.js` (WebLLM) and `embed.worker.js` (Transformers.js). The modules the page and the harnesses share: `engine.js` and `engine-client.js`, `session.js`, `ddl.js`, `load.js` and `csv.js` (the store), `conformance.js`, `checks.js` (the Checks section's words and numbers, the what-ifs, the SDK's sets), `docforms.js` (the Document section's forms, highlighter, parts and downloads), `curation.js` (what people added: the kinds, the element comparison), `ontology.js` (the document's words for the Ontology view and the linter), `ontograph.js` (retrieval), `profile.js` (what the store holds of an entry), `uses.js` (what a query uses), `anatomy.js` (what each prompt is made of), `resultgraph.js` (a result as a graph), `explore.js` (the Explore section's words and groups, the example searches), `evidence.js` (the Evidence view's numbers and words, from the evidence file), `prompts.js`, `providers.js`, `llm.js`, `lint.js`, `score.js` and `compare.js`. `vendor-entry.mjs` is NVL's bundle entry. |
+| `data/` | `tables/` (the slice and its manifest), `SOURCE.md`, `companies.ontology.yaml`, `companies.schema.json`, `questions.json`, `paraphrases.json` (retrieval's reworded questions), `embeddings.json`, `recorded/` (the replayed answers), `eval/` (the evaluation's evidence: `results.json`, `summary.txt`, and `evidence.json`, the Evidence view's file derived from it), `ontology-spec/` (the vendored JSON Schema), `brand/` (the Relate brand kit's files), `LICENSE-*.txt` |
+| `harness/` | The run's sections: `probes.mjs`, `document.mjs`, `conformance.mjs`, `store.mjs` and its native twin `store.py`, `store-checks.mjs`, `checks.mjs`, `docview.mjs`, `introspect.mjs`, `embed.mjs`, `prompts.mjs`, `questions.mjs` and its twin `questions.py`, `lint.mjs` with `lint-fixtures.mjs`, `retrieval.mjs`, `recorded.mjs`, `evidence.mjs` (also by hand: it writes `data/eval/evidence.json`), `session.mjs`, `explore.mjs`, `ask-view.mjs`, `drive.mjs` and `openai.mjs` (Chromium), with `companies.mjs` (shared) and `fixtures/`. By hand: `fetch.py` and `export.py`, `llm-eval.mjs` (the hosted models, with its worker `llm-eval-store.mjs` and `prices.mjs`, which `openai.mjs --live` shares), `openai.mjs --live` (the real API), `llm-eval-webllm.mjs` (the in-browser models, WebGPU) and `embed.mjs` without `--check` (`--page`: the page's embedder against the committed vectors). |
 | `build.mjs`, `site.json`, `run.sh` | the static site, its entry in the Pages site, the regression run |
-| `expected/` | what `run.sh` diffs against (24 files) |
+| `expected/` | what `run.sh` diffs against (27 files) |
 | `screenshot.png` | the picture on the Pages index card |
 | [`../../lib/ogs.mjs`](../../lib/ogs.mjs), [`../../lib/serve.mjs`](../../lib/serve.mjs), [`../../lib/relate_wasm.mjs`](../../lib/relate_wasm.mjs) | shared: the Ontology Graph Spec through the SDK, the Pages emulator, the Relate WASM helpers |

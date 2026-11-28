@@ -6,6 +6,9 @@
  *                             the graph type (ALTER statement, its elements and the SHOW CURRENT GRAPH
  *                             TYPE text expected once the KEY and UNIQUE constraints exist), then one
  *                             statement per constraint and per index, each with the stats it must move
+ *   schemaLines(schema)       the statements of a storeSchema as a script's lines, under their three comments: the
+ *                             graph type, the constraints, the indexes (harness/store.mjs's ddl.cypher and the
+ *                             Document section's download are both made from it)
  *   readbackDiff(want, got)   the lines of two graph-type texts that differ ([] when equal)
  *   graphTypeOf(prop, where)  one ontology property type as a graph-type property type
  *   IDENT, checkName(s, where)   the strict name pattern every identifier passes before a statement
@@ -356,6 +359,24 @@ export function storeSchema(doc) {
   const graphType = `ALTER CURRENT GRAPH TYPE SET {\n  ${elements.join(',\n  ')}\n}`;
   const readback = `{\n  ${[...elements, ...constraintItems].join(',\n  ')}\n}`;
   return { elements, constraintItems, graphType, readback, constraints, indexes, labels, relationshipTypes: relTypes };
+}
+
+/**
+ * A schema's statements as the lines of a script, in the order the load runs them, each group under a comment:
+ * the graph type, then the constraints (a KEY creates one; an EXISTS or PROPERTY_TYPE one is a no-op, because
+ * the graph type carries it), then the indexes. Every statement ends with a semicolon.
+ * @param {{graphType: string, constraints: Array<{statement: string}>, indexes: Array<{statement: string}>}} schema
+ * @returns {string[]}
+ */
+export function schemaLines(schema) {
+  return [
+    '// 1. The graph type (web/ddl.js storeSchema).',
+    `${schema.graphType};`,
+    '// 2. Constraints: KEY ones create a constraint; EXISTS and PROPERTY_TYPE ones are accepted as no-ops, because the graph type carries them.',
+    ...schema.constraints.map((c) => `${c.statement};`),
+    '// 3. Indexes, before the data (LOOKUP ones are built in).',
+    ...schema.indexes.map((x) => `${x.statement};`),
+  ];
 }
 
 /**
