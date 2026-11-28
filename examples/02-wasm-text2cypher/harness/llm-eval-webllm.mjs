@@ -10,7 +10,7 @@
  * nothing it writes is diffed: a model's output depends on the GPU.
  *
  *   node harness/llm-eval-webllm.mjs [--model <id>|all] [--questions <id>,<id>...] [--typed "<question>|<question>"]
- *                                    [--out out/llm] [--headed]
+ *                                    [--variants schema,focused] [--out out/llm] [--headed]
  *
  * For each model: open the page (dist/, served as Pages would) with ?provider=browser, load the model,
  * then ask each question through window.ex02.ask, exactly as the Ask button does: the focused prompt on
@@ -22,7 +22,14 @@
  *   correct    the page's verdict against the reference answer (known questions only)
  * with each ask's time, the retrieval it rested on and every query. out/llm/<model>.txt holds the table
  * and the queries; stdout a summary.
+ *
+ * --variants names the rows written to <out>/<model>.json for llm-eval.mjs --import (default both,
+ * `schema` and `focused`). An ask on the page always runs both sides, so `--variants focused` still asks
+ * the schema-only prompt (its reply is in the .txt) but writes no schema row, and an import then
+ * replaces the focused cell alone: the way to re-measure the grounded side after a change to retrieval
+ * or the focused prompt without replacing a schema-only cell whose prompt did not change.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -44,6 +51,11 @@ const models = which === 'all' ? MODELS.map((m) => m.id) : [which];
 const known = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'questions.json'), 'utf8')).questions;
 const only = opt('--questions', '');
 const typed = opt('--typed', '').split('|').map((s) => s.trim()).filter(Boolean);
+const variants = opt('--variants', 'schema,focused').split(',').map((s) => s.trim()).filter(Boolean);
+if (!variants.length || variants.some((v) => v !== 'schema' && v !== 'focused')) {
+  console.error('llm-eval-webllm.mjs: --variants takes schema, focused or both');
+  process.exit(2);
+}
 /** @type {Array<{id: string | null, question: string}>} */
 const questions = [
   ...(only ? known.filter((/** @type {any} */ q) => only.split(',').includes(q.id)) : typed.length ? [] : known).map((/** @type {any} */ q) => ({ id: q.id, question: q.question })),
@@ -134,11 +146,13 @@ try {
       }
       if (q.id) {
         for (const [v, side] of /** @type {const} */ ([['schema', 'schema'], ['focused', 'grounded']])) {
+          if (!variants.includes(v)) continue;
           const s = a.sides[side];
           const u = s.reply?.usage ?? {};
           records.push({
             model: id, variant: v, question: q.id, secs: Math.round(secs * 10) / 10,
-            prompt: { tokens_estimate: s.prompt?.tokens ?? 0 },
+            // the hash of the prompt as sent, as llm-eval.mjs keeps it, so a later change to a prompt is seen
+            prompt: { ...(typeof s.prompt?.text === 'string' ? { sha256: createHash('sha256').update(s.prompt.text, 'utf8').digest('hex') } : {}), tokens_estimate: s.prompt?.tokens ?? 0 },
             reply: s.reply?.cypher != null ? { cypher: s.reply.cypher, search_text: s.reply.searchText ?? null } : null,
             problem: s.reply?.cypher != null ? null : (s.reply?.outcome ?? 'unavailable'),
             message: s.reply?.cypher != null ? null : (s.reply?.message ?? null),

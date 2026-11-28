@@ -15,6 +15,11 @@
  *   onStore    each unsolicited {store: StoreStatus} (web/engine.js), for a status line
  *   onRestart  called with {reason, category} when the worker is replaced
  *   onBuilt    called with the report of the build a replaced worker has run again
+ *   onGaveUp   called with {reason} when three workers in a row could not be started again (their init or build
+ *              failed): nothing more is tried, and a call made later starts afresh
+ *
+ * `init` is given at least INIT_TIMEOUT_MS (5 minutes), not the 30 s of a query: it fetches and compiles the 7 MB
+ * WebAssembly module, which a slow phone connection needs longer than that for (D25).
  *
  * call() resolves the op's result, or rejects with an Error carrying `category` and `trap` (web/engine.js
  * ERROR_CATEGORIES). The worker is replaced, never reused, when it traps (01's R14), when an op times
@@ -28,9 +33,12 @@
  */
 
 /**
- * @param {{spawn: () => Port, timeoutMs?: number, onStore?: (s: any) => void, onRestart?: (r: {reason: string, category: string}) => void, onBuilt?: (report: any) => void}} options
+ * @param {{spawn: () => Port, timeoutMs?: number, onStore?: (s: any) => void, onRestart?: (r: {reason: string, category: string}) => void, onBuilt?: (report: any) => void, onGaveUp?: (r: {reason: string}) => void}} options
  */
-export function createEngineClient({ spawn, timeoutMs = 30000, onStore, onRestart, onBuilt }) {
+const INIT_TIMEOUT_MS = 300000;
+const RESTART_ATTEMPTS = 3;
+
+export function createEngineClient({ spawn, timeoutMs = 30000, onStore, onRestart, onBuilt, onGaveUp }) {
   /** @type {Port | null} */ let port = null;
   let nextId = 1;
   /** @type {Map<number, {resolve: (v: any) => void, reject: (e: any) => void, onProgress?: (p: any) => void, timer: any, arm?: () => void}>} */
@@ -78,17 +86,26 @@ export function createEngineClient({ spawn, timeoutMs = 30000, onStore, onRestar
     for (const [id, entry] of pending) { clearTimeout(entry.timer); entry.reject(failure(reason, category, category === 'trap')); pending.delete(id); }
     onRestart?.({ reason, category });
     restarting = (async () => {
-      start();
-      try {
-        await send('init', {}, {});
-        if (lastBuild) { const report = await send('build', lastBuild.args, { onProgress: lastBuild.onProgress, timeoutMs: 0 }); onBuilt?.(report); }
-      } catch { /* the next call reports it */ }
+      // a new worker whose init or build fails is replaced again, a few times, so the store still comes back
+      for (let attempt = 1; attempt <= RESTART_ATTEMPTS && !closed; attempt++) {
+        start();
+        try {
+          await send('init', {}, {});
+          if (lastBuild) { const report = await send('build', lastBuild.args, { onProgress: lastBuild.onProgress, timeoutMs: 0 }); onBuilt?.(report); }
+          return;
+        } catch (e) {
+          if (closed) return;
+          if (attempt === RESTART_ATTEMPTS) { onGaveUp?.({ reason: String(/** @type {any} */ (e)?.message ?? e) }); return; }
+          const old2 = port; port = null;
+          try { old2?.terminate?.(); old2?.close?.(); } catch { /* already gone */ }
+        }
+      }
     })().finally(() => { restarting = null; });
     return restarting;
   }
 
   /** @param {string} op @param {any} args @param {{onProgress?: (p: any) => void, timeoutMs?: number}} opts */
-  function send(op, args, { onProgress, timeoutMs: t = op === 'build' ? 0 : timeoutMs }) {
+  function send(op, args, { onProgress, timeoutMs: t = op === 'build' ? 0 : op === 'init' ? Math.max(timeoutMs, INIT_TIMEOUT_MS) : timeoutMs }) {
     if (!port) start();
     const id = nextId++;
     return new Promise((resolve, reject) => {

@@ -6,7 +6,8 @@
  * CSP <meta>), in recorded mode with ?test=1 (CI has no GPU, and a model's output is not byte-stable).
  *
  *   node harness/drive.mjs [--out out/browser.txt]          (after npm run build and the session section)
- *   node harness/drive.mjs --smoke --base-url <deployed URL> (a deployed site: boots, loads, asks one question)
+ *   node harness/drive.mjs --smoke --base-url <deployed URL> (a deployed site: boots, loads, asks one question,
+ *                                                         and its database file is served at the manifest's size)
  *   node harness/drive.mjs --smoke --screenshot screenshot.png   (after npm run build: also retake the picture
  *                                                                 the site's index page shows, 1280x800)
  *   --sample              ask the ten suggested questions only, not all 43 (quicker, while iterating)
@@ -36,7 +37,10 @@
  *     check's link opening its entry; the section tabs from the keyboard; a table under every chart; 390 pixels wide;
  *   - the Document section (D54 to D56), against out/docview.json from harness/docview.mjs: the six forms, the contents
  *     list and its jumps, Copy, what the SDK offers, every kind of addition in both documents, an element's two versions,
- *     and the five downloads equal, byte for byte, to what the harness generates; 390 pixels wide;
+ *     and the five downloads equal, byte for byte, to what the harness generates; the database file the build shipped
+ *     (dist/database.json, D58) offered with every word web/database.js gives for it, its commands docview.json's, served
+ *     as Pages serves it and saved byte for byte, and not offered (with the reason) when its manifest is missing or
+ *     wrong; 390 pixels wide;
  *   - the Evidence view (D47 to D49), against out/evidence-view.json from harness/evidence.mjs: the evidence file
  *     fetched only when the view is shown; every bar, meter, mark, group, order, ablation, dot and retrieval figure
  *     the visitor reads equal to the harness's; a mark's answer as the file has it; the grid's keyboard; every
@@ -62,9 +66,10 @@ import { chromium } from 'playwright';
 import { start } from '../../../lib/serve.mjs';
 import { passageFields, passageLayout } from '../web/dom.js';
 import { STANDING_ORDER, extentWords, groupWords, rowWords } from '../web/checks.js';
-import { share } from '../web/evidence.js';
+import { databaseWords, readManifest } from '../web/database.js';
+import { EXPLAINED, share } from '../web/evidence.js';
 import { SEARCH_EXAMPLES, askOverlay, carriedWords, endWords, rangeWords } from '../web/explore.js';
-import { entry as entryOf, index as indexOf, themes as themesOf } from '../web/ontology.js';
+import { entry as entryOf, index as indexOf, picture as pictureOf, themes as themesOf } from '../web/ontology.js';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -155,6 +160,58 @@ try {
       await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: WAIT_MS });
     }
   };
+
+  /**
+   * The Explore picture's text, read as a visitor sees it (NOTES D40): every node type's label, every name under a label (a loop's),
+   * every relationship type's name on its line, each an oriented box (NVL turns a line's name with the line), and which of them
+   * overlap another, cover a circle not their own or run outside the picture's panel.
+   */
+  const pictureText = async () => page.evaluate(async () => {
+    // NVL moves its overlays on its next frame after the camera moves (a view shown again is framed again): read after it
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 200))));
+    const graph = /** @type {HTMLElement} */ (document.querySelector('[data-testid="onto-graph"]'));
+    const g = graph.getBoundingClientRect();
+    /** @type {Array<{name: string, own: string | null, cx: number, cy: number, w: number, h: number, angle: number}>} */ const boxes = [];
+    /** @param {Element} el @param {string | null} own */
+    const add = (el, own) => {
+      const e0 = /** @type {HTMLElement} */ (el);
+      if (!e0.offsetWidth || e0.closest('[hidden]')) return;
+      let m = new DOMMatrix();
+      for (let e = /** @type {HTMLElement | null} */ (e0); e && e !== graph; e = e.parentElement) { const t = getComputedStyle(e).transform; if (t && t !== 'none') m = new DOMMatrix(t).multiply(m); }
+      const r = e0.getBoundingClientRect();
+      const scale = Math.hypot(m.a, m.b);
+      boxes.push({ name: (e0.textContent ?? '').trim(), own, cx: (r.left + r.right) / 2 - g.left, cy: (r.top + r.bottom) / 2 - g.top, w: e0.offsetWidth * scale, h: e0.offsetHeight * scale, angle: Math.atan2(m.b, m.a) });
+    };
+    for (const t of graph.querySelectorAll('.nl-tag, .nl-loop')) add(t, t.closest('.nl')?.getAttribute('data-ref') ?? null);
+    for (const t of graph.querySelectorAll('.rl-tag')) add(t, null);
+    /** @param {typeof boxes[number]} b @returns {number[][]} */
+    const corners = (b) => { const c = Math.cos(b.angle); const sn = Math.sin(b.angle); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [b.cx + (u * b.w / 2) * c - (v * b.h / 2) * sn, b.cy + (u * b.w / 2) * sn + (v * b.h / 2) * c]); };
+    /** separated along an edge's normal of either box (half a pixel's grace) @param {typeof boxes[number]} a @param {typeof boxes[number]} b */
+    const apart = (a, b) => { const pa = corners(a); const pb = corners(b);
+      for (const poly of [pa, pb]) for (let i = 0; i < 4; i++) {
+        const [x1, y1] = poly[i]; const [x2, y2] = poly[(i + 1) % 4]; const nx = y2 - y1; const ny = x1 - x2;
+        const A = pa.map(([x, y]) => x * nx + y * ny); const B = pb.map(([x, y]) => x * nx + y * ny);
+        const len = Math.hypot(nx, ny) || 1;
+        if (Math.max(...A) < Math.min(...B) + 0.5 * len || Math.max(...B) < Math.min(...A) + 0.5 * len) return true;
+      }
+      return false; };
+    const overlaps = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (!apart(boxes[i], boxes[j])) overlaps.push(`${boxes[i].name} / ${boxes[j].name}`);
+    const s = /** @type {any} */ (window).ex02.ontologyStats();
+    const onCircle = [];
+    for (const b of boxes) for (const c of s.circles) {
+      if (c.id === b.own) continue;
+      const ca = Math.cos(-b.angle); const sa = Math.sin(-b.angle); const dx = c.x - b.cx; const dy = c.y - b.cy;
+      const lx = dx * ca - dy * sa; const ly = dx * sa + dy * ca;
+      if (Math.hypot(lx - Math.max(-b.w / 2, Math.min(b.w / 2, lx)), ly - Math.max(-b.h / 2, Math.min(b.h / 2, ly))) < c.r - 1) onCircle.push(`${b.name} on ${c.id}`);
+    }
+    const outside = boxes.filter((b) => corners(b).some(([x, y]) => x < -1 || y < -1 || x > g.width + 1 || y > g.height + 1)).map((b) => b.name);
+    return { count: boxes.length, overlaps, onCircle, outside, captions: s.captions, portrait: s.portrait, scale: s.camera.scale, box: s.box,
+      loops: [...graph.querySelectorAll('[data-testid="onto-loop"]')].filter((l) => !/** @type {HTMLElement} */ (l).hidden).map((l) => ({ holder: l.closest('.nl')?.getAttribute('data-ref'), ref: l.getAttribute('data-ref'), text: l.querySelector('.nl-loop-type')?.textContent ?? '' })),
+      folded: [...graph.querySelectorAll('[data-testid="onto-loops-folded"]')].filter((l) => !/** @type {HTMLElement} */ (l).hidden).map((l) => `${l.closest('.nl')?.getAttribute('data-ref')}: ${l.textContent}`) };
+  });
+  /** Whether a pictureText() reading is legible, and its problems in a few words. @param {any} t */
+  const textProblems = (t) => { const p = [...t.overlaps.map((/** @type {string} */ x) => `overlap: ${x}`), ...t.onCircle, ...t.outside.map((/** @type {string} */ x) => `outside: ${x}`)]; return p.length ? [`at scale ${Number(t.scale).toFixed(3)} in ${t.box.width} by ${t.box.height}`, ...p] : p; };
 
   /** A bare `null` the page printed between its blocks (a missing child handed to a DOM call that prints it): the text nodes of a block that read exactly "null". */
   const strayNull = async () => page.evaluate(() => {
@@ -256,6 +313,7 @@ try {
       return {
         count: tags.length, overlaps,
         narrow: tags.filter((t) => t.cut && t.r - t.l < 44).map((t) => t.name),
+        cut: tags.filter((t) => t.cut).length, shortestCut: Math.round(Math.min(Infinity, ...tags.filter((t) => t.cut).map((t) => t.r - t.l))),
         outside: stage ? tags.filter((t) => t.l < stage.left - 1 || t.r > stage.right + 1 || t.b > stage.bottom + 1).map((t) => `${t.name} ${Math.round(t.l - stage.left)},${Math.round(stage.right - t.r)},${Math.round(stage.bottom - t.b)}`) : tags.map((t) => t.name),
       };
     }, side);
@@ -333,6 +391,14 @@ try {
     const s0 = ex.steps[0];
     const caption = av.graphs[ex.id][ex.side].nodes.find((/** @type {any} */ n) => n.id === ex.node)?.caption ?? ex.node;
     say(`${ex.id}, ${ex.side}: ${caption} opened from the keyboard list (${opened === ex.node ? 'it opens' : 'ANOTHER NODE OPENS'}); its neighbours shown: ${est.expanded[ex.node].shown} of ${est.expanded[ex.node].total}, the picture ${est.nodes.length} nodes and ${est.rels.length} relationships, the same relationships as the harness's (${s0.shown} of ${s0.total}, ${s0.nodes}, ${s0.rels}); the panel says ${JSON.stringify(after.count)} and offers ${JSON.stringify(after.button)}: ${check(opened === ex.node && est.expanded[ex.node].shown === s0.shown && est.expanded[ex.node].total === s0.total && est.nodes.length === s0.nodes && canon(est.rels) === canon(s0.relIds) && after.button === 'Show 5 more' && after.count.startsWith(`${s0.shown} of its ${NUM.format(s0.total)}`), 'a node\'s neighbours differ from the harness\'s')}`);
+    // the open node's panel says, in words, what each of its lines in the picture is
+    const links = await page.evaluate((x) => [...document.querySelectorAll(`[data-testid="${x}-graph-node"] [data-testid="graph-link"]`)].map((l) => `${l.getAttribute('data-out') === 'true' ? '->' : '<-'} ${l.getAttribute('data-type')} ${l.getAttribute('data-other')}`), ex.side);
+    const wantLinks = est.rels.map((/** @type {string} */ id) => /^(.*) -([A-Z_]+)-> (.*)$/.exec(id)).filter((/** @type {any} */ m) => m && (m[1] === ex.node || m[3] === ex.node))
+      .map((/** @type {any} */ m) => ({ out: m[1] === ex.node, type: m[2], other: m[1] === ex.node ? m[3] : m[1] }))
+      .map((/** @type {any} */ l) => ({ ...l, caption: est.nodes.find((/** @type {any} */ n) => n.id === l.other)?.caption ?? '' }))
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : a.caption < b.caption ? -1 : a.caption > b.caption ? 1 : 0))
+      .map((/** @type {any} */ l) => `${l.out ? '->' : '<-'} ${l.type} ${l.other}`);
+    say(`  its panel lists what it is linked to in the picture, ${links.length} relationships each with its type, direction and other end (${links.slice(0, 3).map((l) => { const [dir, type, ...rest] = l.split(' '); return `${dir} ${type} ${est.nodes.find((/** @type {any} */ n) => n.id === rest.join(' '))?.caption ?? '?'}`; }).join('; ')}…), the picture's own: ${check(links.length > 0 && canon(links) === canon(wantLinks), `the node's links differ (${JSON.stringify(links.slice(0, 3))} against ${JSON.stringify(wantLinks.slice(0, 3))})`)}`);
     const nulls = await strayNull();
     say(`  no stray "null" printed between the blocks of the page, the node's panel and the pictures included: ${check(!nulls.length, `a stray null: ${nulls.join(', ')}`)}`);
     // at a phone's width: the prompt view and the graph fit
@@ -345,7 +411,7 @@ try {
     await page.waitForSelector('[data-testid="prompt-dialog"]');
     const phoneDialog = await page.evaluate(() => { const d = /** @type {HTMLElement} */ (document.querySelector('[data-testid="prompt-dialog"]')); return { w: Math.round(d.getBoundingClientRect().width), inner: d.scrollWidth <= d.clientWidth + 1 }; });
     await page.keyboard.press('Escape');
-    say(`at 390 pixels wide: the graph is ${phoneGraph.w} pixels wide with no sideways scroll, its ${phoneLegible.count} captions overlapping ${phoneLegible.overlaps.length}, cut to a few letters ${phoneLegible.narrow.length}, outside the panel ${phoneLegible.outside.length}, and the prompt view ${phoneDialog.w} wide, nothing wider inside it: ${check(phoneGraph.scroll <= 390 && phoneGraph.w > 0 && phoneGraph.w <= 390 && phoneDialog.inner && phoneDialog.w <= 390 && !phoneLegible.overlaps.length && !phoneLegible.narrow.length && !phoneLegible.outside.length, `the graph or the prompt view at a phone's width (${JSON.stringify(phoneLegible)})`)}`);
+    say(`at 390 pixels wide: the graph is ${phoneGraph.w} pixels wide with no sideways scroll, its ${phoneLegible.count} captions laid out in two columns overlapping ${phoneLegible.overlaps.length}, cut to a few letters ${phoneLegible.narrow.length}, cut at all ${phoneLegible.cut} (${phoneLegible.cut ? `the shortest still ${phoneLegible.shortestCut >= 120 ? 'at least 120' : 'UNDER 120'} pixels wide` : 'none'}), outside the panel ${phoneLegible.outside.length}, and the prompt view ${phoneDialog.w} wide, nothing wider inside it: ${check(phoneGraph.scroll <= 390 && phoneGraph.w > 0 && phoneGraph.w <= 390 && phoneDialog.inner && phoneDialog.w <= 390 && !phoneLegible.overlaps.length && !phoneLegible.narrow.length && !phoneLegible.outside.length && (!phoneLegible.cut || phoneLegible.shortestCut >= 120), `the graph or the prompt view at a phone's width (${JSON.stringify(phoneLegible)})`)}`);
     await page.setViewportSize({ width: 1280, height: 720 });
     for (const v of ['schema', 'grounded']) if (await page.locator(`[data-testid="${v}-view-table"]`).count()) await page.click(`[data-testid="${v}-view-table"]`);
   }
@@ -372,6 +438,20 @@ try {
     const wrongLabels = labels.filter((l) => l.text !== `${doc.nodes[String(l.ref).slice(5)]?.labels?.identifier}` || !l.inGraph);
     const twoLines = labels.filter((l) => l.lines > 1).map((l) => l.text);
     say(`labels: ${labels.length} node types labelled under their circles, each the label whole, none hyphenated (on two lines, between its words: ${twoLines.join(', ') || 'none'}): ${check(labels.length === Object.keys(doc.nodes).length && !wrongLabels.length && twoLines.every((t) => t.length > 13), `a label is not the node type's (${wrongLabels.map((l) => l.text).join(', ')})`)}`);
+    // the names: every relationship type on its line, one that loops under its node type's label; and every piece of text legible
+    // (with nothing lit: the entries opened from differences above left what an ask used lit)
+    if (await page.locator('[data-testid="onto-clear"]').isVisible()) await page.click('[data-testid="onto-clear"]');
+    await page.evaluate(() => /** @type {any} */ (window).ex02.openEntry('node:organization'));
+    const pic = pictureOf(doc);
+    await page.waitForTimeout(300);
+    const t0 = await pictureText();
+    const lines = pic.rels.filter((r) => r.from !== r.to);
+    const loops = pic.rels.filter((r) => r.from === r.to);
+    const unnamed = lines.filter((r) => t0.captions[r.ref] !== r.type).map((r) => r.type);
+    const wantLoops = loops.map((r) => ({ holder: r.from, ref: r.ref, text: r.type }));
+    const holders = [...new Set(loops.map((r) => r.from))].map((ref) => `${String(ref).slice(5)} ${loops.filter((r) => r.from === ref).length}`);
+    say(`names: ${lines.length} relationship types named on their lines, and ${loops.length} that start and end at one node type named under its label (${holders.join(', ')}): ${check(!unnamed.length && canon(t0.loops) === canon(wantLoops), `a relationship type is not named (${unnamed.join(', ')}; loops ${JSON.stringify(t0.loops)})`)}`);
+    say(`  at ${page.viewportSize()?.width} by ${page.viewportSize()?.height}, with :Organization open: ${t0.count} pieces of text, none over another, none on another type's circle, none outside the panel: ${check(!textProblems(t0).length, `the picture's text (${textProblems(t0).slice(0, 4).join('; ')}; ${t0.count} pieces)`)}`);
     const legend = await page.evaluate(() => ({ themes: document.querySelectorAll('[data-testid="onto-legend"] .lg-theme').length, items: document.querySelectorAll('[data-testid="onto-legend"] .lg-list li').length }));
     say(`the legend: ${legend.items} things the picture encodes, and the document's ${legend.themes} colour families: ${check(legend.themes === themesOf(doc).length && legend.items >= 4, 'the legend lacks a theme or an item')}`);
 
@@ -396,6 +476,7 @@ try {
             of: p.querySelector('[data-testid="onto-figure"]')?.getAttribute('data-of') ?? null, words: p.querySelector('[data-testid="onto-figure-words"]')?.textContent ?? null,
             values: [...p.querySelectorAll('[data-testid="onto-value"]')].map((v) => [v.getAttribute('data-value'), Number(v.getAttribute('data-n'))]),
             within: p.querySelector('[data-testid="onto-figure-range"]')?.getAttribute('data-within') ?? null, unlisted: p.querySelector('[data-testid="onto-figure-unlisted"]')?.getAttribute('data-nodes') ?? null,
+            meter: (() => { const i = /** @type {HTMLElement | null} */ (p.querySelector('[data-testid="onto-figure"] .meter i')); return i ? parseFloat(i.style.width) : null; })(),
             queries: p.querySelectorAll('[data-testid="onto-query"] pre.cypher').length })),
           ends: [...d.querySelectorAll('[data-testid="onto-end"]')].map((e) => ({ side: e.getAttribute('data-side'), words: e.querySelector('[data-testid="onto-end-words"]')?.textContent ?? null, holds: e.querySelector('.fig-end')?.getAttribute('data-holds') ?? null })),
           direction: d.querySelector('[data-testid="onto-direction"]')?.getAttribute('data-undirected') ?? null,
@@ -416,6 +497,8 @@ try {
         if (canon(p.values) !== canon(shownValues)) bad.push(`${f.ref}: its values read ${clip(JSON.stringify(p.values), 80)}, the harness ${clip(JSON.stringify(shownValues), 80)}`);
         if ((f.declared ? String(f.declared.within) : null) !== p.within) bad.push(`${f.ref}: the range check reads ${p.within}`);
         if ((f.unlisted && !f.unlisted.error ? String(f.unlisted.nodes) : null) !== p.unlisted) bad.push(`${f.ref}: the vocabulary check reads ${p.unlisted}`);
+        // the meter beside "In the store" is drawn as long as the share of the nodes that carry it (rounded to a whole percent)
+        if (p.meter === null || Math.abs(p.meter - Math.round((100 * f.carried) / Math.max(1, f.of ?? f.carried))) > 0.5) bad.push(`${f.ref}: its meter is ${p.meter}% long, ${f.carried} of ${f.of ?? f.carried} carry it`);
         if (p.queries !== f.queries.length) bad.push(`${f.ref}: ${p.queries} queries behind it, the harness ran ${f.queries.length}`);
       }
       for (const side of ['from', 'to']) {
@@ -480,9 +563,12 @@ try {
       if (canon(dom.groups) !== canon(wantGroups)) searchProblems.push(`${text}: the groups differ from the harness's`);
       if (canon(dom.on) !== canon(want.lit)) searchProblems.push(`${text}: the picture lights ${dom.on?.length}, the harness ${want.lit.length}`);
       if (!dom.status.startsWith(`${NUM.format(want.total)} part`)) searchProblems.push(`${text}: the status reads "${clip(dom.status, 60)}"`);
+      const tx = await pictureText();
+      if (textProblems(tx).length) searchProblems.push(`${text}: the picture's text (${textProblems(tx).slice(0, 3).join('; ')})`);
+      if (Object.entries(tx.captions).some(([r, c]) => c && !want.lit.includes(r))) searchProblems.push(`${text}: a relationship type not found is named`);
       say(`search "${text}": ${want.total} parts in ${wantGroups.map((g) => `${g.id} ${g.refs.length}`).join(', ')}, ${want.lit.length} types lit, by words and meaning with the committed vector`);
     }
-    say(`  every example search shows what the harness's retrieval found, grouped as web/explore.js groups it, and the picture lights the same types: ${check(!searchProblems.length, `a search differs (${searchProblems.slice(0, 3).join('; ')})`)}`);
+    say(`  every example search shows what the harness's retrieval found, grouped as web/explore.js groups it, and the picture lights the same types, naming only those, its text legible: ${check(!searchProblems.length, `a search differs (${searchProblems.slice(0, 3).join('; ')})`)}`);
     const far = 'Which carmakers worry about what batteries cost?';
     await page.fill('[data-testid="onto-search-input"]', far);
     await page.click('[data-testid="onto-search-go"]');
@@ -506,8 +592,9 @@ try {
         groups: Object.fromEntries([...document.querySelectorAll('[data-testid="onto-uses-group"]')].map((g) => [g.getAttribute('data-group'), [...g.querySelectorAll('[data-testid="onto-uses-item"]')].map((i) => i.getAttribute('data-ref'))])),
         misused: [...document.querySelectorAll('[data-testid="onto-misused-item"]')].map((m) => `${m.getAttribute('data-side')} ${m.getAttribute('data-rule')} ${m.getAttribute('data-ref')}`),
         marks: /** @type {any} */ (window).ex02.ontologyStats()?.lit?.marks ?? null,
-        loops: [...document.querySelectorAll('[data-testid="onto-loop"]')].map((l) => l.textContent ?? '').sort(),
+        loops: [...document.querySelectorAll('[data-testid="onto-loop"][data-lit="1"]')].map((l) => `${l.querySelector('.nl-loop-type')?.textContent} ${l.querySelector('.nl-loop-marks')?.textContent}`).sort(),
       }));
+      const ut = await pictureText();
       const a = want.sides.schema.refs;
       const b = want.sides.grounded.refs;
       const wantGroups = Object.fromEntries([['both', a.filter((/** @type {string} */ r) => b.includes(r))], ['schema', a.filter((/** @type {string} */ r) => !b.includes(r))], ['grounded', b.filter((/** @type {string} */ r) => !a.includes(r))]].filter(([, v]) => v.length));
@@ -515,7 +602,7 @@ try {
       const wantMarks = Object.fromEntries(Object.entries(want.marks).map(([r, m]) => [r, [m.schema ? 'A' : '', m.grounded ? 'B' : '', m.misused.length ? '!' : '', m.retrieved ? 'R' : ''].filter(Boolean).join(' ')]).filter(([, t]) => t).sort(([x], [y]) => (x < y ? -1 : 1)));
       // a relationship type that starts and ends at one node type is marked on that type's label, not on its line
       const wantLoops = Object.entries(wantMarks).filter(([r]) => r.startsWith('relationship:')).map(([r, t]) => [/** @type {any} */ (entryOf(doc, r)), t]).filter(([e]) => e.from.ref === e.to.ref).map(([e, t]) => `${e.type} ${t}`).sort();
-      say(`${uq.id}: ${wantLoops.length} lit relationship types loop on one node type, each marked on its label (${wantLoops.join('; ') || 'none'}): ${check(canon(udom.loops) === canon(wantLoops), `the loops marked on the labels differ (${JSON.stringify(udom.loops)} against ${JSON.stringify(wantLoops)})`)}`);
+      say(`${uq.id}: ${wantLoops.length} lit relationship types loop on one node type, each marked on its label (${wantLoops.join('; ') || 'none'}), the picture's text legible: ${check(canon(udom.loops) === canon(wantLoops) && !textProblems(ut).length, `the loops marked on the labels differ (${JSON.stringify(udom.loops)} against ${JSON.stringify(wantLoops)}), or the text (${textProblems(ut).slice(0, 3).join('; ')})`)}`);
       say(`${uq.id}, from "See what each query used": both ${wantGroups.both?.length ?? 0}, only the schema-only query ${wantGroups.schema?.length ?? 0}, only the grounded one ${wantGroups.grounded?.length ?? 0}; against the rules: ${wantMisused.join(', ') || 'none'}; marked on the picture ${Object.entries(wantMarks).map(([r, t]) => `${r} ${t}`).join(', ')}: ${check(canon(udom.groups) === canon(wantGroups) && canon(udom.misused) === canon(wantMisused) && canon(udom.marks) === canon(wantMarks), 'what each query used differs from web/uses.js on the recorded queries')}`);
     }
     // the focused prompt's retrieval, with its scores
@@ -528,7 +615,7 @@ try {
     const rwant = fst.retrieval.elements.map((/** @type {any} */ e) => [e.ref, String(e.why.find((/** @type {any} */ w) => w.by === 'vector')?.score ?? '')]);
     say(`the focused prompt (${f.id}): what retrieval selected listed with its scores, ${rdom.length} (the harness: ${f.elements}), and marked R on the picture: ${check(canon(rdom) === canon(rwant) && rdom.length === f.elements, 'the retrieval listed differs')}`);
 
-    // at a phone's width: the picture narrowed and stretched, every type inside it, labels readable
+    // at a phone's width: the picture from the document's tall positions, every type inside it, labels readable
     await page.setViewportSize({ width: 390, height: 844 });
     await page.click('[data-testid="onto-clear"]');
     await page.waitForFunction(() => /** @type {any} */ (window).ex02.ontologyStats()?.portrait === true, null, { timeout: 10000 }).catch(() => {});
@@ -538,7 +625,15 @@ try {
       const heights = [...document.querySelectorAll('[data-testid="onto-label"] .nl-tag')].map((t) => t.getBoundingClientRect().height);
       return { portrait: s.portrait, outside: s.outside, touching: s.touching, box: s.box, least: Math.min(...heights), scroll: document.documentElement.scrollWidth };
     });
-    say(`at 390 pixels wide: the picture is ${phone.box.width} by ${phone.box.height}, narrowed and stretched (${phone.portrait}), ${phone.outside.length} types outside it, ${phone.touching.length} circles touching another, the smallest label ${phone.least >= 12 ? 'at least 12' : 'UNDER 12'} pixels tall, no sideways scroll: ${check(phone.portrait && !phone.outside.length && !phone.touching.length && phone.least >= 12 && phone.scroll <= 390, 'the picture at a phone\'s width')}`);
+    say(`at 390 pixels wide: the picture is ${phone.box.width} by ${phone.box.height}, drawn from the document's positions for a tall picture (${phone.portrait}), ${phone.outside.length} types outside it, ${phone.touching.length} circles touching another, the smallest label ${phone.least >= 12 ? 'at least 12' : 'UNDER 12'} pixels tall, no sideways scroll: ${check(phone.portrait && !phone.outside.length && !phone.touching.length && phone.least >= 12 && phone.scroll <= 390, 'the picture at a phone\'s width')}`);
+    await page.evaluate(() => /** @type {any} */ (window).ex02.openEntry('node:organization'));
+    await page.waitForTimeout(300);
+    const pt0 = await pictureText();
+    await page.evaluate(() => /** @type {any} */ (window).ex02.openEntry('node:person'));
+    await page.waitForTimeout(300);
+    const pt1 = await pictureText();
+    const personLines = pictureOf(doc).rels.filter((r) => r.from !== r.to && (r.from === 'node:person' || r.to === 'node:person'));
+    say(`  with the whole model, no relationship type is named on a line (${Object.values(pt0.captions).filter(Boolean).length}) and the loops of a node type with more than two are folded into one line (${pt0.folded.join(', ')}); with :Person open, its ${personLines.length} named (${Object.entries(pt1.captions).filter(([, c]) => c).map(([, c]) => c).join(', ')}); either way the text legible: ${check(!Object.values(pt0.captions).some(Boolean) && canon(pt0.folded) === canon(['node:organization: 6 types to itself']) && canon(Object.keys(pt1.captions).filter((r) => pt1.captions[r]).sort()) === canon(personLines.map((r) => r.ref).sort()) && !textProblems(pt0).length && !textProblems(pt1).length, `the phone's picture (${[...textProblems(pt0), ...textProblems(pt1)].slice(0, 4).join('; ')})`)}`);
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.waitForTimeout(300);
     await page.evaluate(() => /** @type {any} */ (window).ex02.openEntry('node:organization'));
@@ -678,15 +773,24 @@ try {
       text: [...f.querySelectorAll('.dl-l')].map((l) => l.textContent ?? '').join('\n'), words: document.querySelector('[data-testid="doc-words"]')?.textContent ?? '', stats: document.querySelector('[data-testid="doc-stats"]')?.getAttribute('data-bytes') }; });
     for (const format of ['yaml', 'json']) {
       for (const form of ['written', 'longhand', 'shorthand']) {
-        await page.click(`[data-testid="doc-format-${format}"]`);
-        await page.click(`[data-testid="doc-form-${form}"]`);
-        await page.waitForFunction((k) => { const f = /** @type {HTMLElement | null} */ (document.querySelector('[data-testid="doc-frame"]')); return f?.dataset.format === k[0] && f?.dataset.form === k[1]; }, [format, form]);
+        // a long form is drawn a slice at a time (D54): its first lines at once, the rest between frames; read in the same task as the click
+        const first = await page.evaluate((k) => {
+          const shown = /** @type {HTMLElement} */ (document.querySelector('[data-testid="doc-frame"]'));
+          if (shown.dataset.format === k[0] && shown.dataset.form === k[1]) return 0;
+          /** @type {HTMLElement} */ (document.querySelector(`[data-testid="doc-format-${k[0]}"]`)).click();
+          /** @type {HTMLElement} */ (document.querySelector(`[data-testid="doc-form-${k[1]}"]`)).click();
+          const f = /** @type {HTMLElement} */ (document.querySelector('[data-testid="doc-frame"]'));
+          return f.dataset.format === k[0] && f.dataset.form === k[1] ? f.querySelectorAll('.dl-l').length : -1;
+        }, [format, form]);
+        await page.waitForFunction((k) => { const f = /** @type {HTMLElement | null} */ (document.querySelector('[data-testid="doc-frame"]')); return f?.dataset.format === k[0] && f?.dataset.form === k[1] && f.dataset.rendered === 'all'; }, [format, form]);
+        const sliced = first === 0 ? 'shown when the section opened' : first === 240 ? 'its first 240 lines at once, the rest after' : `${first} LINES AT ONCE`;
+        if (first !== 240 && first !== 0) check(false, `the ${format}/${form} form was not drawn a slice at a time (${first} lines at first)`);
         const f = await frameNow();
         const want = D.forms[`${format}/${form}`];
         const joined = `${f.text}\n`;
         const crypto = await import('node:crypto');
         const sha = crypto.createHash('sha256').update(joined, 'utf8').digest('hex');
-        say(`${format}/${form}: ${f.lines} lines drawn (${f.rendered}), ${f.stats} bytes, the text drawn is the harness's (sha ${sha.slice(0, 12)}): ${check(f.lines === want.lines && f.rendered === want.lines && Number(f.stats) === want.bytes && sha === want.sha, `the ${format}/${form} form differs from harness/docview.mjs`)}`);
+        say(`${format}/${form}: ${f.lines} lines drawn (${f.rendered}; ${sliced}), ${f.stats} bytes, the text drawn is the harness's (sha ${sha.slice(0, 12)}): ${check(f.lines === want.lines && f.rendered === want.lines && Number(f.stats) === want.bytes && sha === want.sha, `the ${format}/${form} form differs from harness/docview.mjs`)}`);
       }
     }
     // 2. the contents list and the keyboard
@@ -740,6 +844,22 @@ try {
       const wantProps = w.properties.map((/** @type {any} */ p) => [p.name, p.adds.length, String(p.same)]);
       say(`  ${w.title}: both say ${clip(c.shared.replace(/^.*?both documents say /, ''), 70)}; ${c.facets.length} facets and ${c.props.length} properties, each with what each document holds, the harness's: ${check(c.ref === ref && canon(c.facets) === canon(wantFacets) && canon(c.props) === canon(wantProps) && c.shared.includes(w.shared.join(' · ')), `the comparison of ${ref} differs`)}`);
     }
+    // every element's comparison, those without properties included: nothing but its words (a null handed to replaceChildren prints "null")
+    const strays = await page.evaluate(async () => {
+      const pick = /** @type {HTMLSelectElement} */ (document.querySelector('[data-testid="cur-pick"]'));
+      const out = [];
+      for (const o of [...pick.options]) {
+        pick.value = o.value;
+        pick.dispatchEvent(new Event('change', { bubbles: true }));
+        const c = /** @type {HTMLElement} */ (document.querySelector('[data-testid="cur-compare"]'));
+        if (c.getAttribute('data-ref') !== o.value) out.push(`${o.value}: not drawn`);
+        else if ([...c.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() === 'null')) out.push(o.value);
+      }
+      return { n: pick.options.length, out };
+    });
+    const pickDoc = /** @type {any} */ (yaml.load(fs.readFileSync(path.join(EX, 'data', 'companies.ontology.yaml'), 'utf8')));
+    const elementCount = Object.keys(pickDoc.nodes).length + Object.keys(pickDoc.relationships).length;
+    say(`  every one of the ${strays.n} node and relationship types' comparisons draws, with no stray "null" (one without properties included): ${check(strays.n === elementCount && !strays.out.length, `a comparison prints a stray null (${strays.out.slice(0, 3).join(', ')})`)}`);
     // 4. the downloads, byte for byte
     const crypto = await import('node:crypto');
     const items = await page.$$eval('[data-testid="dl-item"]', (els) => els.map((e) => ({ id: e.getAttribute('data-id'), file: e.getAttribute('data-file'), bytes: Number(e.getAttribute('data-bytes')) })));
@@ -754,6 +874,58 @@ try {
     const fileOf = (/** @type {string} */ f) => fs.readFileSync(path.join(EX, 'data', f), 'utf8');
     const dls = await Promise.all(['yaml', 'schema'].map(async (id) => { const d = D.downloads.find((/** @type {any} */ x) => x.id === id); return [id, d.sha]; }));
     say(`the YAML and the schema-only document are the committed files, byte for byte: ${check(dls.every(([id, sha]) => sha === crypto.createHash('sha256').update(fileOf(id === 'yaml' ? 'companies.ontology.yaml' : 'companies.schema.json'), 'utf8').digest('hex')), 'a download is not its committed file')}`);
+
+    // 5. the database file the site's build made (NOTES D58): the page against dist/database.json, web/database.js and
+    // out/docview.json (whose commands harness/download.py runs with the CLI)
+    say('the data as a Relate database (D58), against dist/database.json:');
+    const manifest = readManifest(JSON.parse(fs.readFileSync(path.join(EX, 'dist', 'database.json'), 'utf8')));
+    const words = databaseWords(manifest);
+    await page.waitForFunction(() => document.querySelector('[data-testid="dl-database"]')?.getAttribute('data-state') !== 'loading');
+    const db = await page.evaluate(() => {
+      const el = /** @type {HTMLElement} */ (document.querySelector('[data-testid="dl-database"]'));
+      const t = (/** @type {string} */ sel) => (el.querySelector(sel)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const a = /** @type {HTMLAnchorElement | null} */ (el.querySelector('[data-testid="db-get"]'));
+      return { state: el.dataset.state, title: t('h4'), use: t('.dl-use'), size: t('[data-testid="db-size"]'), data: t('[data-testid="db-data"]'), digest: t('[data-testid="db-digest"]'),
+        note: t('.db-digest-note'), made: t('[data-testid="db-made"]'), button: a?.textContent ?? '', href: a?.getAttribute('href') ?? '', url: a?.href ?? '', download: a?.getAttribute('download') ?? '',
+        source: /** @type {HTMLAnchorElement | null} */ (el.querySelector('[data-testid="db-source"]'))?.href ?? '',
+        commands: [...el.querySelectorAll('[data-testid="db-cmd"]')].map((c) => ({ id: c.getAttribute('data-id'), text: c.querySelector('code')?.textContent ?? '', does: (c.querySelector('.db-does')?.textContent ?? '').trim() })) };
+    });
+    const sameWords = db.state === 'shipped' && db.title === words.title && db.use === words.use && db.size === `${words.file} · ${words.size}` && db.data === `${words.data} How the slice was cut and cleaned (SOURCE.md).`
+      && db.digest === `sha256 ${words.digest}` && db.note === words.digestNote && db.made === words.made && db.button === words.button && db.href === manifest.file && db.download === manifest.name;
+    say(`  offered as the manifest says: ${manifest.name}, its size, the snapshot of ${manifest.snapshot}, Relate ${manifest.relate}, sha256 ${manifest.contentDigest.slice(0, 16)}…, every word web/database.js gives: ${check(sameWords, `the database item differs from the manifest (${JSON.stringify(db).slice(0, 300)})`)}`);
+    const wantCmds = D.database.commands.map((/** @type {any} */ c) => ({ id: c.id, text: c.text, does: c.does }));
+    say(`  its ${db.commands.length} commands are the ones harness/docview.mjs printed and harness/download.py runs with the CLI (${db.commands.map((c) => c.id).join(', ')}): ${check(canon(db.commands) === canon(wantCmds), 'the commands on the page differ from docview.json')}`);
+    const served = await ctx.request.fetch(db.url, { method: 'HEAD' });
+    say(`  served at its link as Pages serves a file of a type it does not know: ${served.status()}, ${served.headers()['content-type']}, the manifest's size: ${check(served.status() === 200 && served.headers()['content-type'] === 'application/octet-stream' && Number(served.headers()['content-length']) === manifest.bytes, 'the database file is not served as Pages would')}`);
+    const notes = await ctx.request.get(db.source);
+    say(`  its SOURCE.md link is data/SOURCE.md: ${check(notes.status() === 200 && (await notes.text()) === fs.readFileSync(path.join(EX, 'data', 'SOURCE.md'), 'utf8'), 'the SOURCE.md beside the database is not data/SOURCE.md')}`);
+    {
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-testid="db-get"]')]);
+      const p = /** @type {string} */ (await dl.path());
+      const hash = (/** @type {string} */ f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+      const shipped = path.join(EX, 'dist', ...manifest.file.split('/'));
+      say(`  the link saves ${dl.suggestedFilename()}, byte for byte the file dist holds: ${check(dl.suggestedFilename() === manifest.name && fs.statSync(p).size === manifest.bytes && hash(p) === hash(shipped), 'the downloaded database is not the shipped file')}`);
+      await dl.delete();
+    }
+    await page.click('[data-testid="db-copy"][data-id="query"]');
+    const copiedCmd = await page.evaluate(async () => ({ clip: await navigator.clipboard.readText().catch(() => null), status: document.querySelector('[data-testid="db-copied"]')?.textContent ?? '' }));
+    const query = D.database.commands.find((/** @type {any} */ c) => c.id === 'query').text;
+    say(`  Copy puts the query's command on the clipboard as shown (${clip(copiedCmd.status, 40)}): ${check(copiedCmd.clip === query, 'the copied command is not the one shown')}`);
+    // what a build without the file, or with a manifest the page cannot trust, shows: the manifest answered by a route
+    for (const [what, reply, want] of /** @type {Array<[string, {status: number, body: string}, RegExp]>} */ ([
+      ['no manifest (404)', { status: 404, body: 'not found' }, /^This copy of the page was built without it/],
+      ['a manifest of another format', { status: 200, body: '{"format": 2}' }, /^The page could not read what this copy was built with \(its manifest: format 2/],
+    ])) {
+      const other = await browser.newContext();
+      await other.route('**/database.json', (r) => r.fulfill({ status: reply.status, contentType: 'application/json', body: reply.body }));
+      const p2 = await other.newPage();
+      await p2.goto(`${base}?test=1&view=ontology&section=document`);
+      await p2.waitForFunction(() => ['absent', 'error'].includes(document.querySelector('[data-testid="dl-database"]')?.getAttribute('data-state') ?? ''), null, { timeout: WAIT_MS });
+      const got = await p2.evaluate(() => ({ state: document.querySelector('[data-testid="dl-database"]')?.getAttribute('data-state'), text: (document.querySelector('[data-testid="db-absent"]')?.textContent ?? '').trim(),
+        link: !!document.querySelector('[data-testid="db-get"]'), others: document.querySelectorAll('[data-testid="dl-item"]').length }));
+      say(`  with ${what}, it offers no file and says why ("${clip(got.text, 70)}"), and the five other files stay: ${check(want.test(got.text) && !got.link && got.others === D.downloads.length, `the database item with ${what} (${JSON.stringify(got)})`)}`);
+      await other.close();
+    }
 
     // at a phone's width
     await page.setViewportSize({ width: 390, height: 844 });
@@ -895,6 +1067,21 @@ try {
     say(`   a mark opens what that model wrote and why it was scored so (its verdict, reason, query, findings and the question's ${V.grid.columns.length} cells), no stray null: ${check(answersOk, 'a mark\'s answer differs from the file')}`);
     for (const l of opened) say(`     ${l}`);
 
+    // the notes read from the replies, by hand (web/evidence.js EXPLAINED): each in its question's dialog, word for word
+    /** @type {string[]} */ const notes = [];
+    for (const id of Object.keys(EXPLAINED)) {
+      const r = V.grid.rows.find((/** @type {any} */ x) => x.id === id);
+      const m = r.marks.find((/** @type {any} */ x) => x.mark !== 'right') ?? r.marks[0];
+      await page.click(`[data-testid="ev-mark"][data-q="${id}"][data-cell="${m.cell}"]`);
+      await page.waitForSelector('[data-testid="ev-mark-dialog"]');
+      const note = (await page.$eval('[data-testid="ev-mark-dialog"]', (d) => d.querySelector('[data-testid="ev-answer-read"]')?.textContent ?? '')).replace(/\s+/g, ' ').trim();
+      notes.push(`${id}: ${note === `Read against the replies: ${EXPLAINED[id]}`.replace(/\s+/g, ' ').trim() ? 'as written' : `DIFFERS: ${note}`}`);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('[data-testid="ev-mark-dialog"]', { state: 'detached' });
+    }
+    say(`   the ${notes.length} notes read from the replies, each in its question's dialog, in web/evidence.js's words: ${check(notes.every((n) => n.endsWith('as written')), 'a note read from the replies differs')}`);
+    for (const n of notes) say(`     ${n}`);
+
     // 4. the ablations
     const abl = await page.$$eval('[data-testid="ev-abl-bar"]', (els) => els.map((e) => [e.closest('[data-testid="ev-abl-row"]')?.getAttribute('data-layer'), e.getAttribute('data-model'), e.getAttribute('data-without'), e.getAttribute('data-delta'), (e.querySelector('.ev-bar-value')?.textContent ?? '').trim()]));
     const ablWant = V.ablations.rows.flatMap((/** @type {any} */ r) => r.bars.map((/** @type {any} */ b) => [r.layer, b.model, String(b.without), String(b.delta), b.text]));
@@ -928,7 +1115,17 @@ try {
     for (const s of saving) say(`     ${s}`);
     const ret = await page.$$eval('[data-testid="ev-retrieval-row"]', (els) => els.map((e) => [e.closest('[data-testid="ev-retrieval"]')?.getAttribute('data-set'), e.getAttribute('data-mode'), e.getAttribute('data-got'), e.getAttribute('data-gold'), (e.querySelector('.ev-bar-value')?.textContent ?? '').trim(), (e.querySelector('.ev-ret-detail')?.textContent ?? '').trim()]));
     const retWant = ['questions', 'paraphrases'].flatMap((k) => V.cost.retrieval[k].rows.map((/** @type {any} */ r) => [k, r.mode, String(r.got), String(r.gold), r.text, r.detail]));
-    say(`   retrieval, on the questions and the paraphrases, by words, by meaning and both: ${check(canon(ret) === canon(retWant), 'a retrieval figure differs')}; and when the focused rows were measured: ${check((await text('[data-testid="ev-retrieval-evaluated"]'))[0] === V.cost.retrieval.evaluated, 'the evaluated retrieval line differs')}`);
+    say(`   retrieval, on the questions and the paraphrases, by words, by meaning and both: ${check(canon(ret) === canon(retWant), 'a retrieval figure differs')}; and what retrieval the focused rows answered: ${check((await text('[data-testid="ev-retrieval-evaluated"]'))[0] === V.cost.retrieval.evaluated, 'the evaluated retrieval line differs')}`);
+
+    // the drawn lengths: each saving bar as long as its mean prompt tokens on the strip's axis, each retrieval bar as long as its
+    // share of the gold elements, and each gridline of the strip where its tick is
+    const savingLen = await page.$$eval('[data-testid="ev-saving-row"]', (els) => els.map((e) => [...e.querySelectorAll('.ev-bar .ev-fill')].map((f) => parseFloat(/** @type {HTMLElement} */ (f).style.width))));
+    const savingLenWant = V.cost.saving.map((/** @type {any} */ s) => [(100 * s.a.tokens) / scale, (100 * s.b.tokens) / scale]);
+    const retLen = await page.$$eval('[data-testid="ev-retrieval-row"] .ev-fill', (els) => els.map((e) => parseFloat(/** @type {HTMLElement} */ (e).style.width)));
+    const retLenWant = ['questions', 'paraphrases'].flatMap((k) => V.cost.retrieval[k].rows.map((/** @type {any} */ r) => (100 * r.got) / Math.max(1, r.gold)));
+    const tickLeft = await page.$$eval('[data-testid="ev-strip-row"]', (els) => [...els[0].querySelectorAll('.ev-tickline')].map((e) => parseFloat(/** @type {HTMLElement} */ (e).style.left)));
+    const tickWant = []; for (let t = 0; t <= scale; t += 5000) tickWant.push((100 * t) / scale);
+    say(`   each saving bar, retrieval bar and gridline of the strip is drawn where its figure is: ${check(lengthsEqual(savingLen.flat(), savingLenWant.flat()) && lengthsEqual(retLen, retLenWant) && lengthsEqual(tickLeft, tickWant), `a saving bar (${savingLen.flat().join(' ')}), a retrieval bar (${retLen.join(' ')}) or a gridline (${tickLeft.join(' ')}) is the wrong length`)}`);
 
     // 6. the limits: each beside the section it qualifies, and all of them listed
     const limits = await page.$$eval('[data-testid="ev-limit"]', (els) => els.map((e) => [e.getAttribute('data-limit'), e.closest('section.ev-section')?.id ?? '', (e.textContent ?? '').replace(/\s+/g, ' ').trim()]));
@@ -959,10 +1156,33 @@ try {
     say(`a row's question asks it on the Ask view with the recorded answers (${back.id}: schema ${asked.schema}, grounded ${asked.grounded}), as the harness's session and the grid's ${session.model.replace(/\.json$/, '')} marks (${recMark('schema')}, ${recMark('grounded')}) have it: ${check(asked.box === questions.find((/** @type {any} */ x) => x.id === back.id).question && asked.schema === h.sides.schema.verdict && asked.grounded === h.sides.grounded.verdict
       && (asked.schema === 'correct') === (recMark('schema') === 'right') && (asked.grounded === 'correct') === (recMark('grounded') === 'right'), 'a row\'s question is not asked on the Ask view as recorded')}`);
 
-    // at a phone's width: nothing scrolls sideways but the grid, whose question column stays put
+    // the contents, at 1280 pixels wide: under the header while the view scrolls, the section a link jumps to read below both, and
+    // marked as the one in view; the keyboard's focus never under them (D49)
     await page.click('[data-testid="tab-evidence"]');
+    await page.click('[data-testid="ev-toc-ablations"]');
+    await page.waitForTimeout(400);
+    const toc = await page.evaluate(() => {
+      const bar = /** @type {HTMLElement} */ (document.querySelector('[data-testid="ev-toc"]'));
+      const top = /** @type {HTMLElement} */ (document.querySelector('header.top')).getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+      const title = /** @type {HTMLElement} */ (document.querySelector('#ev-ablations-title')).getBoundingClientRect();
+      return { position: getComputedStyle(bar).position, under: Math.abs(b.top - top.bottom) <= 1.5, clear: title.top >= b.bottom, current: bar.querySelector('a[aria-current]')?.getAttribute('href') ?? null, focus: document.activeElement?.id ?? '', lines: Math.round(b.height / 30) };
+    });
+    // Tab through what follows the section's heading: every control it reaches is below the contents
+    /** @type {string[]} */ const under = [];
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      const r = await page.evaluate(() => { const a = document.activeElement; const bar = document.querySelector('[data-testid="ev-toc"]')?.getBoundingClientRect(); if (!a || !bar || a.closest('[data-testid="ev-toc"]')) return null; const b = a.getBoundingClientRect(); return b.top < bar.bottom - 1 && b.bottom > 0 ? (a.textContent ?? '').trim().slice(0, 30) : null; });
+      if (r) under.push(r);
+    }
+    say(`the contents at 1280 pixels wide stay under the page's header (${toc.position}, ${toc.under ? 'right under it' : 'NOT UNDER IT'}), on one line; a link to section 4 lands with its heading clear of them (${toc.clear}), the keyboard on it (${toc.focus}), and marks it as the one in view (${toc.current}); 12 presses of Tab from there reach nothing hidden under them (${under.length}): ${check(toc.position === 'sticky' && toc.under && toc.lines <= 2 && toc.clear && toc.focus === 'ev-ablations' && toc.current === '#ev-ablations' && !under.length, `the contents (${JSON.stringify({ ...toc, under })})`)}`);
+
+    // at a phone's width: nothing scrolls sideways but the grid, whose question column stays put; the contents stay at the top
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(300);
+    const phoneToc = await page.evaluate(() => ({ position: getComputedStyle(/** @type {HTMLElement} */ (document.querySelector('[data-testid="ev-toc"]'))).position,
+      back: [...document.querySelectorAll('#view-evidence .ev-section > .ev-back a')].filter((a) => a.getAttribute('href') === '#ev-toc').length, sections: document.querySelectorAll('#view-evidence .ev-section').length }));
+    say(`at 390 pixels wide the contents do not follow the scroll (${phoneToc.position}), and each of the ${phoneToc.sections} sections ends with a link back to them (${phoneToc.back}): ${check(phoneToc.position === 'static' && phoneToc.back === phoneToc.sections && phoneToc.sections === 6, 'the contents on a phone')}`);
     const phone = await page.evaluate(() => {
       const wrap = /** @type {HTMLElement} */ (document.querySelector('[data-testid="ev-grid-wrap"]'));
       const cell = /** @type {HTMLElement} */ (document.querySelector('.ev-qcell'));
@@ -1012,6 +1232,7 @@ try {
     say('');
     let allSame = 0;
     let bothCorrect = 0;
+    let counted = 0;
     /** @type {string[]} */ const mismatches = [];
     /** @type {string[]} */ const passagesSeen = [];
     for (const q of chosen) {
@@ -1037,6 +1258,8 @@ try {
             body: [...(rows?.querySelectorAll('tbody tr') ?? [])].slice(0, limit).map((tr) => [...tr.children].map((td) => td.textContent ?? '')),
             verdict: t(`${v}-verdict`)?.getAttribute('data-verdict') ?? null,
             verdictText: t(`${v}-verdict`)?.textContent ?? null,
+            counted: t(`${v}-prompt-counted`)?.getAttribute('data-counted') ?? null,
+            countedText: t(`${v}-prompt-counted`)?.textContent ?? '',
           };
         }
         return {
@@ -1059,6 +1282,10 @@ try {
         if (want === null) bad.push(`${v}: the recording has no query`);
         if (s.reply?.cypher !== want) bad.push(`${v}: the state's query is not the recorded one`);
         if (dom.sides[v].query !== want) bad.push(`${v}: the query drawn is not the recorded one`);
+        // beside the page's estimate of the prompt, the count OpenAI reported when the answer was recorded (D57)
+        const billed = recorded.replies?.[q.id]?.[v]?.usage?.prompt ?? null;
+        if (billed && dom.sides[v].counted === String(billed) && dom.sides[v].countedText === ` by the page's estimate, which runs high; OpenAI counted ${NUM.format(billed)} when this answer was recorded`) counted++;
+        else bad.push(`${v}: the prompt's count reads ${JSON.stringify(dom.sides[v].countedText)} (${dom.sides[v].counted}), the recording ${billed}`);
         if (hs) {
           if (hs.cypher !== want) bad.push(`${v}: the harness ran another query`);
           if (s.run.outcome !== hs.runOutcome) bad.push(`${v}: run ${s.run.outcome}, the harness ${hs.runOutcome}`);
@@ -1126,6 +1353,7 @@ try {
     }
     say('');
     say(`${allSame} of ${chosen.length} questions agree with the recording and the harness in query, rows, verdict and differences: ${check(allSame === chosen.length && mismatches.length === 0, `every asked question agrees (${mismatches.slice(0, 3).join('; ')})`)}`);
+    say(`  on ${counted} of ${2 * chosen.length} sides the prompt's size is the page's estimate with, beside it, the prompt tokens OpenAI reported when the answer was recorded, as the recording has them: ${check(counted === 2 * chosen.length, 'a side does not show the recorded prompt count')}`);
     say(`both answers match the reference on ${bothCorrect}, and there "What the ontology changed" leads with that, the differences after it`);
     say('results drawn as passages (a long text in a row), each field as the page words it, title and date when the query returns them:');
     for (const l of passagesSeen) say(`  ${l}`);
@@ -1159,10 +1387,13 @@ try {
     const typed = questions.find((/** @type {any} */ q) => q.id === 'ceo-microsoft');
     await page.fill('[data-testid="question"]', typed.question.toLowerCase().replace(/\?$/, ''));
     const enabled = await page.locator('[data-testid="ask"]').isEnabled();
-    await page.click('[data-testid="ask"]');
+    await page.focus('[data-testid="ask"]');
+    await page.keyboard.press('Enter');
     await page.waitForFunction(() => /** @type {any} */ (window).ex02.store().ask?.phase === 'done' && !/** @type {any} */ (window).ex02.store().busy, null, { timeout: WAIT_MS });
+    const askFocus = await page.evaluate(() => { const a = document.activeElement; return a?.getAttribute('data-testid') ?? a?.tagName ?? ''; });
     const typedAsk = await page.evaluate(() => { const a = /** @type {any} */ (window).ex02.store().ask; return { id: a.questionId, known: a.known, q: a.question }; });
     say(`a known question typed in lower case, without its ?: Ask enabled ${enabled}; asked as ${typedAsk.id} (${typedAsk.known ? 'known' : 'NOT known'}), question restored to its own text: ${check(enabled && typedAsk.id === 'ceo-microsoft' && typedAsk.known && typedAsk.q === typed.question, 'a typed known question is matched')}`);
+    say(`  the keyboard asked it (Enter on the Ask button) and is still in the page's controls or on the question, not on the page: ${check(askFocus !== 'BODY' && askFocus !== 'HTML', `focus after Ask is ${askFocus}`)}`);
     // a question the recording lacks
     await page.fill('[data-testid="question"]', 'Which organizations are based in Lisbon?');
     const lack = await page.evaluate(() => ({ disabled: /** @type {HTMLButtonElement} */ (document.querySelector('[data-testid="ask"]')).disabled, hint: document.querySelector('[data-testid="ask-hint"]')?.textContent ?? '', state: document.querySelector('[data-testid="ask-hint"]')?.getAttribute('data-state') }));
@@ -1281,6 +1512,52 @@ try {
     const offered = st2.state === 'not loaded' || st2.state === 'ready' || (st2.state === 'unavailable' && /\S/.test(st2.title));
     say(`without ?test=1 it is offered ("not loaded") or unavailable with a reason (this machine's WebGPU decides which): ${check(offered, 'the in-browser provider is offered or unavailable with a reason')}; no model is loaded either way`);
     await page2.close();
+
+    // the first seconds: while the store loads (its tables held back by a route, in a context of its own), the Ask box says a
+    // question can be asked now, and an ask made then says on its side that it waits for the data, not that it is checking
+    say('');
+    say('## the first seconds, while the store loads');
+    const slow = await browser.newContext();
+    /** @type {() => void} */ let release = () => {};
+    const held = new Promise((r) => { release = () => r(undefined); });
+    await slow.route(/\/tables\/[^/]+\.(csv|f32)$/, async (r) => { await held; await r.continue(); });
+    const p3 = await slow.newPage();
+    await p3.goto(`${base}?test=1`);
+    await p3.waitForSelector('[data-testid="chip"]', { timeout: WAIT_MS });
+    await p3.waitForFunction(() => /loading the companies/.test(document.querySelector('[data-testid="ask-hint"]')?.textContent ?? ''), null, { timeout: WAIT_MS });
+    const early = await p3.evaluate(() => ({ ready: document.body.dataset.ready, hint: document.querySelector('[data-testid="ask-hint"]')?.textContent ?? '' }));
+    const firstChip = await p3.evaluate(() => document.querySelector('[data-testid="chip"]')?.getAttribute('data-id'));
+    await p3.focus('[data-testid="chip"] >> nth=0');
+    await p3.keyboard.press('Enter');
+    await p3.waitForFunction(() => /Waiting for Relate to finish loading the companies/.test(document.querySelector('[data-testid="grounded-status"]')?.textContent ?? ''), null, { timeout: WAIT_MS });
+    const waiting = await p3.evaluate(() => document.querySelector('[data-testid="grounded-status"]')?.textContent ?? '');
+    const chipFocus = await p3.evaluate(() => { const a = document.activeElement; return a?.getAttribute('data-testid') ?? a?.tagName ?? ''; });
+    release();
+    await p3.waitForFunction(() => ['schema', 'grounded'].every((v) => document.querySelector(`[data-testid="side-${v}"]`)?.getAttribute('data-stage') === 'done'), null, { timeout: WAIT_MS });
+    const after = await p3.evaluate(() => ({ hint: document.querySelector('[data-testid="ask-hint"]')?.textContent ?? '', verdict: document.querySelector('[data-testid="grounded-verdict"]')?.getAttribute('data-verdict') }));
+    const asks = JSON.parse(fs.readFileSync(path.join(EX, 'out', 'session-asks.json'), 'utf8')).asks;
+    const want = asks.find((/** @type {any} */ a) => a.id === firstChip)?.sides?.grounded?.verdict ?? null;
+    const noPct = (/** @type {string} */ t) => t.replace(/ \(\d+%\)/, '');
+    say(`before the data is in (${early.ready}), the Ask box says ${JSON.stringify(noPct(early.hint))}: ${check(early.ready === '0' && /^Relate is loading the companies into this tab( \(\d+%\))?\. You can ask now: the queries run as soon as the data is in\.$/.test(early.hint), 'the Ask box does not say the store is loading')}`);
+    say(`  a suggestion asked then (${firstChip}) says on its grounded side ${JSON.stringify(noPct(waiting))}, and once the data is in it runs and is scored (${after.verdict}), and the Ask box says nothing of loading: ${check(/^Waiting for Relate to finish loading the companies( \(\d+%\))?; it runs then$/.test(waiting) && !!after.verdict && after.verdict === want && !/loading/.test(after.hint), 'an ask made while the store loads')}`);
+    say(`  the keyboard was on the chip when Enter asked it, and is on the question asked afterwards, not on the page: ${check(chipFocus === 'asked-question', `focus after a chip is ${chipFocus}`)}`);
+    await slow.close();
+
+    // a slow connection: the WebAssembly module (7 MB) arrives after longer than an op's 30 s; init is not given up at 30 s
+    // (web/engine-client.js INIT_TIMEOUT_MS), so the page still becomes ready on the first worker (D25)
+    say('');
+    say('## the engine module held back for longer than 30 s');
+    const late = await browser.newContext();
+    /** @type {string[]} */ const lateErrors = [];
+    let wasmRequests = 0;
+    await late.route(/relate_bg[^/]*\.wasm$/, async (r) => { wasmRequests++; await new Promise((res) => setTimeout(res, 32000)); await r.continue(); });
+    const p4 = await late.newPage();
+    p4.on('console', (m) => { if (m.type() === 'error') lateErrors.push(m.text()); });
+    await p4.goto(`${base}?test=1`);
+    await p4.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: WAIT_MS });
+    const lateText = await p4.evaluate(() => document.querySelector('[data-testid="load-status"] .load-text')?.textContent ?? document.querySelector('#load-status .load-text')?.textContent ?? '');
+    say(`the module was requested ${wasmRequests} time(s) and the page became ready with ${JSON.stringify(lateText.replace(/\d[\d,]*/g, 'N'))}: ${check(wasmRequests === 1 && /nodes/.test(lateText) && !lateErrors.some((t) => /took longer/.test(t)), 'the page did not become ready on the first worker when the engine module was slow')}`);
+    await late.close();
   }
 
   // ---- the smoke path: one question, and the picture -------------------------------------------------------
@@ -1291,6 +1568,13 @@ try {
     say('');
     say('## one question');
     say(`${q.id}: schema ${st.sides.schema.run.outcome} ${st.sides.schema.score?.verdict}, grounded ${st.sides.grounded.run.outcome} ${st.sides.grounded.score?.verdict}: ${check(st.phase === 'done' && st.sides.grounded.score?.verdict === 'correct', 'the grounded side answers the smoke question')}`);
+    // the database file the site offers (D58): its manifest, and the file served at the size it states
+    const mres = await ctx.request.get(new URL('database.json', base).href);
+    if (mres.status() === 200) {
+      const m = readManifest(await mres.json());
+      const head = await ctx.request.fetch(new URL(m.file, base).href, { method: 'HEAD' });
+      say(`the database file: ${m.file}, ${head.status()}, ${head.headers()['content-type']}, ${head.headers()['content-length']} bytes against the manifest's ${m.bytes}: ${check(head.status() === 200 && Number(head.headers()['content-length']) === m.bytes, 'the database file is not served at the manifest\'s size')}`);
+    } else say(`the database file: database.json answers ${mres.status()}, so the page offers none (a deployed site must have it): ${check(!baseUrl, 'the deployed site has no database.json')}`);
     if (shot) {
       await page.evaluate(() => { const el = document.querySelector('[data-testid="asked"]'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'instant' }); });
       await page.waitForTimeout(500);

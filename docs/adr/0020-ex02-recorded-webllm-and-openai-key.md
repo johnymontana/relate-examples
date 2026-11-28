@@ -21,8 +21,9 @@ grounding. Three providers replace that design. They sit behind one request shap
   W3). These models get the **focused** prompt, the structure plus the meaning of the elements
   retrieval selects (D17, ADR-0021), at about 5,000 to 6,000 tokens. Without WebGPU with 16-bit
   shaders, and under `?test=1`, the provider shows as unavailable with the reason. The recorded
-  answers stay available. They were evaluated on the 43 questions on 2026-11-27: 2B got 5 and 4B got
-  25 with the focused prompt (README, "What the evaluation showed").
+  answers stay available. They were evaluated on the 43 questions on 2026-11-27: 2B got 6 and 4B got
+  24 with the focused prompt, measured again after that day's revision of retrieval (5 and 25
+  before it; README, "What the evaluation showed").
 - **OpenAI, called from the page with a key the visitor pastes** (built: D33). A plain `fetch` to
   `https://api.openai.com/v1/chat/completions`, with the full grounded prompt by default and the
   focused one by a switch. The key:

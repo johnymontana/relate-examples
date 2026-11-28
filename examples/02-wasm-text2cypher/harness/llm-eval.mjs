@@ -259,7 +259,7 @@ if (needsFocused) {
   }
 }
 
-// ---- phase 1: ask ----------------------------------------------------------------------------------------------------------
+// ---- step 1: ask ----------------------------------------------------------------------------------------------------------
 
 /** @typedef {{model: string, variant: string, question: Record<string, any>, system: string, system_tokens: number}} Task */
 /** @type {Task[]} */
@@ -310,7 +310,7 @@ if (outcomes.length) {
   if (fatal && outcomes.length === answers.length) process.exit(1);
 }
 
-// ---- phase 2: the vectors of every search_text ----------------------------------------------------------------------------
+// ---- step 2: the vectors of every search_text ----------------------------------------------------------------------------
 
 /** @param {any} a */ const searchText = (a) => (a?.ok && a.reply && typeof a.reply.search_text === 'string' && a.reply.search_text.trim() ? a.reply.search_text : null);
 const texts = [...new Set([
@@ -324,7 +324,7 @@ if (texts.length) {
   texts.forEach((t, i) => vecOf.set(/** @type {string} */ (t), vs[i]));
 }
 
-// ---- phase 3: lint, run, score -----------------------------------------------------------------------------------------------
+// ---- step 3: lint, run, score -----------------------------------------------------------------------------------------------
 
 class Store {
   constructor() { this.nextId = 1; /** @type {Map<number, (m: any) => void>} */ this.waiting = new Map(); this.worker = null; this.ready = null; }
@@ -537,7 +537,7 @@ for (const p of pairs) L.push(`${p.replace('|', ' ').padEnd(34)} ${tags.map((t) 
 if (retrieval) L.push('', `retrieval for the focused variant: ${retrieval.found} of ${retrieval.gold_elements} gold elements (${pct(retrieval.recall)}) in the selection over ${retrieval.questions} questions; every gold element found for ${retrieval.questions_with_full_recall}; ${retrieval.mean_schema_elements_selected} schema elements per question`);
 const timed = pairs.filter((p) => byVariant[p].mean_secs !== undefined);
 if (timed.length) {
-  L.push('', 'in-browser rows: "focused" is the page\'s grounded side, and "mean prompt" is the model\'s own token count. An ask runs both sides, so the seconds are per ask, both sides: ' + [...new Set(timed.map((p) => `${p.split('|')[0]} ${byVariant[p].mean_secs}`))].join('; '));
+  L.push('', 'in-browser rows: "focused" is the page\'s grounded side, and "mean prompt" is the model\'s own token count. An ask runs both sides, so the seconds are per ask, both sides, for the run each row came from: ' + timed.map((p) => `${p.replace('|', ' ')} ${byVariant[p].mean_secs}`).join('; '));
   L.push('a reply cut off at the token limit counts as wrong here (the page shows it as not scored)');
 }
 L.push('', `cost of the replies in this file (hosted models only): $${spend.toFixed(2)}`);

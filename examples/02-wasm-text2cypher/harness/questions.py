@@ -1,9 +1,10 @@
 """harness/questions.py: the native twin of harness/questions.mjs's third part. Every gold query of
-data/questions.json runs on the companies store built natively (harness/store.py's companies.rl,
-opened read-only) and must return the rows it returned on WASM.
+data/questions.json runs on a companies store built natively, opened read-only, and must return the rows
+it returned on WASM. run.sh gives it the file the site offers (dist/database.json names it; NOTES D58);
+harness/store.py's work/companies.rl is the same content.
 
     uv run --project ../.. python -I harness/questions.py --rows out/questions-rows.json \\
-        --store work/companies.rl --out out
+        --store dist/assets/companies-database-<hash>/companies.rl --out out
 
 Reads questions-rows.json (written by harness/questions.mjs: per question its columns, its rows and
 their digest, and the parameters it ran with), data/questions.json (the gold queries) and, for a news
@@ -15,7 +16,7 @@ after writing the report.
 The digest is questions.mjs's: the first 16 hex digits of the SHA-256 of JSON.stringify([columns,
 ...rows]), each row its values in column order, numbers as JavaScript prints them (`js_json`), so
 36000000000.0 counts as 36000000000. The binding gives a DATE as datetime.date, which the WASM
-envelope gives as its ISO text (NOTES P26): it is compared as that text.
+envelope gives as its ISO text (NOTES P31): it is compared as that text.
 
 stdlib only, plus the repository's binding (`relate-db`, `import relate`). Every statement passed to
 execute() is a gold query read from the file, or a constant here; values travel as parameters.
@@ -113,7 +114,7 @@ def digest(columns: list[str], rows: list[list]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rows", required=True, help="questions-rows.json from harness/questions.mjs")
-    ap.add_argument("--store", required=True, help="companies.rl from harness/store.py")
+    ap.add_argument("--store", required=True, help="a native companies.rl (the shipped one, or harness/store.py's)")
     ap.add_argument("--out", required=True, help="the directory for questions-native.txt")
     a = ap.parse_args()
     wasm = json.loads(Path(a.rows).read_text(encoding="utf-8"))

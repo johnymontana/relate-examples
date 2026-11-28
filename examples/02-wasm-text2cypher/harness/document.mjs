@@ -9,7 +9,7 @@
  * written in full first, so a diff shows what moved):
  *   1. the published JSON Schema of the Ontology Graph Spec 1.1 (data/ontology-spec/, checked with ajv)
  *   2. the SDK: decode, and no issue in core, labelled, consistentSchema, mappable, wellConstrained and
- *      structuredImport (bulkImportable is printed, not gated)
+ *      structuredImport (bulkImportable is printed, not gated; the import sets want every property mapped: Y3)
  *   3. round trips: the SDK's JSON and YAML, shorthand to longhand and back, and the Aura Data Importer
  *      format (what it keeps is pinned; what it loses is printed, so a change in the SDK shows)
  *   4. tables/: every file's size and sha256, and the document against tables/manifest.json (files,

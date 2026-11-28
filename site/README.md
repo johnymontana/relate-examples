@@ -14,7 +14,7 @@ contains them.
 | `site/build.mjs` | Collects every `examples/*/site.json` example into `site/dist/` and writes the index page and an empty `.nojekyll`. It runs each example's `build` first (`--no-build` or `SITE_PREBUILT=1` only collects existing `dist/` directories) and fails, writing no site, on any problem listed below. |
 | `site/index.template.html`, `site.css` | The index page, with its own CSP `<meta>`. `{{EXAMPLES}}` becomes one card per example, sorted by `path`: its picture, its number, its title, a short text and a link, with the full description, what the browser needs and the credits behind a disclosure. |
 | `site/favicon.svg`, `relate-logo-navy.svg`, `relate-logo-white.svg` | The favicon and logo, from the Relate brand kit v1.0 (November 2026), supplied by the repository owner and copied unmodified. They are Relate's trademarks, not under this repository's licence. The kit's rules: use the artwork as it is (never retype or recolour the logo), navy on light and white on dark, at least 120px wide, with clear space around it. `site.css` uses the kit's colours. |
-| `.github/workflows/pages.yml` | Builds `site/dist`: the gliner-rs WASM build, then example 01's `npm ci --omit=peer` and NVL vendor bundle, then example 02's `npm ci --omit=peer` (its build bundles its own vendors) and example 03's `npm ci --omit=peer` (the same), then `node site/build.mjs`. It then deploys the site with `actions/upload-pages-artifact` and `actions/deploy-pages` once `examples.yml` has passed on a push to `main` (`workflow_run`, building that run's commit), or on demand. |
+| `.github/workflows/pages.yml` | Builds `site/dist`: the gliner-rs WASM build, then example 01's `npm ci --omit=peer` and NVL vendor bundle, then example 02's `npm ci --omit=peer` (its build bundles its own vendors) and example 03's `npm ci --omit=peer` (the same), uv with `uv sync --locked` (the `relate-db` binding, with which example 02's build makes its database file), then `node site/build.mjs` with `EXAMPLES_REQUIRE=native`, so that build fails rather than ship the page without the file. It then deploys the site with `actions/upload-pages-artifact` and `actions/deploy-pages` once `examples.yml` has passed on a push to `main` (`workflow_run`, building that run's commit), or on demand. |
 | `lib/tests/test_site_build.py` | Tests `build.mjs` on fake example trees. |
 
 ```bash
@@ -49,7 +49,8 @@ An example joins the site by adding `examples/<name>/site.json`; no site code ch
   - Example 01 needs `wasm` (the gliner-rs build and npm packages), not `gliner`, since the page
     fetches the weights itself.
   - Example 02 needs `wasm` (its npm packages), not a GPU, since the page fetches its models
-    itself.
+    itself, and `native` (uv and the `relate-db` binding): its build makes the data as a native
+    Relate database file, which the page offers as a download (its NOTES.md D58).
   - Example 03 needs `wasm` (its npm packages). The vectors its scripted conversations use are
     committed, and the page fetches its embedding model itself, only when a visitor types.
 - **`summary`** (at most 240 characters) is the text on the example's card. Without it the card
@@ -60,11 +61,16 @@ An example joins the site by adding `examples/<name>/site.json`; no site code ch
   `harness/drive.mjs --smoke --screenshot screenshot.png` retakes it (the example's README says
   how).
 - **`build`** runs through the shell in the example's directory and must write `dist`
-  deterministically.
+  deterministically. One kind of file is the exception: a file whose content is fixed but whose
+  bytes a rebuild changes (example 02's native Relate database file: a rebuild writes other bytes
+  for the same content). It goes under a directory named by a digest of its content, so a new
+  content is a new URL, and the example states that digest, never a hash of the bytes.
 - **`dist`** holds `index.html` at its root, regular files only, and must work from any sub-path:
   `build.mjs` fails on a root-absolute (`"/x"`) or protocol-relative (`"//x"`) reference outside
   comments (attributes, import maps, imports, workers, `fetch`, `new URL`, CSS). A link back to the
   index is `../`.
+- **Every file is published with mode 644**, readable by all, whatever its mode in `dist` (Relate
+  writes a native database file 0600, and a file only its owner may read cannot be published as it is).
 - **Every HTML page carries its own Content-Security-Policy `<meta>`**, inside `<head>` and before
   any script, because Pages sets no response headers. `build.mjs` refuses a page without one or with
   two, and a policy with a directive a meta policy ignores (`frame-ancestors`, `report-uri`,
@@ -91,6 +97,10 @@ An example joins the site by adding `examples/<name>/site.json`; no site code ch
 - It redirects a directory URL without its trailing slash (301) and answers 404 for anything else
   that is not a file.
 - `.nojekyll` turns off the Jekyll pass, so files whose names start with `_` are published.
+- A file of a type it does not know (example 02's `companies.rl`) is served as
+  `application/octet-stream`; a published site may be at most 1 GB. `lib/serve.mjs` sends the same
+  type. That type has not yet been seen on the live site for this file: the deployed smoke test checks its
+  status, type and size after the first deploy that carries it.
 
 Locally, `lib/serve.mjs` serves an example's `dist/` the same way, under `/relate-examples/`
 (`node lib/serve.mjs --example 03-wasm-agent-memory`, or an example's `./run.sh --site`; example 01's

@@ -64,7 +64,7 @@ options the SDK's encoding leaves out of the schema document, each equal to the 
   custom: ranges (bounds and units)                                                        24     24 | 0 0
   custom: cookbook (worked queries; elements used)                                         16     65 | 0 0
   custom: anything else                                                                     0      0 | 0 0
-size: the curated document 149798 bytes of YAML, 283893 characters of the SDK's JSON; the introspected one 28411 bytes, 39754 characters of the SDK's JSON
+size: the curated document 150222 bytes of YAML, 286493 characters of the SDK's JSON; the introspected one 28411 bytes, 39754 characters of the SDK's JSON
 
 ## The SDK behaviours this harness is written around (NOTES.md)
 ok  Y6  an EXISTS on the property of a single-property KEY: wellConstrained reports redundant_node_constraint_key_overlap

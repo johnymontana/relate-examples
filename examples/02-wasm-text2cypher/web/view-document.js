@@ -10,12 +10,16 @@
  *      there are and where, in both documents, counted by the same code), and one node type or relationship
  *      type at a time with its two versions side by side. It is the difference the two prompts are made of,
  *      and links to "Inside the two prompts";
- *   3. Take it away: five files, each generated from the document by code the harness also runs.
- * The SDK is loaded when the section is first shown (the forms "as written" need none).
+ *   3. Take it away: five files, each generated from the document by code the harness also runs, and the data
+ *      itself as a Relate database file, which the site's build made (web/database.js, NOTES D58): offered only
+ *      when the build's manifest says it shipped one, with its size, snapshot, content digest and how to open it.
+ * The SDK is loaded when the section is first shown (the forms "as written" need none), and the database's
+ * manifest then too.
  *
  *   mount(root, ctx)  ->  {show(), stats()}
  */
 import { compareElement, curationView, holderRefs } from './curation.js';
+import { databaseWords, openCommands } from './database.js';
 import { DOWNLOADS, FORMATS, FORMS, FORM_WORDS, buildDownloads, createForms, formKey, highlight, outline, sdkRewrite, shorthandFolds, textStats } from './docforms.js';
 import { fmt, h, plural } from './dom.js';
 import { displayName } from './ontology.js';
@@ -33,8 +37,13 @@ const NOTHING = 'nothing';
 
 /**
  * @param {HTMLElement} root
- * @param {{store: any, actions: any, doc: any, schemaDoc: any, docText: string, schemaText: string, ogs: () => Promise<any>, documentUrl: string, schemaUrl: string}} ctx
+ * @param {{store: any, actions: any, doc: any, schemaDoc: any, docText: string, schemaText: string, ogs: () => Promise<any>, documentUrl: string, schemaUrl: string,
+ *   questions: any, loadDatabase: () => Promise<{state: 'shipped', manifest: any} | {state: 'absent' | 'error', reason: string}>}} ctx
  */
+/** How many lines of a form are drawn at once when it is shown, and how many in each slice after (D54). */
+const FIRST_LINES = 240;
+const BATCH_LINES = 400;
+
 export function mount(root, ctx) {
   const { store, actions, doc, schemaDoc } = ctx;
   const calm = () => store.get().still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,9 +51,10 @@ export function mount(root, ctx) {
   /** @type {Promise<any> | null} */ let ogsLoading = null;
   /** The SDK, loaded once; a failure is not kept. */
   const sdk = () => {
-    ogsLoading ??= ctx.ogs().then((o) => { ogs = o; return o; });
-    ogsLoading.catch(() => { ogsLoading = null; });
-    return ogsLoading;
+    const p = ogsLoading ?? ctx.ogs().then((/** @type {any} */ o) => { ogs = o; return o; });
+    if (!ogsLoading) p.catch(() => { ogsLoading = null; });
+    ogsLoading = p;
+    return p;
   };
   const forms = createForms({ text: ctx.docText, doc, get ogs() { return ogs; } });
 
@@ -72,8 +82,16 @@ export function mount(root, ctx) {
 
   let format = /** @type {'yaml' | 'json'} */ ('yaml');
   let form = /** @type {'written' | 'longhand' | 'shorthand'} */ ('written');
-  /** @type {Map<string, {el: HTMLElement, lines: HTMLElement[], parts: ReturnType<typeof outline>, text: string}>} */ const built = new Map();
-  let current = /** @type {ReturnType<typeof built.get>} */ (undefined);
+  /**
+   * Each form once made: its text, its parts, its highlighted pieces, and its lines drawn so far (D54). A form of thousands of lines
+   * is drawn a slice at a time: the first FIRST_LINES at once, the rest in BATCH_LINES slices between frames while it is shown, and
+   * at once up to a part a jump asks for, so a slow phone answers a switch at once and never stalls for the whole text.
+   * @typedef {{el: HTMLElement, lines: HTMLElement[], total: number, pieces: Array<Array<[string | null, string]>>, raw: string[], parts: ReturnType<typeof outline>, text: string, name: string}} Form
+   * @type {Map<string, Form>}
+   */
+  const built = new Map();
+  /** @type {ReturnType<typeof setTimeout> | null} */ let drawing = null;
+  /** @type {Form | undefined} */ let current;
   let currentPart = /** @type {string | null} */ (null);
   let sdkError = /** @type {string | null} */ (null);
   let jumped = /** @type {string | null} */ (null);
@@ -108,22 +126,38 @@ export function mount(root, ctx) {
     let b = built.get(key);
     if (b) return b;
     const text = forms.get(f, fm);
-    const hl = highlight(text, f);
-    const raw = text.split('\n');
-    const lines = hl.map((pieces, i) => {
-      const el = h('div', { class: 'dl-l', dataset: { n: String(i + 1) } });
-      for (const [cls, t] of pieces) el.append(cls ? h('span', { class: `t-${cls}` }, t) : document.createTextNode(t));
-      if (!pieces.length) el.append(document.createTextNode(''));
-      // a long line wraps under its own indent: the leading spaces set how far
-      const lead = (raw[i].match(/^ */) ?? [''])[0].length;
-      el.style.setProperty('--ind', String(lead));
-      return el;
-    });
-    const el = h('div', { class: 'dl-lines', 'aria-label': `${FORM_WORDS[key].name}, ${plural(lines.length, 'line')}` });
-    el.append(...lines);
-    b = { el, lines, parts: outline(text, f, doc), text };
+    const pieces = /** @type {Array<Array<[string | null, string]>>} */ (highlight(text, f));
+    const el = h('div', { class: 'dl-lines', 'aria-label': `${FORM_WORDS[key].name}, ${plural(pieces.length, 'line')}` });
+    b = { el, lines: [], total: pieces.length, pieces, raw: text.split('\n'), parts: outline(text, f, doc), text, name: FORM_WORDS[key].name };
     built.set(key, b);
     return b;
+  }
+
+  /** Draw a form's lines up to line `n` (1-based), appended in order (the line numbers are each line's own). @param {Form} b @param {number} n */
+  function drawLines(b, n) {
+    const to = Math.min(b.total, n);
+    if (b.lines.length >= to) return;
+    const add = [];
+    for (let i = b.lines.length; i < to; i++) {
+      const el = h('div', { class: 'dl-l', dataset: { n: String(i + 1) } });
+      for (const [cls, t] of b.pieces[i]) el.append(cls ? h('span', { class: `t-${cls}` }, t) : document.createTextNode(t));
+      if (!b.pieces[i].length) el.append(document.createTextNode(''));
+      // a long line wraps under its own indent: the leading spaces set how far
+      el.style.setProperty('--ind', String((b.raw[i].match(/^ */) ?? [''])[0].length));
+      add.push(el);
+    }
+    b.lines.push(...add);
+    b.el.append(...add);
+    if (b === current) frame.dataset.rendered = b.lines.length >= b.total ? 'all' : String(b.lines.length);
+  }
+
+  /** Draw the shown form's remaining lines a slice at a time, between frames, until it is whole or another form is shown. */
+  function drawRest() {
+    if (drawing) clearTimeout(drawing);
+    drawing = null;
+    const b = current;
+    if (!b || b.lines.length >= b.total) return;
+    drawing = setTimeout(() => { drawing = null; if (b !== current) return; drawLines(b, b.lines.length + BATCH_LINES); drawRest(); }, 0);
   }
 
   function drawControls() {
@@ -134,7 +168,7 @@ export function mount(root, ctx) {
   }
 
   /** The contents list of the shown form: a group per kind of part, each part with its length. */
-  function drawToc(/** @type {NonNullable<typeof current>} */ b) {
+  function drawToc(/** @type {Form} */ b) {
     /** @type {string[]} */ const groups = [];
     for (const p of b.parts) if (!groups.includes(p.group)) groups.push(p.group);
     const wide = !window.matchMedia('(max-width: 820px)').matches;
@@ -170,7 +204,12 @@ export function mount(root, ctx) {
     frame.dataset.format = format;
     frame.dataset.form = form;
     frame.dataset.lines = String(st.lines);
+    // a form shown again is drawn again from its first slice: putting back thousands of lines at once would stall a slow phone
+    if (frame.firstChild !== b.el) { b.el.replaceChildren(); b.lines = []; }
+    drawLines(b, FIRST_LINES);
+    frame.dataset.rendered = b.lines.length >= b.total ? 'all' : String(b.lines.length);
     frame.replaceChildren(b.el);
+    drawRest();
     drawToc(b);
     frame.scrollTop = 0;
     jumped = null;
@@ -182,11 +221,11 @@ export function mount(root, ctx) {
     if (!current) return;
     const top = frame.scrollTop + 4;
     let at = current.parts[0];
-    for (const p of current.parts) { if (current.lines[p.line].offsetTop <= top) at = p; else break; }
+    for (const p of current.parts) { const l = current.lines[p.line]; if (l && l.offsetTop <= top) at = p; else break; }
     if (!at) return;
     currentPart = at.id;
     for (const b of tocBox.querySelectorAll('.dl-part-link')) b.setAttribute('aria-current', String(/** @type {HTMLElement} */ (b).dataset.part === at.id));
-    reading.textContent = `Reading ${at.title}, lines ${fmt(at.line + 1)} to ${fmt(at.line + at.lines)} of ${fmt(current.lines.length)}.`;
+    reading.textContent = `Reading ${at.title}, lines ${fmt(at.line + 1)} to ${fmt(at.line + at.lines)} of ${fmt(current.total)}.`;
     reading.dataset.part = at.id;
   }
   let ticking = false;
@@ -198,6 +237,8 @@ export function mount(root, ctx) {
     const p = current.parts.find((x) => x.id === id);
     if (!p) return;
     for (const l of frame.querySelectorAll('.dl-l.hit')) l.classList.remove('hit');
+    // the part and a screen beyond it are drawn first, so it lands where it will stay
+    drawLines(current, p.line + p.lines + FIRST_LINES);
     const el = current.lines[p.line];
     el.classList.add('hit');
     frame.scrollTo({ top: Math.max(0, el.offsetTop - 2), behavior: 'auto' });
@@ -207,19 +248,25 @@ export function mount(root, ctx) {
     track();
   }
 
-  async function copy() {
-    if (!current) return;
-    const t = current.text;
-    let ok = false;
-    try { await navigator.clipboard.writeText(t); ok = true; } catch {
+  /** Text to the clipboard: true when it got there. @param {string} t */
+  async function writeClipboard(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch {
       // no clipboard API (an insecure page, or a refusal): select the text in a field and ask the browser to copy it
       const ta = h('textarea', { 'aria-hidden': 'true', tabindex: '-1', style: 'position:fixed;left:-9999px;top:0' });
       /** @type {HTMLTextAreaElement} */ (ta).value = t;
       document.body.append(ta);
       /** @type {HTMLTextAreaElement} */ (ta).select();
+      let ok = false;
       try { ok = document.execCommand('copy'); } catch { ok = false; }
       ta.remove();
+      return ok;
     }
+  }
+
+  async function copy() {
+    if (!current) return;
+    const t = current.text;
+    const ok = await writeClipboard(t);
     copyStatus.textContent = ok ? `Copied ${fmt(textStats(t).lines)} lines.` : 'Could not copy: select the text and copy it yourself.';
     copyStatus.dataset.copied = ok ? String(t.length) : '';
   }
@@ -309,7 +356,8 @@ export function mount(root, ctx) {
       h('p', { class: 'cur-shared', testid: 'cur-shared' }, h('b', null, `${c.title}: `), 'both documents say ', c.shared.join(' · '), '. ', h('button', { type: 'button', class: 'link', on: { click: () => actions.openEntry(c.ref) } }, 'Open it in Explore')),
       h('div', { class: 'table-wrap tall' }, facets),
       c.properties.length ? h('h4', null, plural(c.properties.length, 'property', 'properties')) : h('p', { class: 'note small' }, 'It has no properties.'),
-      c.properties.length ? h('div', { class: 'table-wrap tall' }, props) : null);
+      // replaceChildren, unlike h(), prints a null as the word "null": an element without properties gets nothing here
+      ...(c.properties.length ? [h('div', { class: 'table-wrap tall' }, props)] : []));
     compare.dataset.ref = c.ref;
     pick.value = c.ref;
   }
@@ -318,9 +366,11 @@ export function mount(root, ctx) {
 
   const takeList = h('ul', { class: 'dl-items', testid: 'dl-items' });
   const saved = h('p', { class: 'note small dl-saved', testid: 'dl-saved', 'aria-live': 'polite' });
+  const dbItem = h('li', { class: 'dl-item dl-db', testid: 'dl-database', dataset: { state: 'loading' } },
+    h('div', { class: 'dl-item-main' }, h('h4', null, 'The data as a Relate database'), h('p', { class: 'dl-use note' }, 'Checking what this copy of the page was built with…')));
   const takePart = part('take', PARTS[2][1],
-    h('p', { class: 'ev-say' }, 'Each file is made from the document in this tab by the code the test harness also runs, so a test compares its bytes with what the code generates. Nothing is sent anywhere.'),
-    takeList, saved);
+    h('p', { class: 'ev-say' }, 'The first five files are made from the document in this tab, by the code the test harness also runs, so a test compares their bytes with what the code generates; nothing is sent anywhere. The last is the data itself as a Relate database file, made when the site was built.'),
+    takeList, saved, h('ul', { class: 'dl-items' }, dbItem));
   /** @type {Map<string, {el: HTMLElement, button: HTMLElement}>} */ const items = new Map();
   /** Draws the list of files; the one that needs the SDK waits for it (a disabled button says so). */
   function drawDownloads() {
@@ -354,6 +404,48 @@ export function mount(root, ctx) {
     saved.dataset.bytes = String(d.bytes);
   }
 
+  /**
+   * The database file the site's build made (NOTES D58): offered only when the build's manifest says it is there.
+   * @param {{state: 'shipped', manifest: any} | {state: 'absent' | 'error', reason: string}} got
+   */
+  function drawDatabase(got) {
+    const title = h('h4', { id: 'dl-db-title' }, 'The data as a Relate database');
+    dbItem.dataset.state = got.state;
+    if (got.state !== 'shipped') {
+      const why = got.state === 'absent'
+        ? 'This copy of the page was built without it: the build makes it with Relate\'s Python binding, which was not there. There is nothing to download here.'
+        : `The page could not read what this copy was built with (${got.reason}), so it offers no file.`;
+      dbItem.replaceChildren(h('div', { class: 'dl-item-main' }, title, h('p', { class: 'dl-use', testid: 'db-absent' }, why)));
+      return;
+    }
+    const m = got.manifest;
+    const w = databaseWords(m);
+    const status = h('p', { class: 'note small db-copied', 'aria-live': 'polite', testid: 'db-copied' });
+    const cmds = openCommands(ctx.questions).map((c) => h('li', { class: 'db-cmd', testid: 'db-cmd', dataset: { id: c.id } },
+      h('div', { class: 'db-cmd-line' },
+        h('pre', { class: 'db-cmd-text' }, h('code', null, c.text)),
+        h('button', { type: 'button', class: 'db-copy', testid: 'db-copy', dataset: { id: c.id }, 'aria-label': `Copy the command ${c.text}`, on: { click: async () => {
+          const ok = await writeClipboard(c.text);
+          status.textContent = ok ? `Copied: ${c.text}` : 'Could not copy: select the command and copy it yourself.';
+          status.dataset.copied = ok ? c.id : '';
+        } } }, 'Copy')),
+      h('p', { class: 'note small db-does' }, c.does)));
+    dbItem.dataset.file = m.file;
+    dbItem.dataset.bytes = String(m.bytes);
+    dbItem.dataset.digest = m.contentDigest;
+    dbItem.replaceChildren(
+      h('div', { class: 'dl-item-main' }, title,
+        h('p', { class: 'dl-use', id: 'dl-use-database' }, w.use),
+        h('dl', { class: 'db-facts', testid: 'db-facts' },
+          h('dt', null, 'File'), h('dd', { testid: 'db-size' }, h('code', null, w.file), ` · ${w.size}`),
+          h('dt', null, 'Data'), h('dd', { testid: 'db-data' }, `${w.data} `, h('a', { href: m.source.notes, target: '_blank', rel: 'noopener', testid: 'db-source' }, 'How the slice was cut and cleaned (SOURCE.md)'), '.'),
+          h('dt', null, 'Content digest'), h('dd', null, h('code', { class: 'db-digest', testid: 'db-digest' }, `sha256 ${w.digest}`), h('span', { class: 'note small db-digest-note' }, w.digestNote)),
+          h('dt', null, 'Made'), h('dd', { testid: 'db-made' }, w.made)),
+        h('h5', { class: 'db-open' }, 'Open it with the relate command-line tool, version ', m.relate, ' (', h('a', { href: `https://github.com/relatedb/relate/releases/tag/v${m.relate}`, target: '_blank', rel: 'noopener' }, 'its release'), '), in the folder you saved it to'),
+        h('ol', { class: 'db-cmds' }, cmds), status),
+      h('a', { class: 'dl-get button', href: m.file, download: m.name, testid: 'db-get', 'aria-describedby': 'dl-use-database' }, w.button));
+  }
+
   // ---- the section ------------------------------------------------------------------------------------------
 
   root.append(head, readPart, curationPart, takePart);
@@ -365,6 +457,7 @@ export function mount(root, ctx) {
     show() {
       if (started) return;
       started = true;
+      ctx.loadDatabase().then(drawDatabase, (e) => drawDatabase({ state: 'error', reason: String(e?.message ?? e) }));
       sdk().then(() => { drawOffers(); drawDownloads(); offers.dataset.ready = '1'; }, (e) => {
         sdkError = String(e?.message ?? e).split('\n')[0];
         offersBody.replaceChildren(h('p', { class: 'note bad' }, `The SDK did not load: ${sdkError}. The forms as written and the other downloads work without it.`));
@@ -373,7 +466,7 @@ export function mount(root, ctx) {
     /** What the section holds, for a browser test. */
     stats() {
       return {
-        format, form, lines: current?.lines.length ?? 0, text: current?.text.length ?? 0, parts: current?.parts.length ?? 0, part: currentPart, jumped,
+        format, form, lines: current?.total ?? 0, text: current?.text.length ?? 0, parts: current?.parts.length ?? 0, part: currentPart, jumped,
         top: Math.round(frame.scrollTop), rendered: frame.querySelectorAll('.dl-l').length, sdk: !!ogs, error: sdkError, compare: compare.dataset.ref ?? null,
         built: [...built.keys()],
       };

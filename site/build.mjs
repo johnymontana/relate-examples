@@ -23,7 +23,8 @@
  *   1. find examples/<name>/site.json (sorted) and validate each strictly; `path` is one URL-safe
  *      segment, unique across examples;
  *   2. unless --no-build / SITE_PREBUILT=1, run each `build` command (shell) in the example's directory;
- *   3. copy <example>/<dist>/ to <out>/<path>/ (regular files only; a symlink is refused); check
+ *   3. copy <example>/<dist>/ to <out>/<path>/ (regular files only, each published with mode 644, readable by
+ *      all; a symlink is refused); check
  *      that every HTML page carries one <meta http-equiv="Content-Security-Policy"> in its
  *      <head>, before any script, without the directives a meta policy ignores (frame-ancestors,
  *      report-uri, report-to, sandbox), and that its connect-src (else default-src) allows each
@@ -710,6 +711,7 @@ function build(root, out, doBuild, log) {
       const dest = path.join(out, ex.site.path, ...rel.split('/'));
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(path.join(src, ...rel.split('/')), dest);
+      fs.chmodSync(dest, 0o644); // a file only its owner may read (a native Relate file is written 0600) is published readable by all
       bytes += fs.statSync(dest).size;
     }
     summary.push({ path: ex.site.path, files: files.length, bytes });

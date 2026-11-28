@@ -14,8 +14,9 @@
  *   - a search over the ontology by meaning (the engine's `retrieve`, the focused prompt's retrieval):
  *     example searches as chips, what was found and why, lit on the picture (D39);
  *   - the picture (NVL): node types where the document's extensions.display puts them, in its colours,
- *     sized by how many the tables hold, labelled under each circle by an NVL html overlay (D40), narrowed
- *     and stretched when the panel is taller than wide; what it lights (a search's elements, or what the last
+ *     sized by how many the tables hold, labelled under each circle by an NVL html overlay, every relationship
+ *     type named on its line (a loop under its node type's label), and laid out from the document's positions
+ *     for a tall picture when the panel is taller than wide (D40, V2); what it lights (a search's elements, or what the last
  *     ask's two queries used, each side marked by a letter, a use against the rules by "!", retrieval's
  *     selection by "R": D39) and a legend for everything it encodes;
  *   - the entry the store's `entry` names (D36): everything the document says of it, and beside it what
@@ -43,7 +44,15 @@ const LABEL_PX = { least: 10.5, most: 13, perZoom: 22 };
 /** A label longer than this many characters goes on two lines, between its words. */
 const LONG_LABEL = 13;
 /** How a portrait panel narrows and stretches the document's layout (D40). */
-const PORTRAIT = { x: 0.6, y: 1.7 };
+const PORTRAIT = { x: 0.5, y: 1.62 };
+/** On a phone's picture, a node type with at most this many relationship types has them named when its entry is open (D40). */
+const PHONE_NAMES = 5;
+/** The least camera scale (CSS pixels per layout unit) at which every relationship type is named at once without two names meeting. */
+const NAME_ALL = 0.35;
+/** How far apart along their lines the names of parallel lines sit, in percent of the line's length. */
+const STAGGER = 38;
+/** How far toward the shared label its words (is a, may be) sit, in percent of the line's length. */
+const ROLE_SHIFT = 22;
 const EMBEDDER = MODEL.id.split('/')[1];
 const EMBEDDER_MB = Math.round(Object.values(MODEL.files).reduce((n, f) => n + f.bytes, 0) / 1e6);
 
@@ -80,7 +89,8 @@ const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /**
  * @param {HTMLElement} root
  * @param {{store: any, actions: any, doc: any, counts: Record<string, number>, loadNvl: () => Promise<any>, profile: (ref: string) => Promise<any>,
- *   validate: () => Promise<{sdk: string, counts: Record<string, number>, issues: any[]} | null>, documentUrl: string}} ctx
+ *   validate: () => Promise<{sdk: string, counts: Record<string, number>, issues: any[]} | null>, documentUrl: string,
+ *   spec: () => Promise<any>, checkIds: string[], schemaUrl: string} & Record<string, any>} ctx the Checks and Document sections are mounted with the same context
  */
 export function mount(root, ctx) {
   const { store, actions, doc } = ctx;
@@ -170,25 +180,48 @@ export function mount(root, ctx) {
   const dpr = Math.max(1, window.devicePixelRatio || 1);
   let handsOff = false;
   /**
-   * When its panel is taller than wide (a phone), the picture is narrowed and stretched (PORTRAIT): the
-   * document's layout keeps every neighbour where it was, and the circles and labels come out larger
-   * than a plain fit to the width would draw them. A quarter turn was tried: it put labels side by side
-   * that the layout stacks, and they overlapped.
+   * When its panel is taller than wide (a phone), the picture takes the document's positions for a tall picture
+   * (extensions.display.custom.relate-examples.tall, D40); a node type without them falls back to the wide layout
+   * narrowed and stretched (PORTRAIT).
    */
   let portrait = false;
-  const at = (/** @type {{x: number, y: number}} */ n) => (portrait ? { x: n.x * PORTRAIT.x * dpr, y: n.y * PORTRAIT.y * dpr } : { x: n.x * dpr, y: n.y * dpr });
+  /** Whether the camera shows the picture large enough for every relationship type's name at once (NAME_ALL). */
+  let roomy = true;
+  const at = (/** @type {{x: number, y: number, tall?: {x: number, y: number} | null}} */ n) => (portrait ? (n.tall ? { x: n.tall.x * dpr, y: n.tall.y * dpr } : { x: n.x * PORTRAIT.x * dpr, y: n.y * PORTRAIT.y * dpr }) : { x: n.x * dpr, y: n.y * dpr });
 
   /** Each node type's label, an NVL html overlay under its circle: never hyphenated, in the page's type (D40). */
-  /** @type {Map<string, {el: HTMLElement, name: HTMLElement, marks: HTMLElement, loops: HTMLElement}>} */ const labels = new Map();
+  /** @type {Map<string, {el: HTMLElement, name: HTMLElement, marks: HTMLElement, loops: Array<{ref: string, el: HTMLElement, marks: HTMLElement}>, folded: HTMLElement}>} */ const labels = new Map();
   for (const n of pic.nodes) {
     // a long label goes on two lines, between the words of its name (Industry / Category), never inside one
     const words = n.label.replace(/([a-z])([A-Z])/g, '$1\u0000$2').split('\u0000');
     const name = h('span', { class: 'nl-name' }, n.label.length > LONG_LABEL && words.length > 1 ? words.flatMap((w, i) => (i ? [h('br'), w] : [w])) : n.label);
     const marks = h('span', { class: 'nl-marks' });
-    // a relationship type that starts and ends at this node type draws as a loop on top of its own circle: when it is lit it is marked here instead
-    const loops = h('span', { class: 'nl-loops', testid: 'onto-loops' });
-    const el = h('div', { class: 'nl', dataset: { ref: n.ref }, testid: 'onto-label', 'aria-hidden': 'true' }, h('span', { class: 'nl-tag' }, name, marks), loops);
-    labels.set(n.ref, { el, name, marks, loops });
+    // a relationship type that starts and ends at this node type draws as a loop on its own circle, where NVL cuts a caption to
+    // the loop (V1): it is named here, under the label, and marked here when lit (D40)
+    const loops = pic.rels.filter((r) => r.from === n.ref && r.to === n.ref).map((r) => {
+      const m = h('span', { class: 'nl-loop-marks' });
+      return { ref: r.ref, marks: m, el: h('span', { class: 'nl-loop', testid: 'onto-loop', dataset: { ref: r.ref } }, h('span', { class: 'nl-loop-type' }, r.type), m) };
+    });
+    const folded = h('span', { class: 'nl-loop', testid: 'onto-loops-folded', hidden: true }, h('span', { class: 'nl-loop-type' }, `${loops.length} types to itself`));
+    const el = h('div', { class: 'nl', dataset: { ref: n.ref }, testid: 'onto-label', 'aria-hidden': 'true' }, h('span', { class: 'nl-tag' }, name, marks),
+      loops.length ? h('span', { class: 'nl-loops', testid: 'onto-loops' }, loops.map((l) => l.el), folded) : null);
+    labels.set(n.ref, { el, name, marks, loops, folded });
+  }
+  /**
+   * Each relationship type's name, an NVL captionHtml overlay on its line: NVL draws a canvas caption at the camera's scale
+   * (unreadable at the zoom that shows the whole model), where an overlay reads at the labels' size on screen (D40). A shared
+   * label's thin line gets its words ("is a", "may be") the same way.
+   * @type {Map<string, {el: HTMLElement, marks: HTMLElement}>}
+   */
+  const relLabels = new Map();
+  const pairOf = (/** @type {{from: string, to: string}} */ x) => [x.from, x.to].sort().join(' ');
+  for (const r of [...pic.rels.filter((x) => x.from !== x.to).map((x) => ({ key: x.ref, text: x.type, role: false, pair: pairOf(x) })), ...pic.roles.map((x) => ({ key: x.key, text: x.how === 'implied' ? 'is a' : 'may be', role: true, pair: '' }))]) {
+    const marks = h('span', { class: 'rl-marks' });
+    // the names of two parallel lines (Organization to Patent: APPLIED_FOR, ASSIGNED) are staggered along them, since NVL
+    // draws the lines closer together than a name is tall
+    const bundle = r.role ? [] : pic.rels.filter((x) => x.from !== x.to && pairOf(x) === r.pair);
+    const shift = bundle.length > 1 ? (bundle.findIndex((x) => x.ref === r.key) - (bundle.length - 1) / 2) * STAGGER : 0;
+    relLabels.set(r.key, { marks, el: h('div', { class: `rl${r.role ? ' rl-role' : ''}`, dataset: { ref: r.key }, style: `--rl-shift:${shift}%`, 'aria-hidden': 'true' }, h('span', { class: 'rl-tag', testid: r.role ? 'onto-role-label' : 'onto-rel-label' }, h('span', { class: 'rl-type' }, r.text), marks)) });
   }
 
   const options = () => ({
@@ -227,8 +260,6 @@ export function mount(root, ctx) {
     const near = new Set();
     for (const r of pic.rels) if (sel.has(r.from) || sel.has(r.to)) near.add(r.ref);
     const light = lighting();
-    // a hub's many arrows would print their types over each other: its entry lists them, and the picture names only the ones selected or lit
-    const crowded = !light && near.size > 6;
     for (const n of pic.nodes) {
       const l = /** @type {any} */ (labels.get(n.ref));
       const off = !!light && !light.refs.has(n.ref);
@@ -236,24 +267,86 @@ export function mount(root, ctx) {
       l.el.classList.toggle('on', sel.has(n.ref));
       l.marks.textContent = light?.marks.get(n.ref) ?? '';
       l.marks.hidden = !l.marks.textContent;
-      const chips = light ? pic.rels.filter((r) => r.from === n.ref && r.to === n.ref && light.marks.has(r.ref)).map((r) => `${r.type} ${light.marks.get(r.ref)}`) : [];
-      l.loops.replaceChildren(...chips.map((c) => h('span', { class: 'nl-loop', testid: 'onto-loop' }, c)));
+      for (const loop of l.loops) {
+        const m = light?.marks.get(loop.ref) ?? '';
+        loop.marks.textContent = m;
+        loop.marks.hidden = !m;
+        loop.el.dataset.lit = m ? '1' : '';
+        loop.el.classList.toggle('off', !!light && !light.refs.has(loop.ref));
+        loop.el.classList.toggle('on', sel.has(loop.ref));
+        loop.el.classList.toggle('bad', m.includes('!'));
+      }
     }
+    // on a phone's narrow picture every name at once would print over its neighbours: there what is lit, the open relationship
+    // type and the lines of a node type with a few are named, and the entry lists the rest
+    const everyName = !portrait && roomy;
+    const nearNamed = everyName || near.size <= PHONE_NAMES;
+    for (const n of pic.nodes) {
+      const l = /** @type {any} */ (labels.get(n.ref));
+      if (!l.loops.length) continue;
+      // on a phone a node type's many loops are one line, or only those open or lit
+      const few = !portrait || l.loops.length <= 2;
+      const wanted = (/** @type {any} */ x) => few || sel.has(x.ref) || !!x.el.dataset.lit;
+      for (const x of l.loops) x.el.hidden = !wanted(x);
+      l.folded.hidden = l.loops.some(wanted);
+    }
+    named.clear();
     const nodes = pic.nodes.map((n) => ({ id: n.ref, color: n.colour ?? colors.node, size: sizeOf(n.count), pinned: true, selected: sel.has(n.ref),
       disabled: !!light && !light.refs.has(n.ref), captions: [], html: /** @type {any} */ (labels.get(n.ref)).el }));
+    /** @type {Map<string, boolean>} */ const shownOf = new Map();
+    for (const r of pic.rels) shownOf.set(r.ref, relLabels.has(r.ref) && (light ? light.refs.has(r.ref) : everyName || sel.has(r.ref) || (nearNamed && near.has(r.ref))));
+    // the names of three or more parallel lines, and on a phone of two, are stacked in one label on the middle one: staggered
+    // along the lines, they would not fit
+    /** @type {Map<string, HTMLElement | undefined>} */ const carried = new Map();
+    for (const r of pic.rels) {
+      const together = pic.rels.filter((x) => x.from !== x.to && pairOf(x) === pairOf(r) && shownOf.get(x.ref));
+      if (together.length < (portrait ? 2 : 3) || carried.has(r.ref)) continue;
+      const key = together.map((x) => `${x.ref}=${light?.marks.get(x.ref) ?? ''}${sel.has(x.ref) ? '*' : ''}`).join(' ');
+      let el = stacks.get(key);
+      if (!el) {
+        el = h('div', { class: 'rl rl-stack', 'aria-hidden': 'true' }, h('span', { class: 'rl-tag', testid: 'onto-rel-label' }, together.map((x) => {
+          const m = light?.marks.get(x.ref) ?? '';
+          return h('span', { class: `rl-row${m.includes('!') ? ' bad' : ''}${sel.has(x.ref) ? ' on' : ''}` }, h('span', { class: 'rl-type' }, x.type), m ? h('span', { class: 'rl-marks' }, m) : null);
+        })));
+        stacks.set(key, el);
+      }
+      together.forEach((x, i) => carried.set(x.ref, i === Math.floor((together.length - 1) / 2) ? el : undefined));
+    }
     const rels = [
       ...pic.rels.map((r) => {
         const on = sel.has(r.ref);
         const off = !!light && !light.refs.has(r.ref);
-        const marks = light?.marks.get(r.ref);
-        const named = light ? !off && !(light.kind === 'ask' && r.from === r.to && marks) : !(crowded && !on);
-        return { id: r.ref, from: r.from, to: r.to, captions: named ? [{ value: marks ? `${r.type} · ${marks}` : r.type, styles: marks?.includes('!') ? ['bold'] : [] }] : [], captionSize: light ? 3 : 2,
+        const marks = light?.marks.get(r.ref) ?? '';
+        const label = relLabels.get(r.ref);
+        const shown = !!shownOf.get(r.ref);
+        if (label && shown) {
+          label.marks.textContent = marks;
+          label.marks.hidden = !marks;
+          label.el.classList.toggle('bad', marks.includes('!'));
+          label.el.classList.toggle('on', on);
+          named.set(r.ref, marks ? `${r.type} ${marks}` : r.type);
+        }
+        const html = carried.has(r.ref) ? carried.get(r.ref) : shown ? label?.el : undefined;
+        return { id: r.ref, from: r.from, to: r.to, captions: [], captionHtml: html, captionSize: 3,
           color: on || (!light && near.has(r.ref)) ? colors.hl : colors.edge, width: on ? 3 : !light && near.has(r.ref) ? 2 : light && !off ? 2 : 1.2, selected: on, disabled: off };
       }),
-      ...pic.roles.map((r) => ({ id: r.key, from: r.from, to: r.to, captions: [{ value: r.how === 'implied' ? 'is a' : 'may be' }], captionSize: 1, color: colors.role, width: 0.6, disabled: !!light })),
+      ...pic.roles.map((r) => {
+        const el = relLabels.get(r.key)?.el;
+        // "is a" and "may be" on a line more wide than tall sit near the shared label they lead to, out of the way of the
+        // member's own label (NVL turns a caption so it reads left to right, so toward the shared label is right or left)
+        const a = at(/** @type {any} */ (pic.nodes.find((n) => n.ref === r.from)));
+        const b = at(/** @type {any} */ (pic.nodes.find((n) => n.ref === r.to)));
+        el?.style.setProperty('--rl-shift', `${Math.abs(b.y - a.y) > Math.abs(b.x - a.x) ? 0 : b.x < a.x ? -ROLE_SHIFT : ROLE_SHIFT}%`);
+        return { id: r.key, from: r.from, to: r.to, captions: [], captionHtml: !light && (everyName || sel.has(r.from) || sel.has(r.to)) ? el : undefined,
+          captionSize: 1.5, color: colors.role, width: 0.8, disabled: !!light };
+      }),
     ];
     return { nodes, rels };
   }
+  /** The name each relationship type shows on its line now (a loop's is on its label), for a browser test. @type {Map<string, string>} */
+  const named = new Map();
+  /** A phone's stacked labels of parallel lines, by what they hold. @type {Map<string, HTMLElement>} */
+  const stacks = new Map();
   function sync(moved = false) {
     if (!nvl) return;
     const { nodes, rels } = specs();
@@ -279,7 +372,15 @@ export function mount(root, ctx) {
     const tall = box.height > box.width * 1.15;
     if (tall !== portrait) { portrait = tall; sync(true); }
     const f = frameOf(pic.nodes.map((n) => ({ ...at(n), size: sizeOf(n.count) })), box, dpr);
-    if (f) { nvl.setZoomAndPan(f.scale, f.x, f.y); labelSize(f.scale); }
+    if (f) {
+      nvl.setZoomAndPan(f.scale, f.x, f.y); labelSize(f.scale);
+      roomFor(f.scale);
+    }
+  }
+  /** Every name at once only where the camera leaves room for it (NAME_ALL): a zoom in names more, a zoom out fewer. @param {number} scale */
+  function roomFor(scale) {
+    const room = scale >= NAME_ALL;
+    if (room !== roomy) { roomy = room; sync(); }
   }
   /** @param {number} k */
   function zoomBy(k) {
@@ -289,6 +390,7 @@ export function mount(root, ctx) {
     const to = Math.min(4, Math.max(0.15, nvl.getScale() * k));
     nvl.setZoomAndPan(to, p.x, p.y);
     labelSize(to);
+    roomFor(to);
   }
   /** @param {string} ref @returns {[string, string] | null} */
   function tipFor(ref) {
@@ -340,7 +442,7 @@ export function mount(root, ctx) {
     const light = lighting();
     const items = [
       h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-circle' })), h('span', null, h('b', null, 'A circle'), ' is a node type, labelled under it, sized by how many the store holds.')),
-      h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-arrow' })), h('span', null, h('b', null, 'An arrow'), ' is a relationship type, from where it starts to where it ends, named on the line. A node type with many, such as Organization, names them in its entry, and the picture names the ones selected or lit.')),
+      h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-arrow' })), h('span', null, h('b', null, 'An arrow'), ' is a relationship type, from where it starts to where it ends, named on the line; where the picture is small, only those of the open entry are. One that starts and ends at the same node type is named under its label, after ↻.')),
       h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-role' })), h('span', null, h('b', null, 'A thin line'), ' marked “is a” or “may be” joins a node type to a shared label it always or sometimes carries.')),
       h('li', null, h('span', { class: 'lg-key' }, h('i', { class: 'lg-ring' })), h('span', null, h('b', null, 'A ring'), ' marks what the open entry is drawn as.')),
     ];
@@ -395,7 +497,7 @@ export function mount(root, ctx) {
     if (s.lit === 'search' && s.search) {
       litText.textContent = s.search.state === 'done' ? `Lit: what the search for “${s.search.text}” found.` : `Searching for “${s.search.text}”…`;
       if (light?.kind !== 'search') return;
-      const v = light.view;
+      const v = /** @type {NonNullable<typeof light.view>} */ (light.view);
       panel.hidden = false;
       panel.dataset.kind = 'search';
       panel.append(h('h2', null, `Found for “${s.search.text}”`));
@@ -408,7 +510,7 @@ export function mount(root, ctx) {
       return;
     }
     if (light?.kind === 'ask') {
-      const o = light.overlay;
+      const o = /** @type {NonNullable<typeof light.overlay>} */ (light.overlay);
       litText.replaceChildren('Lit: what the two queries for ', h('q', null, o.question), ' used. ', h('span', { class: 'lg-mark' }, 'A'), ' schema only, ', h('span', { class: 'lg-mark' }, 'B'), ' grounded.');
       panel.hidden = false;
       panel.dataset.kind = 'ask';
@@ -460,8 +562,9 @@ export function mount(root, ctx) {
     const words = !ids.length ? 'The document states no rule of its own here that the store could break.'
       : ran ? `${plural(ids.length, 'check')} of its rules ran on the store in this tab: ${broken ? `${fmt(broken)} broken` : 'every one holds'}.`
         : `${plural(ids.length, 'check')} of its rules can be run on the store in this tab.`;
+    // replaceChildren, unlike h(), prints a null as the word "null": an entry without checks gets no link, and nothing in its place
     checkLine.replaceChildren(h('span', { class: `ck-mark ${ran ? (broken ? 'bad' : 'ok') : ''}`, 'aria-hidden': 'true' }, ran ? (broken ? '✗' : '✓') : '·'), h('span', null, `${words} `),
-      ids.length ? h('button', { type: 'button', class: 'link', testid: 'onto-checks-link', on: { click: () => actions.showChecks(ref) } }, ran ? 'See them' : 'See them in Checks') : null);
+      ...(ids.length ? [h('button', { type: 'button', class: 'link', testid: 'onto-checks-link', on: { click: () => actions.showChecks(ref) } }, ran ? 'See them' : 'See them in Checks')] : []));
   }
 
   /** The words a profile's slot shows while Relate has not counted it yet. */
@@ -855,6 +958,7 @@ export function mount(root, ctx) {
       circles.forEach((c, i) => circles.slice(i + 1).forEach((d) => { if (Math.hypot(c.x - d.x, c.y - d.y) < c.r + d.r) touching.push(`${c.id} ${d.id}`); }));
       return {
         outside, touching,
+        circles: circles.map((c) => ({ id: c.id, x: Math.round(c.x), y: Math.round(c.y), r: Math.round(c.r) })),
         box: { width: Math.round(box.width), height: Math.round(box.height) },
         portrait,
         camera: { scale, pan: nvl.getPan() },
@@ -864,7 +968,7 @@ export function mount(root, ctx) {
         selected: [...nvl.getNodes().filter((/** @type {any} */ n) => n.selected).map((/** @type {any} */ n) => n.id), ...nvl.getRelationships().filter((/** @type {any} */ r) => r.selected).map((/** @type {any} */ r) => r.id)].sort(),
         lit: light ? { kind: light.kind, on: [...nvl.getNodes(), ...nvl.getRelationships()].filter((/** @type {any} */ x) => !x.disabled && !String(x.id).startsWith('role:')).map((/** @type {any} */ x) => x.id).sort(),
           marks: Object.fromEntries([...light.marks].sort(([a], [b]) => (a < b ? -1 : 1))) } : null,
-        captions: Object.fromEntries(pic.rels.map((r) => [r.ref, nvl.getRelationships().find((/** @type {any} */ x) => x.id === r.ref)?.captions?.[0]?.value ?? ''])),
+        captions: Object.fromEntries(pic.rels.map((r) => [r.ref, named.get(r.ref) ?? ''])),
       };
     },
     destroy() { for (const x of handlers) x.destroy(); nvl?.destroy(); },

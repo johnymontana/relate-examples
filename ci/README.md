@@ -3,13 +3,14 @@
 Two workflows, both on `ubuntu-24.04`, with every action pinned by commit SHA (its version in a
 comment). Both have run on GitHub since the first push (2026-11-23). `examples.yml` passed in 24–27
 minutes, and `pages.yml` deployed example 01. Examples 02's and 03's steps run for the first time on
-the push that adds them. The regression test they run is ADR-0004, and the pins are ADR-0005.
+the push that adds them, and so do `pages.yml`'s uv steps and `examples.yml`'s site build. The regression test they run is ADR-0004, and the pins are ADR-0005.
 
 ## `examples.yml`: tests and the examples
 
 [`.github/workflows/examples.yml`](../.github/workflows/examples.yml) runs on every pull request,
-on every push to `main` and on demand, with `EXAMPLES_REQUIRE=wasm,gliner,browser`, so a missing
-dependency fails the run instead of printing `SKIP`.
+on every push to `main` and on demand, with `EXAMPLES_REQUIRE=wasm,gliner,browser,native`, so a
+missing dependency fails the run instead of printing `SKIP` (`native` is example 02's: the binding and
+the CLI for its native section).
 
 ### What runs when (ADR-0018)
 
@@ -17,7 +18,7 @@ dependency fails the run instead of printing `SKIP`.
 |---|---|---|
 | a push to `main`, or by hand (`workflow_dispatch`, on any branch) | every example | 19 minutes, 16.5 of them example 01 |
 | a pull request that changes example 01, or anything shared | every example | 19 minutes |
-| a pull request that changes only example 02 or 03 | that example | 3 to 6 minutes (02's run is 3 to 6 minutes, 03's a few seconds) |
+| a pull request that changes only example 02 or 03 | that example | 3 to 7 minutes (02's run is 3 to 7 minutes, 03's a few seconds) |
 | a pull request that changes only docs, the site's page or `lib/tests/` | none; `pytest` only | 2 minutes |
 
 The first two times are measured; the last two are estimates from the steps that remain, until
@@ -63,7 +64,9 @@ the run. No `.env` and no network beyond the downloads below.
    with its integrity in its own `package-lock.json`). Its build bundles them itself. Its models never
    run in CI: no GPU, its browser section drives the page with the recorded answers (`?test=1`), and the vectors of its
    texts are committed (`data/embeddings.json`). The step sets `ONNXRUNTIME_NODE_INSTALL=skip`, for
-   the reason given under step 9.
+   the reason given under step 9. Its run also builds the page with its database file (the binding,
+   step 2), then opens that file read-only with the binding and runs the commands the page shows with
+   the CLI (step 1).
 9. **Example 03's npm packages** (`npm ci --omit=peer`: `@relate/relate-wasm`, NVL, Transformers.js,
    the Public Sans and IBM Plex Mono font packages, `@neo4j/ontology-graph-spec` (its run validates
    its ontology with it), esbuild and Playwright, each pinned with its
@@ -75,9 +78,12 @@ the run. No `.env` and no network beyond the downloads below.
 10. `uv run pytest -q`, `node examples/01-wasm-extract/harness/convert.mjs --check`, then the
    `run.sh` of each example this run needs ("What runs when"), with a per-example result table in
    the job summary; the job fails if any example fails.
+11. **The site as `pages.yml` builds it**, when every example ran: `SITE_PREBUILT=1 node site/build.mjs`
+   on the `dist/` each `run.sh` built, and a check that example 02's `database.json` is in it. A site
+   that would fail `site/build.mjs`'s checks then fails here, before it reaches `main`'s deploy.
 
 The job has a 60-minute timeout. A cold cache adds the gliner-rs build, 304 MB of weights and
-Chromium before example 01's own run, which takes about 10 minutes. Example 02 adds 3 to 6 minutes (its
+Chromium before example 01's own run, which takes about 10 minutes. Example 02 adds 3 to 7 minutes (its
 browser section drives the page on the recorded answers, then against a local stand-in for
 api.openai.com with a fake key; that part needs `openssl`, which the runner image has, for a
 self-signed certificate) and example 03 a few seconds.
@@ -90,9 +96,12 @@ triggered by `workflow_run` when `examples.yml` completes, and its build job run
 conclusion is `success`, whose event is `push` and whose branch is `main`; it checks out that run's
 commit (`workflow_run.head_sha`), never a newer one. `workflow_dispatch` runs it by hand on the commit
 it is started on. It builds gliner-rs (the same cache keys as `examples.yml`, so either workflow's build
-serves the other), runs example 01's `npm ci --omit=peer` and `npm run vendor`, example 02's
-`npm ci --omit=peer` and example 03's `npm ci --omit=peer`, then
-`node site/build.mjs`, and uploads `site/dist` with `actions/upload-pages-artifact`
+serves the other), sets up uv as `examples.yml` does (`astral-sh/setup-uv`, uv 0.11.29, Python 3.12),
+runs `uv sync --locked` and checks the binding is 1.3.0, runs example 01's `npm ci --omit=peer` and
+`npm run vendor`, example 02's `npm ci --omit=peer` and example 03's `npm ci --omit=peer`, then
+`node site/build.mjs` with `EXAMPLES_REQUIRE=native`: example 02's build makes its database file with
+the binding (about half a minute) and fails rather than ship the page without it. It sets
+`RELATE_TELEMETRY=off`. It uploads `site/dist` with `actions/upload-pages-artifact`
 (`include-hidden-files`, so `.nojekyll` survives) for `actions/deploy-pages`. It needs no weights:
 every example fetches its model from the Hugging Face Hub in the visitor's browser (example 03's only when the visitor types). Repository setting: Settings > Pages > Source:
 GitHub Actions. See [site/README.md](../site/README.md).

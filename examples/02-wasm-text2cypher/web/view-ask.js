@@ -13,7 +13,7 @@
  * so the key never passes through the state (D33). Test hooks are data-testid attributes; the
  * page's README lists them.
  */
-import { stageText } from './ask-events.js';
+import { loadShare, stageText } from './ask-events.js';
 import { TAG_NAMES, TAG_WORDS } from './evidence.js';
 import { OPENAI_MEASURED, OPENAI_TIMEOUT_MS } from './page-providers.js';
 import { isEngineFailure, isNotJudged } from './session.js';
@@ -128,7 +128,8 @@ function runWords(run) {
 
 /**
  * @param {HTMLElement} root
- * @param {{store: any, actions: any, doc: any, questions: any, manifest: any, providers: any, recordingModel: string}} ctx
+ * @param {{store: any, actions: any, doc: any, questions: any, manifest: any, providers: any, recordingModel: string, promptSizes?: any,
+ *   sourceUrl: string, manifestUrl: string, brand: (file: string) => string}} ctx
  */
 export function mount(root, ctx) {
   const { store, actions, doc } = ctx;
@@ -363,6 +364,8 @@ export function mount(root, ctx) {
       msg = 'Paste an OpenAI API key below and check it to ask with OpenAI, or pick another provider.';
       blocked = true;
     }
+    // in the first seconds: the store is still loading, and a question asked now waits for it
+    if (!msg && !s.engine?.ready && s.engine?.phase !== 'failed') msg = `Relate is loading the companies into this tab${loadShare(s.progress) === null ? '' : ` (${Math.round(/** @type {number} */ (loadShare(s.progress)) * 100)}%)`}. You can ask now: the queries run as soon as the data is in.`;
     if (p && status && !status.available) msg = /^checking/.test(status.reason ?? '') ? `${p.label}: ${status.reason}` : `${p.label} cannot be used here: ${String(status.reason ?? '').replace(/^unavailable: /, '')}.`;
     hint.textContent = msg;
     hint.dataset.state = (p?.knownOnly && text && !known) || (status?.available && status.needs) ? 'blocked' : '';
@@ -371,7 +374,7 @@ export function mount(root, ctx) {
   }
   input.addEventListener('input', updateHint);
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!askBtn.hasAttribute('disabled')) form.requestSubmit(); }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!askBtn.hasAttribute('disabled')) /** @type {HTMLFormElement} */ (form).requestSubmit(); }
   });
 
   // what the two prompts are made of, and the layers a live model's next ask leaves out (D41)
@@ -487,19 +490,26 @@ export function mount(root, ctx) {
     diffs.hidden = !a;
     if (!a) return;
     if (drawn.ask?.seq !== a.seq) {
-      drawn = { ask: null, schema: null, grounded: null, differences: undefined, retrieval: undefined, ready: null, embedder: undefined };
+      drawn = { ask: null, schema: null, grounded: null, differences: undefined, retrieval: undefined, ready: null, loaded: null, embedder: undefined };
       drawEcho(a);
+      // the control that asked is hidden or disabled while the ask runs (a suggestion, the Ask button): keep the
+      // keyboard in place, on the question asked, rather than letting focus fall to the page
+      const at = document.activeElement;
+      if (!at || at === document.body || !at.isConnected || at.closest('[hidden]') || at === askBtn || at.closest('[data-testid="chip"]')) /** @type {HTMLElement | null} */ (echo.querySelector('[data-testid="asked-question"]'))?.focus();
     }
     const ready = !!s.engine?.ready;
+    // while the store loads, a side waiting on it says how far it is, in steps of 5%
+    const loaded = ready ? null : Math.round((loadShare(s.progress) ?? 0) * 20);
     const embedder = s.embedder ?? null;
     failure.hidden = a.phase !== 'failed';
     failure.textContent = a.phase === 'failed' ? `The ask stopped: ${a.error}` : '';
     for (const v of /** @type {const} */ (['grounded', 'schema'])) {
-      if (drawn[v] !== a.sides[v] || drawn.ready !== ready || (v === 'grounded' && drawn.retrieval !== a.retrieval) || (drawn.embedder !== embedder && (waitsForEmbedder(v, a, embedder) || waitsForEmbedder(v, a, drawn.embedder)))) drawSide(v, a, ready);
+      if (drawn[v] !== a.sides[v] || drawn.ready !== ready || (drawn.loaded !== loaded && ['checking', 'running'].includes(a.sides[v].stage)) || (v === 'grounded' && drawn.retrieval !== a.retrieval) || (drawn.embedder !== embedder && (waitsForEmbedder(v, a, embedder) || waitsForEmbedder(v, a, drawn.embedder)))) drawSide(v, a, ready);
       drawn[v] = a.sides[v];
     }
     drawn.retrieval = a.retrieval;
     drawn.ready = ready;
+    drawn.loaded = loaded;
     drawn.embedder = embedder;
     if (drawn.differences !== a.differences || drawn.ask?.phase !== a.phase) drawDifferences(a);
     drawn.differences = a.differences;
@@ -511,7 +521,7 @@ export function mount(root, ctx) {
     const q = a.questionId ? list.find((x) => x.id === a.questionId) : null;
     echo.replaceChildren(
       h('p', { class: 'kicker' }, 'Question'),
-      h('h2', { class: 'asked', testid: 'asked-question' }, a.question));
+      h('h2', { class: 'asked', testid: 'asked-question', tabindex: '-1' }, a.question));
     if (q) {
       const tagRow = h('div', { class: 'tags' }, (q.tags ?? []).map((/** @type {string} */ tg) => h('span', { class: `tag t-${tg}`, title: /** @type {any} */ (TAG_WORDS)[tg] ? `Tests: ${/** @type {any} */ (TAG_WORDS)[tg]}` : tags[tg] ?? '' }, /** @type {any} */ (TAG_NAMES)[tg] ?? tg.replace(/-/g, ' '))));
       const needs = q.needs && q.needs !== 'nothing' ? h('p', { class: 'needs' }, h('b', null, 'The trap: '), q.needs) : h('p', { class: 'needs' }, h('b', null, 'A control: '), 'the schema alone is enough for this one.');
@@ -589,7 +599,10 @@ export function mount(root, ctx) {
       const name = s.prompt.name === 'schema-only' ? 'schema only' : s.prompt.name === 'focused' ? 'focused' : 'the whole ontology';
       const all = a.choice?.grounded === 'focused' ? FOCUSED_LAYERS : LAYERS;
       const off = v === 'grounded' && a.choice?.layers ? all.filter((l) => !a.choice.layers.includes(l)) : [];
-      prompt.append(...[h('span', null, `Prompt: ${name}, ${tokens(s.prompt.tokens)}`, h('span', { class: 'note small' }, ' (the page\'s estimate, which runs high; the Evidence view has the count OpenAI reported)')), sideBar(ctx, a, v),
+      // the page's estimate runs high (D57); a recorded answer carries the count OpenAI reported for its prompt, shown beside it
+      const counted = a.provider?.kind === 'recorded' && s.reply?.outcome === 'ok' && s.reply.usage?.prompt ? Number(s.reply.usage.prompt) : null;
+      prompt.append(...[h('span', null, `Prompt: ${name}, ${tokens(s.prompt.tokens)}`, h('span', { class: 'note small', testid: `${v}-prompt-counted`, dataset: { counted: counted === null ? '' : String(counted) } },
+        counted === null ? ' (the page\'s estimate, which runs high; the Evidence view has the count OpenAI reported)' : ` by the page's estimate, which runs high; OpenAI counted ${fmt(counted)} when this answer was recorded`)), sideBar(ctx, a, v),
         off.length ? h('span', { class: 'without', testid: `${v}-without`, dataset: { off: off.join(',') } }, `without: ${withoutWords(off)}`) : null,
         h('button', { type: 'button', class: 'link', testid: `${v}-prompt-view`, on: { click: () => openPromptView(ctx, { side: v }) } }, 'Inside the prompt')].filter((x) => x !== null));
       if (focused && a.retrieval) {
@@ -607,7 +620,7 @@ export function mount(root, ctx) {
       status.dataset.state = 'working';
       // the grounded side goes first (D3): queued, it is finding the ontology's parts, or about to be asked
       const words = v === 'grounded' && s.stage === 'queued' ? (focused && !a.retrieval ? 'Finding the parts of the ontology this question needs' : 'Starting')
-        : hosted && s.stage === 'writing' ? `Waiting for ${a.provider.id} at OpenAI` : stageText(s, { other: 'the grounded query', storeReady: ready });
+        : hosted && s.stage === 'writing' ? `Waiting for ${a.provider.id} at OpenAI` : stageText(s, { other: 'the grounded query', storeReady: ready, loaded: loadShare(store.get().progress) });
       status.append(h('span', { class: 'spinner', 'aria-hidden': 'true' }), words);
       if (hosted && s.stage === 'writing') {
         // a request in flight: how long it has taken, and a way to stop it
@@ -705,7 +718,7 @@ export function mount(root, ctx) {
     const u = reply?.usage;
     const usage = hosted && u && (u.prompt || u.completion) ? h('p', { class: 'note small usage', testid: `${v}-usage` },
       `OpenAI reported ${plural(u.prompt, 'prompt token')}${u.cached ? ` (${fmt(u.cached)} of them cached)` : ''} and ${plural(u.completion, 'completion token')}${u.reasoning ? ` (${fmt(u.reasoning)} of them reasoning)` : ''}.`) : null;
-    const extra = [v === 'grounded' && focused ? retrievalNote(a.retrieval) : null, embedWait(v, a)].filter(Boolean);
+    const extra = /** @type {HTMLElement[]} */ ([v === 'grounded' && focused ? retrievalNote(a.retrieval) : null, embedWait(v, a)].filter(Boolean));
     el.replaceChildren(head, prompt, ...extra, status, ...(advice ? [advice] : []), query, ...(usage ? [usage] : []), rows, verdict);
   }
 
@@ -805,6 +818,9 @@ export function mount(root, ctx) {
 
   root.append(h('div', { class: 'ask-top' }, intro, form), results);
   store.on(['ask', 'engine', 'embedder'], drawResults);
+  // while the store loads, an ask in flight and the hint say how far it is
+  store.on(['progress'], () => { if (store.get().engine?.ready) return; updateHint(); if (store.get().ask) drawResults(); });
+  store.on(['engine'], updateHint);
   store.on(['provider', 'providers', 'busy'], () => { drawProviders(); updateHint(); drawLayersState(); });
   store.on(['layersOff'], () => { drawLayersState(); drawProviders(); });
   drawProviders();

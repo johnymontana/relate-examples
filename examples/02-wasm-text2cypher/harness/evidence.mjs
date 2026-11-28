@@ -14,6 +14,12 @@
  *       verdict the view shows, from web/evidence.js evidenceView) and <dir>/evidence-view.json (not
  *       diffed: the same, for harness/drive.mjs to compare with the page)
  *
+ * Each cell also says how many of its replies answered the prompt the page and llm-eval.mjs build today
+ * (`today`): the schema-only, whole-ontology and ablation prompts are built here (web/prompts.js), the
+ * focused one per question by harness/retrieval.mjs (retrieval.json `focused_prompts`), and each reply's
+ * prompt is compared by its sha256, or, for a reply recorded without one (the first in-browser runs), by
+ * its estimated tokens. web/evidence.js discloses a cell with replies to an earlier prompt as a limit.
+ *
  * Why a derived file: results.json is about 1.2 MB, every reply with its usage, prompts' hashes and the
  * retrieval detail; the view needs the verdicts, the counts, each reply's query and why it was scored as
  * it was, and the prompts' sizes, which is a quarter of that and compresses to a tenth again. The page
@@ -26,7 +32,8 @@ import process from 'node:process';
 import { EXPLAINED, MARKS, evidenceView, gridOrder, mcnemar } from '../web/evidence.js';
 import { MODELS as BROWSER_MODELS } from '../web/llm.js';
 import { OPENAI_FIRST } from '../web/page-providers.js';
-import { EX } from './companies.mjs';
+import { LAYERS, groundedPrompt, schemaOnlyPrompt } from '../web/prompts.js';
+import { EX, openDocument } from './companies.mjs';
 import { costOf } from './prices.mjs';
 
 const args = process.argv.slice(2);
@@ -52,6 +59,36 @@ if (!fs.existsSync(retrievalFile)) {
   process.exit(2);
 }
 const RT = JSON.parse(fs.readFileSync(retrievalFile, 'utf8'));
+if (!RT.focused_prompts) {
+  console.error(`evidence.mjs: ${path.relative(EX, retrievalFile)} has no focused prompts: run node harness/retrieval.mjs --out ${path.relative(EX, path.dirname(retrievalFile)) || '.'} again`);
+  process.exit(2);
+}
+
+// ---- the prompts as they are built today ------------------------------------------------------------------
+
+const sha = (/** @type {string} */ t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
+const { doc } = openDocument();
+const schemaDoc = JSON.parse(fs.readFileSync(path.join(EX, 'data/companies.schema.json'), 'utf8'));
+/** variant -> {sha256, tokens}, for the prompts that do not depend on the question */
+const STATIC = new Map([['schema', schemaOnlyPrompt(schemaDoc)], ['grounded', groundedPrompt(doc)],
+  ...LAYERS.filter((l) => l !== 'structure').map((l) => /** @type {[string, any]} */ ([`grounded-minus-${l}`, groundedPrompt(doc, { layers: LAYERS.filter((x) => x !== l) })]))]
+  .map(([v, p]) => [v, { sha256: sha(p.text), tokens: p.tokens }]));
+/** Today's prompt for a reply's variant and question, or null for a variant this file does not know. @param {any} r */
+const todayOf = (r) => (r.variant === 'focused' ? RT.focused_prompts[r.question] ?? null : STATIC.get(r.variant) ?? null);
+/**
+ * How many of a cell's replies answered today's prompt: by its hash, by its estimated tokens (a reply
+ * recorded without a hash), and how many answered an earlier one. @param {any[]} rs
+ */
+function standing(rs) {
+  let hash = 0, size = 0, earlier = 0;
+  for (const r of rs) {
+    const t = todayOf(r);
+    if (t && r.prompt?.sha256) { if (r.prompt.sha256 === t.sha256) hash++; else earlier++; }
+    else if (t && r.prompt?.tokens_estimate === t.tokens) size++;
+    else earlier++;
+  }
+  return { hash, size, earlier };
+}
 
 // ---- derive ----------------------------------------------------------------------------------------------
 
@@ -122,6 +159,7 @@ for (const key of cellKeys) {
     cached_share: isHosted && prompt ? round(cached / prompt) : null,
     cost_usd: cost === null ? null : round(cost),
     mean_secs: rs.some((r) => typeof r.secs === 'number') ? round(rs.reduce((t, r) => t + (r.secs ?? 0), 0) / rs.length, 1) : null,
+    today: standing(ordered.filter(Boolean)),
   });
   answers[key] = ordered.map((r) => (r ? answer(r) : { mark: 'none', cypher: null, search_text: null, reason: 'not asked', error: null, findings: [], prompt_tokens: 0 }));
 }
@@ -184,6 +222,9 @@ const sameCount = (/** @type {string} */ kind, /** @type {string} */ v) => {
   return cs.every((a) => a.every((x, i) => x.prompt_tokens === cs[0][i].prompt_tokens));
 };
 L.push(`each prompt's tokens per question are the same in every hosted cell, and in every browser cell (one count per kind of model): ${expect(['schema', 'grounded', 'focused'].every((v) => sameCount('hosted', v) && sameCount('browser', v)), 'two cells count one question\'s prompt differently')}`);
+L.push('replies to the prompt built today, per cell (by its hash; by its size, for a reply recorded without a hash; to an earlier prompt):');
+for (const c of cells) L.push(`  ${`${c.model} ${c.variant}`.padEnd(44)} ${c.today.hash} by hash, ${c.today.size} by size, ${c.today.earlier} earlier`);
+L.push(`every question has today's focused prompt from retrieval.mjs: ${expect(ids.every((q) => RT.focused_prompts[q]?.sha256), 'a question has no focused prompt in retrieval.json')}`);
 L.push(`the notes read from the replies name questions that exist: ${expect(Object.keys(EXPLAINED).every((q) => ids.includes(q)), 'a note of web/evidence.js EXPLAINED names no question')}`);
 L.push('');
 

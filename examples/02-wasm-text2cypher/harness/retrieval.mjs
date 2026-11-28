@@ -19,7 +19,9 @@
  *     each measured against the gold elements of the question it rewords, apart from the totals.
  * It also writes <dir>/retrieval.json (not diffed): the totals of the three selections, on the questions
  * and on the paraphrases, which harness/evidence.mjs puts into data/eval/evidence.json (the Evidence
- * view's figures: D47) and checks there.
+ * view's figures: D47) and checks there; and, per question, the sha256 and the estimated tokens of the
+ * focused prompt built on what retrieval selects (web/prompts.js focusedPrompt, as llm-eval.mjs and the
+ * page build it), which evidence.mjs compares with the prompt each focused reply of data/eval/ answered.
  * Timing and memory go to stderr, never into the file. A question of data/questions.json with no vector
  * prints `PIN: retrieval: ...` on stderr and the run exits 1 (after writing the file); the file itself
  * pins the rest, through run.sh's diff.
@@ -29,11 +31,13 @@
  * `search_text`. `--questions <file>` reads another file (development); a question of it with no
  * vector in data/embeddings.json is then embedded in Chromium, as embed.mjs does.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import * as rw from '../../../lib/relate_wasm.mjs';
 import { DEFAULTS, MODEL, NO_WORDS, SEEDS, elements, phraseMatches, retrieve, seedRows, terms, textKey, vectorsFor, writeOntology } from '../web/ontograph.js';
+import { focusedPrompt } from '../web/prompts.js';
 import { EX, RELATE, openDocument } from './companies.mjs';
 import { embedTexts } from './embed.mjs';
 
@@ -199,6 +203,13 @@ const main = tally();
 /** @type {string[]} */ const table = [];
 let asked = 0;
 let lost = 0;
+/** question id -> the focused prompt built on its selection, for retrieval.json @type {Record<string, {sha256: string, tokens: number}>} */
+const focusedPrompts = {};
+/** @param {string} id @param {{elements: Array<{ref: string}>}} res */
+const keepPrompt = (id, res) => {
+  const p = focusedPrompt(doc, res.elements.map((e) => e.ref));
+  focusedPrompts[id] = { sha256: createHash('sha256').update(p.text, 'utf8').digest('hex'), tokens: p.tokens };
+};
 
 const noVector = process.argv.includes('--no-vector');
 for (const q of questions) {
@@ -212,6 +223,7 @@ for (const q of questions) {
   asked++;
   if (!q.elements || !vector) {
     const res = retrieve(exec, els, { question: q.question, vector });
+    keepPrompt(q.id, res);
     L.push(`## ${q.id}: ${q.question}`, `${res.mode}: ${res.elements.length} elements, ${res.elements.filter((e) => e.seed).length} chosen by search`);
     for (const e of res.elements) L.push(`  ${e.ref.padEnd(46)} ${e.seed ? 'seed' : 'hop '}  ${e.why.map(showWhy).join(' · ')}`);
     L.push('');
@@ -219,6 +231,7 @@ for (const q of questions) {
   }
   const m = measure(q.question, vector, q.elements);
   const res = m.res;
+  keepPrompt(q.id, res);
   L.push(`## ${q.id}: ${q.question}`);
   L.push(`${res.mode}: ${res.elements.length} elements, ${res.elements.filter((e) => e.seed).length} chosen by search`);
   for (const e of res.elements) L.push(`  ${e.ref.padEnd(46)} ${e.seed ? 'seed' : 'hop '}  ${e.why.map(showWhy).join(' · ')}`);
@@ -234,6 +247,7 @@ for (const q of questions) {
 const totals = (t) => ({ n: t.n, gold: t.gold, ...Object.fromEntries(MODES.map((k) => [k, { got: t.got[k], full: t.full[k], size: t.size[k], seeds: t.seeds[k] }])) });
 /** @type {Record<string, any>} */ const json = { format: 1, questions: null, paraphrases: null };
 if (main.n) json.questions = totals(main);
+if (!devFile && !noVector) json.focused_prompts = focusedPrompts;
 
 if (main.n) {
   L.push('# Recall against the gold queries\' elements', '');

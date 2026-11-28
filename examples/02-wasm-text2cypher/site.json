@@ -1,6 +1,6 @@
 {
   "title": "Text2Cypher with an ontology, on real companies, in your browser",
-  "description": "Ask about real companies, people, funding, patents, SEC filings and news, from a dated snapshot of Neo4j's companies2 demo database. A model writes two Cypher queries: one from the schema alone, one grounded in an Ontology Graph Spec 1.1 document. Relate 1.3.0, in WebAssembly, loads 15,000 nodes into your tab and runs both; it marks what the ontology's linter found, scores each answer against a reference query, and lists what the ontology changed, each opening its entry in an NVL explorer. An Evidence view shows every reply of the evaluation, and a Checks section runs the ontology's rules on the store. The answers are a hosted model's real replies, recorded; or a Qwen3.5 model in your browser (WebGPU); or an OpenAI model called from your tab with an API key you paste, held in memory only.",
+  "description": "Ask about real companies, people, funding, patents, filings and news, from a dated snapshot of Neo4j's companies2 demo database. A model writes two Cypher queries: one from the schema alone, one grounded in an Ontology Graph Spec 1.1 document. Relate 1.3.0, in WebAssembly, loads 15,000 nodes in your tab and runs both; it marks what the ontology's linter found, scores each answer against a reference query, and lists what the ontology changed, each opening its entry in an NVL view. An Evidence view shows every reply of the evaluation; Checks run the ontology's rules; the data is a Relate file to download. The answers are a hosted model's real replies, recorded; or a Qwen3.5 model in your browser (WebGPU); or an OpenAI model called from your tab with an API key you paste, held in memory only.",
   "summary": "Ask about real companies and compare two Cypher queries a model wrote: one from the schema alone, one grounded in an ontology. Relate runs both in your tab and shows what the ontology changed.",
   "screenshot": "screenshot.png",
   "path": "02-wasm-text2cypher",
@@ -13,9 +13,10 @@
     "https://api.openai.com"
   ],
   "requires": [
-    "wasm"
+    "wasm",
+    "native"
   ],
-  "browser": "Runs in any current browser with module workers and WebAssembly; the page downloads about 21 MB, most of it the data and the database. A model in your browser needs WebGPU with 16-bit shaders (Chrome or Edge on desktop, Safari 26, Firefox on Windows or macOS) and a one-time 1.1 GB (Qwen3.5 2B) or 2.4 GB (Qwen3.5 4B) download, cached by the browser.",
+  "browser": "Runs in any current browser with module workers and WebAssembly; the page downloads about 21 MB, most of it the data and Relate itself. A model in your browser needs WebGPU with 16-bit shaders (Chrome or Edge on desktop, Safari 26, Firefox on Windows or macOS) and a one-time 1.1 GB (Qwen3.5 2B) or 2.4 GB (Qwen3.5 4B) download, cached by the browser.",
   "credits": [
     "Relate 1.3.0 WebAssembly build (Apache-2.0), served here as a pinned copy of npm's @relate/relate-wasm 1.3.0.",
     "WebLLM 0.2.89 (mlc-ai/web-llm, Apache-2.0), bundled from npm; its WebGPU model libraries are fetched from mlc-ai/binary-mlc-llm-libs at a pinned commit and checked against SRI hashes.",
@@ -25,7 +26,7 @@
     "js-yaml 4.3.2 (MIT).",
     "Public Sans 5.3.0 and IBM Plex Mono 5.3.0 (SIL Open Font License 1.1), from their fontsource npm packages.",
     "The Relate logo, favicon and mascot, from the Relate brand kit v1.0 (November 2026), supplied by the repository owner and used as the kit's rules say; they are trademarks, not under this repository's licence.",
-    "The data is a slice of Neo4j's public companies2 demo database (Diffbot knowledge-graph entities with SEC filings, patents and news), read on 2026-11-26; real companies and people appear as the source described them, and the article text was cleared for publishing by the repository owner.",
+    "The data, and the Relate database file built from it, is a slice of Neo4j's public companies2 demo database (Diffbot entities with SEC filings, patents and news), read on 2026-11-26; real companies and people appear as the source described them; the repository owner cleared the article text.",
     "The vectors are all-MiniLM-L6-v2's (Apache-2.0): the news chunks' as the source stored them, the rest made with Transformers.js. A question of your own is embedded in your tab by the same model, fetched from the Hugging Face Hub at a pinned revision and checked against its sha256s.",
     "Transformers.js 4.3.2 (huggingface/transformers.js, Apache-2.0) and the onnxruntime-web WebAssembly build it pins (MIT), bundled from npm.",
     "The recorded answers are gpt-6.2-sol's replies (OpenAI) to this repository's prompts; the ontology, questions, reference queries and prompts are this repository's.",

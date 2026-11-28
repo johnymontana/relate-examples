@@ -9,7 +9,8 @@
  *   startAsk({question, questionId, providerId, choice, seq})  ->  AskState before any event
  *   reduceAsk(state, event)  ->  the next AskState (a new object; `state` is not changed)
  *   failAsk(state, error)    ->  the AskState of an ask that stopped before it could run (a provider that was not ready, a lost worker); a side with no run reads as not run, never as a failure of the engine
- *   stageText(side)          ->  one line for a side's progress, as the page shows it
+ *   stageText(side, ctx)     ->  one line for a side's progress, as the page shows it
+ *   loadShare(progress)      ->  how far the data store's build is, 0 to 1 (or null)
  *
  * AskState = {seq, question, questionId, known, provider, asker, choice, phase: 'running' | 'done' | 'failed',
  *   error, retrieval, sides: {schema: SideState, grounded: SideState}, differences, started: boolean}
@@ -93,15 +94,26 @@ export function failAsk(state, error) {
 }
 
 /**
- * A side's progress in a few words.
- * @param {ReturnType<typeof emptySide>} s @param {{other?: string, storeReady?: boolean}} [ctx]
+ * How far the data store's build is, from 0 to 1, from its progress events ({step, steps, done, rows}), or null before the first.
+ * @param {{step: number, steps: number, done?: number, rows?: number} | null | undefined} p
  */
-export function stageText(s, { other = 'the other query', storeReady = true } = {}) {
+export function loadShare(p) {
+  if (!p || !p.steps) return null;
+  return Math.max(0, Math.min(1, ((p.step - 1) + (p.rows ? (p.done ?? 0) / p.rows : 1)) / p.steps));
+}
+
+/**
+ * A side's progress in a few words. Checking and running a query both need the store: while it is still loading, the side
+ * says so, with how far it is, so an ask made in the first seconds is not taken for one that hangs.
+ * @param {ReturnType<typeof emptySide>} s @param {{other?: string, storeReady?: boolean, loaded?: number | null}} [ctx]
+ */
+export function stageText(s, { other = 'the other query', storeReady = true, loaded = null } = {}) {
+  const waiting = `Waiting for Relate to finish loading the companies${loaded === null ? '' : ` (${Math.round(loaded * 100)}%)`}; it runs then`;
   switch (s.stage) {
     case 'queued': return `Waiting: ${other} is written first`;
     case 'writing': return 'Writing the query';
-    case 'checking': return 'Checking it against the ontology and Relate\'s planner';
-    case 'running': return storeReady ? 'Running it on Relate, in this tab' : 'Waiting for the store to finish loading';
+    case 'checking': return storeReady ? 'Checking it against the ontology and Relate\'s planner' : waiting;
+    case 'running': return storeReady ? 'Running it on Relate, in this tab' : waiting;
     case 'scoring': return 'Comparing with the reference answer';
     default: return '';
   }

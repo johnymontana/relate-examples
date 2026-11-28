@@ -36,7 +36,7 @@
  */
 import yaml from 'js-yaml';
 import { createOgs, VALIDATION_SETS } from '../../../lib/ogs.mjs';
-import { failAsk, reduceAsk, startAsk } from './ask-events.js';
+import { failAsk, loadShare, reduceAsk, startAsk } from './ask-events.js';
 import { WHAT_IF, rulesOf, runInBatches, specReport, suite } from './checks.js';
 import { fmt, h } from './dom.js';
 import { createTabEmbedder, pageEmbed } from './embedder.js';
@@ -47,6 +47,7 @@ import { counts as countsOf } from './ontology.js';
 import { createProviders } from './page-providers.js';
 import { committedVectors, createSession } from './session.js';
 import { createStore } from './state.js';
+import { MANIFEST as DATABASE_MANIFEST, readManifest } from './database.js';
 import * as askView from './view-ask.js';
 import * as evidenceView from './view-evidence.js';
 import * as ontologyView from './view-ontology.js';
@@ -87,7 +88,8 @@ const store = createStore({
   entry: params.get('entry'),
   provider: ['browser', 'openai'].includes(params.get('provider') ?? '') ? /** @type {string} */ (params.get('provider')) : 'recorded',
   providers: /** @type {Record<string, any>} */ ({}),
-  engine: { phase: 'none', ready: false, complete: false, generation: 0, rebuilds: 0, error: null, version: null, nodes: null, relationships: null },
+  engine: /** @type {{phase: string, ready: boolean, complete: boolean, generation: number, rebuilds: number, error: string | null, version: string | null, nodes: number | null, relationships: number | null, ms?: number}} */ (
+    { phase: 'none', ready: false, complete: false, generation: 0, rebuilds: 0, error: null, version: null, nodes: null, relationships: null }),
   progress: /** @type {any} */ (null),
   /** The model in the tab (web/embedder.js status), and the text it is embedding now, if any. */
   embedder: /** @type {any} */ ({ state: TEST ? 'off' : 'idle', loaded: 0, total: 0, cached: null, error: null, text: null }),
@@ -206,7 +208,7 @@ function drawLoad() {
   else if (e.phase === 'failed') words = `The store failed to build: ${e.error ?? ''}`;
   else if (e.phase === 'complete') words = `${fmt(e.nodes ?? 0)} nodes · ${fmt(e.relationships ?? 0)} relationships, in this tab`;
   else {
-    frac = p ? Math.min(1, ((p.step - 1) + (p.rows ? p.done / p.rows : 1)) / p.steps) : 0.04;
+    frac = loadShare(p) ?? 0.04;
     if (e.phase === 'deferred') words = `Ready · loading the news text, ${Math.round(frac * 100)}%`;
     else if (e.phase === 'verify') words = 'Ready · checking the counts';
     else if (e.phase === 'load') words = `Loading the companies, ${Math.round(frac * 100)}%`;
@@ -235,6 +237,8 @@ const profiles = new Map();
 let evidenceFile = null;
 /** The documents against the specification (web/checks.js specReport), once the SDK has run; a failure is not kept. @type {Promise<any> | null} */
 let specFile = null;
+/** What the build shipped of the database download (database.json), read the first time the Document section is shown. @type {Promise<any> | null} */
+let databaseFile = null;
 /** Set by Stop: the run ends at the next batch boundary. */
 let checksStop = false;
 /** @type {ReturnType<typeof createTabEmbedder> | null} */ let tabEmbedder = null;
@@ -489,10 +493,12 @@ async function boot() {
     onStore: (st) => store.set({ engine: { ...store.get().engine, ...st } }),
     onRestart: () => store.set({ engine: { ...store.get().engine, phase: 'restarting', ready: false, complete: false } }),
     onBuilt: (report) => store.set({ engine: { ...store.get().engine, nodes: report.data.nodes, relationships: report.data.relationships, ms: report.data.ms } }),
+    onGaveUp: ({ reason }) => store.set({ engine: { ...store.get().engine, phase: 'failed', ready: false, error: `${reason}. Reload the page to try again.` } }),
   });
   const onProgress = (/** @type {any} */ p) => { if (p.store === 'data') store.set({ progress: p }); };
   /** Settles once `build` is on its way: an op sent after it waits in the worker for the store, one sent before would find none. */
   /** @type {() => void} */ let buildSent = () => {};
+  let buildWasSent = false;
   const sent = new Promise((/** @type {(v?: any) => void} */ r) => { buildSent = r; });
   (async () => {
     try {
@@ -500,17 +506,18 @@ async function boot() {
       store.set({ engine: { ...store.get().engine, version } });
       const building = engine.call('build', { doc, embeddings, base: dataUrl('') }, { onProgress });
       buildSent();
+      buildWasSent = true;
       const report = await building;
       store.set({ engine: { ...store.get().engine, nodes: report.data.nodes, relationships: report.data.relationships, ms: report.data.ms } });
     } catch (e) {
       console.error(e);
       buildSent();
-      // a worker that was replaced builds the store again by itself: not a failure
-      if (/** @type {any} */ (e)?.category === 'timeout' || /** @type {any} */ (e)?.trap) return;
+      // a worker that was replaced after the build was sent builds the store again by itself: not a failure
+      if (buildWasSent && (/** @type {any} */ (e)?.category === 'timeout' || /** @type {any} */ (e)?.trap)) return;
       store.set({ engine: { ...store.get().engine, phase: 'failed', ready: false, error: first(e) } });
     }
   })();
-  const gated = { call: async (/** @type {string} */ op, /** @type {any} */ args, /** @type {any} */ opts) => { await sent; return engine.call(op, args, opts); } };
+  const gated = { call: async (/** @type {string} */ op, /** @type {any} */ args = {}, /** @type {any} */ opts = undefined) => { await sent; return engine.call(op, args, opts); } };
 
   // vectors: the committed ones first; the model in the tab for a text they lack, started only then (D30)
   tabEmbedder = TEST ? null : createTabEmbedder({
@@ -545,8 +552,20 @@ async function boot() {
       evidenceFile.catch(() => { evidenceFile = null; });
       return evidenceFile;
     },
+    /** What the build shipped of the database download (NOTES D58): its manifest beside index.html, read once; a 404 is a build without it. */
+    loadDatabase: () => {
+      databaseFile ??= (async () => {
+        /** @type {Response} */ let res;
+        try { res = await fetch(DATABASE_MANIFEST, { cache: 'no-cache' }); } catch (e) { return { state: 'error', reason: first(e) }; }
+        if (res.status === 404) return { state: 'absent', reason: 'not built' };
+        if (!res.ok) return { state: 'error', reason: `HTTP ${res.status}` };
+        try { return { state: 'shipped', manifest: readManifest(await res.json()) }; } catch (e) { return { state: 'error', reason: `its manifest: ${first(e)}` }; }
+      })();
+      return databaseFile;
+    },
     manifestUrl: dataUrl('tables/manifest.json'),
     documentUrl: dataUrl('companies.ontology.yaml'),
+    // @ts-expect-error -- an alias build.mjs resolves to the bundled NVL, not a package TypeScript can find
     loadNvl: () => import('vendor:nvl'),
     /** A read on the data store, under the engine's guard (the result graph's lookups and expansions, D42). @param {string} cypher @param {Record<string, any>} params */
     query: (cypher, params) => gated.call('query', { cypher, params }),

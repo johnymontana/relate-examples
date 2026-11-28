@@ -65,9 +65,38 @@ export function mount(root, ctx) {
     const head = h('div', { class: 'ev-head' },
       h('h1', null, 'The evidence'),
       h('p', { class: 'lede' }, `One ask on the Ask view is an anecdote. This is what was measured: each model was asked each of the ${v.of} questions once under each prompt it was given (the chart in section 1 says which), each reply linted, run on the same store and scored against the reference query's rows. ${fmt(v.cells)} cells, ${fmt(v.replies)} replies, measured on ${MEASURED}.`),
-      h('p', { class: 'note ev-source' }, 'Every number here is read from the evaluation\'s own file, ', h('a', { href: RESULTS_URL, target: '_blank', rel: 'noopener' }, 'data/eval/results.json'), ', which also holds each reply\'s usage and the prompts\' hashes. A question\'s marks open what the model wrote.'),
-      h('nav', { class: 'ev-toc', id: 'ev-toc', tabindex: '-1', 'aria-label': 'On this view' }, h('ol', null, SECTIONS.map(([id, title]) => h('li', null, link(`ev-${id}`, title))))));
-    return [head, accuracySection(v), whereSection(v), gridSection(v), ablationSection(v), costSection(v), limitsSection(v)];
+      h('p', { class: 'note ev-source' }, 'Every number here is read from the evaluation\'s own file, ', h('a', { href: RESULTS_URL, target: '_blank', rel: 'noopener' }, 'data/eval/results.json'), ', which also holds each reply\'s usage and the prompts\' hashes. A question\'s marks open what the model wrote.'));
+    // the contents: under the page's header while the view scrolls, on a screen wide enough for it on one line (style.css), with
+    // the section in view marked; on a narrower screen it stays at the top, and each section ends with a link back to it (D49)
+    const toc = h('nav', { class: 'ev-toc', id: 'ev-toc', testid: 'ev-toc', tabindex: '-1', 'aria-label': 'On this view' },
+      h('ol', null, SECTIONS.map(([id, title]) => h('li', null, link(`ev-${id}`, title, null, `ev-toc-${id}`)))));
+    const sections = [accuracySection(v), whereSection(v), gridSection(v), ablationSection(v), costSection(v), limitsSection(v)];
+    watchSections(toc, sections);
+    return [head, toc, ...sections];
+  }
+
+  /** @type {IntersectionObserver | null} */ let watcher = null;
+  /**
+   * Mark the contents' link of the section being read (`aria-current`): the last section whose top has passed under the header
+   * and the contents. @param {HTMLElement} toc @param {HTMLElement[]} sections
+   */
+  function watchSections(toc, sections) {
+    watcher?.disconnect();
+    if (typeof IntersectionObserver !== 'function') return;
+    /** @type {Set<Element>} */ const above = new Set();
+    const mark = () => {
+      const current = [...sections].reverse().find((sec) => above.has(sec)) ?? null;
+      for (const a of toc.querySelectorAll('a')) {
+        const on = !!current && a.getAttribute('href') === `#${current.id}`;
+        if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      }
+    };
+    // a section counts as reached once its top is within the band under the header and the contents (a thin line there)
+    watcher = new IntersectionObserver((entries) => {
+      for (const e of entries) { if (e.isIntersecting || e.boundingClientRect.top < 140) above.add(e.target); else above.delete(e.target); }
+      mark();
+    }, { rootMargin: '-140px 0px -60% 0px' });
+    for (const sec of sections) watcher.observe(sec);
   }
 
   /** Whether to move without animation: in a test, and for a visitor who asks for less motion. */
@@ -81,8 +110,8 @@ export function mount(root, ctx) {
     el.focus({ preventScroll: true });
   }
 
-  /** A link that jumps. @param {string} id @param {string} words @param {string} [cls] */
-  const link = (id, words, cls) => h('a', { href: `#${id}`, class: cls ?? null, on: { click: (/** @type {Event} */ e) => { e.preventDefault(); jump(id); } } }, words);
+  /** A link that jumps. @param {string} id @param {string} words @param {string | null} [cls] @param {string} [testid] */
+  const link = (id, words, cls, testid) => h('a', { href: `#${id}`, class: cls ?? null, testid: testid ?? null, on: { click: (/** @type {Event} */ e) => { e.preventDefault(); jump(id); } } }, words);
 
   /** @param {string} id @param {string} title @param {...any} body */
   function section(id, title, ...body) {
@@ -143,7 +172,7 @@ export function mount(root, ctx) {
       h('div', { class: 'ev-card ev-pairs', testid: 'ev-pairs' }, h('h3', null, 'Paired: what changed question by question'),
         h('ul', null, a.pairs.map((x) => h('li', { testid: 'ev-pair', dataset: { model: x.model, gained: String(x.gained), lost: String(x.lost) } }, x.text))),
         h('p', { class: 'note small' }, a.pairsNote)),
-      limit(v, 'one-run'), limit(v, 'browser'),
+      limit(v, 'one-run'), limit(v, 'browser'), limit(v, 'earlier-prompt'),
       tableOf('The numbers as a table: right answers of 43', ['Model', PROMPT_WORDS.schema, PROMPT_WORDS.grounded, PROMPT_WORDS.focused], rows, 'ev-acc-table'));
   }
 
@@ -436,8 +465,7 @@ export function mount(root, ctx) {
       h('div', { class: 'ev-rets' }, retrieval(c.retrieval.questions, 'questions', `On the ${c.retrieval.questions.n} questions`), retrieval(c.retrieval.paraphrases, 'paraphrases', `On ${c.retrieval.paraphrases.n} paraphrases`)),
       tableOf('The numbers as a table: what retrieval holds', ['Selection', 'Questions: elements held', 'Questions: elements a question', 'Paraphrases: elements held', 'Paraphrases: elements a question'],
         c.retrieval.questions.rows.map((r, i) => { const p = c.retrieval.paraphrases.rows[i]; return [r.name, `${r.got} of ${r.gold}`, r.per.toFixed(1), p ? `${p.got} of ${p.gold}` : '-', p ? p.per.toFixed(1) : '-']; }), 'ev-retrieval-table'),
-      h('p', { class: 'ev-say', testid: 'ev-retrieval-evaluated' }, c.retrieval.evaluated),
-      limit(v, 'retrieval'));
+      h('p', { class: 'ev-say', testid: 'ev-retrieval-evaluated' }, c.retrieval.evaluated));
   }
 
   // ---- 6. the limits -------------------------------------------------------------------------------------------

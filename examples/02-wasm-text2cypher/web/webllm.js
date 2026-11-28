@@ -17,7 +17,7 @@
  */
 import { appConfig, chatRequest, replyText } from './llm.js';
 
-/** What WebLLM and the browser say once the GPU device is gone (NOTES W7). */
+/** What WebLLM and the browser say once the GPU device is gone (NOTES D35). */
 const DEVICE_LOST = /device (was )?lost|already been disposed|external Instance reference/i;
 export const LOST_TEXT = 'the GPU dropped the model (the device was lost): load it again';
 
@@ -78,7 +78,7 @@ export function createBrowserModel({ onStatus } = {}) {
     } catch (e) {
       // the GPU dropped the device (another page took it, a driver reset): the engine is unusable and
       // every later ask would fail with "already been disposed". Mark the model failed, so the page
-      // offers Load again, and say why (NOTES W7).
+      // offers Load again, and say why (NOTES D35).
       const m = String(/** @type {any} */ (e)?.message ?? e);
       if (DEVICE_LOST.test(m)) {
         worker?.terminate();

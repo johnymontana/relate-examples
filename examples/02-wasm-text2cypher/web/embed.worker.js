@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * embed.worker.js: the embedding model in the tab (NOTES D30, T1 to T6; ADR-0021). Started the first
+ * embed.worker.js: the embedding model in the tab (NOTES D30, T1, T2; ADR-0021). Started the first
  * time a text has no committed vector: a question of the visitor's own, asked with the focused prompt,
  * or a model's search_text. The recorded answers never need it, and under ?test=1 it is never started.
  *
@@ -21,6 +21,7 @@
  *   embed {texts}     one vector per text, rounded as data/embeddings.json is
  * While loading it also posts {progress: {loaded, total}} (bytes of the model's files).
  */
+// @ts-expect-error -- an alias build.mjs resolves to the shipped Transformers.js, not a package TypeScript can find
 import { env, pipeline } from 'vendor:transformers';
 import { MODEL } from './ontograph.js';
 

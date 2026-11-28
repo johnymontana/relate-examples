@@ -55,11 +55,12 @@ fewer than half and the vector search does the work. An earlier recipe fused the
 reciprocal rank. It found 208 of 217, fewer than the alias match alone, and was replaced. The recipe
 was tuned on these same questions, so the figures flatter it.
 
-In the evaluation (`data/eval/`), gpt-6-luna on the focused prompt answered 40 of 43 (15 of 15
-controls, 25 of 28 traps), at about 4,900 prompt tokens. On the full grounded prompt, at about
-17,100, it answered 41. Qwen3.5 4B in the tab, for which the focused prompt exists, answered 25 of
-43 with it and 7 with the schema alone (README, "What the evaluation showed"). Those focused rows
-were made before the revision of 2026-11-27, and were not re-run.
+In the evaluation (`data/eval/`), gpt-6-luna on the focused prompt answered 42 of 43 (15 of 15
+controls, 27 of 28 traps), at about 5,000 prompt tokens. On the full grounded prompt, at about
+17,100, it answered 41. Qwen3.5 4B in the tab, for which the focused prompt exists, answered 24 of
+43 with it and 7 with the schema alone (README, "What the evaluation showed"). The focused rows were
+asked again after the revision of 2026-11-27, which changed 17 of the 43 focused prompts; before
+it, luna had 40 and the 4B model 25.
 
 ## Considered options
 

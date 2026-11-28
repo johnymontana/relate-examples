@@ -17,6 +17,7 @@ Shipped in `dist/` (what the GitHub Pages site serves for this example):
 | `assets/public-sans-5.3.0/`: `public-sans-latin-wght-normal.woff2`, `LICENSE.txt`; `assets/ibm-plex-mono-5.3.0/`: `ibm-plex-mono-latin-{400,500,600}-normal.woff2`, `LICENSE.txt` | Public Sans 5.3.0 and IBM Plex Mono 5.3.0, from the npm packages `@fontsource-variable/public-sans` and `@fontsource/ibm-plex-mono` | SIL Open Font License 1.1 |
 | `assets/relate-brand-1.0/`: the logo (navy and white), `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, the mascot (plain and flair), `README.txt` | the Relate brand kit v1.0 (November 2026), copied unmodified from `data/brand/`, supplied by the repository owner | Relate's trademarks, used as the kit's `README.txt` says; not under this repository's licence |
 | `assets/companies-<hash>/`: `companies.ontology.yaml`, `companies.schema.json`, `questions.json`, `embeddings.json`, `recorded/gpt-6.2-sol.json`, `SOURCE.md`, `tables/` | the companies2 slice (`data/tables/`, a dated snapshot of Neo4j's public companies2 demo database: `data/SOURCE.md`; the owner cleared the article text for publishing), its two documents, the scored questions, the committed all-MiniLM-L6-v2 vectors (the news chunks' as the source stored them, `embedding_sbert`; the ontology's, the questions' and the search texts' made by `harness/embed.mjs`, below) and gpt-6.2-sol's recorded replies to this repository's prompts | this repository's licence for what it wrote; the data as `data/SOURCE.md` describes it (a public demo database; the article text cleared for publishing by the repository owner); the vectors are output of all-MiniLM-L6-v2 (Apache-2.0) |
+| `assets/companies-database-<hash>/`: `companies.rl`, `SOURCE.md`; and `database.json` beside `index.html` | the same companies2 slice as one native Relate 1.3.0 database file, made by `build.mjs` from `data/tables/` with the `relate-db` binding (NOTES D58), with `data/SOURCE.md` beside it; `database.json` says what was shipped | the data as `data/SOURCE.md` describes it, on the same basis as `tables/` above; the graph type, constraints and indexes in it are this repository's |
 | `app.js`, `engine.worker.js`, `llm.worker.js`, `embed.worker.js`, `index.html`, `style.css` | this repository: `web/` and `lib/` bundled by esbuild | this repository's licence |
 
 Fetched by the page at run time, never shipped:
@@ -60,4 +61,5 @@ None of these is shipped:
   The replies it recorded (`data/recorded/`, `data/eval/`) are the model's output on this
   repository's prompts;
 - the native Relate 1.3.0 `relate-db` Python binding (Apache-2.0), the repository's engine: the
-  native sections;
+  native sections, and the build's database file (the file ships, the binding does not);
+- the relate CLI 1.3.0 (Apache-2.0): the native section runs the commands the page shows with it;

@@ -430,4 +430,7 @@ a query on the third worker: answered by worker 3
 restarts: trap: the engine trapped; timeout: query timed out
 what each worker was sent: 1:init 1:build 1:query 2:init 2:build 2:query 3:init 3:build 3:query yes
 a query that waits 200 ms for the store, with a 50 ms timeout: answered by worker the one worker yes
+an init that takes 200 ms, with a 50 ms timeout for an op: answered, the worker kept: yes
+a replaced worker whose init fails is replaced again: the store was built again by worker 3, nothing given up (0) yes
+a browser's network error in words: "it could not be downloaded: this device may be offline, or the download blocked"; any other message is kept: "out of memory" yes
 

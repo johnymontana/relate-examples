@@ -19,9 +19,11 @@
  * gives keyboard access.
  */
 import { fmt, h, plural, valueNode } from './dom.js';
-import { GRAPH, drawResult, expandNode, nodeTypes, staticLayout } from './resultgraph.js';
+import { GRAPH, NARROW, NARROW_MOST, drawResult, expandNode, nodeTypes, staticLayout } from './resultgraph.js';
 
 const NODE_SIZE = 22;
+/** The panel's shape for the layout: its width over its height, the caption margins left out, between 0.5 and 2.2. @param {DOMRect} box */
+const aspectOf = (box) => (box.height > 10 ? Math.max(0.5, Math.min(2.2, (box.width - 100) / box.height)) : 1.6);
 
 /**
  * @param {{ctx: any, side: 'schema' | 'grounded', other: () => Set<string> | null, onDrawn?: () => void}} o
@@ -92,14 +94,14 @@ export function createResultGraph({ ctx, side, other, onDrawn }) {
       l.classList.toggle('on', open === n.id);
       return { id: n.id, color: n.colour ?? colors.node, size: NODE_SIZE, selected: open === n.id, captions: [], html: l };
     });
-    const many = drawn.rels.size > 24;
+    // a line's type is not printed on it: NVL's own caption is too small to read at the zoom that shows the picture, and a name
+    // that reads would cover the captions of the nodes around a well-connected one; the open node's panel says what each line is
     const rels = [...drawn.rels.values()].map((r) => {
       const near = open && (r.from === open || r.to === open);
-      return { id: r.id, from: r.from, to: r.to, captions: !many || near ? [{ value: r.type }] : [], captionSize: 1, color: near ? colors.hl : colors.edge, width: near ? 2 : 1 };
+      return { id: r.id, from: r.from, to: r.to, captions: [], color: near ? colors.hl : colors.edge, width: near ? 2 : 1 };
     });
     return { nodes, rels };
   }
-
   const options = () => ({
     layout: 'free', renderer: 'canvas', initialZoom: 1, minZoom: 0.1, maxZoom: 4, disableTelemetry: true, disableWebWorkers: true,
     styling: { defaultRelationshipColor: colors.edge, selectedBorderColor: colors.hl, selectedInnerBorderColor: colors.gap, dropShadowColor: colors.hl },
@@ -141,8 +143,9 @@ export function createResultGraph({ ctx, side, other, onDrawn }) {
     let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
     for (const p of pos) { if (typeof p.x !== 'number') continue; x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
     if (!Number.isFinite(x0)) return;
-    // room in CSS pixels for a circle and the caption under it: half a caption each side, a caption's height below
-    const room = { x: Math.max(54, Math.min(90, box.width * 0.17)), top: NODE_SIZE + 12, bottom: NODE_SIZE + 34 };
+    // room in CSS pixels for a circle and the caption under it: half a caption each side, a caption's height below; laid out in
+    // two columns (a narrow panel), each column at a quarter of the width, so each caption has half of it
+    const room = { x: aspectOf(box) < NARROW && drawn.nodes.size <= NARROW_MOST ? box.width * 0.25 : Math.max(54, Math.min(90, box.width * 0.17)), top: NODE_SIZE + 12, bottom: NODE_SIZE + 34 };
     const fit = dpr * Math.min((box.width - 2 * room.x) / Math.max(1, x1 - x0), (box.height - room.top - room.bottom) / Math.max(1, y1 - y0));
     const scale = Math.max(0.1, Math.min(fit, 1.2));
     // centred, the caption below the lowest circle taken into account
@@ -213,11 +216,13 @@ export function createResultGraph({ ctx, side, other, onDrawn }) {
     if (fresh) nvl.removeNodesWithIds?.(nvl.getNodes().map((/** @type {any} */ n) => n.id));
     nvl.addAndUpdateElementsInGraph(nodes, rels);
     // the still layout (staticLayout), laid out again whenever the nodes change (an expansion); a restyle moves nothing
-    const key = [...drawn.nodes.keys()].join('\n') + '\u0000' + drawn.rels.size;
+    // laid out again when the panel turns narrow or wide (two columns or rings: D46)
+    const narrow = aspectOf(canvasBox.getBoundingClientRect()) < NARROW;
+    const key = [...drawn.nodes.keys()].join('\n') + '\u0000' + drawn.rels.size + (narrow ? ' narrow' : '');
     if (fresh || key !== laidOut) {
       laidOut = key;
       const box = canvasBox.getBoundingClientRect();
-      const at = staticLayout([...drawn.nodes.values()], [...drawn.rels.values()], { aspect: box.height > 10 ? Math.max(1, Math.min(2.2, (box.width - 100) / box.height)) : 1.6 });
+      const at = staticLayout([...drawn.nodes.values()], [...drawn.rels.values()], { aspect: aspectOf(box) });
       nvl.setNodePositions([...at].map(([id, p]) => ({ id, x: p.x * dpr, y: p.y * dpr })));
       handsOff = false;
     } else return;
@@ -248,7 +253,7 @@ export function createResultGraph({ ctx, side, other, onDrawn }) {
   }
 
   function drawLegend() {
-    legend.replaceChildren('Colours and captions are the ontology document\'s, as on the Ontology view. A line is a relationship the store holds between two nodes drawn.',
+    legend.replaceChildren('Colours and captions are the ontology document\'s, as on the Ontology view. A line is a relationship the store holds between two nodes drawn; open a node to read what each of its lines is.',
       ...(other() ? [' ', h('span', { class: 'lg-mark' }, 'A B'), ' marks an entity both answers name.'] : []));
   }
 
@@ -270,8 +275,27 @@ export function createResultGraph({ ctx, side, other, onDrawn }) {
         h('button', { type: 'button', class: 'icon close', 'aria-label': 'Close the node', on: { click: () => openNode(null) } }, '×')),
       h('dl', { class: 'rg-props' }, props.slice(0, 14).flatMap(([k, v]) => [h('dt', null, k, k === n.key.name ? h('span', { class: 'rg-key' }, ' key') : null), h('dd', null, valueNode(v))])),
       ...(props.length > 14 ? [h('p', { class: 'note small' }, `and ${plural(props.length - 14, 'more property', 'more properties')}.`)] : []),
+      linksOf(n),
       h('div', { class: 'rg-actions' }, expandBtn, h('span', { class: 'note small', testid: 'graph-expand-count' }, count),
         full && more ? h('span', { class: 'note small', testid: 'graph-full' }, `The picture holds ${GRAPH.maxNodes} nodes, as many as it draws clearly: start again to see other neighbours.`) : null));
+  }
+
+  /**
+   * What the open node is linked to in the picture, in words: each relationship's type, its direction and the node at its other
+   * end (a button that opens it), so what the lines say is read without the picture too.
+   * @param {any} n
+   */
+  function linksOf(n) {
+    const links = [...drawn.rels.values()].filter((r) => r.from === n.id || r.to === n.id).map((r) => {
+      const out = r.from === n.id;
+      const other = drawn.nodes.get(out ? r.to : r.from);
+      return { r, out, other };
+    }).filter((x) => x.other).sort((a, b) => (a.r.type < b.r.type ? -1 : a.r.type > b.r.type ? 1 : a.other.caption < b.other.caption ? -1 : a.other.caption > b.other.caption ? 1 : 0));
+    if (!links.length) return h('p', { class: 'note small rg-links-none', testid: 'graph-links' }, 'Nothing in the picture is linked to it yet.');
+    return h('div', { class: 'rg-links', testid: 'graph-links' }, h('p', { class: 'rg-links-head' }, `Linked in the picture (${links.length})`),
+      h('ul', null, links.map(({ r, out, other }) => h('li', { testid: 'graph-link', dataset: { type: r.type, other: other.id, out: String(out) } },
+        h('span', { class: 'rg-dir', 'aria-label': out ? 'to' : 'from' }, out ? '→' : '←'), ' ', h('code', null, r.type), ' ',
+        h('button', { type: 'button', class: 'link', on: { click: () => openNode(other.id) } }, other.caption), h('span', { class: 'rg-type' }, ` :${other.label}`)))));
   }
 
   /** @param {string | null} id */

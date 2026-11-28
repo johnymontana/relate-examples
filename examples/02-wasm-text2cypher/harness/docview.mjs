@@ -17,6 +17,9 @@
  *      schema-only document equal the committed files, the JSON is the document, the Relate script is the
  *      statements harness/store.mjs writes into ddl.cypher and, run on a fresh store, builds the graph type
  *      the engine reads back as the document derives it, the Aura file is the SDK's data model
+ *   4b. the database file the site's build makes (web/database.js, NOTES D58): the commands the page shows for the
+ *      relate CLI (written to docview.json for harness/download.py, which runs them), the manifest the page reads
+ *      back as build.mjs writes it and refused when it is wrong
  *   5. what curation added (web/curation.js): each kind of addition in both documents, counted by the same
  *      code, against counts made here another way; every node type and relationship type compared, with
  *      the same structure in both documents
@@ -29,6 +32,7 @@ import process from 'node:process';
 import * as rw from '../../../lib/relate_wasm.mjs';
 import { KINDS, additions, compareElement, curationView, holderRefs, twinOf } from '../web/curation.js';
 import { DOWNLOADS, FORMATS, FORMS, FORM_WORDS, buildDownloads, canon, countKeys, createForms, formKey, highlight, locate, outline, partsOf, sdkRewrite, shorthandFolds, textStats } from '../web/docforms.js';
+import { DIR_PREFIX, EXAMPLE_QUESTION, FILE, ManifestError, databaseWords, manifestOf, openCommands, readManifest } from '../web/database.js';
 import { schemaLines, storeSchema } from '../web/ddl.js';
 import { EX, ogs, openDocument, sdk } from './companies.mjs';
 
@@ -179,6 +183,44 @@ L.push(`the schema-only document is the committed file: ${expect(by.schema.text 
     L.push(`  run on an empty store, its ${statements.length} statements give the graph type the document derives, read back text for text: ${expect(readback === schema.readback, 'the script builds another graph type')}; and ${cons} constraints of its own (${schema.constraints.filter((c) => c.statement.includes('NODE KEY') || c.statement.includes('UNIQUE')).length} keys and unique constraints written): ${expect(cons === schema.constraints.filter((c) => c.statement.includes('NODE KEY') || c.statement.includes('IS UNIQUE')).length, 'the script made another number of constraints')}`);
     json.relate = { statements: statements.length, constraints: schema.constraints.length, indexes: schema.indexes.length };
   } finally { db.free(); }
+}
+
+// ---- 4b. the database file the site's build makes (web/database.js, NOTES D58) ---------------------------------
+
+L.push('', '## The database file the site\'s build makes (web/database.js)', '');
+{
+  const questions = JSON.parse(fs.readFileSync(path.join(EX, 'data/questions.json'), 'utf8'));
+  const commands = openCommands(questions);
+  L.push(`the page shows ${commands.length} commands for the relate CLI, each a line a POSIX shell reads as it is written (harness/download.py runs them on the file the build shipped):`);
+  for (const c of commands) L.push(`  ${c.id.padEnd(8)} ${c.text}`);
+  const q = questions.questions.find((/** @type {any} */ x) => x.id === EXAMPLE_QUESTION);
+  L.push(`the query is the reference query of ${EXAMPLE_QUESTION}, on one line: ${expect(commands[2].text.includes(q.gold.split('\n').map((/** @type {string} */ l) => l.trim()).join(' ')), 'the example query is not the reference query')}`);
+  json.database = { commands, question: EXAMPLE_QUESTION };
+  // the manifest the page trusts: what build.mjs writes reads back, and what it must refuse it refuses
+  const wasm = JSON.parse(fs.readFileSync(path.join(out, 'store-wasm.json'), 'utf8'));
+  const tables = JSON.parse(fs.readFileSync(path.join(EX, 'data/tables/manifest.json'), 'utf8'));
+  const good = manifestOf({ bytes: 1, contentDigest: wasm.digest.sha256, relate: '1.3.0', snapshot: String(tables.source.fetchedAt).slice(0, 10),
+    nodes: tables.totals.nodeCount, relationships: tables.totals.relationshipCount, source: { name: tables.source.name, description: tables.source.description } });
+  L.push(`a manifest for this run's store: ${good.file}, snapshot ${good.snapshot}, ${good.nodes} nodes, ${good.relationships} relationships, notes ${good.source.notes}`);
+  L.push(`  it reads back as it was written: ${expect(canon(readManifest(JSON.parse(JSON.stringify(good)))) === canon(good), 'the manifest does not read back')}`);
+  /** @type {Array<[string, any]>} */
+  const broken = [
+    ['another format', { ...good, format: 2 }],
+    ['a file its digest does not name', { ...good, file: `${DIR_PREFIX}000000000000/${FILE}` }],
+    ['another file name', { ...good, name: 'x.rl' }],
+    ['no size', { ...good, bytes: 0 }],
+    ['a digest that is not one', { ...good, contentDigest: 'abc' }],
+    ['a date that is not one', { ...good, snapshot: 'November' }],
+    ['a field the page does not know', { ...good, extra: 1 }],
+    ['notes elsewhere', { ...good, source: { ...good.source, notes: 'SOURCE.md' } }],
+  ];
+  for (const [what, m] of broken) {
+    let refused = '';
+    try { readManifest(m); } catch (e) { refused = e instanceof ManifestError ? e.message : `not a ManifestError: ${e}`; }
+    L.push(`  refused, ${what}: ${refused || 'NO'}${expect(!!refused && !refused.startsWith('not a'), `a manifest with ${what} is not refused`) === 'yes' ? '' : ' NO'}`);
+  }
+  const w = databaseWords(good);
+  L.push(`its words, for a stand-in size of 1 byte: "${w.title}"; ${w.size}; "${w.data}"`);
 }
 
 // ---- 5. what curation added -------------------------------------------------------------------------------

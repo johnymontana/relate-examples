@@ -42,6 +42,7 @@ import { isDeepStrictEqual } from 'node:util';
 import * as rw from '../../../lib/relate_wasm.mjs';
 import { attach, createEngine, ROW_LIMIT, STRING_CAP } from '../web/engine.js';
 import { createEngineClient } from '../web/engine-client.js';
+import { plainError } from '../web/embedder.js';
 import { ProviderError, chatTransport, recordedTransport } from '../web/providers.js';
 import { committedVectors, createSession, UNJUDGED_REPLIES } from '../web/session.js';
 import { EX, RELATE, SCHEMA_DOCUMENT, openDocument } from './companies.mjs';
@@ -441,6 +442,40 @@ for (const [what, provider, otherEngine] of CASES) {
   const r = await outcome(w.call('query', { cypher: 'RETURN 1 AS x' }).then(() => ({ worker: 'the one worker' })));
   L.push(`a query that waits 200 ms for the store, with a 50 ms timeout: ${r} ${expect(r.startsWith('answered') && restarts.length === before, 'the wait counted against the timeout')}`);
   w.close();
+  // init is not held to an op's timeout (the module is 7 MB to fetch and compile on a slow connection), and a replaced worker whose
+  // init or build fails is replaced again, then the page is told when nothing worked (D25)
+  const lateInit = () => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = (e) => { const m = e.data; setTimeout(() => port1.postMessage({ id: m.id, ok: true, result: {} }), m.op === 'init' ? 200 : 0); };
+    return Object.assign(port2, { terminate: () => { port1.close(); port2.close(); } });
+  };
+  const beforeInit = restarts.length;
+  const li = createEngineClient({ spawn: /** @type {any} */ (lateInit), timeoutMs: 50, onRestart: (r) => restarts.push(r.reason) });
+  const initOk = await li.call('init').then(() => true, () => false);
+  L.push(`an init that takes 200 ms, with a 50 ms timeout for an op: ${initOk ? 'answered' : 'rejected'}, the worker kept: ${expect(initOk && restarts.length === beforeInit, 'init was timed like a query')}`);
+  li.close();
+  const gaveUp = [];
+  let n3 = 0;
+  const flaky = () => {
+    const mine = ++n3;
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = (e) => {
+      const m = e.data;
+      if (m.op === 'query' && mine === 1) port1.postMessage({ id: m.id, ok: false, error: 'the engine trapped: unreachable', category: 'trap', trap: true });
+      else if (m.op === 'init' && mine === 2) port1.postMessage({ id: m.id, ok: false, error: 'init failed', category: 'other' });
+      else port1.postMessage({ id: m.id, ok: true, result: { worker: mine } });
+    };
+    return Object.assign(port2, { terminate: () => { port1.close(); port2.close(); } });
+  };
+  const built = [];
+  const fl = createEngineClient({ spawn: /** @type {any} */ (flaky), timeoutMs: 50, onBuilt: (r) => built.push(r.worker), onGaveUp: (g) => gaveUp.push(g.reason) });
+  await fl.call('init');
+  await fl.call('build', { doc: { id: 'x' } });
+  await fl.call('query', { cypher: 'RETURN 1 AS x' }).catch(() => {});
+  await fl.call('status');
+  L.push(`a replaced worker whose init fails is replaced again: the store was built again by worker ${built.join(', ') || 'none'}, nothing given up (${gaveUp.length}) ${expect(built.join() === '3' && gaveUp.length === 0, 'the client did not try a new worker again')}`);
+  fl.close();
+  L.push(`a browser's network error in words: ${JSON.stringify(plainError('Failed to fetch'))}; any other message is kept: ${JSON.stringify(plainError('out of memory'))} ${expect(!/fetch/.test(plainError('Failed to fetch')) && plainError('out of memory') === 'out of memory', 'plainError')}`);
 }
 L.push('');
 

@@ -61,16 +61,17 @@ export function createForms(o) {
   const needsSdk = (_format, form) => form !== 'written';
   return {
     needsSdk,
-    /** @param {'yaml' | 'json'} format @param {'written' | 'longhand' | 'shorthand'} form */
+    /** @param {'yaml' | 'json'} format @param {'written' | 'longhand' | 'shorthand'} form @returns {string} */
     get(format, form) {
       const key = formKey(format, form);
-      let t = made.get(key);
-      if (t !== undefined) return t;
+      const had = made.get(key);
+      if (had !== undefined) return had;
+      /** @type {string} */ let t;
       if (form === 'written') t = format === 'yaml' ? text : `${JSON.stringify(doc, null, 2)}\n`;
       else {
         // read when it is needed: a page passes an object whose `ogs` appears once the SDK has loaded
         if (!o.ogs) throw new Error(`the ${format} ${form} form needs the SDK`);
-        t = o.ogs.encode(doc, format, { form });
+        t = String(o.ogs.encode(doc, format, { form }));
         if (!t.endsWith('\n')) t += '\n';
       }
       made.set(key, t);
@@ -328,7 +329,7 @@ export function outline(text, format, doc) {
 /**
  * The Relate script the store is built with: the graph type, then the constraints and the indexes, each
  * statement ending in a semicolon, under comments (web/ddl.js schemaLines, which harness/store.mjs writes its
- * ddl.cypher from too). Run on an empty Relate 1.3.0 database, it gives the same graph type.
+ * ddl.cypher from too; P40). Run on an empty Relate 1.3.0 database, it gives the same graph type.
  * @param {Record<string, any>} doc
  */
 export function relateSchemaScript(doc) {

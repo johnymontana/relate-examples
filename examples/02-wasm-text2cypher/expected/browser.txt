@@ -56,6 +56,7 @@ news-boeing-labour                 schema 2 rows correct | grounded 2 rows corre
 news-toyota-rivals-batteries       schema 3 rows correct | grounded 3 rows correct | differences: direction, names ok
 
 43 of 43 questions agree with the recording and the harness in query, rows, verdict and differences: yes
+  on 86 of 86 sides the prompt's size is the page's estimate with, beside it, the prompt tokens OpenAI reported when the answer was recorded, as the recording has them: yes
 both answers match the reference on 33, and there "What the ontology changed" leads with that, the differences after it
 results drawn as passages (a long text in a row), each field as the page words it, title and date when the query returns them:
   news-boeing-labour schema: title "title", no date, passage "passage"
@@ -67,6 +68,7 @@ results drawn as passages (a long text in a row), each field as the page words i
 the third chip (customers-goldman-sachs) asks "Which organizations are customers of Goldman Sachs?": both sides drawn: yes
 "Inside the prompt" opens and closes from each side, its text the side's prompt: schema: the prompt sent (about 3,100 tokens); grounded: the prompt sent (about 21,100 tokens)
 a known question typed in lower case, without its ?: Ask enabled true; asked as ceo-microsoft (known), question restored to its own text: yes
+  the keyboard asked it (Enter on the Ask button) and is still in the page's controls or on the question, not on the page: yes
 a question the recording lacks: Ask disabled true; the page says: "The recorded answers cover the 43 known questions only, and this is not one of them. Pick…": yes
 the focused prompt, customers-goldman-sachs: retrieval hybrid, 21 elements (the harness: hybrid, 21); the button says "21 elements retrieved"; the dialog lists 21; the grounded reply is stale (the recording was made for the full prompt), the schema side rows
   its retrieval note says the question's vector came with the page: yes
@@ -92,9 +94,10 @@ word-bank-count                schema nothing to draw | grounded nothing to draw
 grants-energy-department       schema no rows, no graph offered | grounded 8 nodes, 23 relationships, 1 note | both name 0
 news-boeing-labour             schema 4 nodes, 2 relationships | grounded 5 nodes, 4 relationships | both name 4
 every picture holds the harness's nodes (keyed by their type's key, captioned and coloured by the document), relationships, notes and reasons, marks what both sides name, and lists every node for the keyboard: yes
-ceo-microsoft, grounded: Microsoft opened from the keyboard list (it opens); its neighbours shown: 5 of 466, the picture 7 nodes and 7 relationships, the same relationships as the harness's (5 of 466, 7, 7); the panel says "5 of its 466 relationships shown." and offers "Show 5 more": yes
+ceo-microsoft, grounded: Microsoft opened from the keyboard list (it opens); its neighbours shown: 5 of 466, the picture 6 nodes and 6 relationships, the same relationships as the harness's (5 of 466, 6, 6); the panel says "5 of its 466 relationships shown." and offers "Show 5 more": yes
+  its panel lists what it is linked to in the picture, 6 relationships each with its type, direction and other end (-> ASSIGNED Video display modification…; -> FOUNDED_BY Bill Gates; -> HAS_BOARD_MEMBER Satya Nadella…), the picture's own: yes
   no stray "null" printed between the blocks of the page, the node's panel and the pictures included: yes
-at 390 pixels wide: the graph is 320 pixels wide with no sideways scroll, its 7 captions overlapping 0, cut to a few letters 0, outside the panel 0, and the prompt view 354 wide, nothing wider inside it: yes
+at 390 pixels wide: the graph is 320 pixels wide with no sideways scroll, its 6 captions laid out in two columns overlapping 0, cut to a few letters 0, cut at all 2 (the shortest still at least 120 pixels wide), outside the panel 0, and the prompt view 354 wide, nothing wider inside it: yes
 
 ## the Ontology view
 the first entry, node:organization (:Organization): its description is the document's: yes; 23 properties listed
@@ -107,7 +110,9 @@ from a difference: relationship:has-competitor opens relationship:has-competitor
 
 ## the Ontology view: the picture, the entries beside the store, the search, what each query used
 labels: 17 node types labelled under their circles, each the label whole, none hyphenated (on two lines, between its words: IndustryCategory): yes
-the legend: 6 things the picture encodes, and the document's 8 colour families: yes
+names: 18 relationship types named on their lines, and 8 that start and end at one node type named under its label (organization 6, naics-code 1, patent 1): yes
+  at 1280 by 720, with :Organization open: 45 pieces of text, none over another, none on another type's circle, none outside the panel: yes
+the legend: 4 things the picture encodes, and the document's 8 colour families: yes
 every node and relationship type opened: the count, 83 property figures (how many carry it, distinct, range or lengths, values, the range and vocabulary checks, the queries behind them) and both ends of each relationship type read as harness/explore.mjs counted them: yes
 every vocabulary opened: each value's count in the store beside its meaning, as the harness counted it: 10 of 10 yes; no stray "null" under any of them: yes
 property:organization.stock-exchange opens :Organization with its row marked (property:organization.stock-exchange): yes
@@ -118,15 +123,16 @@ search "who owns a company": 23 parts in words 10, meaning 4, reached 9, 8 types
 search "where is it based": 25 parts in words 1, meaning 7, reached 17, 8 types lit, by words and meaning with the committed vector
 search "patents and inventions": 21 parts in words 12, meaning 4, reached 5, 7 types lit, by words and meaning with the committed vector
 search "news about electric car batteries": 14 parts in words 4, reached 10, 5 types lit, by words and meaning with the committed vector
-  every example search shows what the harness's retrieval found, grouped as web/explore.js groups it, and the picture lights the same types: yes
+  every example search shows what the harness's retrieval found, grouped as web/explore.js groups it, and the picture lights the same types, naming only those, its text legible: yes
 a typed search under ?test=1, "Which carmakers worry about what batteries cost?": words, 0 found (the harness: 0); the page says "Nothing found for “Which carmakers worry about what batteries cost?”, searched by its words alone, because the embedding model is off under…": yes
 "Show the whole model" clears what is lit: yes
-competitors-count-microsoft: 1 lit relationship types loop on one node type, each marked on its label (HAS_COMPETITOR A B !): yes
+competitors-count-microsoft: 1 lit relationship types loop on one node type, each marked on its label (HAS_COMPETITOR A B !), the picture's text legible: yes
 competitors-count-microsoft, from "See what each query used": both 3, only the schema-only query 1, only the grounded one 0; against the rules: schema directed-link relationship:has-competitor; marked on the picture node:organization A B, relationship:has-competitor A B !: yes
-customers-goldman-sachs: 2 lit relationship types loop on one node type, each marked on its label (HAS_CUSTOMER A B; HAS_SUPPLIER B): yes
+customers-goldman-sachs: 2 lit relationship types loop on one node type, each marked on its label (HAS_CUSTOMER A B; HAS_SUPPLIER B), the picture's text legible: yes
 customers-goldman-sachs, from "See what each query used": both 3, only the schema-only query 0, only the grounded one 2; against the rules: none; marked on the picture node:organization A B, relationship:has-customer A B, relationship:has-supplier B: yes
 the focused prompt (customers-goldman-sachs): what retrieval selected listed with its scores, 21 (the harness: 21), and marked R on the picture: yes
-at 390 pixels wide: the picture is 356 by 552, narrowed and stretched (true), 0 types outside it, 0 circles touching another, the smallest label at least 12 pixels tall, no sideways scroll: yes
+at 390 pixels wide: the picture is 356 by 678, drawn from the document's positions for a tall picture (true), 0 types outside it, 0 circles touching another, the smallest label at least 12 pixels tall, no sideways scroll: yes
+  with the whole model, no relationship type is named on a line (0) and the loops of a node type with more than two are folded into one line (node:organization: 6 types to itself); with :Person open, its 3 named (HAS_CEO, HAS_BOARD_MEMBER, FOUNDED_BY); either way the text legible: yes
 
 ## the Ontology view's Checks section (D50 to D53)
 the Organization entry in Explore says it has 45 checks (the harness: 45), none run yet: yes
@@ -167,12 +173,12 @@ at 390 pixels wide the section has no sideways scroll, and nothing in it runs pa
 
 ## the Ontology view's Document section (D54 to D56)
 the arrow key moves from Checks to Document, with the focus (document), and the arrow back returns: yes
-yaml/written: 3045 lines drawn (3045), 149798 bytes, the text drawn is the harness's (sha d3ac96e85470): yes
-yaml/longhand: 3387 lines drawn (3387), 153977 bytes, the text drawn is the harness's (sha d687b9c742a8): yes
-yaml/shorthand: 3374 lines drawn (3374), 153730 bytes, the text drawn is the harness's (sha 22b9a5a6ed6e): yes
-json/written: 6918 lines drawn (6918), 212943 bytes, the text drawn is the harness's (sha a085bc772ea3): yes
-json/longhand: 6861 lines drawn (6861), 283898 bytes, the text drawn is the harness's (sha 0e0063cf7f4e): yes
-json/shorthand: 6835 lines drawn (6835), 283287 bytes, the text drawn is the harness's (sha bda0132c5c30): yes
+yaml/written: 3045 lines drawn (3045; shown when the section opened), 150222 bytes, the text drawn is the harness's (sha e9fc46c1e11a): yes
+yaml/longhand: 3438 lines drawn (3438; its first 240 lines at once, the rest after), 155013 bytes, the text drawn is the harness's (sha f582bf0849bc): yes
+yaml/shorthand: 3425 lines drawn (3425; its first 240 lines at once, the rest after), 154766 bytes, the text drawn is the harness's (sha 3d67a6e41d57): yes
+json/written: 6986 lines drawn (6986; its first 240 lines at once, the rest after), 214523 bytes, the text drawn is the harness's (sha 65d9020f941c): yes
+json/longhand: 6929 lines drawn (6929; its first 240 lines at once, the rest after), 286498 bytes, the text drawn is the harness's (sha 87027d1416cd): yes
+json/shorthand: 6903 lines drawn (6903; its first 240 lines at once, the rest after), 285887 bytes, the text drawn is the harness's (sha f8e3e22c8d42): yes
 the contents list has 51 parts, each with its line and length, the harness's: yes
   node:organization: Enter on its entry brings line 48 into view, "organization:", and the list marks it: yes
   relationship:has-ceo: Enter on its entry brings line 1143 into view, "has-ceo:", and the list marks it: yes
@@ -195,13 +201,23 @@ what the SDK offers says it left out 51 values, put in 0 and changed 0, and that
   :HAS_CEO: both say (:Organization)-[:HAS_CEO]->(:Person) · 0 properties. Open it in Expl…; 6 facets and 0 properties, each with what each document holds, the harness's: yes
   :Investor: both say label :Investor · 1 property · 0 indexes · key uri. Open it in Explore; 7 facets and 1 properties, each with what each document holds, the harness's: yes
   :Organization: both say label :Organization · 23 properties · 7 indexes · key uri. Open it in…; 7 facets and 23 properties, each with what each document holds, the harness's: yes
+  every one of the 43 node and relationship types' comparisons draws, with no stray "null" (one without properties included): yes
 5 files offered: companies.ontology.yaml, companies.ontology.json, companies.aura-data-importer.json, companies.relate-schema.cypher, companies.schema.json: yes
-  companies.ontology.yaml: saved as companies.ontology.yaml, 149798 bytes, sha-256 d3ac96e85470, the harness's: yes
-  companies.ontology.json: saved as companies.ontology.json, 212943 bytes, sha-256 a085bc772ea3, the harness's: yes
+  companies.ontology.yaml: saved as companies.ontology.yaml, 150222 bytes, sha-256 e9fc46c1e11a, the harness's: yes
+  companies.ontology.json: saved as companies.ontology.json, 214523 bytes, sha-256 65d9020f941c, the harness's: yes
   companies.aura-data-importer.json: saved as companies.aura-data-importer.json, 297186 bytes, sha-256 bbcc2a73e869, the harness's: yes
   companies.relate-schema.cypher: saved as companies.relate-schema.cypher, 12825 bytes, sha-256 40c2957c3382, the harness's: yes
   companies.schema.json: saved as companies.schema.json, 28411 bytes, sha-256 44cee17fd4df, the harness's: yes
 the YAML and the schema-only document are the committed files, byte for byte: yes
+the data as a Relate database (D58), against dist/database.json:
+  offered as the manifest says: companies.rl, its size, the snapshot of 2026-11-26, Relate 1.3.0, sha256 8299adca56d8be68…, every word web/database.js gives: yes
+  its 3 commands are the ones harness/docview.mjs printed and harness/download.py runs with the CLI (version, info, query): yes
+  served at its link as Pages serves a file of a type it does not know: 200, application/octet-stream, the manifest's size: yes
+  its SOURCE.md link is data/SOURCE.md: yes
+  the link saves companies.rl, byte for byte the file dist holds: yes
+  Copy puts the query's command on the clipboard as shown (Copied: relate --read-only -d companies…): yes
+  with no manifest (404), it offers no file and says why ("This copy of the page was built without it: the build makes it with R…"), and the five other files stay: yes
+  with a manifest of another format, it offers no file and says why ("The page could not read what this copy was built with (its manifest: …"), and the five other files stay: yes
 at 390 pixels wide there is no sideways scroll, the frame stays on the screen and nothing else runs past it: yes
 
 ## the Evidence view (D47 to D49)
@@ -209,16 +225,16 @@ the evidence file is fetched when the view is first shown, not before (0 request
 1. accuracy: 18 bars (14 measured, the rest "not asked"), each model's right answers and words the harness's: yes
    its summary is the harness's: yes
    "From the schema alone to the whole ontology, every hosted model answered more questions right: gpt-6.2-sol 33 to 42, gpt-6.2-astra 35 to 43, gpt-6.1-…"
-   "In the browser, with the focused prompt against the schema alone: Qwen3.5 4B from 7 to 25 and Qwen3.5 2B from 0 to 5, of 43."
+   "In the browser, with the focused prompt against the schema alone: Qwen3.5 4B from 7 to 24 and Qwen3.5 2B from 0 to 6, of 43."
    the paired counts (wrong to right, right to wrong, McNemar p) of 6 comparisons, the harness's: yes
    each accuracy bar is drawn as long as its share of the 43 (a not-asked bar is empty): yes
 2. controls against traps: 14 rows, each meter the harness's: yes; the summary: yes
    each controls and traps meter is drawn as long as its share: yes
    by tag, for each of the 7 choices of whose answers, every tag's bars in the harness's order (traps by the hosted models' lift, then the controls): yes
    The 4 hosted models together: 14 tags equal; gpt-6.2-sol: 14 tags equal; gpt-6.2-astra: 14 tags equal; gpt-6.1-terra: 14 tags equal; gpt-6-luna: 14 tags equal; Qwen3.5 4B: 14 tags equal; Qwen3.5 2B: 14 tags equal
-3. the grid: 43 questions by 14 cells, every mark's verdict, symbol and spoken label the harness's (✓ right 415, ✗ wrong 118, ! did not run 58, – no query 11): yes
+3. the grid: 43 questions by 14 cells, every mark's verdict, symbol and spoken label the harness's (✓ right 417, ✗ wrong 109, ! did not run 65, – no query 11): yes
    and every mark is its reply's in data/eval/evidence.json: yes; 602 marks in all
-   the four groups over the grid are the harness's: yes (wrong for every hosted model with the schema alone: 7; wrong for a hosted model even when grounded: 5; right with the schema alone, wrong when grounded: 4; traps every hosted model got right with the schema alone: 12)
+   the four groups over the grid are the harness's: yes (wrong for every hosted model with the schema alone: 7; wrong for a hosted model even when grounded: 3; right with the schema alone, wrong when grounded: 3; traps every hosted model got right with the schema alone: 12)
    each of its 3 orders puts the rows where the harness does: yes
    a group's question brings its row into view, marked, with the keyboard on it: yes
    the keyboard: one tab stop in the grid (1), and right, right, down, End, Home and up move it as the grid pattern does: yes
@@ -228,25 +244,41 @@ the evidence file is fetched when the view is first shown, not before (0 request
      from inside it, the same question's gpt-6.2-sol, schema opens in its place
      failed (Qwen3.5 2B, schema only: did not run): 2 findings as the file has it
      none (Qwen3.5 2B, schema only: no query): 0 findings as the file has it
+   the 4 notes read from the replies, each in its question's dialog, in web/evidence.js's words: yes
+     word-bank-count: as written
+     naics-sector-of-513210: as written
+     ceo-costco: as written
+     revenue-over-300-billion: as written
 4. the ablations: 12 bars, each the harness's count without the layer and its change against the whole prompt: yes; the summary: yes
    each ablation bar is drawn from the middle, as long as its change against the largest (7), to the left for fewer right: yes
    a question an ablation lost opens that ablation's reply: yes
 5. the prompts' tokens: 5 rows of 43 dots, each dot where its question's prompt is and each mean the harness's: yes; their words: yes
    the focused prompt's saving set against its accuracy: yes; what the cells were billed: yes
-     4,920 tokens against 17,090 (71% fewer): 43 of 43 right against 42 (+1)
-     4,920 tokens against 17,090 (71% fewer): 40 of 43 right against 41 (−1)
-     5,110 tokens against 2,360 for the schema alone: 25 of 43 right against 7 (+18)
-     5,110 tokens against 2,360 for the schema alone: 5 of 43 right against 0 (+5)
-   retrieval, on the questions and the paraphrases, by words, by meaning and both: yes; and when the focused rows were measured: yes
-6. the limits: each of the 8 beside the section it qualifies, in the harness's words: yes; all listed in the last section: yes
+     5,010 tokens against 17,090 (71% fewer): 43 of 43 right against 42 (+1)
+     5,010 tokens against 17,090 (71% fewer): 42 of 43 right against 41 (+1)
+     5,210 tokens against 2,360 for the schema alone: 24 of 43 right against 7 (+17)
+     5,210 tokens against 2,360 for the schema alone: 6 of 43 right against 0 (+6)
+   retrieval, on the questions and the paraphrases, by words, by meaning and both: yes; and what retrieval the focused rows answered: yes
+   each saving bar, retrieval bar and gridline of the strip is drawn where its figure is: yes
+6. the limits: each of the 7 beside the section it qualifies, in the harness's words: yes; all listed in the last section: yes
    a table of numbers under every chart: ev-acc-table, ev-split-table, ev-tags-table, ev-abl-table, ev-tokens-table, ev-saving-table, ev-retrieval-table: yes
-from the Ask view, "See how this question went for every model" on grants-energy-department lands on its row, marked, in view, with the keyboard on it: yes
+from the Ask view, "See how this question went for every model" on revenue-over-300-billion lands on its row, marked, in view, with the keyboard on it: yes
 a row's question asks it on the Ask view with the recorded answers (customers-goldman-sachs: schema wrong, grounded correct), as the harness's session and the grid's gpt-6.2-sol marks (wrong, right) have it: yes
+the contents at 1280 pixels wide stay under the page's header (sticky, right under it), on one line; a link to section 4 lands with its heading clear of them (true), the keyboard on it (ev-ablations), and marks it as the one in view (#ev-ablations); 12 presses of Tab from there reach nothing hidden under them (0): yes
+at 390 pixels wide the contents do not follow the scroll (static), and each of the 6 sections ends with a link back to them (6): yes
 at 390 pixels wide: no sideways scroll on the page (none), the grid scrolls inside its frame (true) with its question column sticky and a line saying so (true), no figure or label clipped (0): yes
 
 ## the in-browser provider (no model is loaded)
 under ?test=1 the recorded provider is default, the in-browser one is unavailable and cannot be chosen (true), saying why: "turned off by ?test=1": yes
 without ?test=1 it is offered ("not loaded") or unavailable with a reason (this machine's WebGPU decides which): yes; no model is loaded either way
+
+## the first seconds, while the store loads
+before the data is in (0), the Ask box says "Relate is loading the companies into this tab. You can ask now: the queries run as soon as the data is in.": yes
+  a suggestion asked then (ceo-microsoft) says on its grounded side "Waiting for Relate to finish loading the companies; it runs then", and once the data is in it runs and is scored (correct), and the Ask box says nothing of loading: yes
+  the keyboard was on the chip when Enter asked it, and is on the question asked afterwards, not on the page: yes
+
+## the engine module held back for longer than 30 s
+the module was requested 1 time(s) and the page became ready with "N nodes · N relationships, in this tab": yes
 
 ## storage, requests, errors
 localStorage: ex02.theme

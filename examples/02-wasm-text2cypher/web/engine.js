@@ -150,8 +150,8 @@ class Superseded extends Error {}
 
 /** @template T @returns {{promise: Promise<T>, resolve: (v: T) => void, reject: (e: any) => void}} */
 function deferred() {
-  /** @type {any} */ let resolve; /** @type {any} */ let reject;
-  const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+  /** @type {(v: T) => void} */ let resolve = () => {}; /** @type {(e: any) => void} */ let reject = () => {};
+  const promise = /** @type {Promise<T>} */ (new Promise((res, rej) => { resolve = res; reject = rej; }));
   promise.catch(() => {}); // a store nobody waits on may fail quietly
   return { promise, resolve, reject };
 }
@@ -376,7 +376,7 @@ export function createEngine({ loadGlue, readFile, yieldNow = () => new Promise(
     // the ontology store
     if (onto?.db) { try { onto.db.free(); } catch { /* */ } }
     onto = null;
-    const els = elements(doc);
+    const els = elements(/** @type {Record<string, any>} */ (doc));
     const vectors = embeddingsFile ? await vectorsFor(embeddingsFile, els.map((e) => e.text)) : new Map();
     const odb = new glue.RelateDb();
     const written = guarded(() => writeOntology((s, p) => rw.exec(odb, s, p), els, (e) => vectors.get(e.text) ?? null));

@@ -130,12 +130,14 @@ what a picture says it left out:
   Investment.series does not pick out one node: 'Post Ipo Debt' matches 182, so it is not drawn.
 
 a node's neighbours, a few at a time:
-  after expansion 1: 7 of 7 relationships drawn are held by the store, from start to end yes
-  after expansion 2: 12 of 12 relationships drawn are held by the store, from start to end yes
-  after expansion 3: 17 of 17 relationships drawn are held by the store, from start to end yes
-  ceo-microsoft, grounded: Microsoft (Organization) has 466 relationships; three expansions show 5, 10, 15 of them, the picture 7, 12, 16 nodes yes
-  shown on until the picture is full: 60 nodes (the limit 60), 65 of 466 relationships shown, and it says so yes
+  Microsoft's first 5: HAS_CEO Satya Nadella; FOUNDED_BY Bill Gates; HAS_INVESTMENT Series Unknown; MENTIONS Microsoft's AI-Powered Ascent: Record Fi; ASSIGNED Video display modification based on sens
+  its 17 kinds of relationship, fewest first (HAS_CEO 1, FOUNDED_BY 2, HAS_INVESTMENT 2, MENTIONS 6, ASSIGNED 7, IN_CITY 8, HAS_CATEGORY 9, FILED 13, APPLIED_FOR 14, REPORTED 18, CLASSIFIED_AS 25, USES_TECHNOLOGY 30, HAS_BOARD_MEMBER 40, HAS_COMPETITOR 48, HAS_SUPPLIER 60, HAS_CUSTOMER 62, HAS_PARTNER 121): the first 10 neighbours take one of each kind in that order before a second of any, and each kind's first is its best-connected neighbour yes
+  after expansion 1: 6 of 6 relationships drawn are held by the store, from start to end yes
+  after expansion 2: 11 of 11 relationships drawn are held by the store, from start to end yes
+  after expansion 3: 15 of 15 relationships drawn are held by the store, from start to end yes
+  ceo-microsoft, grounded: Microsoft (Organization) has 466 relationships; three expansions show 5, 10, 15 of them, the picture 6, 10, 13 nodes yes
+  shown on until the picture is full: 60 nodes (the limit 60), 79 of 466 relationships shown, and it says so yes
 
 a caption with several values (Investment.series, 20 different, the commonest on over 60 rounds): the notes name 2 of them with the counts the store gives, 2 of 2 equal yes
 
-reads the pictures made through the engine's guarded query: 298, refused or writing: 0 yes
+reads the pictures made through the engine's guarded query: 300, refused or writing: 0 yes

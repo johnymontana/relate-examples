@@ -30,6 +30,8 @@
  */
 
 const first = (/** @type {unknown} */ e) => String(/** @type {any} */ (e)?.message ?? e).split('\n')[0];
+/** A browser's network error in words a visitor can act on; any other message is kept. The raw one goes to the console. @param {string} m */
+export const plainError = (m) => (/failed to fetch|networkerror|load failed|network request failed|err_internet|err_name_not_resolved|err_blocked|offline/i.test(m) ? 'it could not be downloaded: this device may be offline, or the download blocked' : m);
 
 /**
  * @param {{spawn: () => Port, onStatus?: (s: EmbedStatus) => void}} options
@@ -84,8 +86,9 @@ export function createTabEmbedder({ spawn, onStatus }) {
         const r = await rpc('load');
         set({ state: 'ready', cached: !!r?.cached });
       } catch (e) {
-        set({ state: 'failed', error: first(e) });
-        fail(first(e));
+        console.error('the embedding model could not load:', e);
+        set({ state: 'failed', error: plainError(first(e)) });
+        fail(plainError(first(e)));
         throw e;
       } finally {
         loading = null;
@@ -132,7 +135,7 @@ export function pageEmbed({ committed, tab, offReason = 'there is no embedding m
       return { vector: made, source: 'tab', reason: null };
     } catch (e) {
       const s = tab.status();
-      return { vector: null, source: null, reason: s.state === 'failed' ? `the embedding model could not load (${s.error})` : `the embedding model failed on this text (${first(e)})` };
+      return { vector: null, source: null, reason: s.state === 'failed' ? `the embedding model could not load (${s.error})` : `the embedding model failed on this text (${plainError(first(e))})` };
     } finally {
       onLive?.(null);
     }

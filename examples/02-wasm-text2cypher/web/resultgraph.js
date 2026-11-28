@@ -41,6 +41,10 @@ const fmt = (n) => n.toLocaleString('en-US');
 
 /** The limits: nodes a picture holds at most (it stays readable), neighbours added per expansion, values looked up per column, relationships read. */
 export const GRAPH = Object.freeze({ maxNodes: 60, step: 5, perSource: 40, maxEdges: 400, captionChars: 26 });
+/** A panel whose width over height is under this is laid out in two columns (staticLayout). */
+export const NARROW = 0.9;
+/** Up to this many nodes; more would not fit in two columns, and go on rings as on a wide panel. */
+export const NARROW_MOST = 24;
 /** A caption value that is not a key or unique names an entity when it matches at most this many nodes (two people may share a name). */
 const CAPTION_MATCHES = 2;
 /** A SEARCH the query names by a text draws at most this many of the nodes the index finds. */
@@ -320,14 +324,19 @@ export function degreeStatement(types, node) {
 }
 
 /**
- * A node's neighbours, `limit` at a time, in a fixed order (relationship type, then the neighbour's
- * engine id), with the direction of each relationship.
+ * A node's neighbours, `limit` at a time, most telling first (NOTES D42, P43): one of each kind of
+ * relationship before a second of any, the kinds the node has fewest of first (a company's chief executive
+ * and head office before the hundredth article that mentions it), and within a kind the best-connected
+ * neighbour first; ties by type and the neighbour's engine id, so the pages do not shift. Each with the
+ * direction of its relationship.
  * @param {Map<string, NodeType>} types @param {any} node @param {{skip: number, limit: number}} page
  */
 export function neighboursStatement(types, node, { skip, limit }) {
   const t = /** @type {NodeType} */ (types.get(node.label));
   return { what: `${node.caption}'s neighbours ${skip + 1} to ${skip + limit}`,
-    cypher: `MATCH (n:${q(t.label, 'a label')} {${q(node.key.name, 'a key')}: $key})-[r]-(m) WITH r, m, startNode(r) = n AS out ORDER BY type(r), id(m) RETURN type(r) AS type, out, m AS node, properties(r) AS properties SKIP $skip LIMIT $limit`,
+    cypher: `MATCH (n:${q(t.label, 'a label')} {${q(node.key.name, 'a key')}: $key})-[r]-(m) WITH n, r, m, startNode(r) = n AS out, COUNT { (m)--() } AS degree ORDER BY degree DESC, id(m) `
+      + 'WITH type(r) AS type, collect({r: r, m: m, out: out}) AS items UNWIND range(0, size(items) - 1) AS i WITH type, items[i] AS it, i, size(items) AS per ORDER BY i, per, type '
+      + 'RETURN type, it.out AS out, it.m AS node, properties(it.r) AS properties SKIP $skip LIMIT $limit',
     params: { key: node.key.value, skip, limit } };
 }
 
@@ -517,12 +526,16 @@ export async function expandNode(d, node, { query, types, step = GRAPH.step }) {
  * packed in rows, largest first, and the lone nodes in a grid after them. Deterministic: the same picture
  * on every visit and both sides alike, and nothing moves (reduced motion needs no other path).
  * The rings are ellipses as much wider than tall as `aspect` (the panel's width over its height), so captions, which are
- * wider than they are tall, keep apart.
+ * wider than they are tall, keep apart. A panel taller than wide (`aspect` under NARROW: a phone) has no room for a ring's
+ * captions side by side: there each part's centre is on top and the rest under it in two columns, ring by ring, and parts
+ * and lone nodes follow one another down, so every caption has half the panel's width, up to NARROW_MOST nodes (NOTES D46).
  * @param {Array<{id: string}>} nodes @param {Array<{from: string, to: string}>} rels @param {{aspect?: number}} [shape]
  * @returns {Map<string, {x: number, y: number}>}
  */
 export function staticLayout(nodes, rels, { aspect = 1 } = {}) {
   const STEP = 150; const PER = 150; const CELL = { w: 220, h: 96 }; const GAP = 60;
+  const narrow = aspect < NARROW && nodes.length <= NARROW_MOST;
+  const COLUMN = { w: 240, h: 110 };
   /** @type {Map<string, Set<string>>} */ const adj = new Map(nodes.map((n) => [n.id, new Set()]));
   for (const r of rels) { if (r.from === r.to) continue; adj.get(r.from)?.add(r.to); adj.get(r.to)?.add(r.from); }
   const deg = (/** @type {string} */ id) => /** @type {Set<string>} */ (adj.get(id)).size;
@@ -545,6 +558,14 @@ export function staticLayout(nodes, rels, { aspect = 1 } = {}) {
       rings.push(next);
     }
     /** @type {Map<string, {x: number, y: number}>} */ const pos = new Map();
+    if (narrow) {
+      const rest = rings.slice(1).flat();
+      const h = COLUMN.h * (1 + Math.ceil(rest.length / 2));
+      pos.set(centre, { x: 0, y: Math.round(-(h - COLUMN.h) / 2) });
+      rest.forEach((id, j) => pos.set(id, { x: (j % 2 ? 1 : -1) * COLUMN.w / 2, y: Math.round(COLUMN.h * (1 + Math.floor(j / 2)) - (h - COLUMN.h) / 2) }));
+      parts.push({ pos, w: 2 * COLUMN.w, h });
+      continue;
+    }
     let radius = 0;
     rings.forEach((ring, i) => {
       if (i) radius = Math.max(radius + STEP, (ring.length * PER) / (2 * Math.PI));
@@ -557,7 +578,7 @@ export function staticLayout(nodes, rels, { aspect = 1 } = {}) {
   }
   // the lone nodes as one more part: a grid about as wide as it is tall, times the panel's shape
   if (lone.length) {
-    const cols = Math.max(1, Math.ceil(Math.sqrt(lone.length * 1.6 * (CELL.h / CELL.w))));
+    const cols = narrow ? Math.min(2, lone.length) : Math.max(1, Math.ceil(Math.sqrt(lone.length * 1.6 * (CELL.h / CELL.w))));
     const rows = Math.ceil(lone.length / cols);
     /** @type {Map<string, {x: number, y: number}>} */ const pos = new Map();
     lone.forEach((id, i) => pos.set(id, { x: Math.round(((i % cols) - (cols - 1) / 2) * CELL.w), y: Math.round((Math.floor(i / cols) - (rows - 1) / 2) * CELL.h) }));
@@ -565,7 +586,7 @@ export function staticLayout(nodes, rels, { aspect = 1 } = {}) {
   }
   // rows of parts, each row no wider than the widest part or about 1.6 times the parts' height
   const total = parts.reduce((n, p) => n + p.w * p.h, 0);
-  const width = Math.max(...parts.map((p) => p.w), Math.sqrt(total * 1.6));
+  const width = narrow ? Math.max(...parts.map((p) => p.w)) : Math.max(...parts.map((p) => p.w), Math.sqrt(total * 1.6));
   /** @type {Map<string, {x: number, y: number}>} */ const out = new Map();
   let x = 0; let y = 0; let rowH = 0;
   for (const p of parts) {

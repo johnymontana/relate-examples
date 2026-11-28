@@ -26,7 +26,7 @@ import { PARTS, SWITCHABLE, layerCost, layersFor, partsOf, promptAnatomy, readAb
 import { createEngine } from '../web/engine.js';
 import { shape } from '../web/lint.js';
 import { recordedTransport } from '../web/providers.js';
-import { GRAPH, drawResult, entitiesOf, expandNode, nodeTypes } from '../web/resultgraph.js';
+import { GRAPH, drawResult, entitiesOf, expandNode, neighboursStatement, nodeTypes } from '../web/resultgraph.js';
 import { committedVectors, createSession } from '../web/session.js';
 import { EX, RELATE, SCHEMA_DOCUMENT, openDocument } from './companies.mjs';
 
@@ -238,6 +238,28 @@ const types = nodeTypes(doc);
   const ea = await session.ask({ question: eq.question, questionId: eq.id, provider: transport });
   const d = await drawResult({ run: ea.sides.grounded.run, cypher: ea.sides.grounded.reply.cypher, doc, types, query });
   const start = [...d.nodes.values()].find((n) => n.label === 'Organization') ?? [...d.nodes.values()][0];
+  {
+    // most telling first (D42, P43): one of each kind of relationship before a second, the kinds the node has fewest of first,
+    // each kind's best-connected neighbour first; counted here another way, by type and by each neighbour's degree
+    const st = neighboursStatement(types, start, { skip: 0, limit: GRAPH.step * 2 });
+    const page = (await engine.call('query', { cypher: st.cypher, params: st.params })).rows ?? [];
+    const kinds = (await engine.call('query', { cypher: `MATCH (n:\`${start.label}\` {\`${start.key.name}\`: $k})-[r]-() RETURN type(r) AS type, count(r) AS n ORDER BY n, type`, params: { k: start.key.value } })).rows ?? [];
+    const best = [];
+    for (const k of kinds) {
+      const top = await engine.call('query', { cypher: `MATCH (n:\`${start.label}\` {\`${start.key.name}\`: $k})-[r]-(m) WHERE type(r) = $t RETURN max(COUNT { (m)--() }) AS most`, params: { k: start.key.value, t: k.type } });
+      best.push(top.rows?.[0]?.most ?? null);
+    }
+    const wantTypes = [...kinds.map((k) => k.type), ...kinds.filter((k) => k.n > 1).map((k) => k.type)].slice(0, GRAPH.step * 2);
+    const gotTypes = page.map((/** @type {any} */ r) => r.type);
+    const degrees = [];
+    for (const r of page.slice(0, kinds.length)) {
+      const c = await engine.call('query', { cypher: 'MATCH (m)--() WHERE id(m) = $id RETURN count(*) AS n', params: { id: r.node.id } });
+      degrees.push(c.rows?.[0]?.n ?? null);
+    }
+    const capOf = (/** @type {any} */ r) => { const t = types.get(r.node.labels.find((/** @type {string} */ l) => types.has(l))); return String(r.node.properties[t?.caption ?? ''] ?? r.node.properties[t?.key ?? ''] ?? '?').slice(0, 40); };
+    L.push(`  ${start.caption}'s first ${GRAPH.step}: ${page.slice(0, GRAPH.step).map((/** @type {any} */ r) => `${r.type} ${capOf(r)}`).join('; ')}`);
+    L.push(`  its ${kinds.length} kinds of relationship, fewest first (${kinds.map((/** @type {any} */ k) => `${k.type} ${k.n}`).join(', ')}): the first ${gotTypes.length} neighbours take one of each kind in that order before a second of any, and each kind's first is its best-connected neighbour ${expect(JSON.stringify(gotTypes) === JSON.stringify(wantTypes) && degrees.every((x, i) => x === best[i]), `the neighbours' order (${gotTypes.join(', ')}; degrees ${degrees.join(', ')} against ${best.join(', ')})`)}`);
+  }
   const steps = [];
   for (let i = 0; i < 3; i++) {
     const r = await expandNode(d, start, { query, types });

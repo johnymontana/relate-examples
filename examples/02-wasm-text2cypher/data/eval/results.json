@@ -13,55 +13,56 @@
     "defaults": {
       "fetch": 60,
       "k": 8,
-      "textK": 12,
+      "textK": 16,
       "floor": 0.6,
       "noteFloor": 0.7,
       "margin": 0.15,
       "notes": 3,
       "recipes": 2,
-      "ambiguous": 4
+      "ambiguous": 4,
+      "nearest": 3
     }
   },
   "aggregates": {
     "by_model_variant": {
       "Qwen3.5-2B-q4f16_1-MLC|focused": {
         "n": 43,
-        "correct": 5,
-        "accuracy": 0.1163,
-        "ran": 24,
-        "failed_to_run": 19,
+        "correct": 6,
+        "accuracy": 0.1395,
+        "ran": 18,
+        "failed_to_run": 25,
         "no_reply": 0,
-        "flagged": 25,
+        "flagged": 28,
         "controls": {
           "n": 15,
           "correct": 2,
           "accuracy": 0.1333,
-          "ran": 5,
-          "failed_to_run": 10,
+          "ran": 4,
+          "failed_to_run": 11,
           "no_reply": 0,
-          "flagged": 11
+          "flagged": 12
         },
         "traps": {
           "n": 28,
-          "correct": 3,
-          "accuracy": 0.1071,
-          "ran": 19,
-          "failed_to_run": 9,
+          "correct": 4,
+          "accuracy": 0.1429,
+          "ran": 14,
+          "failed_to_run": 14,
           "no_reply": 0,
-          "flagged": 14
+          "flagged": 16
         },
         "system_tokens_estimate": 6037,
         "tokens": {
-          "prompt": 219545,
+          "prompt": 224014,
           "cached": 0,
-          "completion": 3097,
+          "completion": 3081,
           "reasoning": 0,
-          "mean_prompt": 5105.7,
-          "mean_completion": 72,
+          "mean_prompt": 5209.6,
+          "mean_completion": 71.7,
           "mean_reasoning": 0
         },
         "cost_usd": null,
-        "mean_secs": 69.9
+        "mean_secs": 24.1
       },
       "Qwen3.5-2B-q4f16_1-MLC|schema": {
         "n": 43,
@@ -104,12 +105,12 @@
       },
       "Qwen3.5-4B-q4f16_1-MLC|focused": {
         "n": 43,
-        "correct": 25,
-        "accuracy": 0.5814,
-        "ran": 35,
-        "failed_to_run": 8,
+        "correct": 24,
+        "accuracy": 0.5581,
+        "ran": 34,
+        "failed_to_run": 9,
         "no_reply": 0,
-        "flagged": 12,
+        "flagged": 14,
         "controls": {
           "n": 15,
           "correct": 10,
@@ -121,25 +122,25 @@
         },
         "traps": {
           "n": 28,
-          "correct": 15,
-          "accuracy": 0.5357,
-          "ran": 22,
-          "failed_to_run": 6,
+          "correct": 14,
+          "accuracy": 0.5,
+          "ran": 21,
+          "failed_to_run": 7,
           "no_reply": 0,
-          "flagged": 7
+          "flagged": 9
         },
         "system_tokens_estimate": 6037,
         "tokens": {
-          "prompt": 219545,
+          "prompt": 224014,
           "cached": 0,
-          "completion": 2738,
+          "completion": 2784,
           "reasoning": 0,
-          "mean_prompt": 5105.7,
-          "mean_completion": 63.7,
+          "mean_prompt": 5209.6,
+          "mean_completion": 64.7,
           "mean_reasoning": 0
         },
         "cost_usd": null,
-        "mean_secs": 89.8
+        "mean_secs": 34.7
       },
       "Qwen3.5-4B-q4f16_1-MLC|schema": {
         "n": 43,
@@ -182,8 +183,8 @@
       },
       "gpt-6-luna|focused": {
         "n": 43,
-        "correct": 40,
-        "accuracy": 0.9302,
+        "correct": 42,
+        "accuracy": 0.9767,
         "ran": 43,
         "failed_to_run": 0,
         "no_reply": 0,
@@ -199,8 +200,8 @@
         },
         "traps": {
           "n": 28,
-          "correct": 25,
-          "accuracy": 0.8929,
+          "correct": 27,
+          "accuracy": 0.9643,
           "ran": 28,
           "failed_to_run": 0,
           "no_reply": 0,
@@ -208,15 +209,15 @@
         },
         "system_tokens_estimate": 6037,
         "tokens": {
-          "prompt": 211402,
+          "prompt": 215314,
           "cached": 0,
-          "completion": 5226,
-          "reasoning": 2223,
-          "mean_prompt": 4916.3,
-          "mean_completion": 121.5,
-          "mean_reasoning": 51.7
+          "completion": 5248,
+          "reasoning": 2251,
+          "mean_prompt": 5007.3,
+          "mean_completion": 122,
+          "mean_reasoning": 52.3
         },
-        "cost_usd": 0.0238
+        "cost_usd": 0.0242
       },
       "gpt-6-luna|grounded": {
         "n": 43,
@@ -702,15 +703,15 @@
         },
         "system_tokens_estimate": 6037,
         "tokens": {
-          "prompt": 211402,
+          "prompt": 215314,
           "cached": 0,
-          "completion": 2967,
+          "completion": 2909,
           "reasoning": 0,
-          "mean_prompt": 4916.3,
-          "mean_completion": 69,
+          "mean_prompt": 5007.3,
+          "mean_completion": 67.7,
           "mean_reasoning": 0
         },
-        "cost_usd": 0.4525
+        "cost_usd": 0.4597
       },
       "gpt-6.2-sol|grounded": {
         "n": 43,
@@ -1029,7 +1030,7 @@
         "money": "0/4",
         "head-office": "2/2",
         "naics": "0/2",
-        "yearly-revenue": "0/2",
+        "yearly-revenue": "1/2",
         "applicant-owner": "0/3",
         "citations": "0/2",
         "full-text": "0/2"
@@ -1055,8 +1056,8 @@
         "dialect": "2/4",
         "direction": "1/6",
         "one-way": "3/3",
-        "funding-round": "2/4",
-        "vocabulary": "4/6",
+        "funding-round": "1/4",
+        "vocabulary": "3/6",
         "alias": "2/3",
         "money": "1/4",
         "head-office": "2/2",
@@ -1087,13 +1088,13 @@
         "dialect": "4/4",
         "direction": "6/6",
         "one-way": "3/3",
-        "funding-round": "3/4",
-        "vocabulary": "5/6",
+        "funding-round": "4/4",
+        "vocabulary": "6/6",
         "alias": "3/3",
         "money": "4/4",
         "head-office": "2/2",
         "naics": "2/2",
-        "yearly-revenue": "1/2",
+        "yearly-revenue": "2/2",
         "applicant-owner": "3/3",
         "citations": "2/2",
         "full-text": "1/2"
@@ -1941,7 +1942,7 @@
         "gpt-6.2-sol|schema": "correct"
       },
       "portfolio-count-nvidia": {
-        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong",
+        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong (did not run)",
         "Qwen3.5-2B-q4f16_1-MLC|schema": "wrong (did not run)",
         "Qwen3.5-4B-q4f16_1-MLC|focused": "correct",
         "Qwen3.5-4B-q4f16_1-MLC|schema": "wrong",
@@ -1969,11 +1970,11 @@
         "gpt-6.2-sol|schema": "correct"
       },
       "grants-energy-department": {
-        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong",
+        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong (did not run)",
         "Qwen3.5-2B-q4f16_1-MLC|schema": "wrong (did not run)",
-        "Qwen3.5-4B-q4f16_1-MLC|focused": "correct",
+        "Qwen3.5-4B-q4f16_1-MLC|focused": "wrong",
         "Qwen3.5-4B-q4f16_1-MLC|schema": "wrong",
-        "gpt-6-luna|focused": "wrong",
+        "gpt-6-luna|focused": "correct",
         "gpt-6-luna|grounded": "correct",
         "gpt-6-luna|grounded-minus-aliases": "wrong",
         "gpt-6-luna|grounded-minus-cookbook": "wrong",
@@ -2109,7 +2110,7 @@
         "gpt-6.2-sol|schema": "wrong"
       },
       "listed-tokyo": {
-        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong",
+        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong (did not run)",
         "Qwen3.5-2B-q4f16_1-MLC|schema": "wrong",
         "Qwen3.5-4B-q4f16_1-MLC|focused": "correct",
         "Qwen3.5-4B-q4f16_1-MLC|schema": "wrong",
@@ -2193,9 +2194,9 @@
         "gpt-6.2-sol|schema": "correct"
       },
       "funding-total-alibaba": {
-        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong",
+        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong (did not run)",
         "Qwen3.5-2B-q4f16_1-MLC|schema": "wrong (did not run)",
-        "Qwen3.5-4B-q4f16_1-MLC|focused": "wrong",
+        "Qwen3.5-4B-q4f16_1-MLC|focused": "wrong (did not run)",
         "Qwen3.5-4B-q4f16_1-MLC|schema": "wrong (did not run)",
         "gpt-6-luna|focused": "correct",
         "gpt-6-luna|grounded": "correct",
@@ -2333,11 +2334,11 @@
         "gpt-6.2-sol|schema": "wrong"
       },
       "revenue-2020-microsoft": {
-        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong",
+        "Qwen3.5-2B-q4f16_1-MLC|focused": "correct",
         "Qwen3.5-2B-q4f16_1-MLC|schema": "wrong (did not run)",
         "Qwen3.5-4B-q4f16_1-MLC|focused": "correct",
         "Qwen3.5-4B-q4f16_1-MLC|schema": "correct",
-        "gpt-6-luna|focused": "wrong",
+        "gpt-6-luna|focused": "correct",
         "gpt-6-luna|grounded": "correct",
         "gpt-6-luna|grounded-minus-aliases": "correct",
         "gpt-6-luna|grounded-minus-cookbook": "correct",
@@ -2417,7 +2418,7 @@
         "gpt-6.2-sol|schema": "wrong"
       },
       "patents-fujitsu-applicants": {
-        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong",
+        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong (did not run)",
         "Qwen3.5-2B-q4f16_1-MLC|schema": "wrong (did not run)",
         "Qwen3.5-4B-q4f16_1-MLC|focused": "wrong",
         "Qwen3.5-4B-q4f16_1-MLC|schema": "wrong",
@@ -2501,7 +2502,7 @@
         "gpt-6.2-sol|schema": "correct"
       },
       "word-bank-count": {
-        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong",
+        "Qwen3.5-2B-q4f16_1-MLC|focused": "wrong (did not run)",
         "Qwen3.5-2B-q4f16_1-MLC|schema": "wrong (did not run)",
         "Qwen3.5-4B-q4f16_1-MLC|focused": "correct",
         "Qwen3.5-4B-q4f16_1-MLC|schema": "correct",
@@ -2647,22 +2648,23 @@
       "found": 216,
       "recall": 0.9954,
       "questions_with_full_recall": 42,
-      "mean_schema_elements_selected": 19.8,
+      "mean_schema_elements_selected": 20.8,
       "missed": {
         "grants-energy-department": [
           "property:investment.series"
         ]
       }
     },
-    "cost_usd_total": 2.5193
+    "cost_usd_total": 2.5269
   },
   "results": [
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ceo-microsoft",
-      "secs": 45.9,
+      "secs": 20.8,
       "prompt": {
+        "sha256": "38a92aa5f5845624326100dcad9f1fd50594df6ec6d3c479bbb7b0d9aa2435b4",
         "tokens_estimate": 6037
       },
       "reply": {
@@ -2694,8 +2696,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "board-size-ibm",
-      "secs": 48.4,
+      "secs": 17.5,
       "prompt": {
+        "sha256": "2e0905554024c99a647b6634423fbe80a9118c515c8860de34d596da82dba477",
         "tokens_estimate": 5886
       },
       "reply": {
@@ -2726,9 +2729,10 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "founders-meta",
-      "secs": 115.9,
+      "secs": 40.1,
       "prompt": {
-        "tokens_estimate": 5541
+        "sha256": "b2bc572961b2fe314c0128917701ffd2924255b9b615129b9fb595a1c1218404",
+        "tokens_estimate": 5707
       },
       "reply": {
         "cypher": "MATCH (o:Organization {name: 'Meta Platforms'})-[:HAS_BOARD_MEMBER]->(p:Person), OPTIONAL MATCH (p)-[:IN_CITY]->(c:City), OPTIONAL MATCH (c)-[:IN_REGION]->(r:Region), OPTIONAL MATCH (r)-[:IN_COUNTRY]->(n:Country), OPTIONAL MATCH (n)-[:FILED]->(s:SECFiling), OPTIONAL MATCH (s)-[:MENTIONS]->(m:Organization) RETURN p.name AS founder",
@@ -2765,20 +2769,21 @@
         }
       ],
       "usage": {
-        "prompt": 4480,
+        "prompt": 4667,
         "completion": 113,
         "reasoning": 0,
         "cached": 0,
-        "total": 4593
+        "total": 4780
       },
-      "retrieval_elements": 23
+      "retrieval_elements": 25
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ceo-of-two",
-      "secs": 109.7,
+      "secs": 38.4,
       "prompt": {
+        "sha256": "e98a19141f12e10e46f9b756f06cef4ab80cbf31a5514ca25c9c2dd247f596a2",
         "tokens_estimate": 5426
       },
       "reply": {
@@ -2818,8 +2823,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "shared-board-apple-disney",
-      "secs": 63.9,
+      "secs": 21.4,
       "prompt": {
+        "sha256": "423f00ae2dd0e12dd6c8fab4def1be03a5f14b3dbe1dedd7fe2fa1540ea1261a",
         "tokens_estimate": 6472
       },
       "reply": {
@@ -2854,54 +2860,46 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "shared-technology-tesla-toyota",
-      "secs": 46.1,
+      "secs": 22.7,
       "prompt": {
-        "tokens_estimate": 5563
+        "sha256": "6ff4de8a6d17c6cea9a3d8c1e7e1e7fd560ba553a84252846e3e20df751d2e7a",
+        "tokens_estimate": 5907
       },
       "reply": {
-        "cypher": "MATCH (t:Technology {name: 'Tesla'})-[:USES_TECHNOLOGY]->(tech1:Technology), MATCH (t2:Technology {name: 'Toyota Motor'})-[:USES_TECHNOLOGY]->(tech2:Technology)\nWHERE tech1.name = tech2.name\nRETURN DISTINCT tech1.name AS technology",
+        "cypher": "MATCH (o1:Organization {name: \"Tesla\"}), (o2:Organization {name: \"Toyota Motor\"})\nWHERE o1 IN (o2)-[:USES_TECHNOLOGY]->(t)\n   AND t IN (o1)-[:USES_TECHNOLOGY]->(t)\nRETURN DISTINCT t.name AS technology, count(DISTINCT t) AS usage_count\nORDER BY usage_count DESC",
         "search_text": null
       },
       "problem": null,
       "message": null,
       "ran": false,
-      "error": "Relate cannot plan it: syntax error: parse error: expected a pattern",
+      "error": "Relate cannot plan it: syntax error: UndefinedVariable: variable 't' not defined",
       "rows": null,
       "columns": [],
       "verdict": "wrong",
-      "reason": "the query failed: Relate cannot plan it: syntax error: parse error: expected a pattern",
+      "reason": "the query failed: Relate cannot plan it: syntax error: UndefinedVariable: variable 't' not defined",
       "findings": [
-        {
-          "rule": "wrong-endpoints",
-          "element": "relationship:uses-technology",
-          "message": ":USES_TECHNOLOGY joins (:Organization)-[:USES_TECHNOLOGY]->(:Technology); written (:Technology)-[:USES_TECHNOLOGY]->(:Technology)"
-        },
-        {
-          "rule": "wrong-endpoints",
-          "element": "relationship:uses-technology",
-          "message": ":USES_TECHNOLOGY joins (:Organization)-[:USES_TECHNOLOGY]->(:Technology); written (:Technology)-[:USES_TECHNOLOGY]->(:Technology)"
-        },
         {
           "rule": "syntax",
           "element": null,
-          "message": "Relate cannot plan it: syntax error: parse error: expected a pattern"
+          "message": "Relate cannot plan it: syntax error: UndefinedVariable: variable 't' not defined"
         }
       ],
       "usage": {
-        "prompt": 4404,
-        "completion": 82,
+        "prompt": 4704,
+        "completion": 101,
         "reasoning": 0,
         "cached": 0,
-        "total": 4486
+        "total": 4805
       },
-      "retrieval_elements": 23
+      "retrieval_elements": 25
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "founded-boeing",
-      "secs": 52.9,
+      "secs": 20.3,
       "prompt": {
+        "sha256": "36776731e57a218e21a107e559c2d09c93974550106ac6ab91d069faa4154411",
         "tokens_estimate": 7391
       },
       "reply": {
@@ -2938,8 +2936,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "articles-nestle",
-      "secs": 108.8,
+      "secs": 35.6,
       "prompt": {
+        "sha256": "44eee1956772ae6cdfab4bcd9642bef010b148fadae4528cbde38081b8ccc21b",
         "tokens_estimate": 5107
       },
       "reply": {
@@ -2974,8 +2973,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "filings-alphabet",
-      "secs": 53.3,
+      "secs": 19.2,
       "prompt": {
+        "sha256": "8300486eb5e19d8615ce860783a571e8e82ab967e7ff6131f8b1497202fe7a71",
         "tokens_estimate": 6263
       },
       "reply": {
@@ -3006,12 +3006,13 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "boards-three-or-more",
-      "secs": 53.5,
+      "secs": 19.3,
       "prompt": {
-        "tokens_estimate": 5354
+        "sha256": "4959b1a22488120e380a73d969b5cd52295799274892595042373c3f6b6c724d",
+        "tokens_estimate": 5635
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) WHERE o IS NOT NULL AND o.importance IS NOT NULL\nOPTIONAL MATCH (o)-[:HAS_BOARD_MEMBER]->(p:Person)\nWHERE p IS NOT NULL\nCOUNT(DISTINCT o) AS org_count >= 3\nRETURN DISTINCT p.name AS person",
+        "cypher": "MATCH (o:Organization) WHERE o IS NOT NULL AND o.importance IS NOT NULL\nOPTIONAL MATCH (o)-[:HAS_BOARD_MEMBER]->(p:Person)\nWHERE p.name IS NOT NULL\nCOUNT(DISTINCT o) AS org_count >= 3\nRETURN DISTINCT p.uri, p.name",
         "search_text": null
       },
       "problem": null,
@@ -3030,20 +3031,21 @@
         }
       ],
       "usage": {
-        "prompt": 4312,
-        "completion": 74,
+        "prompt": 4592,
+        "completion": 76,
         "reasoning": 0,
         "cached": 0,
-        "total": 4386
+        "total": 4668
       },
-      "retrieval_elements": 21
+      "retrieval_elements": 23
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "boards-arnault",
-      "secs": 45.4,
+      "secs": 16.6,
       "prompt": {
+        "sha256": "49fa0f178c759c40c473d76aa91a73d5eeb838ffdb57acd3b1c64fc04309045b",
         "tokens_estimate": 5693
       },
       "reply": {
@@ -3078,8 +3080,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "chain-above-youtube",
-      "secs": 100.8,
+      "secs": 37.5,
       "prompt": {
+        "sha256": "feff363a589b2ecd9515f40434d423ee75021f800bf5b969abb09a1ca0e22cfd",
         "tokens_estimate": 5918
       },
       "reply": {
@@ -3114,9 +3117,10 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "predecessor-yum",
-      "secs": 46.8,
+      "secs": 16.3,
       "prompt": {
-        "tokens_estimate": 6350
+        "sha256": "1aad7a040c7a886ae419cf7ecdf3849df15168fed152bb48c3040ffc63a9f132",
+        "tokens_estimate": 6496
       },
       "reply": {
         "cypher": "MATCH (o:Organization)-[:PREDECESSOR]->(p:Organization) WHERE p.name = 'Yum! Brands'\nRETURN o.name AS predecessor",
@@ -3134,20 +3138,21 @@
       "reason": "no rows; the answer has 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5202,
+        "prompt": 5345,
         "completion": 46,
         "reasoning": 0,
         "cached": 0,
-        "total": 5248
+        "total": 5391
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 27
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "successor-merrill-lynch",
-      "secs": 53.9,
+      "secs": 18.1,
       "prompt": {
+        "sha256": "c55e2d650332faabe28592cc3b25104ff1a9287cbd93bdf15faf53ec6b8ac16e",
         "tokens_estimate": 7054
       },
       "reply": {
@@ -3178,8 +3183,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "customers-goldman-sachs",
-      "secs": 47.5,
+      "secs": 17.9,
       "prompt": {
+        "sha256": "f3f7223b248d4b3457c4ba01b7f31211de6fa690eed1db3fdd372e87df4cfacf",
         "tokens_estimate": 6191
       },
       "reply": {
@@ -3214,8 +3220,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "competitors-count-microsoft",
-      "secs": 46.7,
+      "secs": 16.2,
       "prompt": {
+        "sha256": "17d73c81bdc7942cd546e06aae215ae4326ee8668bed1d6658b1c54b523e20f4",
         "tokens_estimate": 5617
       },
       "reply": {
@@ -3246,8 +3253,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "partners-nike",
-      "secs": 51.8,
+      "secs": 18.6,
       "prompt": {
+        "sha256": "f8dab89ecb59dcd7e3014be0761135b7d081b9d53b112d02776b9de57abd2f4b",
         "tokens_estimate": 7181
       },
       "reply": {
@@ -3284,8 +3292,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "investors-people-google",
-      "secs": 132.2,
+      "secs": 36.8,
       "prompt": {
+        "sha256": "5481ba918677e36a166e3e98a90675d01670788a1fd822ac5e8a78e773e01cbc",
         "tokens_estimate": 6732
       },
       "reply": {
@@ -3320,87 +3329,104 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "portfolio-count-nvidia",
-      "secs": 63,
+      "secs": 19.6,
       "prompt": {
-        "tokens_estimate": 7111
+        "sha256": "907e34f19304f18cd613ab1052c157fa2137c419226a9a34f58a7a0ce2ca31a9",
+        "tokens_estimate": 7458
       },
       "reply": {
-        "cypher": "MATCH (n:Organization {name: 'Nvidia'})-[:HAS_INVESTMENT]->(round:Investment)<-[:INVESTED_IN]-(investor:Investor)\nOPTIONAL MATCH (investor:Investor)-[:INVESTED_IN]->(:Organization {name: 'Nvidia'})\nWHERE investor.name IS NOT NULL\nRETURN COUNT(*) AS total",
+        "cypher": "MATCH (o:Organization {name: 'Nvidia'}) OPTIONAL MATCH (:HAS_INVESTMENT)-(:Investment)<-[:INVESTED_IN]-(i:Investor)\nWHERE i.inv:Person OR i.inv:Organization\nRETURN COUNT(DISTINCT i) AS total",
         "search_text": null
       },
       "problem": null,
       "message": null,
-      "ran": true,
-      "error": null,
-      "rows": 1,
-      "columns": [
-        "total"
-      ],
+      "ran": false,
+      "error": "Relate cannot plan it: syntax error: parse error: expected -> or -, got \"(\"",
+      "rows": null,
+      "columns": [],
       "verdict": "wrong",
-      "reason": "0 where the answer is 3",
+      "reason": "the query failed: Relate cannot plan it: syntax error: parse error: expected -> or -, got \"(\"",
       "findings": [
         {
-          "rule": "wrong-endpoints",
-          "element": "relationship:invested-in",
-          "message": ":INVESTED_IN joins (:Investor)-[:INVESTED_IN]->(:Investment); written (:Investor)-[:INVESTED_IN]->(:Organization)"
+          "rule": "unknown-label",
+          "element": "node:investment",
+          "message": "label :HAS_INVESTMENT is not in the ontology; did you mean :Investment?"
+        },
+        {
+          "rule": "unknown-property",
+          "element": null,
+          "message": "i.inv: Investor has no property inv"
+        },
+        {
+          "rule": "unknown-property",
+          "element": null,
+          "message": "i.inv: Investor has no property inv"
+        },
+        {
+          "rule": "syntax",
+          "element": null,
+          "message": "Relate cannot plan it: syntax error: parse error: expected -> or -, got \"(\""
         }
       ],
       "usage": {
-        "prompt": 5765,
-        "completion": 92,
+        "prompt": 6081,
+        "completion": 71,
         "reasoning": 0,
         "cached": 0,
-        "total": 5857
+        "total": 6152
       },
-      "retrieval_elements": 27
+      "retrieval_elements": 31
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "grants-energy-department",
-      "secs": 126,
+      "secs": 37.3,
       "prompt": {
-        "tokens_estimate": 6781
+        "sha256": "56f60260b40f2d2059b31b63358319b627dfbbbbf1e35c9c028358d7fc32c765",
+        "tokens_estimate": 7347
       },
       "reply": {
-        "cypher": "MATCH (org:Organization)-[:HAS_INVESTMENT]->(round:Investment)<-[:INVESTED_IN]-(investor:Investor)\nOPTIONAL MATCH (investor:Person {name: 'US Department of Energy'})\nWHERE investor.name = 'US Department of Energy'\nRETURN collect(investor.name + CASE WHEN investor:Person THEN ' (person)' ELSE ' (organization)' END) AS investors, round.amount AS amount, round.currency AS currency\nORDER BY amount DESC",
+        "cypher": "MATCH (o:Organization)-[:HAS_INVESTMENT]->(i:Investment)<-[:INVESTED_IN]-(inv:Person) WHERE inv.name IN ('US Department of Energy') AND i.series = 'grant' RETURN o.name AS organization",
         "search_text": null
       },
       "problem": null,
       "message": null,
-      "ran": true,
-      "error": null,
-      "rows": 175,
-      "columns": [
-        "investors",
-        "amount",
-        "currency"
-      ],
+      "ran": false,
+      "error": "Relate cannot plan it: syntax error: InvalidArgumentType: IN requires a list, got STRING",
+      "rows": null,
+      "columns": [],
       "verdict": "wrong",
-      "reason": "140 distinct rows where the answer has 8; 8 of the answer's rows missing (such as \"Caterpillar\"); 140 rows not in the answer (such as [\"Artis Ventures (organization)\",\"Lead Edge Capital (orga...)",
+      "reason": "the query failed: Relate cannot plan it: syntax error: InvalidArgumentType: IN requires a list, got STRING",
       "findings": [
         {
-          "rule": "currency-filter",
-          "element": "property:investment.amount",
-          "message": "round.amount is ordered with no filter on round.currency: amounts in different currencies are not comparable"
+          "rule": "vocabulary-value",
+          "element": "property:investment.series",
+          "message": "i.series: 'grant' is not one of the values of Investment.series; nearest is 'Grant'"
+        },
+        {
+          "rule": "syntax",
+          "element": null,
+          "message": "Relate cannot plan it: syntax error: InvalidArgumentType: IN requires a list, got STRING"
         }
       ],
       "usage": {
-        "prompt": 5497,
-        "completion": 117,
+        "prompt": 5993,
+        "completion": 65,
         "reasoning": 0,
         "cached": 0,
-        "total": 5614
+        "total": 6058
       },
-      "retrieval_elements": 27
+      "retrieval_elements": 32
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "annual-report-filers",
-      "secs": 49.3,
+      "secs": 17.6,
       "prompt": {
-        "tokens_estimate": 6183
+        "sha256": "22a4d6cbad6055e968ea3abd202640fea916246b8440bf9ee32fea545a192a65",
+        "tokens_estimate": 6123
       },
       "reply": {
         "cypher": "MATCH (o:Organization) WHERE o IN (SELECT DISTINCT FROM :SECFiling WHERE formType IN ['10-K', '20-F']) RETURN COUNT(*) AS total",
@@ -3422,11 +3448,11 @@
         }
       ],
       "usage": {
-        "prompt": 5060,
+        "prompt": 5007,
         "completion": 49,
         "reasoning": 0,
         "cached": 0,
-        "total": 5109
+        "total": 5056
       },
       "retrieval_elements": 24
     },
@@ -3434,8 +3460,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "post-ipo-debt-meta",
-      "secs": 136.1,
+      "secs": 40.7,
       "prompt": {
+        "sha256": "8499c2c6cb609c17e2b6366fb7ffc3bd4139dea26fa1009ad74d5ae210e78ec8",
         "tokens_estimate": 7482
       },
       "reply": {
@@ -3475,8 +3502,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "granted-patents-siemens",
-      "secs": 108.3,
+      "secs": 34.9,
       "prompt": {
+        "sha256": "e1fd34a1131325c85509dda23783a65e7b27caccecfbff95563f3c646d667de3",
         "tokens_estimate": 5517
       },
       "reply": {
@@ -3507,12 +3535,13 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ticker-ba-nyse",
-      "secs": 56,
+      "secs": 20.3,
       "prompt": {
-        "tokens_estimate": 6818
+        "sha256": "87bd18793f7009bd0fbf576fc3aea52b48be978efc8dc19ece1779a16c4ed1b4",
+        "tokens_estimate": 7020
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'BA'})-[:HAS_CUSTOMER]-(e:Organization) WHERE e.stockExchange = 'New York Stock Exchange (NYSE)' RETURN DISTINCT o.name AS company",
+        "cypher": "MATCH (o:Organization {name: 'BA'})-[:HAS_CUSTOMER]->(c:Organization) WHERE c.stockExchange = 'New York Stock Exchange (NYSE)' RETURN o.name AS company",
         "search_text": null
       },
       "problem": null,
@@ -3527,59 +3556,58 @@
       "reason": "no rows; the answer has 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5558,
-        "completion": 53,
+        "prompt": 5745,
+        "completion": 52,
         "reasoning": 0,
         "cached": 0,
-        "total": 5611
+        "total": 5797
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 28
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "listed-tokyo",
-      "secs": 55.1,
+      "secs": 22.9,
       "prompt": {
-        "tokens_estimate": 6504
+        "sha256": "d47f111c7e36557cc4faa9f9f9d38cd5240ee9e9bfe420044aa2b0b2b02d72c6",
+        "tokens_estimate": 6730
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)-[:HAS_CUSTOMER]->(city:City) WHERE o.stockExchange = 'Tokyo Stock Exchange (JPX)' AND o.isPublic = true\nRETURN o.name AS name, o.stockSymbol AS ticker",
+        "cypher": "MATCH (c:City) WHERE c.location IN ('Tokyo, Japan') AND c.name IS NOT NULL\nWHERE c.location = 'Tokyo Stock Exchange (JPX)'\nRETURN DISTINCT c.name AS city, c.id AS ticker",
         "search_text": null
       },
       "problem": null,
       "message": null,
-      "ran": true,
-      "error": null,
-      "rows": 0,
-      "columns": [
-        "name",
-        "ticker"
-      ],
+      "ran": false,
+      "error": "Relate cannot plan it: syntax error: parse error: unexpected token \"WHERE\"",
+      "rows": null,
+      "columns": [],
       "verdict": "wrong",
-      "reason": "no rows; the answer has 11 rows",
+      "reason": "the query failed: Relate cannot plan it: syntax error: parse error: unexpected token \"WHERE\"",
       "findings": [
         {
-          "rule": "wrong-endpoints",
-          "element": "relationship:has-customer",
-          "message": ":HAS_CUSTOMER joins (:Organization)-[:HAS_CUSTOMER]->(:Organization); written (:Organization)-[:HAS_CUSTOMER]->(:City)"
+          "rule": "syntax",
+          "element": null,
+          "message": "Relate cannot plan it: syntax error: parse error: unexpected token \"WHERE\""
         }
       ],
       "usage": {
-        "prompt": 5361,
-        "completion": 60,
+        "prompt": 5543,
+        "completion": 62,
         "reasoning": 0,
         "cached": 0,
-        "total": 5421
+        "total": 5605
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 28
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "headcount-top-three",
-      "secs": 63.2,
+      "secs": 20.3,
       "prompt": {
+        "sha256": "09d5cebafc916c23ab09a35fec9b816f6557fcf7c73816f861522c2907800968",
         "tokens_estimate": 6785
       },
       "reply": {
@@ -3624,12 +3652,13 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "revenue-over-300-billion",
-      "secs": 56.6,
+      "secs": 23.2,
       "prompt": {
-        "tokens_estimate": 6381
+        "sha256": "356c3929cfbac59a7fe1c9073ae0ea4897363eb3bdf0db9607aa730c85e5c15b",
+        "tokens_estimate": 7141
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) WHERE o.revenueCurrency = 'USD' AND o.revenueValue IS NOT NULL AND o.revenueValue > 300000000000 ORDER BY o.revenueValue DESC LIMIT 1",
+        "cypher": "MATCH (o:Organization) WHERE o.revenueCurrency = 'USD' AND o.revenueValue IS NOT NULL AND o.revenueValue > 300000000000 ORDER BY o.revenueValue DESC LIMIT 10",
         "search_text": null
       },
       "problem": null,
@@ -3648,54 +3677,63 @@
         }
       ],
       "usage": {
-        "prompt": 5289,
-        "completion": 65,
+        "prompt": 5903,
+        "completion": 64,
         "reasoning": 0,
         "cached": 0,
-        "total": 5354
+        "total": 5967
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 31
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "funding-total-alibaba",
-      "secs": 74.6,
+      "secs": 23.9,
       "prompt": {
-        "tokens_estimate": 7097
+        "sha256": "162673883dea7b1786883cf55a9b3dc00d5d45ee847c8794111e2da318e7b588",
+        "tokens_estimate": 6988
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Alibaba Group'})-[:HAS_INVESTMENT]->(round:Investment)<-[:INVESTED_IN]-(i:Investor)\nOPTIONAL MATCH (i)-[:INVESTED_IN]->(r:Investment)\nWHERE r.currency = 'USD'\nRETURN o.name AS organization, SUM(r.amount) AS total_amount, r.currency AS currency\nORDER BY total_amount DESC",
+        "cypher": "MATCH (o:Organization {name: 'Alibaba Group'})\nWHERE o.revenueCurrency = 'USD' AND o.revenueValue IS NOT NULL\nOPTIONAL MATCH (:Has_Investment)-[:HAS_INVESTMENT]->(i:Investment)\nOPTIONAL MATCH (i:Investor)-[:INVESTED_IN]->(i)\nRETURN collect(i.amount AS amount, i.currency AS currency) AS total_amount_by_currency\nORDER BY total_amount_by_currency DESC",
         "search_text": null
       },
       "problem": null,
       "message": null,
-      "ran": true,
-      "error": null,
-      "rows": 2,
-      "columns": [
-        "organization",
-        "total_amount",
-        "currency"
-      ],
+      "ran": false,
+      "error": "Relate cannot plan it: syntax error: parse error: expected RightParen, got \"AS\" (AS)",
+      "rows": null,
+      "columns": [],
       "verdict": "wrong",
-      "reason": "2 of the answer's rows missing (such as [\"HKD\",12023000000]); 2 rows not in the answer (such as [\"USD\",\"Alibaba Group\"])",
-      "findings": [],
+      "reason": "the query failed: Relate cannot plan it: syntax error: parse error: expected RightParen, got \"AS\" (AS)",
+      "findings": [
+        {
+          "rule": "unknown-label",
+          "element": "node:investment",
+          "message": "label :Has_Investment is not in the ontology; did you mean :Investment?"
+        },
+        {
+          "rule": "syntax",
+          "element": null,
+          "message": "Relate cannot plan it: syntax error: parse error: expected RightParen, got \"AS\" (AS)"
+        }
+      ],
       "usage": {
-        "prompt": 5844,
-        "completion": 104,
+        "prompt": 5763,
+        "completion": 111,
         "reasoning": 0,
         "cached": 0,
-        "total": 5948
+        "total": 5874
       },
-      "retrieval_elements": 27
+      "retrieval_elements": 28
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "head-office-meta",
-      "secs": 55.9,
+      "secs": 18.7,
       "prompt": {
+        "sha256": "ec981472981ca60c3e2467e6941e9dd8026e78137a65b5e350d2e973f5532ecf",
         "tokens_estimate": 6263
       },
       "reply": {
@@ -3726,8 +3764,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "head-office-ups",
-      "secs": 64.8,
+      "secs": 21.5,
       "prompt": {
+        "sha256": "6b47584ec0c41b0d66d4b2badecde403e7d470b2b19f4b41716e91dc6320ec2a",
         "tokens_estimate": 5996
       },
       "reply": {
@@ -3760,8 +3799,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "naics-retail-count",
-      "secs": 59.6,
+      "secs": 20,
       "prompt": {
+        "sha256": "613bcaffc9fade66bcc8fdc7b0ee761f0a28c186f395df4650ac477e29e5fe3b",
         "tokens_estimate": 6176
       },
       "reply": {
@@ -3794,9 +3834,10 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "naics-sector-of-513210",
-      "secs": 53.1,
+      "secs": 18.7,
       "prompt": {
-        "tokens_estimate": 6145
+        "sha256": "39f9ea2301e33987d7c7863867d5336d77b93b0a6fc4900e3869f08f22abf4ea",
+        "tokens_estimate": 6179
       },
       "reply": {
         "cypher": "MATCH (:NAICSCode {code: '513210'})<-[:BROADER]-(sub:NAICSCode) WHERE sub.level = 2 RETURN sub.code, sub.name",
@@ -3815,24 +3856,25 @@
       "reason": "no rows; the answer has 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5023,
+        "prompt": 5053,
         "completion": 52,
         "reasoning": 0,
         "cached": 0,
-        "total": 5075
+        "total": 5105
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 27
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "revenue-2020-microsoft",
-      "secs": 59.7,
+      "secs": 22.7,
       "prompt": {
-        "tokens_estimate": 6423
+        "sha256": "b75d7bcfbbbbb7dc6d9ed0ab3bece9695866392fb390a83b9f73d56460d334c0",
+        "tokens_estimate": 6877
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Microsoft'})-[:REPORTED]->(r:AnnualRevenue) WHERE r.year = 2020 AND r.currency = 'USD' RETURN o.name AS organization, r.value AS revenue",
+        "cypher": "MATCH (o:Organization {name: 'Microsoft'})-[:REPORTED]->(r:AnnualRevenue) WHERE r.year = 2020 AND r.currency IS NOT NULL\nRETURN o.name AS organization, r.value AS revenue, r.currency AS currency",
         "search_text": null
       },
       "problem": null,
@@ -3842,26 +3884,28 @@
       "rows": 1,
       "columns": [
         "organization",
-        "revenue"
+        "revenue",
+        "currency"
       ],
-      "verdict": "wrong",
-      "reason": "1 of the answer's rows missing (such as [143015000000,\"USD\"]); 1 row not in the answer (such as [143015000000,\"Microsoft\"])",
+      "verdict": "correct",
+      "reason": "the same 1 row; 1 extra column ignored",
       "findings": [],
       "usage": {
-        "prompt": 5275,
-        "completion": 61,
+        "prompt": 5704,
+        "completion": 66,
         "reasoning": 0,
         "cached": 0,
-        "total": 5336
+        "total": 5770
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 30
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "revenue-peak-year-intel",
-      "secs": 62.5,
+      "secs": 20.8,
       "prompt": {
+        "sha256": "5ac21989d8db346d9408f3a7067464d4dbc17344571eff93a97f0eb89e930c8f",
         "tokens_estimate": 6918
       },
       "reply": {
@@ -3890,14 +3934,15 @@
         "cached": 0,
         "total": 5819
       },
-      "retrieval_elements": 30
+      "retrieval_elements": 31
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "patents-count-microsoft",
-      "secs": 48.9,
+      "secs": 18.7,
       "prompt": {
+        "sha256": "eaa3b829d902c8a781a1cc7ecd0a1b404aa682eb0d9c460927f43345b29cac69",
         "tokens_estimate": 5495
       },
       "reply": {
@@ -3932,41 +3977,46 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "patents-fujitsu-applicants",
-      "secs": 117.3,
+      "secs": 37.5,
       "prompt": {
-        "tokens_estimate": 6034
+        "sha256": "abff339be145a054804bbd2c57d2e0b5b564cc62f5f5449897608b7f15ac6617",
+        "tokens_estimate": 6268
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Fujitsu'})-[:APPLIED_FOR]->(p:Patent)\nWHERE p.applicationNumber IS NOT NULL\nRETURN o.name AS organization, p.patentNumber AS patent",
+        "cypher": "MATCH (o:Organization {name: 'Fujitsu'})-[:APPLIED_FOR]->(p:Patent)\nWHERE p.status = 'Active'\nOPTIONAL MATCH (owner:Organization)-[:ASSIGNED]->(p)\nWITH o, collect(DISTINCT owner.name) AS owners\nORDER BY owners DESC\nLIMIT 10",
         "search_text": null
       },
       "problem": null,
       "message": null,
-      "ran": true,
-      "error": null,
-      "rows": 17,
-      "columns": [
-        "organization",
-        "patent"
-      ],
+      "ran": false,
+      "error": "Relate cannot plan it: syntax error: InvalidClauseComposition: query must conclude with RETURN, FINISH, an update, or a unit subquery",
+      "rows": null,
+      "columns": [],
       "verdict": "wrong",
-      "reason": "1 of the answer's rows missing (such as \"Toyota Motor\"); 1 row not in the answer (such as \"Fujitsu\")",
-      "findings": [],
+      "reason": "the query failed: Relate cannot plan it: syntax error: InvalidClauseComposition: query must conclude with RETURN, FINISH, an update, or a unit subquery",
+      "findings": [
+        {
+          "rule": "syntax",
+          "element": null,
+          "message": "Relate cannot plan it: syntax error: InvalidClauseComposition: query must conclude with RETURN, FINISH, an update, or a unit subquery"
+        }
+      ],
       "usage": {
-        "prompt": 4905,
-        "completion": 59,
+        "prompt": 5088,
+        "completion": 85,
         "reasoning": 0,
         "cached": 0,
-        "total": 4964
+        "total": 5173
       },
-      "retrieval_elements": 21
+      "retrieval_elements": 22
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "citing-walmart-patents",
-      "secs": 114.2,
+      "secs": 37.1,
       "prompt": {
+        "sha256": "bd1282f436832a278d10016c8942539a08ce75a60dcad8da7df160d1f9685ef4",
         "tokens_estimate": 5398
       },
       "reply": {
@@ -4004,9 +4054,10 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "most-citing-bp-patent",
-      "secs": 54.5,
+      "secs": 20.3,
       "prompt": {
-        "tokens_estimate": 5966
+        "sha256": "f9334e4d4f2a45ea3ae5e555c2fff66afd7a405f75f2f08de34257c34f8ec457",
+        "tokens_estimate": 6527
       },
       "reply": {
         "cypher": "MATCH (p:Patent)-[:CITES]->(c:CPCClass)\nWHERE p != c\nWITH p, count(DISTINCT c) AS citations\nORDER BY citations DESC, p.patentNumber\nLIMIT 1",
@@ -4033,52 +4084,58 @@
         }
       ],
       "usage": {
-        "prompt": 4837,
+        "prompt": 5340,
         "completion": 61,
         "reasoning": 0,
         "cached": 0,
-        "total": 4898
+        "total": 5401
       },
-      "retrieval_elements": 25
+      "retrieval_elements": 30
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "word-bank-count",
-      "secs": 46,
+      "secs": 17.7,
       "prompt": {
-        "tokens_estimate": 5827
+        "sha256": "be4a2ec82229fdefa83726749bb7a10a7b3bf78b7ae6f138e7c9c6c54fea432d",
+        "tokens_estimate": 6500
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) WHERE o.name CONTAINS 'Bank' AND o IS NOT NULL\nRETURN COUNT(*) AS total",
+        "cypher": "MATCH (o:Organization) WHERE o.name LIKE '%Bank%' AND o IS NOT NULL\nRETURN COUNT(*) AS total",
         "search_text": null
       },
       "problem": null,
       "message": null,
-      "ran": true,
-      "error": null,
-      "rows": 1,
-      "columns": [
-        "total"
-      ],
+      "ran": false,
+      "error": "Relate cannot plan it: syntax error: parse error: unexpected token \"LIKE\"",
+      "rows": null,
+      "columns": [],
       "verdict": "wrong",
-      "reason": "30 where the answer is 27",
-      "findings": [],
+      "reason": "the query failed: Relate cannot plan it: syntax error: parse error: unexpected token \"LIKE\"",
+      "findings": [
+        {
+          "rule": "syntax",
+          "element": null,
+          "message": "Relate cannot plan it: syntax error: parse error: unexpected token \"LIKE\""
+        }
+      ],
       "usage": {
-        "prompt": 4755,
-        "completion": 38,
+        "prompt": 5376,
+        "completion": 37,
         "reasoning": 0,
         "cached": 0,
-        "total": 4793
+        "total": 5413
       },
-      "retrieval_elements": 21
+      "retrieval_elements": 27
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ceo-costco",
-      "secs": 51.5,
+      "secs": 19,
       "prompt": {
+        "sha256": "ac92e18239350e209a89d0caaf5cd5f194e8abc3c5fc87e2efb2e149f5503894",
         "tokens_estimate": 5897
       },
       "reply": {
@@ -4110,8 +4167,9 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ceo-hyundai",
-      "secs": 55.4,
+      "secs": 20.1,
       "prompt": {
+        "sha256": "f7449e4f369f01cfdfb8936c4381db93d963280cfe2918e69ca064e616ef4a0b",
         "tokens_estimate": 5618
       },
       "reply": {
@@ -4142,12 +4200,13 @@
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "news-boeing-labour",
-      "secs": 64.6,
+      "secs": 21.7,
       "prompt": {
-        "tokens_estimate": 7823
+        "sha256": "7747b5dc1cf256ee7f184307f14473b7b83220c353db1260dce7a87ee5f6dfdd",
+        "tokens_estimate": 7965
       },
       "reply": {
-        "cypher": "MATCH (a:Article)-[:MENTIONS]->(:Organization {name: 'Boeing'})-[:HAS_CHUNK]->(c:Chunk) WHERE c.text MATCH \"strike\" AND c.text MATCH \"union talk\" LIMIT 5 ORDER BY c.id ASC, c.sentiment DESC",
+        "cypher": "MATCH (a:Article)-[:MENTIONS]->(:Organization {name: 'Boeing'})-[:HAS_CHUNK]->(c:Chunk) WHERE c.text MATCH \"strike\" AND c.text MATCH \"union talk\" LIMIT 5 ORDER BY c.id ASC, c.text DESC",
         "search_text": null
       },
       "problem": null,
@@ -4171,20 +4230,21 @@
         }
       ],
       "usage": {
-        "prompt": 6375,
-        "completion": 68,
+        "prompt": 6507,
+        "completion": 67,
         "reasoning": 0,
         "cached": 0,
-        "total": 6443
+        "total": 6574
       },
-      "retrieval_elements": 37
+      "retrieval_elements": 38
     },
     {
       "model": "Qwen3.5-2B-q4f16_1-MLC",
       "variant": "focused",
       "question": "news-toyota-rivals-batteries",
-      "secs": 84.8,
+      "secs": 26.9,
       "prompt": {
+        "sha256": "34aa42a9abac3f81fb787ba0839f01d4c180d6a69637dc014a9f710ce6a74dea",
         "tokens_estimate": 7395
       },
       "reply": {
@@ -5824,8 +5884,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ceo-microsoft",
-      "secs": 83.2,
+      "secs": 29.8,
       "prompt": {
+        "sha256": "38a92aa5f5845624326100dcad9f1fd50594df6ec6d3c479bbb7b0d9aa2435b4",
         "tokens_estimate": 6037
       },
       "reply": {
@@ -5857,8 +5918,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "board-size-ibm",
-      "secs": 78.4,
+      "secs": 26.3,
       "prompt": {
+        "sha256": "2e0905554024c99a647b6634423fbe80a9118c515c8860de34d596da82dba477",
         "tokens_estimate": 5886
       },
       "reply": {
@@ -5889,9 +5951,10 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "founders-meta",
-      "secs": 77.1,
+      "secs": 27.2,
       "prompt": {
-        "tokens_estimate": 5541
+        "sha256": "b2bc572961b2fe314c0128917701ffd2924255b9b615129b9fb595a1c1218404",
+        "tokens_estimate": 5707
       },
       "reply": {
         "cypher": "MATCH (org:Organization {name: 'Meta Platforms'})-[:FOUNDED_BY]->(founder:Person)\nRETURN founder.name AS name\nORDER BY name",
@@ -5909,20 +5972,21 @@
       "reason": "the same 5 rows",
       "findings": [],
       "usage": {
-        "prompt": 4480,
+        "prompt": 4667,
         "completion": 48,
         "reasoning": 0,
         "cached": 0,
-        "total": 4528
+        "total": 4715
       },
-      "retrieval_elements": 23
+      "retrieval_elements": 25
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ceo-of-two",
-      "secs": 74.1,
+      "secs": 30.4,
       "prompt": {
+        "sha256": "e98a19141f12e10e46f9b756f06cef4ab80cbf31a5514ca25c9c2dd247f596a2",
         "tokens_estimate": 5426
       },
       "reply": {
@@ -5960,8 +6024,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "shared-board-apple-disney",
-      "secs": 86.2,
+      "secs": 37,
       "prompt": {
+        "sha256": "423f00ae2dd0e12dd6c8fab4def1be03a5f14b3dbe1dedd7fe2fa1540ea1261a",
         "tokens_estimate": 6472
       },
       "reply": {
@@ -6004,12 +6069,13 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "shared-technology-tesla-toyota",
-      "secs": 95.3,
+      "secs": 37.1,
       "prompt": {
-        "tokens_estimate": 5563
+        "sha256": "6ff4de8a6d17c6cea9a3d8c1e7e1e7fd560ba553a84252846e3e20df751d2e7a",
+        "tokens_estimate": 5907
       },
       "reply": {
-        "cypher": "MATCH (t1:Organization {name: 'Tesla'})\nMATCH (t2:Organization {name: 'Toyota Motor'})\nMATCH (t1)-[:USES_TECHNOLOGY]->(tech1)\nMATCH (t2)-[:USES_TECHNOLOGY]->(tech2)\nWHERE tech1.name = tech2.name\nRETURN DISTINCT tech1.name AS technology",
+        "cypher": "MATCH (t1:Organization {name: 'Tesla'})\nMATCH (t2:Organization {name: 'Toyota Motor'})\nWHERE t1.name = 'Tesla' AND t2.name = 'Toyota Motor'\nMATCH (t1)-[:USES_TECHNOLOGY]->(tech)\nMATCH (t2)-[:USES_TECHNOLOGY]->(tech)\nRETURN tech.name AS technology\nORDER BY tech",
         "search_text": null
       },
       "problem": null,
@@ -6024,20 +6090,21 @@
       "reason": "the same 14 rows",
       "findings": [],
       "usage": {
-        "prompt": 4404,
-        "completion": 92,
+        "prompt": 4704,
+        "completion": 101,
         "reasoning": 0,
         "cached": 0,
-        "total": 4496
+        "total": 4805
       },
-      "retrieval_elements": 23
+      "retrieval_elements": 25
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "founded-boeing",
-      "secs": 83,
+      "secs": 38.7,
       "prompt": {
+        "sha256": "36776731e57a218e21a107e559c2d09c93974550106ac6ab91d069faa4154411",
         "tokens_estimate": 7391
       },
       "reply": {
@@ -6069,8 +6136,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "articles-nestle",
-      "secs": 62,
+      "secs": 28.5,
       "prompt": {
+        "sha256": "44eee1956772ae6cdfab4bcd9642bef010b148fadae4528cbde38081b8ccc21b",
         "tokens_estimate": 5107
       },
       "reply": {
@@ -6101,8 +6169,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "filings-alphabet",
-      "secs": 71.3,
+      "secs": 32.1,
       "prompt": {
+        "sha256": "8300486eb5e19d8615ce860783a571e8e82ab967e7ff6131f8b1497202fe7a71",
         "tokens_estimate": 6263
       },
       "reply": {
@@ -6133,9 +6202,10 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "boards-three-or-more",
-      "secs": 69.7,
+      "secs": 32.5,
       "prompt": {
-        "tokens_estimate": 5354
+        "sha256": "4959b1a22488120e380a73d969b5cd52295799274892595042373c3f6b6c724d",
+        "tokens_estimate": 5635
       },
       "reply": {
         "cypher": "MATCH (p:Person)-[:HAS_BOARD_MEMBER]->(o:Organization) WHERE o.importance IS NOT NULL RETURN p.name AS name ORDER BY count(*) DESC",
@@ -6162,20 +6232,21 @@
         }
       ],
       "usage": {
-        "prompt": 4312,
+        "prompt": 4592,
         "completion": 46,
         "reasoning": 0,
         "cached": 0,
-        "total": 4358
+        "total": 4638
       },
-      "retrieval_elements": 21
+      "retrieval_elements": 23
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "boards-arnault",
-      "secs": 76.7,
+      "secs": 31.3,
       "prompt": {
+        "sha256": "49fa0f178c759c40c473d76aa91a73d5eeb838ffdb57acd3b1c64fc04309045b",
         "tokens_estimate": 5693
       },
       "reply": {
@@ -6206,8 +6277,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "chain-above-youtube",
-      "secs": 77.9,
+      "secs": 34.5,
       "prompt": {
+        "sha256": "feff363a589b2ecd9515f40434d423ee75021f800bf5b969abb09a1ca0e22cfd",
         "tokens_estimate": 5918
       },
       "reply": {
@@ -6242,9 +6314,10 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "predecessor-yum",
-      "secs": 86.4,
+      "secs": 35.1,
       "prompt": {
-        "tokens_estimate": 6350
+        "sha256": "1aad7a040c7a886ae419cf7ecdf3849df15168fed152bb48c3040ffc63a9f132",
+        "tokens_estimate": 6496
       },
       "reply": {
         "cypher": "MATCH (parent:Organization)-[:PREDECESSOR]->(child:Organization)\nWHERE child.name = 'Yum! Brands'\nRETURN parent.name AS predecessor",
@@ -6262,20 +6335,21 @@
       "reason": "no rows; the answer has 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5202,
+        "prompt": 5345,
         "completion": 47,
         "reasoning": 0,
         "cached": 0,
-        "total": 5249
+        "total": 5392
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 27
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "successor-merrill-lynch",
-      "secs": 88.6,
+      "secs": 35.4,
       "prompt": {
+        "sha256": "c55e2d650332faabe28592cc3b25104ff1a9287cbd93bdf15faf53ec6b8ac16e",
         "tokens_estimate": 7054
       },
       "reply": {
@@ -6312,8 +6386,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "customers-goldman-sachs",
-      "secs": 82.8,
+      "secs": 34.9,
       "prompt": {
+        "sha256": "f3f7223b248d4b3457c4ba01b7f31211de6fa690eed1db3fdd372e87df4cfacf",
         "tokens_estimate": 6191
       },
       "reply": {
@@ -6344,8 +6419,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "competitors-count-microsoft",
-      "secs": 72.7,
+      "secs": 31.8,
       "prompt": {
+        "sha256": "17d73c81bdc7942cd546e06aae215ae4326ee8668bed1d6658b1c54b523e20f4",
         "tokens_estimate": 5617
       },
       "reply": {
@@ -6376,8 +6452,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "partners-nike",
-      "secs": 84.5,
+      "secs": 35.5,
       "prompt": {
+        "sha256": "f8dab89ecb59dcd7e3014be0761135b7d081b9d53b112d02776b9de57abd2f4b",
         "tokens_estimate": 7181
       },
       "reply": {
@@ -6408,8 +6485,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "investors-people-google",
-      "secs": 106.9,
+      "secs": 38.4,
       "prompt": {
+        "sha256": "5481ba918677e36a166e3e98a90675d01670788a1fd822ac5e8a78e773e01cbc",
         "tokens_estimate": 6732
       },
       "reply": {
@@ -6444,12 +6522,13 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "portfolio-count-nvidia",
-      "secs": 98.3,
+      "secs": 35.2,
       "prompt": {
-        "tokens_estimate": 7111
+        "sha256": "907e34f19304f18cd613ab1052c157fa2137c419226a9a34f58a7a0ce2ca31a9",
+        "tokens_estimate": 7458
       },
       "reply": {
-        "cypher": "MATCH (n:Organization {name: 'Nvidia'})-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(company:Organization) WHERE n.importance IS NOT NULL RETURN count(DISTINCT company.name) AS total",
+        "cypher": "MATCH (o:Organization {name: 'Nvidia'})-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(c:Organization) WHERE o.capitalizationValue IS NOT NULL RETURN count(DISTINCT c.name) AS total",
         "search_text": null
       },
       "problem": null,
@@ -6464,56 +6543,61 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5765,
-        "completion": 67,
+        "prompt": 6081,
+        "completion": 69,
         "reasoning": 0,
         "cached": 0,
-        "total": 5832
+        "total": 6150
       },
-      "retrieval_elements": 27
+      "retrieval_elements": 31
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "grants-energy-department",
-      "secs": 96.6,
+      "secs": 36,
       "prompt": {
-        "tokens_estimate": 6781
+        "sha256": "56f60260b40f2d2059b31b63358319b627dfbbbbf1e35c9c028358d7fc32c765",
+        "tokens_estimate": 7347
       },
       "reply": {
-        "cypher": "MATCH (investor:Investor {name: 'US Department of Energy'})-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(company:Organization)\nWHERE round.series = 'Grant'\nRETURN company.name AS company, round.date AS date, round.amount AS amount, round.currency AS currency\nORDER BY date DESC",
+        "cypher": "MATCH (investor:Investor)-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(recipient:Organization)\nWHERE investor.name CONTAINS 'Department of Energy'\n  AND round.series = 'grant'\nRETURN recipient.name AS company",
         "search_text": null
       },
       "problem": null,
       "message": null,
       "ran": true,
       "error": null,
-      "rows": 12,
+      "rows": 0,
       "columns": [
-        "company",
-        "date",
-        "amount",
-        "currency"
+        "company"
       ],
-      "verdict": "correct",
-      "reason": "the same 8 rows; 3 extra columns ignored; repeated rows ignored",
-      "findings": [],
+      "verdict": "wrong",
+      "reason": "no rows; the answer has 8 rows",
+      "findings": [
+        {
+          "rule": "vocabulary-value",
+          "element": "property:investment.series",
+          "message": "round.series: 'grant' is not one of the values of Investment.series; nearest is 'Grant'"
+        }
+      ],
       "usage": {
-        "prompt": 5497,
-        "completion": 88,
+        "prompt": 5993,
+        "completion": 71,
         "reasoning": 0,
         "cached": 0,
-        "total": 5585
+        "total": 6064
       },
-      "retrieval_elements": 27
+      "retrieval_elements": 32
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "annual-report-filers",
-      "secs": 83.5,
+      "secs": 26.7,
       "prompt": {
-        "tokens_estimate": 6183
+        "sha256": "22a4d6cbad6055e968ea3abd202640fea916246b8440bf9ee32fea545a192a65",
+        "tokens_estimate": 6123
       },
       "reply": {
         "cypher": "MATCH (o:Organization)-[:FILED]->(f:SECFiling) WHERE f.formType IN ['10-K', '20-F'] RETURN COUNT(DISTINCT o.uri) AS total",
@@ -6531,11 +6615,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5060,
+        "prompt": 5007,
         "completion": 55,
         "reasoning": 0,
         "cached": 0,
-        "total": 5115
+        "total": 5062
       },
       "retrieval_elements": 24
     },
@@ -6543,8 +6627,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "post-ipo-debt-meta",
-      "secs": 119.7,
+      "secs": 41.2,
       "prompt": {
+        "sha256": "8499c2c6cb609c17e2b6366fb7ffc3bd4139dea26fa1009ad74d5ae210e78ec8",
         "tokens_estimate": 7482
       },
       "reply": {
@@ -6579,8 +6664,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "granted-patents-siemens",
-      "secs": 83,
+      "secs": 30.6,
       "prompt": {
+        "sha256": "e1fd34a1131325c85509dda23783a65e7b27caccecfbff95563f3c646d667de3",
         "tokens_estimate": 5517
       },
       "reply": {
@@ -6611,9 +6697,10 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ticker-ba-nyse",
-      "secs": 85.5,
+      "secs": 33,
       "prompt": {
-        "tokens_estimate": 6818
+        "sha256": "87bd18793f7009bd0fbf576fc3aea52b48be978efc8dc19ece1779a16c4ed1b4",
+        "tokens_estimate": 7020
       },
       "reply": {
         "cypher": "MATCH (o:Organization) WHERE o.stockSymbol = 'BA' AND CONTAINS(o.stockExchange, '(NYSE)') RETURN o.name AS name",
@@ -6635,24 +6722,25 @@
         }
       ],
       "usage": {
-        "prompt": 5558,
+        "prompt": 5745,
         "completion": 43,
         "reasoning": 0,
         "cached": 0,
-        "total": 5601
+        "total": 5788
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 28
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "listed-tokyo",
-      "secs": 81.5,
+      "secs": 32.2,
       "prompt": {
-        "tokens_estimate": 6504
+        "sha256": "d47f111c7e36557cc4faa9f9f9d38cd5240ee9e9bfe420044aa2b0b2b02d72c6",
+        "tokens_estimate": 6730
       },
       "reply": {
-        "cypher": "MATCH (org:Organization) WHERE org.stockExchange CONTAINS '(JPX)' RETURN org.name AS name, org.stockSymbol AS ticker",
+        "cypher": "MATCH (org:Organization) WHERE org.stockExchange CONTAINS 'Tokyo Stock Exchange' RETURN org.name AS name, org.stockSymbol AS ticker",
         "search_text": null
       },
       "problem": null,
@@ -6668,20 +6756,21 @@
       "reason": "the same 11 rows",
       "findings": [],
       "usage": {
-        "prompt": 5361,
-        "completion": 40,
+        "prompt": 5543,
+        "completion": 42,
         "reasoning": 0,
         "cached": 0,
-        "total": 5401
+        "total": 5585
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 28
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "headcount-top-three",
-      "secs": 89.2,
+      "secs": 34.6,
       "prompt": {
+        "sha256": "09d5cebafc916c23ab09a35fec9b816f6557fcf7c73816f861522c2907800968",
         "tokens_estimate": 6785
       },
       "reply": {
@@ -6719,12 +6808,13 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "revenue-over-300-billion",
-      "secs": 90.8,
+      "secs": 39,
       "prompt": {
-        "tokens_estimate": 6381
+        "sha256": "356c3929cfbac59a7fe1c9073ae0ea4897363eb3bdf0db9607aa730c85e5c15b",
+        "tokens_estimate": 7141
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)-[:REPORTED]->(r:AnnualRevenue) WHERE o.revenueCurrency = 'USD' AND r.currency = 'USD' AND r.value > 300000000000 RETURN o.name AS organization, r.year AS year, r.value AS revenue ORDER BY r.value DESC",
+        "cypher": "MATCH (o:Organization)-[:REPORTED]->(r:AnnualRevenue)\nWHERE o.revenueCurrency = 'USD' AND r.currency = 'USD'\n  AND r.value > 300000000000\nRETURN o.name AS organization, r.year AS year, r.value AS revenue",
         "search_text": null
       },
       "problem": null,
@@ -6741,53 +6831,58 @@
       "reason": "9 distinct rows where the answer has 7; 2 rows not in the answer (such as \"Target\")",
       "findings": [],
       "usage": {
-        "prompt": 5289,
-        "completion": 82,
+        "prompt": 5903,
+        "completion": 81,
         "reasoning": 0,
         "cached": 0,
-        "total": 5371
+        "total": 5984
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 31
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "funding-total-alibaba",
-      "secs": 97.6,
+      "secs": 44,
       "prompt": {
-        "tokens_estimate": 7097
+        "sha256": "162673883dea7b1786883cf55a9b3dc00d5d45ee847c8794111e2da318e7b588",
+        "tokens_estimate": 6988
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Alibaba Group'})-[:HAS_INVESTMENT]->(round:Investment) OPTIONAL MATCH (investor:Investor)-[:INVESTED_IN]->(round) RETURN round.amount AS amount, round.currency AS currency ORDER BY round.date DESC",
+        "cypher": "MATCH (o:Organization {name: 'Alibaba Group'})-[:HAS_INVESTMENT]->(round:Investment) OPTIONAL MATCH (investor:Investor)-[:INVESTED_IN]->(round) RETURN round.amount AS amount, round.currency AS currency, collect(investor.name + CASE WHEN investor:Person THEN ' (person)' ELSE ' (organization)' END) AS investors ORDER BY round.date DESC",
         "search_text": null
       },
       "problem": null,
       "message": null,
-      "ran": true,
-      "error": null,
-      "rows": 49,
-      "columns": [
-        "amount",
-        "currency"
-      ],
+      "ran": false,
+      "error": "Relate cannot plan it: syntax error: UndefinedVariable: variable 'round' not defined",
+      "rows": null,
+      "columns": [],
       "verdict": "wrong",
-      "reason": "49 rows where the answer has 2; 1 of the answer's rows missing (such as [\"USD\",22107000000]); 48 rows not in the answer (such as [\"USD\",3200000000])",
-      "findings": [],
+      "reason": "the query failed: Relate cannot plan it: syntax error: UndefinedVariable: variable 'round' not defined",
+      "findings": [
+        {
+          "rule": "syntax",
+          "element": null,
+          "message": "Relate cannot plan it: syntax error: UndefinedVariable: variable 'round' not defined"
+        }
+      ],
       "usage": {
-        "prompt": 5844,
-        "completion": 72,
+        "prompt": 5763,
+        "completion": 98,
         "reasoning": 0,
         "cached": 0,
-        "total": 5916
+        "total": 5861
       },
-      "retrieval_elements": 27
+      "retrieval_elements": 28
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "head-office-meta",
-      "secs": 80.6,
+      "secs": 28.2,
       "prompt": {
+        "sha256": "ec981472981ca60c3e2467e6941e9dd8026e78137a65b5e350d2e973f5532ecf",
         "tokens_estimate": 6263
       },
       "reply": {
@@ -6819,8 +6914,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "head-office-ups",
-      "secs": 89.6,
+      "secs": 31.2,
       "prompt": {
+        "sha256": "6b47584ec0c41b0d66d4b2badecde403e7d470b2b19f4b41716e91dc6320ec2a",
         "tokens_estimate": 5996
       },
       "reply": {
@@ -6853,8 +6949,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "naics-retail-count",
-      "secs": 79.9,
+      "secs": 32.1,
       "prompt": {
+        "sha256": "613bcaffc9fade66bcc8fdc7b0ee761f0a28c186f395df4650ac477e29e5fe3b",
         "tokens_estimate": 6176
       },
       "reply": {
@@ -6885,9 +6982,10 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "naics-sector-of-513210",
-      "secs": 89,
+      "secs": 32.8,
       "prompt": {
-        "tokens_estimate": 6145
+        "sha256": "39f9ea2301e33987d7c7863867d5336d77b93b0a6fc4900e3869f08f22abf4ea",
+        "tokens_estimate": 6179
       },
       "reply": {
         "cypher": "MATCH (n:NAICSCode {code: '513210'})<-[:BROADER*]-(s:NAICSCode) RETURN s.code AS code, s.name AS name ORDER BY s.level DESC LIMIT 1",
@@ -6906,21 +7004,22 @@
       "reason": "no rows; the answer has 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5023,
+        "prompt": 5053,
         "completion": 63,
         "reasoning": 0,
         "cached": 0,
-        "total": 5086
+        "total": 5116
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 27
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "revenue-2020-microsoft",
-      "secs": 88.9,
+      "secs": 31.2,
       "prompt": {
-        "tokens_estimate": 6423
+        "sha256": "b75d7bcfbbbbb7dc6d9ed0ab3bece9695866392fb390a83b9f73d56460d334c0",
+        "tokens_estimate": 6877
       },
       "reply": {
         "cypher": "MATCH (o:Organization {name: 'Microsoft'})-[:REPORTED]->(r:AnnualRevenue) WHERE r.year = 2020 RETURN o.name AS organization, r.currency AS currency, r.value AS revenue ORDER BY r.currency",
@@ -6940,20 +7039,21 @@
       "reason": "the same 1 row; 1 extra column ignored",
       "findings": [],
       "usage": {
-        "prompt": 5275,
+        "prompt": 5704,
         "completion": 63,
         "reasoning": 0,
         "cached": 0,
-        "total": 5338
+        "total": 5767
       },
-      "retrieval_elements": 26
+      "retrieval_elements": 30
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "revenue-peak-year-intel",
-      "secs": 102.8,
+      "secs": 33.4,
       "prompt": {
+        "sha256": "5ac21989d8db346d9408f3a7067464d4dbc17344571eff93a97f0eb89e930c8f",
         "tokens_estimate": 6918
       },
       "reply": {
@@ -6979,14 +7079,15 @@
         "cached": 0,
         "total": 5834
       },
-      "retrieval_elements": 30
+      "retrieval_elements": 31
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "patents-count-microsoft",
-      "secs": 77,
+      "secs": 27.4,
       "prompt": {
+        "sha256": "eaa3b829d902c8a781a1cc7ecd0a1b404aa682eb0d9c460927f43345b29cac69",
         "tokens_estimate": 5495
       },
       "reply": {
@@ -7017,42 +7118,43 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "patents-fujitsu-applicants",
-      "secs": 92.2,
+      "secs": 30.8,
       "prompt": {
-        "tokens_estimate": 6034
+        "sha256": "abff339be145a054804bbd2c57d2e0b5b564cc62f5f5449897608b7f15ac6617",
+        "tokens_estimate": 6268
       },
       "reply": {
-        "cypher": "MATCH (other:Organization)-[:APPLIED_FOR]->(p:Patent)<-[:ASSIGNED]-(Fujitsu:Organization)\nWHERE other <> Fujitsu\nRETURN p.patentNumber AS patent, p.name AS title, other.name AS applicant",
+        "cypher": "MATCH (o1:Organization)-[:APPLIED_FOR]->(p:Patent)\n  <-[r2:ASSIGNED]-(o2:Organization)\nWHERE o1.name = 'Fujitsu'\n  AND o2 <> o1\nRETURN o1.name AS organization, p.patentNumber AS patent",
         "search_text": null
       },
       "problem": null,
       "message": null,
       "ran": true,
       "error": null,
-      "rows": 18,
+      "rows": 2,
       "columns": [
-        "patent",
-        "title",
-        "applicant"
+        "organization",
+        "patent"
       ],
       "verdict": "wrong",
-      "reason": "5 distinct rows where the answer has 1; 4 rows not in the answer (such as \"Volkswagen\")",
+      "reason": "1 of the answer's rows missing (such as \"Toyota Motor\"); 1 row not in the answer (such as \"Fujitsu\")",
       "findings": [],
       "usage": {
-        "prompt": 4905,
-        "completion": 66,
+        "prompt": 5088,
+        "completion": 80,
         "reasoning": 0,
         "cached": 0,
-        "total": 4971
+        "total": 5168
       },
-      "retrieval_elements": 21
+      "retrieval_elements": 22
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "citing-walmart-patents",
-      "secs": 79.4,
+      "secs": 31.7,
       "prompt": {
+        "sha256": "bd1282f436832a278d10016c8942539a08ce75a60dcad8da7df160d1f9685ef4",
         "tokens_estimate": 5398
       },
       "reply": {
@@ -7087,46 +7189,48 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "most-citing-bp-patent",
-      "secs": 91.6,
+      "secs": 39.2,
       "prompt": {
-        "tokens_estimate": 5966
+        "sha256": "f9334e4d4f2a45ea3ae5e555c2fff66afd7a405f75f2f08de34257c34f8ec457",
+        "tokens_estimate": 6527
       },
       "reply": {
-        "cypher": "MATCH (p:Patent)-[:CITES]->(cited:Patent) WHERE p.name CONTAINS 'BP' AND cited <> p WITH p, count(DISTINCT cited) AS citations RETURN p.patentNumber AS number, p.name AS title, citations ORDER BY citations DESC LIMIT 1",
+        "cypher": "MATCH (o:Organization {name: 'BP'})-[:APPLIED_FOR|ASSIGNED]->(p1:Patent)-[:CITES]->(cited:Patent) WHERE p1 <> cited RETURN p1.applicationNumber AS number, p1.name AS title, count(DISTINCT cited) AS citations ORDER BY citations DESC LIMIT 1",
         "search_text": null
       },
       "problem": null,
       "message": null,
       "ran": true,
       "error": null,
-      "rows": 0,
+      "rows": 1,
       "columns": [
         "number",
         "title",
         "citations"
       ],
       "verdict": "wrong",
-      "reason": "no rows; the answer has 1 row",
+      "reason": "1 of the answer's rows missing (such as [\"10697336\",\"Fluid system\",13]); 1 row not in the answer (such as [\"15312604\",\"Fluid system\",13])",
       "findings": [],
       "usage": {
-        "prompt": 4837,
-        "completion": 75,
+        "prompt": 5340,
+        "completion": 85,
         "reasoning": 0,
         "cached": 0,
-        "total": 4912
+        "total": 5425
       },
-      "retrieval_elements": 25
+      "retrieval_elements": 30
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "word-bank-count",
-      "secs": 82.6,
+      "secs": 33.3,
       "prompt": {
-        "tokens_estimate": 5827
+        "sha256": "be4a2ec82229fdefa83726749bb7a10a7b3bf78b7ae6f138e7c9c6c54fea432d",
+        "tokens_estimate": 6500
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'bank' LIMIT 1000000) SCORE AS score RETURN COUNT(*) AS total",
+        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'bank' LIMIT 1000000) SCORE AS score RETURN COUNT(o) AS total",
         "search_text": null
       },
       "problem": null,
@@ -7141,20 +7245,21 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4755,
-        "completion": 52,
+        "prompt": 5376,
+        "completion": 53,
         "reasoning": 0,
         "cached": 0,
-        "total": 4807
+        "total": 5429
       },
-      "retrieval_elements": 21
+      "retrieval_elements": 27
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ceo-costco",
-      "secs": 92.4,
+      "secs": 35.5,
       "prompt": {
+        "sha256": "ac92e18239350e209a89d0caaf5cd5f194e8abc3c5fc87e2efb2e149f5503894",
         "tokens_estimate": 5897
       },
       "reply": {
@@ -7189,8 +7294,9 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "ceo-hyundai",
-      "secs": 88.4,
+      "secs": 32.9,
       "prompt": {
+        "sha256": "f7449e4f369f01cfdfb8936c4381db93d963280cfe2918e69ca064e616ef4a0b",
         "tokens_estimate": 5618
       },
       "reply": {
@@ -7222,9 +7328,10 @@
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "news-boeing-labour",
-      "secs": 119.3,
+      "secs": 46.8,
       "prompt": {
-        "tokens_estimate": 7823
+        "sha256": "7747b5dc1cf256ee7f184307f14473b7b83220c353db1260dce7a87ee5f6dfdd",
+        "tokens_estimate": 7965
       },
       "reply": {
         "cypher": "MATCH (o:Organization {name: 'Boeing'})<-[:MENTIONS]-(a:Article)-[:HAS_CHUNK]->(c:Chunk)\n  SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 2) SCORE AS score\nWHERE o.name = 'Boeing'\nRETURN a.title AS article, a.date AS published, c.text AS passage, score\nORDER BY score DESC",
@@ -7245,20 +7352,21 @@
       "reason": "the same 2 rows; 2 extra columns ignored",
       "findings": [],
       "usage": {
-        "prompt": 6375,
+        "prompt": 6507,
         "completion": 105,
         "reasoning": 0,
         "cached": 0,
-        "total": 6480
+        "total": 6612
       },
-      "retrieval_elements": 37
+      "retrieval_elements": 38
     },
     {
       "model": "Qwen3.5-4B-q4f16_1-MLC",
       "variant": "focused",
       "question": "news-toyota-rivals-batteries",
-      "secs": 224,
+      "secs": 74.5,
       "prompt": {
+        "sha256": "34aa42a9abac3f81fb787ba0839f01d4c180d6a69637dc014a9f710ce6a74dea",
         "tokens_estimate": 7395
       },
       "reply": {
@@ -8892,8 +9000,8 @@
       "variant": "focused",
       "question": "founders-meta",
       "prompt": {
-        "sha256": "dfb7c705fc151e331a50351415f6961596f35351323d87922e42a375b3d93670",
-        "tokens_estimate": 5541
+        "sha256": "b2bc572961b2fe314c0128917701ffd2924255b9b615129b9fb595a1c1218404",
+        "tokens_estimate": 5707
       },
       "reply": {
         "cypher": "MATCH (:Organization {name: 'Meta Platforms'})-[:FOUNDED_BY]->(founder:Person)\nRETURN founder.name AS name\nORDER BY name",
@@ -8909,11 +9017,11 @@
       "reason": "the same 5 rows",
       "findings": [],
       "usage": {
-        "prompt": 4356,
+        "prompt": 4484,
         "completion": 51,
         "reasoning": 0,
         "cached": 0,
-        "total": 4407
+        "total": 4535
       },
       "retrieval": {
         "gold": [
@@ -8931,9 +9039,9 @@
           "property:person.name"
         ],
         "missed": [],
-        "selected": 18,
-        "chosen": 11,
-        "refs": 23
+        "selected": 20,
+        "chosen": 12,
+        "refs": 25
       },
       "columns": [
         "name"
@@ -9050,11 +9158,11 @@
       "variant": "focused",
       "question": "shared-technology-tesla-toyota",
       "prompt": {
-        "sha256": "4ff27db974cc69961e6f67ce47b45f3ec2277c54b93154fa654ae05cbfc3bb9f",
-        "tokens_estimate": 5563
+        "sha256": "6ff4de8a6d17c6cea9a3d8c1e7e1e7fd560ba553a84252846e3e20df751d2e7a",
+        "tokens_estimate": 5907
       },
       "reply": {
-        "cypher": "MATCH (:Organization {name: 'Tesla'})-[:USES_TECHNOLOGY]->(t:Technology)<-[:USES_TECHNOLOGY]-(:Organization {name: 'Toyota Motor'}) RETURN t.name AS technology ORDER BY technology",
+        "cypher": "MATCH (tesla:Organization {name: 'Tesla'})-[:USES_TECHNOLOGY]->(t:Technology)<-[:USES_TECHNOLOGY]-(toyota:Organization {name: 'Toyota Motor'}) RETURN t.name AS technology ORDER BY technology",
         "search_text": null
       },
       "problem": null,
@@ -9067,11 +9175,11 @@
       "reason": "the same 14 rows",
       "findings": [],
       "usage": {
-        "prompt": 4308,
-        "completion": 65,
+        "prompt": 4583,
+        "completion": 71,
         "reasoning": 0,
         "cached": 0,
-        "total": 4373
+        "total": 4654
       },
       "retrieval": {
         "gold": [
@@ -9089,9 +9197,9 @@
           "property:technology.name"
         ],
         "missed": [],
-        "selected": 18,
-        "chosen": 10,
-        "refs": 23
+        "selected": 20,
+        "chosen": 11,
+        "refs": 25
       },
       "columns": [
         "technology"
@@ -9250,11 +9358,11 @@
       "variant": "focused",
       "question": "boards-three-or-more",
       "prompt": {
-        "sha256": "7fea655fa8085f4bbc0e8e84a8ed6a63bec6100aab5e241b58bee0b99d14f1fa",
-        "tokens_estimate": 5354
+        "sha256": "4959b1a22488120e380a73d969b5cd52295799274892595042373c3f6b6c724d",
+        "tokens_estimate": 5635
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(p:Person)\nWITH p.uri AS uri, p.name AS name, count(DISTINCT o) AS organizations\nWHERE organizations >= 3\nRETURN name AS name\nORDER BY name",
+        "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(p:Person)\nWITH p, count(DISTINCT o) AS orgCount\nWHERE orgCount >= 3\nRETURN p.name AS name\nORDER BY name",
         "search_text": null
       },
       "problem": null,
@@ -9267,11 +9375,11 @@
       "reason": "the same 13 rows",
       "findings": [],
       "usage": {
-        "prompt": 4200,
-        "completion": 148,
-        "reasoning": 73,
+        "prompt": 4418,
+        "completion": 145,
+        "reasoning": 75,
         "cached": 0,
-        "total": 4348
+        "total": 4563
       },
       "retrieval": {
         "gold": [
@@ -9287,9 +9395,9 @@
           "property:person.name"
         ],
         "missed": [],
-        "selected": 16,
-        "chosen": 11,
-        "refs": 21
+        "selected": 18,
+        "chosen": 12,
+        "refs": 23
       },
       "columns": [
         "name"
@@ -9400,11 +9508,11 @@
       "variant": "focused",
       "question": "predecessor-yum",
       "prompt": {
-        "sha256": "683e789f57e8b3339a99698ced1ffeb632ce0dcd68f5a43e55046cc29589cd5b",
-        "tokens_estimate": 6350
+        "sha256": "1aad7a040c7a886ae419cf7ecdf3849df15168fed152bb48c3040ffc63a9f132",
+        "tokens_estimate": 6496
       },
       "reply": {
-        "cypher": "MATCH (successor:Organization)-[:PREDECESSOR]->(predecessor:Organization)\nWHERE successor.name = 'Yum! Brands'\nRETURN predecessor.name AS predecessor",
+        "cypher": "MATCH (o:Organization {name: 'Yum! Brands'})-[:PREDECESSOR]->(predecessor:Organization) RETURN predecessor.name AS predecessor",
         "search_text": null
       },
       "problem": null,
@@ -9417,11 +9525,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4979,
-        "completion": 55,
+        "prompt": 5093,
+        "completion": 51,
         "reasoning": 0,
         "cached": 0,
-        "total": 5034
+        "total": 5144
       },
       "retrieval": {
         "gold": [
@@ -9435,9 +9543,9 @@
           "relationship:predecessor"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 11,
-        "refs": 26
+        "selected": 22,
+        "chosen": 12,
+        "refs": 27
       },
       "columns": [
         "predecessor"
@@ -9688,7 +9796,7 @@
         ],
         "missed": [],
         "selected": 21,
-        "chosen": 13,
+        "chosen": 14,
         "refs": 26
       },
       "columns": [
@@ -9701,11 +9809,11 @@
       "variant": "focused",
       "question": "portfolio-count-nvidia",
       "prompt": {
-        "sha256": "eb48a0dcbb2bdb4fd42f107102bd725000749fb407605985e0b40a46cd8457e3",
-        "tokens_estimate": 7111
+        "sha256": "907e34f19304f18cd613ab1052c157fa2137c419226a9a34f58a7a0ce2ca31a9",
+        "tokens_estimate": 7458
       },
       "reply": {
-        "cypher": "MATCH (n:Organization:Investor {name: 'Nvidia'})-[:INVESTED_IN]->(:Investment)<-[:HAS_INVESTMENT]-(company:Organization)\nRETURN count(DISTINCT company.uri) AS company_count",
+        "cypher": "MATCH (n:Organization:Investor {name: 'Nvidia'})-[:INVESTED_IN]->(:Investment)<-[:HAS_INVESTMENT]-(company:Organization) RETURN count(DISTINCT company.uri) AS company_count",
         "search_text": null
       },
       "problem": null,
@@ -9718,11 +9826,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5506,
-        "completion": 164,
-        "reasoning": 92,
+        "prompt": 5791,
+        "completion": 255,
+        "reasoning": 184,
         "cached": 0,
-        "total": 5670
+        "total": 6046
       },
       "retrieval": {
         "gold": [
@@ -9742,9 +9850,9 @@
           "relationship:has-investment"
         ],
         "missed": [],
-        "selected": 22,
-        "chosen": 10,
-        "refs": 27
+        "selected": 26,
+        "chosen": 15,
+        "refs": 31
       },
       "columns": [
         "company_count"
@@ -9755,11 +9863,11 @@
       "variant": "focused",
       "question": "grants-energy-department",
       "prompt": {
-        "sha256": "e0964da3b732127fff51b14916667531f0cac36f98011d3118844b8ec0e05833",
-        "tokens_estimate": 6781
+        "sha256": "56f60260b40f2d2059b31b63358319b627dfbbbbf1e35c9c028358d7fc32c765",
+        "tokens_estimate": 7347
       },
       "reply": {
-        "cypher": "MATCH (investor:Investor:Organization) SEARCH investor IN (FULLTEXT INDEX organization_name_fulltext FOR 'United States Department Energy' LIMIT 10) SCORE AS score\nMATCH (investor)-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(company:Organization)\nWHERE toLower(round.series) CONTAINS 'grant'\nRETURN DISTINCT company.name AS company\nORDER BY company",
+        "cypher": "MATCH (investor:Organization:Investor)-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(company:Organization)\nWHERE investor.name = 'US Department of Energy' AND toLower(round.series) CONTAINS 'grant'\nRETURN DISTINCT company.name AS company\nORDER BY company",
         "search_text": null
       },
       "problem": null,
@@ -9767,16 +9875,16 @@
       "contract": [],
       "ran": true,
       "error": null,
-      "rows": 17,
-      "verdict": "wrong",
-      "reason": "17 distinct rows where the answer has 8; 9 rows not in the answer (such as \"BAE Systems\")",
+      "rows": 8,
+      "verdict": "correct",
+      "reason": "the same 8 rows",
       "findings": [],
       "usage": {
-        "prompt": 5275,
-        "completion": 326,
-        "reasoning": 215,
+        "prompt": 5733,
+        "completion": 195,
+        "reasoning": 105,
         "cached": 0,
-        "total": 5601
+        "total": 5928
       },
       "retrieval": {
         "gold": [
@@ -9799,9 +9907,9 @@
         "missed": [
           "property:investment.series"
         ],
-        "selected": 22,
-        "chosen": 13,
-        "refs": 27
+        "selected": 27,
+        "chosen": 19,
+        "refs": 32
       },
       "columns": [
         "company"
@@ -9812,11 +9920,11 @@
       "variant": "focused",
       "question": "annual-report-filers",
       "prompt": {
-        "sha256": "fb61910e9d834ea750545ef8c082c1dbc3f2beb4aa4a0cea0a04007fac350a8b",
-        "tokens_estimate": 6183
+        "sha256": "22a4d6cbad6055e968ea3abd202640fea916246b8440bf9ee32fea545a192a65",
+        "tokens_estimate": 6123
       },
       "reply": {
-        "cypher": "MATCH (o:Organization)-[:FILED]->(f:SECFiling)\nWHERE f.formType IN ['10-K', '20-F']\nRETURN count(DISTINCT o.uri) AS organizations",
+        "cypher": "MATCH (o:Organization)-[:FILED]->(f:SECFiling)\nWHERE f.formType IN ['10-K', '20-F']\nRETURN count(DISTINCT o) AS organizations",
         "search_text": null
       },
       "problem": null,
@@ -9829,11 +9937,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4843,
-        "completion": 187,
-        "reasoning": 120,
+        "prompt": 4793,
+        "completion": 110,
+        "reasoning": 44,
         "cached": 0,
-        "total": 5030
+        "total": 4903
       },
       "retrieval": {
         "gold": [
@@ -9973,8 +10081,8 @@
       "variant": "focused",
       "question": "ticker-ba-nyse",
       "prompt": {
-        "sha256": "e7eb77973c571529ece413aca24a17722204f34c775861abd92f3e8d88e93327",
-        "tokens_estimate": 6818
+        "sha256": "87bd18793f7009bd0fbf576fc3aea52b48be978efc8dc19ece1779a16c4ed1b4",
+        "tokens_estimate": 7020
       },
       "reply": {
         "cypher": "MATCH (o:Organization) WHERE o.stockSymbol = 'BA' AND o.stockExchange = 'New York Stock Exchange (NYSE)' RETURN o.name AS company",
@@ -9990,11 +10098,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5349,
+        "prompt": 5509,
         "completion": 50,
         "reasoning": 0,
         "cached": 0,
-        "total": 5399
+        "total": 5559
       },
       "retrieval": {
         "gold": [
@@ -10010,9 +10118,9 @@
           "property:organization.stock-exchange"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 13,
-        "refs": 26
+        "selected": 23,
+        "chosen": 17,
+        "refs": 28
       },
       "columns": [
         "company"
@@ -10023,8 +10131,8 @@
       "variant": "focused",
       "question": "listed-tokyo",
       "prompt": {
-        "sha256": "1f2b096fa42d67de683c193a8af2464f55691502c2813524be9643d3c7351745",
-        "tokens_estimate": 6504
+        "sha256": "d47f111c7e36557cc4faa9f9f9d38cd5240ee9e9bfe420044aa2b0b2b02d72c6",
+        "tokens_estimate": 6730
       },
       "reply": {
         "cypher": "MATCH (o:Organization)\nWHERE o.importance IS NOT NULL AND o.stockExchange = 'Tokyo Stock Exchange (JPX)' AND o.stockSymbol IS NOT NULL\nRETURN o.name AS name, o.stockSymbol AS ticker\nORDER BY name",
@@ -10040,11 +10148,11 @@
       "reason": "the same 11 rows",
       "findings": [],
       "usage": {
-        "prompt": 5177,
+        "prompt": 5344,
         "completion": 68,
         "reasoning": 0,
         "cached": 0,
-        "total": 5245
+        "total": 5412
       },
       "retrieval": {
         "gold": [
@@ -10060,9 +10168,9 @@
           "property:organization.stock-symbol"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 11,
-        "refs": 26
+        "selected": 23,
+        "chosen": 12,
+        "refs": 28
       },
       "columns": [
         "name",
@@ -10123,8 +10231,8 @@
       "variant": "focused",
       "question": "revenue-over-300-billion",
       "prompt": {
-        "sha256": "5b313095e36c5f286f2721d87bede66bbc3a65ded6b64865b6656508c98d2915",
-        "tokens_estimate": 6381
+        "sha256": "356c3929cfbac59a7fe1c9073ae0ea4897363eb3bdf0db9607aa730c85e5c15b",
+        "tokens_estimate": 7141
       },
       "reply": {
         "cypher": "MATCH (o:Organization)\nWHERE o.revenueCurrency = 'USD' AND o.revenueValue > 300000000000\nRETURN o.name AS company, o.revenueValue AS revenue, o.revenueCurrency AS currency\nORDER BY revenue DESC",
@@ -10140,11 +10248,11 @@
       "reason": "the same 7 rows; 2 extra columns ignored",
       "findings": [],
       "usage": {
-        "prompt": 5021,
+        "prompt": 5607,
         "completion": 70,
         "reasoning": 0,
         "cached": 0,
-        "total": 5091
+        "total": 5677
       },
       "retrieval": {
         "gold": [
@@ -10160,9 +10268,9 @@
           "property:organization.revenue-currency"
         ],
         "missed": [],
-        "selected": 20,
-        "chosen": 15,
-        "refs": 26
+        "selected": 23,
+        "chosen": 19,
+        "refs": 31
       },
       "columns": [
         "company",
@@ -10175,11 +10283,11 @@
       "variant": "focused",
       "question": "funding-total-alibaba",
       "prompt": {
-        "sha256": "2c31ac6e28e4a088f25a7910a12ce18c736f1978f7144afcf66081c7610948a7",
-        "tokens_estimate": 7097
+        "sha256": "162673883dea7b1786883cf55a9b3dc00d5d45ee847c8794111e2da318e7b588",
+        "tokens_estimate": 6988
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Alibaba Group'})-[:HAS_INVESTMENT]->(round:Investment)\nWHERE round.amount IS NOT NULL\nRETURN round.currency AS currency, sum(round.amount) AS total\nORDER BY currency",
+        "cypher": "MATCH (:Organization {name: 'Alibaba Group'})-[:HAS_INVESTMENT]->(round:Investment)\nWHERE round.amount IS NOT NULL AND round.currency IS NOT NULL\nWITH round.currency AS currency, sum(round.amount) AS total\nRETURN currency AS currency, total AS total\nORDER BY currency",
         "search_text": null
       },
       "problem": null,
@@ -10192,11 +10300,11 @@
       "reason": "the same 2 rows",
       "findings": [],
       "usage": {
-        "prompt": 5550,
-        "completion": 116,
-        "reasoning": 44,
+        "prompt": 5469,
+        "completion": 79,
+        "reasoning": 0,
         "cached": 0,
-        "total": 5666
+        "total": 5548
       },
       "retrieval": {
         "gold": [
@@ -10216,9 +10324,9 @@
           "property:investment.currency"
         ],
         "missed": [],
-        "selected": 22,
-        "chosen": 14,
-        "refs": 27
+        "selected": 23,
+        "chosen": 17,
+        "refs": 28
       },
       "columns": [
         "currency",
@@ -10399,8 +10507,8 @@
       "variant": "focused",
       "question": "naics-sector-of-513210",
       "prompt": {
-        "sha256": "26b03c2c02c119773de8179c468f8ea3dab907ef70213674a723344557dca1e6",
-        "tokens_estimate": 6145
+        "sha256": "39f9ea2301e33987d7c7863867d5336d77b93b0a6fc4900e3869f08f22abf4ea",
+        "tokens_estimate": 6179
       },
       "reply": {
         "cypher": "MATCH (n:NAICSCode {code: '513210'})-[:BROADER*1..4]->(sector:NAICSCode {level: 1}) RETURN sector.code AS code, sector.name AS name",
@@ -10416,11 +10524,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4796,
-        "completion": 120,
-        "reasoning": 51,
+        "prompt": 4824,
+        "completion": 63,
+        "reasoning": 0,
         "cached": 0,
-        "total": 4916
+        "total": 4887
       },
       "retrieval": {
         "gold": [
@@ -10438,9 +10546,9 @@
           "property:naics-code.name"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 12,
-        "refs": 26
+        "selected": 22,
+        "chosen": 13,
+        "refs": 27
       },
       "columns": [
         "code",
@@ -10452,11 +10560,11 @@
       "variant": "focused",
       "question": "revenue-2020-microsoft",
       "prompt": {
-        "sha256": "7a2fed5dcd9c5b6431c57e1758836179189437ac8037da1857d8cd4f5c010734",
-        "tokens_estimate": 6423
+        "sha256": "b75d7bcfbbbbb7dc6d9ed0ab3bece9695866392fb390a83b9f73d56460d334c0",
+        "tokens_estimate": 6877
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Microsoft Corporation'})-[:REPORTED]->(r:AnnualRevenue)\nWHERE r.year = 2020\nRETURN r.value AS revenue, r.currency AS currency",
+        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'Microsoft' LIMIT 5) SCORE AS score WITH o MATCH (o)-[:REPORTED]->(r:AnnualRevenue) WHERE r.year = 2020 RETURN o.name AS organization, r.value AS revenue, r.currency AS currency",
         "search_text": null
       },
       "problem": null,
@@ -10464,16 +10572,16 @@
       "contract": [],
       "ran": true,
       "error": null,
-      "rows": 0,
-      "verdict": "wrong",
-      "reason": "no rows; the answer has 1 row",
+      "rows": 1,
+      "verdict": "correct",
+      "reason": "the same 1 row; 1 extra column ignored",
       "findings": [],
       "usage": {
-        "prompt": 5029,
-        "completion": 60,
-        "reasoning": 0,
+        "prompt": 5388,
+        "completion": 305,
+        "reasoning": 215,
         "cached": 0,
-        "total": 5089
+        "total": 5693
       },
       "retrieval": {
         "gold": [
@@ -10495,11 +10603,12 @@
           "property:annual-revenue.currency"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 14,
-        "refs": 26
+        "selected": 25,
+        "chosen": 17,
+        "refs": 30
       },
       "columns": [
+        "organization",
         "revenue",
         "currency"
       ]
@@ -10553,8 +10662,8 @@
         ],
         "missed": [],
         "selected": 25,
-        "chosen": 17,
-        "refs": 30
+        "chosen": 19,
+        "refs": 31
       },
       "columns": [
         "year",
@@ -10619,8 +10728,8 @@
       "variant": "focused",
       "question": "patents-fujitsu-applicants",
       "prompt": {
-        "sha256": "8339a83d5983fae5b755991b628205259b985a34e9f0288f72f166aec999e0b5",
-        "tokens_estimate": 6034
+        "sha256": "abff339be145a054804bbd2c57d2e0b5b564cc62f5f5449897608b7f15ac6617",
+        "tokens_estimate": 6268
       },
       "reply": {
         "cypher": "MATCH (applicant:Organization)-[:APPLIED_FOR]->(p:Patent)<-[:ASSIGNED]-(owner:Organization {name: 'Fujitsu'}) WHERE applicant <> owner RETURN DISTINCT applicant.name AS organization ORDER BY organization",
@@ -10636,11 +10745,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4712,
+        "prompt": 4890,
         "completion": 65,
         "reasoning": 0,
         "cached": 0,
-        "total": 4777
+        "total": 4955
       },
       "retrieval": {
         "gold": [
@@ -10658,9 +10767,9 @@
           "node:patent"
         ],
         "missed": [],
-        "selected": 15,
-        "chosen": 17,
-        "refs": 21
+        "selected": 16,
+        "chosen": 18,
+        "refs": 22
       },
       "columns": [
         "organization"
@@ -10725,11 +10834,11 @@
       "variant": "focused",
       "question": "most-citing-bp-patent",
       "prompt": {
-        "sha256": "5292c7c48e41e327ce31153e5334c0cf51e8a3f06b1af05c86736dd72a52e978",
-        "tokens_estimate": 5966
+        "sha256": "f9334e4d4f2a45ea3ae5e555c2fff66afd7a405f75f2f08de34257c34f8ec457",
+        "tokens_estimate": 6527
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'BP'})-[:APPLIED_FOR|ASSIGNED]->(p:Patent)\nOPTIONAL MATCH (p)-[:CITES]->(cited:Patent)\nWHERE cited <> p\nWITH p, count(DISTINCT cited) AS citations\nORDER BY citations DESC, p.patentNumber\nLIMIT 1\nRETURN p.patentNumber AS patent, p.name AS title, citations AS cited_patents",
+        "cypher": "MATCH (o:Organization {name: 'BP'})-[:APPLIED_FOR|ASSIGNED]->(p:Patent)\nWITH DISTINCT p\nOPTIONAL MATCH (p)-[:CITES]->(cited:Patent)\nWHERE cited <> p\nWITH p, count(DISTINCT cited) AS citations\nRETURN p.patentNumber AS number, p.name AS title, citations\nORDER BY citations DESC, number\nLIMIT 1",
         "search_text": null
       },
       "problem": null,
@@ -10742,11 +10851,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4673,
-        "completion": 112,
-        "reasoning": 0,
+        "prompt": 5102,
+        "completion": 258,
+        "reasoning": 144,
         "cached": 0,
-        "total": 4785
+        "total": 5360
       },
       "retrieval": {
         "gold": [
@@ -10770,14 +10879,14 @@
           "relationship:cites"
         ],
         "missed": [],
-        "selected": 20,
-        "chosen": 15,
-        "refs": 25
+        "selected": 24,
+        "chosen": 18,
+        "refs": 30
       },
       "columns": [
-        "patent",
+        "number",
         "title",
-        "cited_patents"
+        "citations"
       ]
     },
     {
@@ -10785,11 +10894,11 @@
       "variant": "focused",
       "question": "word-bank-count",
       "prompt": {
-        "sha256": "9a755cf33b5a5451afe59df03e924c5e5e3ec22dbdb3b88043f1c893d5fa6071",
-        "tokens_estimate": 5827
+        "sha256": "be4a2ec82229fdefa83726749bb7a10a7b3bf78b7ae6f138e7c9c6c54fea432d",
+        "tokens_estimate": 6500
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'bank' LIMIT 1000) SCORE AS score\nRETURN count(o) AS organizations",
+        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'bank' LIMIT 1000) SCORE AS score\nRETURN count(o) AS total",
         "search_text": null
       },
       "problem": null,
@@ -10802,11 +10911,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4602,
-        "completion": 190,
-        "reasoning": 130,
+        "prompt": 5143,
+        "completion": 54,
+        "reasoning": 0,
         "cached": 0,
-        "total": 4792
+        "total": 5197
       },
       "retrieval": {
         "gold": [
@@ -10816,12 +10925,12 @@
           "node:organization"
         ],
         "missed": [],
-        "selected": 16,
-        "chosen": 10,
-        "refs": 21
+        "selected": 22,
+        "chosen": 13,
+        "refs": 27
       },
       "columns": [
-        "organizations"
+        "total"
       ]
     },
     {
@@ -10930,12 +11039,12 @@
       "variant": "focused",
       "question": "news-boeing-labour",
       "prompt": {
-        "sha256": "04978d74a886d58d08e1db4319b133598fc7d796dbac49afe61a2972c5de0c83",
-        "tokens_estimate": 7823
+        "sha256": "7747b5dc1cf256ee7f184307f14473b7b83220c353db1260dce7a87ee5f6dfdd",
+        "tokens_estimate": 7965
       },
       "reply": {
         "cypher": "MATCH (:Organization {name: 'Boeing'})<-[:MENTIONS]-(a:Article)-[:HAS_CHUNK]->(c:Chunk) SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 2) SCORE AS score RETURN a.title AS article, c.text AS passage ORDER BY score DESC",
-        "search_text": "Boeing worker strikes, labor unions, and union contract negotiations"
+        "search_text": "Boeing strikes union talks"
       },
       "problem": null,
       "message": null,
@@ -10947,11 +11056,11 @@
       "reason": "the same 2 rows",
       "findings": [],
       "usage": {
-        "prompt": 6105,
-        "completion": 140,
-        "reasoning": 39,
+        "prompt": 6222,
+        "completion": 119,
+        "reasoning": 25,
         "cached": 0,
-        "total": 6245
+        "total": 6341
       },
       "retrieval": {
         "gold": [
@@ -10977,9 +11086,9 @@
           "property:chunk.embedding"
         ],
         "missed": [],
-        "selected": 32,
-        "chosen": 13,
-        "refs": 37
+        "selected": 33,
+        "chosen": 15,
+        "refs": 38
       },
       "columns": [
         "article",
@@ -28134,8 +28243,8 @@
       "variant": "focused",
       "question": "founders-meta",
       "prompt": {
-        "sha256": "dfb7c705fc151e331a50351415f6961596f35351323d87922e42a375b3d93670",
-        "tokens_estimate": 5541
+        "sha256": "b2bc572961b2fe314c0128917701ffd2924255b9b615129b9fb595a1c1218404",
+        "tokens_estimate": 5707
       },
       "reply": {
         "cypher": "MATCH (:Organization {name: 'Meta Platforms'})-[:FOUNDED_BY]->(p:Person) RETURN DISTINCT p.name AS founder ORDER BY founder",
@@ -28151,11 +28260,11 @@
       "reason": "the same 5 rows",
       "findings": [],
       "usage": {
-        "prompt": 4356,
+        "prompt": 4484,
         "completion": 49,
         "reasoning": 0,
         "cached": 0,
-        "total": 4405
+        "total": 4533
       },
       "retrieval": {
         "gold": [
@@ -28173,9 +28282,9 @@
           "property:person.name"
         ],
         "missed": [],
-        "selected": 18,
-        "chosen": 11,
-        "refs": 23
+        "selected": 20,
+        "chosen": 12,
+        "refs": 25
       },
       "columns": [
         "founder"
@@ -28293,8 +28402,8 @@
       "variant": "focused",
       "question": "shared-technology-tesla-toyota",
       "prompt": {
-        "sha256": "4ff27db974cc69961e6f67ce47b45f3ec2277c54b93154fa654ae05cbfc3bb9f",
-        "tokens_estimate": 5563
+        "sha256": "6ff4de8a6d17c6cea9a3d8c1e7e1e7fd560ba553a84252846e3e20df751d2e7a",
+        "tokens_estimate": 5907
       },
       "reply": {
         "cypher": "MATCH (:Organization {name: 'Tesla'})-[:USES_TECHNOLOGY]->(t:Technology), (:Organization {name: 'Toyota Motor'})-[:USES_TECHNOLOGY]->(t) RETURN DISTINCT t.name AS technology ORDER BY technology",
@@ -28310,11 +28419,11 @@
       "reason": "the same 14 rows",
       "findings": [],
       "usage": {
-        "prompt": 4308,
+        "prompt": 4583,
         "completion": 69,
         "reasoning": 0,
         "cached": 0,
-        "total": 4377
+        "total": 4652
       },
       "retrieval": {
         "gold": [
@@ -28332,9 +28441,9 @@
           "property:technology.name"
         ],
         "missed": [],
-        "selected": 18,
-        "chosen": 10,
-        "refs": 23
+        "selected": 20,
+        "chosen": 11,
+        "refs": 25
       },
       "columns": [
         "technology"
@@ -28494,8 +28603,8 @@
       "variant": "focused",
       "question": "boards-three-or-more",
       "prompt": {
-        "sha256": "7fea655fa8085f4bbc0e8e84a8ed6a63bec6100aab5e241b58bee0b99d14f1fa",
-        "tokens_estimate": 5354
+        "sha256": "4959b1a22488120e380a73d969b5cd52295799274892595042373c3f6b6c724d",
+        "tokens_estimate": 5635
       },
       "reply": {
         "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(p:Person) WHERE o.importance IS NOT NULL WITH p, count(DISTINCT o) AS boardCount WHERE boardCount >= 3 RETURN p.name AS name ORDER BY name",
@@ -28511,11 +28620,11 @@
       "reason": "the same 13 rows",
       "findings": [],
       "usage": {
-        "prompt": 4200,
+        "prompt": 4418,
         "completion": 67,
         "reasoning": 0,
         "cached": 0,
-        "total": 4267
+        "total": 4485
       },
       "retrieval": {
         "gold": [
@@ -28531,9 +28640,9 @@
           "property:person.name"
         ],
         "missed": [],
-        "selected": 16,
-        "chosen": 11,
-        "refs": 21
+        "selected": 18,
+        "chosen": 12,
+        "refs": 23
       },
       "columns": [
         "name"
@@ -28644,8 +28753,8 @@
       "variant": "focused",
       "question": "predecessor-yum",
       "prompt": {
-        "sha256": "683e789f57e8b3339a99698ced1ffeb632ce0dcd68f5a43e55046cc29589cd5b",
-        "tokens_estimate": 6350
+        "sha256": "1aad7a040c7a886ae419cf7ecdf3849df15168fed152bb48c3040ffc63a9f132",
+        "tokens_estimate": 6496
       },
       "reply": {
         "cypher": "MATCH (:Organization {name: 'Yum! Brands'})-[:PREDECESSOR]->(p:Organization) RETURN p.name AS predecessor",
@@ -28661,11 +28770,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4979,
+        "prompt": 5093,
         "completion": 47,
         "reasoning": 0,
         "cached": 0,
-        "total": 5026
+        "total": 5140
       },
       "retrieval": {
         "gold": [
@@ -28679,9 +28788,9 @@
           "relationship:predecessor"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 11,
-        "refs": 26
+        "selected": 22,
+        "chosen": 12,
+        "refs": 27
       },
       "columns": [
         "predecessor"
@@ -28932,7 +29041,7 @@
         ],
         "missed": [],
         "selected": 21,
-        "chosen": 13,
+        "chosen": 14,
         "refs": 26
       },
       "columns": [
@@ -28945,11 +29054,11 @@
       "variant": "focused",
       "question": "portfolio-count-nvidia",
       "prompt": {
-        "sha256": "eb48a0dcbb2bdb4fd42f107102bd725000749fb407605985e0b40a46cd8457e3",
-        "tokens_estimate": 7111
+        "sha256": "907e34f19304f18cd613ab1052c157fa2137c419226a9a34f58a7a0ce2ca31a9",
+        "tokens_estimate": 7458
       },
       "reply": {
-        "cypher": "MATCH (investor:Organization:Investor)-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(company:Organization) WHERE toLower(investor.name) IN ['nvidia', 'nvidia corporation', 'nvidia corp.'] AND company.importance IS NOT NULL RETURN count(DISTINCT company.uri) AS companyCount",
+        "cypher": "MATCH (n:Organization:Investor)-[:INVESTED_IN]->(r:Investment)<-[:HAS_INVESTMENT]-(company:Organization) WHERE toLower(n.name) = 'nvidia' RETURN count(DISTINCT company) AS companyCount",
         "search_text": null
       },
       "problem": null,
@@ -28962,11 +29071,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5506,
-        "completion": 92,
+        "prompt": 5791,
+        "completion": 70,
         "reasoning": 0,
         "cached": 0,
-        "total": 5598
+        "total": 5861
       },
       "retrieval": {
         "gold": [
@@ -28986,9 +29095,9 @@
           "relationship:has-investment"
         ],
         "missed": [],
-        "selected": 22,
-        "chosen": 10,
-        "refs": 27
+        "selected": 26,
+        "chosen": 15,
+        "refs": 31
       },
       "columns": [
         "companyCount"
@@ -28999,11 +29108,11 @@
       "variant": "focused",
       "question": "grants-energy-department",
       "prompt": {
-        "sha256": "e0964da3b732127fff51b14916667531f0cac36f98011d3118844b8ec0e05833",
-        "tokens_estimate": 6781
+        "sha256": "56f60260b40f2d2059b31b63358319b627dfbbbbf1e35c9c028358d7fc32c765",
+        "tokens_estimate": 7347
       },
       "reply": {
-        "cypher": "MATCH (agency:Organization:Investor)-[:INVESTED_IN]->(round:Investment)<-[:HAS_INVESTMENT]-(company:Organization) WHERE toLower(agency.name) CONTAINS 'department of energy' AND toLower(round.series) = 'grant' RETURN DISTINCT company.name AS company ORDER BY company",
+        "cypher": "MATCH (agency:Organization:Investor)-[:INVESTED_IN]->(r:Investment)<-[:HAS_INVESTMENT]-(o:Organization) WHERE toLower(agency.name) CONTAINS 'department of energy' AND toLower(r.series) = 'grant' AND o.importance IS NOT NULL RETURN DISTINCT o.name AS company ORDER BY company",
         "search_text": null
       },
       "problem": null,
@@ -29016,11 +29125,11 @@
       "reason": "the same 8 rows",
       "findings": [],
       "usage": {
-        "prompt": 5275,
-        "completion": 83,
+        "prompt": 5733,
+        "completion": 90,
         "reasoning": 0,
         "cached": 0,
-        "total": 5358
+        "total": 5823
       },
       "retrieval": {
         "gold": [
@@ -29043,9 +29152,9 @@
         "missed": [
           "property:investment.series"
         ],
-        "selected": 22,
-        "chosen": 13,
-        "refs": 27
+        "selected": 27,
+        "chosen": 19,
+        "refs": 32
       },
       "columns": [
         "company"
@@ -29056,8 +29165,8 @@
       "variant": "focused",
       "question": "annual-report-filers",
       "prompt": {
-        "sha256": "fb61910e9d834ea750545ef8c082c1dbc3f2beb4aa4a0cea0a04007fac350a8b",
-        "tokens_estimate": 6183
+        "sha256": "22a4d6cbad6055e968ea3abd202640fea916246b8440bf9ee32fea545a192a65",
+        "tokens_estimate": 6123
       },
       "reply": {
         "cypher": "MATCH (o:Organization)-[:FILED]->(f:SECFiling) WHERE f.formType IN ['10-K', '20-F'] RETURN count(DISTINCT o) AS organizationCount",
@@ -29073,11 +29182,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4843,
+        "prompt": 4793,
         "completion": 58,
         "reasoning": 0,
         "cached": 0,
-        "total": 4901
+        "total": 4851
       },
       "retrieval": {
         "gold": [
@@ -29217,11 +29326,11 @@
       "variant": "focused",
       "question": "ticker-ba-nyse",
       "prompt": {
-        "sha256": "e7eb77973c571529ece413aca24a17722204f34c775861abd92f3e8d88e93327",
-        "tokens_estimate": 6818
+        "sha256": "87bd18793f7009bd0fbf576fc3aea52b48be978efc8dc19ece1779a16c4ed1b4",
+        "tokens_estimate": 7020
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) WHERE o.stockSymbol = 'BA' AND o.stockExchange = 'New York Stock Exchange (NYSE)' RETURN o.name AS company",
+        "cypher": "MATCH (o:Organization {stockSymbol: 'BA', stockExchange: 'New York Stock Exchange (NYSE)'}) RETURN o.name AS company",
         "search_text": null
       },
       "problem": null,
@@ -29234,11 +29343,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5349,
-        "completion": 50,
+        "prompt": 5509,
+        "completion": 47,
         "reasoning": 0,
         "cached": 0,
-        "total": 5399
+        "total": 5556
       },
       "retrieval": {
         "gold": [
@@ -29254,9 +29363,9 @@
           "property:organization.stock-exchange"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 13,
-        "refs": 26
+        "selected": 23,
+        "chosen": 17,
+        "refs": 28
       },
       "columns": [
         "company"
@@ -29267,11 +29376,11 @@
       "variant": "focused",
       "question": "listed-tokyo",
       "prompt": {
-        "sha256": "1f2b096fa42d67de683c193a8af2464f55691502c2813524be9643d3c7351745",
-        "tokens_estimate": 6504
+        "sha256": "d47f111c7e36557cc4faa9f9f9d38cd5240ee9e9bfe420044aa2b0b2b02d72c6",
+        "tokens_estimate": 6730
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) WHERE o.stockExchange = 'Tokyo Stock Exchange (JPX)' RETURN o.name AS name, o.stockSymbol AS ticker ORDER BY name",
+        "cypher": "MATCH (o:Organization) WHERE o.stockExchange = 'Tokyo Stock Exchange (JPX)' RETURN o.name AS company, o.stockSymbol AS ticker ORDER BY company",
         "search_text": null
       },
       "problem": null,
@@ -29284,11 +29393,11 @@
       "reason": "the same 11 rows",
       "findings": [],
       "usage": {
-        "prompt": 5177,
+        "prompt": 5344,
         "completion": 51,
         "reasoning": 0,
         "cached": 0,
-        "total": 5228
+        "total": 5395
       },
       "retrieval": {
         "gold": [
@@ -29304,12 +29413,12 @@
           "property:organization.stock-symbol"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 11,
-        "refs": 26
+        "selected": 23,
+        "chosen": 12,
+        "refs": 28
       },
       "columns": [
-        "name",
+        "company",
         "ticker"
       ]
     },
@@ -29367,8 +29476,8 @@
       "variant": "focused",
       "question": "revenue-over-300-billion",
       "prompt": {
-        "sha256": "5b313095e36c5f286f2721d87bede66bbc3a65ded6b64865b6656508c98d2915",
-        "tokens_estimate": 6381
+        "sha256": "356c3929cfbac59a7fe1c9073ae0ea4897363eb3bdf0db9607aa730c85e5c15b",
+        "tokens_estimate": 7141
       },
       "reply": {
         "cypher": "MATCH (o:Organization) WHERE o.importance IS NOT NULL AND o.revenueCurrency = 'USD' AND o.revenueValue > 300000000000 RETURN o.name AS company, o.revenueValue AS revenue, o.revenueCurrency AS currency ORDER BY revenue DESC, company",
@@ -29384,11 +29493,11 @@
       "reason": "the same 7 rows; 2 extra columns ignored",
       "findings": [],
       "usage": {
-        "prompt": 5021,
+        "prompt": 5607,
         "completion": 76,
         "reasoning": 0,
         "cached": 0,
-        "total": 5097
+        "total": 5683
       },
       "retrieval": {
         "gold": [
@@ -29404,9 +29513,9 @@
           "property:organization.revenue-currency"
         ],
         "missed": [],
-        "selected": 20,
-        "chosen": 15,
-        "refs": 26
+        "selected": 23,
+        "chosen": 19,
+        "refs": 31
       },
       "columns": [
         "company",
@@ -29419,11 +29528,11 @@
       "variant": "focused",
       "question": "funding-total-alibaba",
       "prompt": {
-        "sha256": "2c31ac6e28e4a088f25a7910a12ce18c736f1978f7144afcf66081c7610948a7",
-        "tokens_estimate": 7097
+        "sha256": "162673883dea7b1786883cf55a9b3dc00d5d45ee847c8794111e2da318e7b588",
+        "tokens_estimate": 6988
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) WHERE toLower(o.name) CONTAINS 'alibaba' SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'alibaba group' LIMIT 1) SCORE AS score MATCH (o)-[:HAS_INVESTMENT]->(r:Investment) WHERE r.amount IS NOT NULL RETURN r.currency AS currency, sum(r.amount) AS totalRaised ORDER BY currency",
+        "cypher": "MATCH (:Organization {name: 'Alibaba Group'})-[:HAS_INVESTMENT]->(r:Investment) WHERE r.amount IS NOT NULL RETURN r.currency AS currency, sum(r.amount) AS total ORDER BY currency",
         "search_text": null
       },
       "problem": null,
@@ -29436,11 +29545,11 @@
       "reason": "the same 2 rows",
       "findings": [],
       "usage": {
-        "prompt": 5550,
-        "completion": 98,
+        "prompt": 5469,
+        "completion": 61,
         "reasoning": 0,
         "cached": 0,
-        "total": 5648
+        "total": 5530
       },
       "retrieval": {
         "gold": [
@@ -29460,13 +29569,13 @@
           "property:investment.currency"
         ],
         "missed": [],
-        "selected": 22,
-        "chosen": 14,
-        "refs": 27
+        "selected": 23,
+        "chosen": 17,
+        "refs": 28
       },
       "columns": [
         "currency",
-        "totalRaised"
+        "total"
       ]
     },
     {
@@ -29643,8 +29752,8 @@
       "variant": "focused",
       "question": "naics-sector-of-513210",
       "prompt": {
-        "sha256": "26b03c2c02c119773de8179c468f8ea3dab907ef70213674a723344557dca1e6",
-        "tokens_estimate": 6145
+        "sha256": "39f9ea2301e33987d7c7863867d5336d77b93b0a6fc4900e3869f08f22abf4ea",
+        "tokens_estimate": 6179
       },
       "reply": {
         "cypher": "MATCH (:NAICSCode {code: '513210'})-[:BROADER*1..4]->(sector:NAICSCode {level: 1}) RETURN sector.code AS code, sector.name AS name",
@@ -29660,11 +29769,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4796,
+        "prompt": 4824,
         "completion": 61,
         "reasoning": 0,
         "cached": 0,
-        "total": 4857
+        "total": 4885
       },
       "retrieval": {
         "gold": [
@@ -29682,9 +29791,9 @@
           "property:naics-code.name"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 12,
-        "refs": 26
+        "selected": 22,
+        "chosen": 13,
+        "refs": 27
       },
       "columns": [
         "code",
@@ -29696,11 +29805,11 @@
       "variant": "focused",
       "question": "revenue-2020-microsoft",
       "prompt": {
-        "sha256": "7a2fed5dcd9c5b6431c57e1758836179189437ac8037da1857d8cd4f5c010734",
-        "tokens_estimate": 6423
+        "sha256": "b75d7bcfbbbbb7dc6d9ed0ab3bece9695866392fb390a83b9f73d56460d334c0",
+        "tokens_estimate": 6877
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'Microsoft'})-[:REPORTED]->(r:AnnualRevenue {year: 2020}) RETURN r.value AS revenue, r.currency AS currency",
+        "cypher": "MATCH (o:Organization {name: 'Microsoft'})-[:REPORTED]->(r:AnnualRevenue) WHERE r.year = 2020 RETURN r.value AS revenue, r.currency AS currency",
         "search_text": null
       },
       "problem": null,
@@ -29713,11 +29822,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 5029,
-        "completion": 56,
+        "prompt": 5388,
+        "completion": 57,
         "reasoning": 0,
         "cached": 0,
-        "total": 5085
+        "total": 5445
       },
       "retrieval": {
         "gold": [
@@ -29739,9 +29848,9 @@
           "property:annual-revenue.currency"
         ],
         "missed": [],
-        "selected": 21,
-        "chosen": 14,
-        "refs": 26
+        "selected": 25,
+        "chosen": 17,
+        "refs": 30
       },
       "columns": [
         "revenue",
@@ -29797,8 +29906,8 @@
         ],
         "missed": [],
         "selected": 25,
-        "chosen": 17,
-        "refs": 30
+        "chosen": 19,
+        "refs": 31
       },
       "columns": [
         "year",
@@ -29863,11 +29972,11 @@
       "variant": "focused",
       "question": "patents-fujitsu-applicants",
       "prompt": {
-        "sha256": "8339a83d5983fae5b755991b628205259b985a34e9f0288f72f166aec999e0b5",
-        "tokens_estimate": 6034
+        "sha256": "abff339be145a054804bbd2c57d2e0b5b564cc62f5f5449897608b7f15ac6617",
+        "tokens_estimate": 6268
       },
       "reply": {
-        "cypher": "MATCH (owner:Organization {name: 'Fujitsu'})-[:ASSIGNED]->(p:Patent)<-[:APPLIED_FOR]-(applicant:Organization) WHERE applicant <> owner RETURN DISTINCT applicant.name AS organization ORDER BY organization",
+        "cypher": "MATCH (applicant:Organization)-[:APPLIED_FOR]->(p:Patent), (owner:Organization {name: 'Fujitsu'})-[:ASSIGNED]->(p) WHERE applicant <> owner RETURN DISTINCT applicant.name AS organization ORDER BY organization",
         "search_text": null
       },
       "problem": null,
@@ -29880,11 +29989,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4712,
-        "completion": 66,
+        "prompt": 4890,
+        "completion": 68,
         "reasoning": 0,
         "cached": 0,
-        "total": 4778
+        "total": 4958
       },
       "retrieval": {
         "gold": [
@@ -29902,9 +30011,9 @@
           "node:patent"
         ],
         "missed": [],
-        "selected": 15,
-        "chosen": 17,
-        "refs": 21
+        "selected": 16,
+        "chosen": 18,
+        "refs": 22
       },
       "columns": [
         "organization"
@@ -29969,11 +30078,11 @@
       "variant": "focused",
       "question": "most-citing-bp-patent",
       "prompt": {
-        "sha256": "5292c7c48e41e327ce31153e5334c0cf51e8a3f06b1af05c86736dd72a52e978",
-        "tokens_estimate": 5966
+        "sha256": "f9334e4d4f2a45ea3ae5e555c2fff66afd7a405f75f2f08de34257c34f8ec457",
+        "tokens_estimate": 6527
       },
       "reply": {
-        "cypher": "MATCH (o:Organization {name: 'BP'})-[:APPLIED_FOR|ASSIGNED]->(p:Patent) WITH DISTINCT p OPTIONAL MATCH (p)-[:CITES]->(cited:Patent) WHERE cited <> p RETURN p.patentNumber AS patentNumber, p.name AS title, count(DISTINCT cited) AS patentsCited ORDER BY patentsCited DESC, patentNumber LIMIT 1",
+        "cypher": "MATCH (o:Organization {name: 'BP'})-[:APPLIED_FOR|ASSIGNED]->(p:Patent) WITH DISTINCT p OPTIONAL MATCH (p)-[:CITES]->(cited:Patent) WHERE cited <> p RETURN p.patentNumber AS patentNumber, p.name AS title, count(DISTINCT cited) AS citedPatents ORDER BY citedPatents DESC, patentNumber LIMIT 1",
         "search_text": null
       },
       "problem": null,
@@ -29986,11 +30095,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4673,
+        "prompt": 5102,
         "completion": 102,
         "reasoning": 0,
         "cached": 0,
-        "total": 4775
+        "total": 5204
       },
       "retrieval": {
         "gold": [
@@ -30014,14 +30123,14 @@
           "relationship:cites"
         ],
         "missed": [],
-        "selected": 20,
-        "chosen": 15,
-        "refs": 25
+        "selected": 24,
+        "chosen": 18,
+        "refs": 30
       },
       "columns": [
         "patentNumber",
         "title",
-        "patentsCited"
+        "citedPatents"
       ]
     },
     {
@@ -30029,11 +30138,11 @@
       "variant": "focused",
       "question": "word-bank-count",
       "prompt": {
-        "sha256": "9a755cf33b5a5451afe59df03e924c5e5e3ec22dbdb3b88043f1c893d5fa6071",
-        "tokens_estimate": 5827
+        "sha256": "be4a2ec82229fdefa83726749bb7a10a7b3bf78b7ae6f138e7c9c6c54fea432d",
+        "tokens_estimate": 6500
       },
       "reply": {
-        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'bank' LIMIT 1000) SCORE AS score RETURN count(o) AS total",
+        "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'Bank' LIMIT 398) SCORE AS score RETURN count(o) AS total",
         "search_text": null
       },
       "problem": null,
@@ -30046,11 +30155,11 @@
       "reason": "the same 1 row",
       "findings": [],
       "usage": {
-        "prompt": 4602,
-        "completion": 53,
+        "prompt": 5143,
+        "completion": 52,
         "reasoning": 0,
         "cached": 0,
-        "total": 4655
+        "total": 5195
       },
       "retrieval": {
         "gold": [
@@ -30060,9 +30169,9 @@
           "node:organization"
         ],
         "missed": [],
-        "selected": 16,
-        "chosen": 10,
-        "refs": 21
+        "selected": 22,
+        "chosen": 13,
+        "refs": 27
       },
       "columns": [
         "total"
@@ -30175,12 +30284,12 @@
       "variant": "focused",
       "question": "news-boeing-labour",
       "prompt": {
-        "sha256": "04978d74a886d58d08e1db4319b133598fc7d796dbac49afe61a2972c5de0c83",
-        "tokens_estimate": 7823
+        "sha256": "7747b5dc1cf256ee7f184307f14473b7b83220c353db1260dce7a87ee5f6dfdd",
+        "tokens_estimate": 7965
       },
       "reply": {
         "cypher": "MATCH (a:Article)-[:MENTIONS]->(:Organization {name: 'Boeing'}), (a)-[:HAS_CHUNK]->(c:Chunk) SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 2) SCORE AS score RETURN a.title AS article, c.text AS passage ORDER BY score DESC",
-        "search_text": "Boeing worker strikes, union contract talks, and collective bargaining negotiations"
+        "search_text": "Boeing labor strikes and union contract negotiations"
       },
       "problem": null,
       "message": null,
@@ -30192,11 +30301,11 @@
       "reason": "the same 2 rows",
       "findings": [],
       "usage": {
-        "prompt": 6105,
-        "completion": 99,
+        "prompt": 6222,
+        "completion": 94,
         "reasoning": 0,
         "cached": 0,
-        "total": 6204
+        "total": 6316
       },
       "retrieval": {
         "gold": [
@@ -30222,9 +30331,9 @@
           "property:chunk.embedding"
         ],
         "missed": [],
-        "selected": 32,
-        "chosen": 13,
-        "refs": 37
+        "selected": 33,
+        "chosen": 15,
+        "refs": 38
       },
       "columns": [
         "article",

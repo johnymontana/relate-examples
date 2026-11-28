@@ -5,10 +5,12 @@
  *
  *   npm run build                 # = node build.mjs: dist/ from web/, data/ and node_modules
  *   node build.mjs [--out <dir>]  # somewhere else
+ *   node build.mjs --no-database  # without the database download (quicker; the page then offers none)
  *
  * dist/ is self-contained, deterministic (the same inputs give the same bytes: esbuild's output
- * depends on nothing but its inputs, and nothing time- or host-dependent is written) and runs from
- * any sub-path: every URL in it is relative. Layout:
+ * depends on nothing but its inputs, and nothing time- or host-dependent is written; the one
+ * exception is the database file below, whose content is fixed and whose bytes are not: NOTES P22)
+ * and runs from any sub-path: every URL in it is relative. Layout:
  *
  *   index.html style.css            the page (web/)
  *   app.js engine.worker.js llm.worker.js embed.worker.js   the page's modules and its three workers, each
@@ -39,6 +41,16 @@
  *                                   first 12 hex of a sha256 over every file's path and sha256, so a new export,
  *                                   document or recording is a new URL; app.js is given the directory
  *                                   (__EX02_DATA__), and the engine worker reads the tables relative to it
+ *   assets/companies-database-<hash>/  companies.rl, the data as one native Relate database file, and SOURCE.md
+ *                                   (NOTES D58). Built here: harness/store.mjs makes the load plan and the WASM
+ *                                   store's content digest (D12), harness/store.py runs the plan on native Relate
+ *                                   through the relate-db binding (`uv run`) and checks the file has that digest.
+ *                                   <hash> is the first 12 hex of the digest. Without uv or the binding the build
+ *                                   ships no database and says so; with EXAMPLES_REQUIRE naming `native` (the Pages
+ *                                   workflow and run.sh name it) it fails instead. A binding of another version
+ *                                   always fails
+ *   database.json                   what the build shipped there (web/database.js manifestOf): the page reads it,
+ *                                   and offers the file only when it is there
  *   THIRD_PARTY.md
  *
  * Directories under assets/ are versioned: a new version is a new URL, so GitHub Pages' 10-minute
@@ -47,13 +59,16 @@
  * commit, each checked against its SRI hash. Nor is the embedding model: web/embed.worker.js fetches
  * its four files from the Hub at the revision web/ontograph.js MODEL pins, each checked against its sha256.
  */
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import * as relateWasm from '../../lib/relate_wasm.mjs';
+import { FILE as DATABASE_FILE, MANIFEST as DATABASE_MANIFEST, databaseDir, manifestOf } from './web/database.js';
 
 export const EX = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(EX, '../..');
@@ -67,7 +82,7 @@ const ORT_LICENSE_SHA256 = '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa228
 const ORT_FILES = ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'];
 /** The page's entries (bundled), the modules they import, and its static files; any other web/ file is an error. */
 const ENTRIES = ['app.js', 'engine.worker.js', 'llm.worker.js', 'embed.worker.js'];
-const MODULES_IN = ['anatomy.js', 'ask-events.js', 'checks.js', 'compare.js', 'conformance.js', 'csv.js', 'curation.js', 'ddl.js', 'docforms.js', 'dom.js', 'embedder.js', 'engine.js', 'engine-client.js', 'evidence.js', 'explore.js', 'lint.js',
+const MODULES_IN = ['anatomy.js', 'ask-events.js', 'checks.js', 'compare.js', 'conformance.js', 'csv.js', 'curation.js', 'database.js', 'ddl.js', 'docforms.js', 'dom.js', 'embedder.js', 'engine.js', 'engine-client.js', 'evidence.js', 'explore.js', 'lint.js',
   'llm.js', 'load.js', 'ontograph.js', 'ontology.js', 'page-providers.js', 'profile.js', 'prompts.js', 'providers.js', 'resultgraph.js', 'score.js', 'session.js',
   'state.js', 'uses.js', 'view-ask.js', 'view-checks.js', 'view-document.js', 'view-evidence.js', 'view-graph.js', 'view-ontology.js', 'view-prompt.js', 'webllm.js'];
 const STATIC = ['index.html', 'style.css'];
@@ -217,8 +232,69 @@ function externals(map) {
   };
 }
 
-/** @param {string} out */
-export async function build(out = path.join(EX, 'dist')) {
+/** Does EXAMPLES_REQUIRE name this key (the run.sh contract: a missing piece it names fails instead of being skipped)? @param {string} key */
+const required = (key) => `,${process.env.EXAMPLES_REQUIRE ?? ''},`.includes(`,${key},`);
+
+/**
+ * The database download (NOTES D58): the load plan and the WASM store's digest from harness/store.mjs, the same plan
+ * run natively by harness/store.py, which writes companies.rl only once its content digest is the WASM store's; then
+ * the file (mode 644, so Pages can publish it), SOURCE.md and the manifest into `out`. Without uv or the binding it
+ * returns why, unless EXAMPLES_REQUIRE names `native` (then it throws); a binding of another version always throws.
+ * @param {string} out @param {(s: string) => void} log
+ * @returns {{manifest: ReturnType<typeof manifestOf> | null, reason: string | null}}
+ */
+export function buildDatabase(out, log = (s) => process.stderr.write(`build.mjs: ${s}\n`)) {
+  const env = { ...process.env, RELATE_TELEMETRY: process.env.RELATE_TELEMETRY ?? 'off' };
+  /** @param {string} reason @param {string} fix */
+  const absent = (reason, fix) => {
+    if (required('native')) throw new BuildError(`the database download: ${reason} (EXAMPLES_REQUIRE=native)\n  fix: ${fix}`);
+    log(`SKIP the database download: ${reason} (fix: ${fix}); the page will offer none`);
+    return { manifest: null, reason };
+  };
+  const uv = (/** @type {string[]} */ a) => spawnSync('uv', ['run', '--project', ROOT, '--quiet', 'python', '-I', ...a], { cwd: EX, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const tail = (/** @type {string} */ t) => t.trim().split('\n').slice(-12).join('\n  ');
+  const v = uv(['-c', 'import relate; print(relate.__version__)']);
+  if (/** @type {any} */ (v.error)?.code === 'ENOENT') return absent('uv is not on PATH, so there is no relate-db binding', 'install uv, then run uv sync at the repository root');
+  if (v.status !== 0) return absent(`the project env cannot import the relate-db binding: ${tail(v.stderr).split('\n').pop()}`, 'uv sync at the repository root');
+  if (v.stdout.trim() !== RELATE) throw new BuildError(`the database download: the relate-db binding is ${v.stdout.trim()}, the page is built for Relate ${RELATE} (fix: uv sync at the repository root)`);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ex02-database-'));
+  try {
+    log('the database download: the load plan and the WASM store (harness/store.mjs), then native Relate (harness/store.py)');
+    const wasm = spawnSync(process.execPath, [path.join(EX, 'harness/store.mjs'), '--out', tmp], { cwd: EX, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (wasm.status !== 0) throw new BuildError(`the database download: harness/store.mjs exited ${wasm.status ?? wasm.signal}:\n  ${tail(wasm.stderr)}`);
+    const native = uv([path.join(EX, 'harness/store.py'), '--plan', path.join(tmp, 'store-plan.json'), '--wasm', path.join(tmp, 'store-wasm.json'), '--work', tmp, '--out', tmp]);
+    if (native.status !== 0) throw new BuildError(`the database download: harness/store.py exited ${native.status ?? native.signal}:\n  ${tail(native.stderr)}`);
+    // store.py exits 0 only when the file, reopened read-only, has the WASM store's digest; read both and say so
+    const digest = JSON.parse(fs.readFileSync(path.join(tmp, 'store-wasm.json'), 'utf8')).digest.sha256;
+    const report = fs.readFileSync(path.join(tmp, 'native.txt'), 'utf8');
+    if (!report.includes(`\nsha256 ${digest}\n`) || !report.includes('reopened read-only: the same digest: yes')) {
+      throw new BuildError('the database download: harness/store.py\'s report does not show the WASM store\'s digest on the reopened file');
+    }
+    const from = path.join(tmp, DATABASE_FILE);
+    const bytes = fs.readFileSync(from);
+    const dir = databaseDir(digest);
+    const to = path.join(out, dir, DATABASE_FILE);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, bytes, { mode: 0o644 });
+    fs.chmodSync(to, 0o644); // the engine writes its files 0600 (NOTES P42); Pages publishes what everyone may read
+    if (sha256(fs.readFileSync(to)) !== sha256(bytes)) throw new BuildError(`the database download: ${dir}${DATABASE_FILE} is not the file store.py wrote`);
+    fs.copyFileSync(path.join(EX, 'data/SOURCE.md'), path.join(out, dir, 'SOURCE.md'));
+    const tables = JSON.parse(fs.readFileSync(path.join(EX, 'data/tables/manifest.json'), 'utf8'));
+    const manifest = manifestOf({
+      bytes: bytes.length, contentDigest: digest, relate: RELATE, snapshot: String(tables.source.fetchedAt).slice(0, 10),
+      nodes: tables.totals.nodeCount, relationships: tables.totals.relationshipCount,
+      source: { name: tables.source.name, description: tables.source.description },
+    });
+    fs.writeFileSync(path.join(out, DATABASE_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
+    log(`the database download: ${dir}${DATABASE_FILE}, ${(bytes.length / 1e6).toFixed(1)} MB, content digest ${digest.slice(0, 16)}…, equal to the WASM store's`);
+    return { manifest, reason: null };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+/** @param {string} out @param {{database?: boolean}} [opts]  database: false leaves the database download out */
+export async function build(out = path.join(EX, 'dist'), { database = true } = {}) {
   const problems = await verifyInputs();
   if (problems.length) throw new BuildError(`the page's inputs are not ready:\n  ${problems.join('\n  ')}`);
   const web = path.join(EX, 'web');
@@ -368,6 +444,9 @@ export async function build(out = path.join(EX, 'dist')) {
   }
   // the companies data, byte for byte, under its content-named directory
   for (const [to, from] of data.files) copy(`assets/${data.name}/${to}`, from);
+  // the data as a native Relate database, made here (NOTES D58)
+  if (database) buildDatabase(out);
+  else process.stderr.write('build.mjs: --no-database: the page will offer no database file\n');
   copy('THIRD_PARTY.md', path.join(EX, 'THIRD_PARTY.md'));
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
 
@@ -389,7 +468,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const i = args.indexOf('--out');
   const out = i >= 0 ? path.resolve(args[i + 1]) : path.join(EX, 'dist');
   try {
-    const { files, bytes } = await build(out);
+    const { files, bytes } = await build(out, { database: !args.includes('--no-database') });
     console.log(`build.mjs: wrote ${rel(out)}/: ${files} files, ${(bytes / 1e6).toFixed(1)} MB`);
   } catch (e) {
     console.error(`build.mjs: ${e instanceof Error ? e.message : e}`);

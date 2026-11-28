@@ -45,7 +45,7 @@ export const MARKS = Object.freeze({
  * against it (harness/evidence.mjs checks that every note's question exists).
  */
 export const EXPLAINED = Object.freeze(/** @type {Record<string, string>} */ ({
-  'word-bank-count': 'Not the ontology\'s doing. The replies that miss it write \\b in a Cypher string, where it is a backspace, and count 0; the ones that pass use a full-text SEARCH, or a pattern that avoids or escapes \\b.',
+  'word-bank-count': 'Not the ontology\'s doing. gpt-6.2-sol\'s replies that miss it write \\b in a Cypher string, where it is a backspace, and count 0; gpt-6-luna\'s that miss it use CONTAINS \'Bank\', which also counts names where it is part of a longer word, such as SoftBank (30 or 34, not 27). The ones that pass use a full-text SEARCH, or a pattern that avoids or escapes \\b.',
   'naics-sector-of-513210': 'The schema-only replies walk BROADER the right way and pick the sector by the shape of its code; the ontology says a sector is the tree\'s level 1.',
   'ceo-costco': 'gpt-6-luna\'s grounded and focused replies match the exact name \'Costco\', which the ontology\'s guidance warns against.',
   'revenue-over-300-billion': 'gpt-6-luna\'s grounded reply reads the yearly AnnualRevenue figures instead of the headline revenue.',
@@ -351,6 +351,11 @@ export function evidenceView(ev, questions) {
   const retrievalSet = (t) => (t ? ['alias', 'vector', 'combined'].map((k) => ({ mode: k, name: /** @type {any} */ (RETRIEVAL_WORDS)[k], got: t[k].got, gold: t.gold, full: t[k].full, n: t.n, per: Math.round((t[k].size / t.n) * 10) / 10,
     text: both(t[k].got, t.gold), detail: `every one of them for ${ratio(t[k].full, t.n)} questions; ${(Math.round((t[k].size / t.n) * 10) / 10).toFixed(1)} elements a question` })) : []);
   const R = ev.retrieval ?? {};
+  // whether each cell's replies answered the prompt built today (harness/evidence.mjs `today`)
+  const earlier = ev.cells.filter((/** @type {any} */ c) => MAIN.includes(c.variant) && c.today?.earlier > 0);
+  const focusedCells = ev.cells.filter((/** @type {any} */ c) => c.variant === 'focused');
+  const focusedCurrent = focusedCells.length > 0 && focusedCells.every((/** @type {any} */ c) => c.today && c.today.earlier === 0);
+  const focusedBySize = focusedCells.some((/** @type {any} */ c) => c.today?.size > 0);
   const cost = {
     tokens: tokenRows,
     scale: Math.max(...tokenRows.map((r) => r.most)),
@@ -359,7 +364,9 @@ export function evidenceView(ev, questions) {
     retrieval: {
       questions: { n: R.now?.questions?.n ?? 0, rows: retrievalSet(R.now?.questions) },
       paraphrases: { n: R.now?.paraphrases?.n ?? 0, rows: retrievalSet(R.now?.paraphrases) },
-      evaluated: R.evaluated ? `When the focused rows above were measured, retrieval's selection held ${fmt(R.evaluated.found)} of the ${fmt(R.evaluated.gold)} elements the reference queries use, every one of them for ${ratio(R.evaluated.full, R.evaluated.questions)} questions.` : '',
+      evaluated: focusedCurrent
+        ? `Every focused reply in this view answered the prompt retrieval builds today (each checked by its prompt's hash${focusedBySize ? ', or by its size where a reply was recorded without one' : ''}), so these are the figures those prompts rested on.`
+        : R.evaluated ? `When the focused rows above were measured, retrieval's selection held ${fmt(R.evaluated.found)} of the ${fmt(R.evaluated.gold)} elements the reference queries use, every one of them for ${ratio(R.evaluated.full, R.evaluated.questions)} questions.` : '',
     },
   };
 
@@ -370,9 +377,9 @@ export function evidenceView(ev, questions) {
   const explained = ids.filter((q) => q in EXPLAINED);
   const limits = [
     { id: 'one-run', for: 'accuracy', title: 'One run per cell',
-      text: `Each model was asked each question once under each prompt it was given, with no seed. A difference of one or two questions between two cells is within noise; ${of} questions is a small number.` },
+      text: `Each model was asked each question once under each prompt it was given. The hosted models were asked without a seed; the in-browser models decode greedily with seed 0, so asking again on the same machine repeats their replies, and a difference for them shows how much the prompt matters, not chance. A difference of one or two questions between two cells is within noise; ${of} questions is a small number.` },
     { id: 'browser', for: 'accuracy', title: 'The browser rows',
-      text: `The Qwen3.5 rows were measured once, on one machine (an Apple M4 Max, Chrome 158 headless, WebGPU on Metal), with the schema-only and the focused prompt only, under WebLLM's JSON constraint rather than strict Structured Outputs. They say how small models do on this page, not how they compare with the hosted models on equal terms.${cutAll ? ` A reply cut off at the 512-token limit counts as wrong: ${count(cutAll, 'reply', 'replies')}, ${cutMost.n} of them ${cutMost.m.name}'s with the ${cutMost.v === 'schema' ? 'schema alone' : `${/** @type {any} */ (PROMPT_WORDS)[cutMost.v].toLowerCase()} prompt`}.` : ''}` },
+      text: `Each Qwen3.5 cell is one run, on one machine (an Apple M4 Max, Chrome 158 headless, WebGPU on Metal), with the schema-only and the focused prompt only, under WebLLM's JSON constraint rather than strict Structured Outputs. They say how small models do on this page, not how they compare with the hosted models on equal terms.${cutAll ? ` A reply cut off at the 512-token limit counts as wrong: ${count(cutAll, 'reply', 'replies')}, ${cutMost.n} of them ${cutMost.m.name}'s with the ${cutMost.v === 'schema' ? 'schema alone' : `${/** @type {any} */ (PROMPT_WORDS)[cutMost.v].toLowerCase()} prompt`}.` : ''}` },
     { id: 'authors', for: 'where', title: 'Who wrote the questions',
       text: `The ${of} questions, their reference queries, the scorer and the ontology were written by the same people, and repaired on these same questions after the first run: four "traps" were retagged as controls, three answers the document stated were taken out of it, and the citation rule was added during the evaluation. Several traps follow a worked example of the ontology with another company, so they also measure how well an example transfers.` },
     { id: 'baseline', for: 'where', title: 'What the schema-only prompt leaves out',
@@ -381,8 +388,8 @@ export function evidenceView(ev, questions) {
       text: `${groups[3].items.length} of the ${traps} traps were answered right by all ${hosted.length} hosted models with the schema alone (listed above), so for those models they cannot show what grounding adds. And a miss is not always the prompt's doing: where the replies were read, the marks of that question say what they show (${count(explained.length, 'question')}).` },
     { id: 'ablation', for: 'ablations', title: 'Two models, one run each',
       text: `The ablations were run for ${and(ablModels.map((m) => m.name))} only, once each. ${ablModels[0]?.name ?? ''} answered ${ratio(ablations.models[0]?.whole ?? 0, of)} with the whole prompt, so a layer it can do without shows as a change of one or none, in either direction.` },
-    { id: 'retrieval', for: 'cost', title: 'Measured before the last retrieval change',
-      text: 'The focused rows were measured before retrieval\'s revision of 27 November 2026 and were not run again. The retrieval figures here are retrieval as it is now; the selection held as many of the reference queries\' elements then, as the line above says.' },
+    ...(earlier.length ? [{ id: 'earlier-prompt', for: 'accuracy', title: 'Some replies answered an earlier prompt',
+      text: `${and(earlier.map((/** @type {any} */ c) => `${name(c.model)} with the ${/** @type {any} */ (PROMPT_WORDS)[c.variant].toLowerCase()} prompt (${ratio(c.today.earlier, c.n)} replies)`))}: the prompt changed after those replies were measured, and they were not asked again, so ${earlier.length === 1 ? 'that score is' : 'those scores are'} partly of the earlier prompt.` }] : []),
     { id: 'billing', for: 'cost', title: 'Tokens, not dollars',
       text: 'The prompt sizes are the count each model\'s own tokenizer or API reported. The dollar figures are what OpenAI\'s reported usage cost at the prices of the day of the evaluation (harness/prices.mjs): the whole-ontology prompt is the same for every question, so OpenAI served most of it from its cache, at a tenth to a twentieth of the price, by model; the focused prompt changes with the question, and none of it was cached.' },
   ];

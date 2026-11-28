@@ -2,14 +2,14 @@
 
 ## The six forms the document is shown in (web/docforms.js)
 
-yaml/written       YAML as written     3045 lines  149798 bytes  sha-256 d3ac96e854704cd2
-yaml/longhand      YAML, longhand      3387 lines  153977 bytes  sha-256 d687b9c742a83848
-yaml/shorthand     YAML, shorthand     3374 lines  153730 bytes  sha-256 22b9a5a6ed6ed884
-json/written       JSON as written     6918 lines  212943 bytes  sha-256 a085bc772ea3164d
-json/longhand      JSON, longhand      6861 lines  283898 bytes  sha-256 0e0063cf7f4e7068
-json/shorthand     JSON, shorthand     6835 lines  283287 bytes  sha-256 bda0132c5c30f7ad
+yaml/written       YAML as written     3045 lines  150222 bytes  sha-256 e9fc46c1e11ac148
+yaml/longhand      YAML, longhand      3438 lines  155013 bytes  sha-256 f582bf0849bc873a
+yaml/shorthand     YAML, shorthand     3425 lines  154766 bytes  sha-256 3d67a6e41d5771fe
+json/written       JSON as written     6986 lines  214523 bytes  sha-256 65d9020f941cea26
+json/longhand      JSON, longhand      6929 lines  286498 bytes  sha-256 87027d1416cdd3e0
+json/shorthand     JSON, shorthand     6903 lines  285887 bytes  sha-256 f8e3e22c8d422ad8
 
-the YAML as written is the file, byte for byte (149794 characters): yes
+the YAML as written is the file, byte for byte (150218 characters): yes
 the JSON as written parses to the document the YAML parses to: yes
 the SDK's longhand in YAML and in JSON parse to the same value: yes
 the SDK's shorthand in YAML and in JSON parse to the same value: yes
@@ -28,12 +28,12 @@ the document names every constraint, so the shorthand folds none into a flag, as
 
 ## The highlighter (web/docforms.js highlight)
 
-yaml/written        3045 lines, joined again the same: yes;  3623 keys (the value has 3623): yes; 2700 strings, 245 numbers and words, 44 comments (44 comment lines in the file: yes)
-yaml/longhand       3387 lines, joined again the same: yes;  3572 keys (the value has 3572): yes; 3057 strings, 200 numbers and words, 0 comments
-yaml/shorthand      3374 lines, joined again the same: yes;  3559 keys (the value has 3559): yes; 3057 strings, 200 numbers and words, 0 comments
-json/written        6918 lines, joined again the same: yes;  3623 keys (the value has 3623): yes; 3077 strings, 233 numbers and words, 0 comments
-json/longhand       6861 lines, joined again the same: yes;  3572 keys (the value has 3572): yes; 3057 strings, 200 numbers and words, 0 comments
-json/shorthand      6835 lines, joined again the same: yes;  3559 keys (the value has 3559): yes; 3057 strings, 200 numbers and words, 0 comments
+yaml/written        3045 lines, joined again the same: yes;  3674 keys (the value has 3674): yes; 2683 strings, 279 numbers and words, 44 comments (44 comment lines in the file: yes)
+yaml/longhand       3438 lines, joined again the same: yes;  3623 keys (the value has 3623): yes; 3057 strings, 234 numbers and words, 0 comments
+yaml/shorthand      3425 lines, joined again the same: yes;  3610 keys (the value has 3610): yes; 3057 strings, 234 numbers and words, 0 comments
+json/written        6986 lines, joined again the same: yes;  3674 keys (the value has 3674): yes; 3077 strings, 267 numbers and words, 0 comments
+json/longhand       6929 lines, joined again the same: yes;  3623 keys (the value has 3623): yes; 3057 strings, 234 numbers and words, 0 comments
+json/shorthand      6903 lines, joined again the same: yes;  3610 keys (the value has 3610): yes; 3057 strings, 234 numbers and words, 0 comments
 
 ## The parts a reader jumps to (web/docforms.js outline)
 
@@ -46,19 +46,19 @@ yaml/written       51 of 51 parts found, each on the line that names it: yes; in
     tables                 line  1399,  422 lines:   data_source_tables:
     custom:guidance        line  2274,  256 lines:       guidance:
     custom:cookbook        line  2796,  250 lines:       cookbook:
-yaml/longhand      51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 3,387 lines: yes
-yaml/shorthand     51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 3,374 lines: yes
-json/written       51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 6,918 lines: yes
-json/longhand      51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 6,861 lines: yes
-json/shorthand     51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 6,835 lines: yes
+yaml/longhand      51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 3,438 lines: yes
+yaml/shorthand     51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 3,425 lines: yes
+json/written       51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 6,986 lines: yes
+json/longhand      51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 6,929 lines: yes
+json/shorthand     51 of 51 parts found, each on the line that names it: yes; in the document's order: yes; their lengths add up to the 6,903 lines: yes
 yaml as written: 1411 key paths located, to six keys deep
 json as written: 2190 key paths located, to six keys deep
 
 ## The downloads (web/docforms.js buildDownloads)
 
 5 files, each generated from the document by the code the page runs: yes
-companies.ontology.yaml               149798 bytes   3045 lines  sha-256 d3ac96e854704cd2  text/yaml
-companies.ontology.json               212943 bytes   6918 lines  sha-256 a085bc772ea3164d  application/json
+companies.ontology.yaml               150222 bytes   3045 lines  sha-256 e9fc46c1e11ac148  text/yaml
+companies.ontology.json               214523 bytes   6986 lines  sha-256 65d9020f941cea26  application/json
 companies.aura-data-importer.json     297186 bytes   7398 lines  sha-256 bbcc2a73e869f1f3  application/json
 companies.relate-schema.cypher         12825 bytes    127 lines  sha-256 40c2957c33827b34  text/plain
 companies.schema.json                  28411 bytes   1316 lines  sha-256 44cee17fd4df8e82  application/json
@@ -71,6 +71,25 @@ the Aura Data Importer file: data model version 3.0.0, 17 node labels, 26 relati
 the Relate script: 59 constraints and 18 indexes after the graph type of 43 elements; 5 comment lines
   its statements are, line for line, those harness/store.mjs writes at the top of ddl.cypher: yes
   run on an empty store, its 78 statements give the graph type the document derives, read back text for text: yes; and 18 constraints of its own (18 keys and unique constraints written): yes
+
+## The database file the site's build makes (web/database.js)
+
+the page shows 3 commands for the relate CLI, each a line a POSIX shell reads as it is written (harness/download.py runs them on the file the build shipped):
+  version  relate --version
+  info     relate info -d companies.rl
+  query    relate --read-only -d companies.rl "MATCH (:Organization {name: 'Microsoft'})-[:HAS_CEO]->(ceo:Person) RETURN ceo.name AS ceo"
+the query is the reference query of ceo-microsoft, on one line: yes
+a manifest for this run's store: assets/companies-database-8299adca56d8/companies.rl, snapshot 2026-11-26, 15176 nodes, 38984 relationships, notes assets/companies-database-8299adca56d8/SOURCE.md
+  it reads back as it was written: yes
+  refused, another format: format 2, this page reads 1
+  refused, a file its digest does not name: file is not where its content digest puts it
+  refused, another file name: name is "x.rl", not companies.rl
+  refused, no size: bytes is not a positive integer
+  refused, a digest that is not one: contentDigest is not 64 hex digits
+  refused, a date that is not one: snapshot is not a date
+  refused, a field the page does not know: an unknown field: extra
+  refused, notes elsewhere: source.notes is not the SOURCE.md beside the file
+its words, for a stand-in size of 1 byte: "The data as a Relate database"; 1 byte (1 kB); "Neo4j's public companies2 demo database: Diffbot knowledge-graph entities joined with SEC filings, patents and news. A slice of it, read on 26 November 2026: real companies and people as an automatically built knowledge graph described them, which may be out of date or wrong."
 
 ## What curation added (web/curation.js)
 
@@ -113,7 +132,7 @@ what the schema-only document holds beyond structure, in all of them: 0 facts: y
   Other names                  schema only: nothing   curated: backer, funder, financier, lender, venture capitalist, VC, investor
   Reference link               schema only: nothing   curated: https://schema.org/funder
   Shared labels                schema only: nothing   curated: nothing
-  Display                      schema only: nothing   curated: colour #C7E5B1 · at (-560, -60) · theme money · caption: uri
+  Display                      schema only: nothing   curated: colour #C7E5B1 · at (-680, -380) · theme money · caption: uri
   Rules that name it           schema only: nothing   curated: guidance:funding-round-is-a-node, guidance:received-versus-made
   Worked examples that use it  schema only: nothing   curated: cookbook:funding-rounds-and-investors, cookbook:investor-portfolio
   property uri (STRING, key): curated adds what it means, other names

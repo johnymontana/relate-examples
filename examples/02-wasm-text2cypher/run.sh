@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ontology-grounded Text2Cypher in a browser tab: Relate 1.3.0 WASM, WebLLM and the Ontology Graph Spec SDK.
-#   ./run.sh               offline: the Node sections, then browser, then native; checked against expected/
+#   ./run.sh               offline: the Node sections, the build, then browser, then native; checked against expected/
 #   ./run.sh --update      rewrite expected/ from this run
 #   ./run.sh --site        build dist/ and serve it at /relate-examples/02-wasm-text2cypher/ as GitHub Pages would
 #   ./run.sh --llm-eval    the in-browser models on the page's questions, in the system Chrome (needs WebGPU;
@@ -8,13 +8,14 @@
 #
 # Setup (README.md): here `npm ci --omit=peer` (exact pins, @relate/relate-wasm 1.3.0 among them; --omit=peer
 # skips NVL's unused neo4j-driver peer) and `npx playwright install chromium`.
-# The native sections run on the repository's engine: the project env's binding (uv run python: relate-db),
-# 1.3.0 like the WASM bundle; another version fails the run.
+# The native sections run on the repository's engine: the project env's binding (uv run python: relate-db) and
+# the relate CLI on PATH, 1.3.0 like the WASM bundle; another version fails the run.
 # EXAMPLES_REQUIRE keys: without `wasm` (Node >= 20, the pinned Relate bundle and npm packages) the whole
-# example prints SKIP and exits 0; without `browser` (Playwright's Chromium) only that section is skipped,
-# with a note on stderr. A key named in EXAMPLES_REQUIRE fails instead (CI names both). The in-browser model is
-# never part of a run: CI has no GPU, and a model's output depends on the GPU; the answers are the recorded ones
-# (README, "Testing").
+# example prints SKIP and exits 0; without `browser` (Playwright's Chromium, and a build that shipped the
+# database file, which needs the binding) or `native` (uv with the binding, and the CLI) only that section is
+# skipped, with a note on stderr. A key named in EXAMPLES_REQUIRE fails instead (CI names all three). The
+# in-browser model is never part of a run: CI has no GPU, and a model's output depends on the GPU; the answers
+# are the recorded ones (README, "Testing").
 set -euo pipefail
 cd "$(dirname "$0")"
 source ../../scripts/env.sh   # loads <repo>/.env; RELATE_TELEMETRY=off, RELATE_MAX_ROWS=0, RELATE_AGENT_MODE=0
@@ -83,7 +84,7 @@ check_wasm() {  # Node >= 20, the Relate bundle checked by lib/relate_wasm.mjs, 
   fi
 }
 
-check_browser() {  # Playwright's Chromium launches headless
+check_browser() {  # Playwright's Chromium launches headless, and the build shipped the database file the page offers
   local reason
   if ! reason="$(node --input-type=module -e '
       const { chromium } = await import("playwright");
@@ -93,18 +94,32 @@ check_browser() {  # Playwright's Chromium launches headless
     skip_section browser browser "Chromium does not launch: $reason" "npx playwright install chromium (in examples/02-wasm-text2cypher)"
     return 1
   fi
+  if [[ ! -f dist/database.json ]]; then
+    skip_section browser browser "the build shipped no database file, whose download the section checks (out/build.err says why)" "uv sync at the repository root (the relate-db binding)"
+    return 1
+  fi
 }
 
-check_native() {  # the project env's binding, $ver
-  local w
+check_native() {  # the project env's binding and the relate CLI on PATH, both $ver
+  local w c
+  if ! command -v uv >/dev/null 2>&1; then
+    skip_section native native "no uv, so no relate-db binding" "the repository's setup (README.md): install uv, then uv sync"
+    return 1
+  fi
   w="$(py -c 'import relate; print(relate.__version__)' 2>&1)" || true
   if [[ "$w" != "$ver" ]]; then
-    if ! command -v uv >/dev/null 2>&1; then
-      echo "run.sh: skipping the native section: no uv (fix: the repository's setup, README.md)" >&2
-      return 1
-    fi
     echo "FAIL: the native section needs Relate $ver: the project env's binding says '$w'" >&2
     echo "  fix: the repository's setup (README.md): uv sync (relate-db==$ver)" >&2
+    exit 1
+  fi
+  if ! command -v relate >/dev/null 2>&1; then
+    skip_section native native "no relate CLI on PATH (it runs the commands the page shows)" "the repository's setup (AGENTS.md): the relate CLI $ver"
+    return 1
+  fi
+  c="$(relate --version 2>&1 | head -1)" || true
+  if [[ "$c" != "Relate v$ver" ]]; then
+    echo "FAIL: the native section needs the relate CLI $ver: relate --version says '$c'" >&2
+    echo "  fix: install the relate CLI v$ver (AGENTS.md, setup)" >&2
     exit 1
   fi
 }
@@ -261,20 +276,30 @@ diffed+=(explore.txt)
 node_section ask-view harness/ask-view.mjs --out out
 diffed+=(ask-view.txt)
 
+# ---- the page: npm run build -> dist/ (not diffed; out/build.err) -----------------------------------------------
+# build.mjs writes dist/ as the Pages site ships it, the database download included (NOTES D58): the plan and the WASM
+# store again (harness/store.mjs), the native file from them (harness/store.py), its manifest dist/database.json. With
+# the native section's binding here the build must ship it (EXAMPLES_REQUIRE gains `native` for it); without, it
+# ships none and says so, and the browser section, which checks the download, is skipped.
+build_require="${EXAMPLES_REQUIRE:-}"
+if (( native )); then build_require="${build_require:+$build_require,}native"; fi
+if ! EXAMPLES_REQUIRE="$build_require" npm run --silent build > out/build.err 2>&1; then
+  tail -n 20 out/build.err >&2
+  echo "FAIL: npm run build (output in out/build.err)" >&2
+  exit 1
+fi
+
 # ---- browser: headless Chromium against dist/ at the Pages sub-path, production CSP -> out/browser.txt ------
-# npm run build, then harness/drive.mjs serves dist/ with lib/serve.mjs and drives the page with ?test=1 and the
+# harness/drive.mjs serves dist/ with lib/serve.mjs and drives the page with ?test=1 and the
 # recorded answers: the boot with no console error or CSP violation, the store's counts equal the manifest's, every
 # one of the 43 known questions asked and compared with out/session-asks.json (query, rows, verdict, differences),
 # the chips, the Ask box, the prompt and retrieval dialogs, the Ontology view and an entry opened from a difference,
 # the Explore section against out/explore.json (the figures beside each entry, the searches, what each query used),
 # inside the two prompts and results drawn as graphs against out/ask-view.json, the Evidence view against
-# out/evidence-view.json, the in-browser provider offered or unavailable with no model loaded, and every storage name `ex02`.
+# out/evidence-view.json, the database download (offered with the manifest's figures, saved byte for byte, and
+# not offered when the manifest is missing or wrong), the in-browser provider offered or unavailable with no model
+# loaded, and every storage name `ex02`.
 if check_browser; then
-  if ! npm run --silent build > out/build.err 2>&1; then
-    tail -n 20 out/build.err >&2
-    echo "FAIL: npm run build (output in out/build.err)" >&2
-    exit 1
-  fi
   if ! node harness/drive.mjs --out out/browser.txt > out/browser.err 2>&1; then
     grep -h '^drive.mjs: FAIL' out/browser.err >&2 || tail -n 20 out/browser.err >&2
     echo "FAIL: harness/drive.mjs (stderr in out/browser.err)" >&2
@@ -296,7 +321,7 @@ if check_browser; then
   diffed+=(openai.txt)
 fi
 
-# ---- native 1.3.0: the store built natively, every gold query compared with WASM -----------------------------------
+# ---- native 1.3.0: the store built natively, the file the site offers, every gold query compared with WASM ---------
 if (( native )); then
   # the store built natively from the WASM run's plan (harness/store.py), its counts and content
   # digest equal to WASM's, the same changes moving it to the same digests; work/companies.rl
@@ -307,9 +332,22 @@ if (( native )); then
   fi
   diffed+=(native.txt)
 
-  # every gold query on that bundle, opened read-only (harness/questions.py): the same rows, in the same order,
+  # the database file the build shipped (dist/database.json names it), as a visitor gets it (harness/download.py):
+  # where it sits, its mode and size, opened read-only with the binding (the WASM store's content digest, a write
+  # refused, the bytes unchanged), and the commands the page shows (out/docview.json) run with the relate CLI in its
+  # directory, the query giving the reference rows
+  if ! py -I harness/download.py --dist dist --plan out/store-plan.json --wasm out/store-wasm.json --rows out/questions-rows.json \
+      --docview out/docview.json --out out 2> out/download.err; then
+    grep -h '^PIN:' out/download.err >&2 || tail -n 20 out/download.err >&2
+    echo "FAIL: harness/download.py (stderr in out/download.err)" >&2
+    exit 1
+  fi
+  diffed+=(download.txt)
+
+  # every gold query on that shipped file, opened read-only (harness/questions.py): the same rows, in the same order,
   # as on WASM (out/questions-rows.json), with the same committed vectors for the news questions
-  if ! py -I harness/questions.py --rows out/questions-rows.json --store work/companies.rl --out out 2> out/questions-native.err; then
+  shipped="dist/$(node -p 'JSON.parse(require("fs").readFileSync("dist/database.json", "utf8")).file')"
+  if ! py -I harness/questions.py --rows out/questions-rows.json --store "$shipped" --out out 2> out/questions-native.err; then
     grep -h '^PIN:' out/questions-native.err >&2 || tail -n 20 out/questions-native.err >&2
     echo "FAIL: harness/questions.py (stderr in out/questions-native.err)" >&2
     exit 1

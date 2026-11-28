@@ -220,8 +220,9 @@ export async function profileEntry(doc, ref, run) {
     const vref = vocabularyFor(doc, pref);
     const vocab = vref ? Object.keys(map(listOfVocab(doc, vref)?.values)) : null;
     const listed = oneOf ?? vocab;
-    if (got[k('values')]?.rows) {
-      out.values = got[k('values')].rows.map((x) => ({ value: x.value === null || x.value === undefined ? null : String(x.value), n: Number(x.n),
+    const valueRows = got[k('values')]?.rows;
+    if (valueRows) {
+      out.values = valueRows.map((x) => ({ value: x.value === null || x.value === undefined ? null : String(x.value), n: Number(x.n),
         ...(listed ? { listed: listed.includes(String(x.value)) } : {}) }));
       out.valuesShown = out.values.length;
     } else if (err(k('values'))) out.valuesError = err(k('values'));

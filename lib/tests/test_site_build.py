@@ -11,7 +11,7 @@ Each test builds a fake repo in tmp_path (examples/<name>/site.json + a dist/) a
   Content-Security-Policy <meta>, a directive a meta policy ignores, an uncovered connect origin,
   missing index.html, symlink, duplicate path and empty tree fails with a clear message and
   leaves no output;
-- the output is deterministic;
+- the output is deterministic, and every file is published readable by all (mode 644);
 - example 01's page and the index template carry the policy Pages cannot send as a header, and
   01's allows the measured HF Hub hosts and nothing broader.
 Needs node on PATH (skips otherwise); no network.
@@ -321,6 +321,17 @@ def test_extensionless_files_are_published(tmp_path):
     write_example(root, "50-x", site_json("x", "X"), {**GOOD_DIST, "assets/v1/LICENSE": "text"})
     assert run(root, tmp_path / "out", "--no-build").returncode == 0
     assert (tmp_path / "out" / "x" / "assets" / "v1" / "LICENSE").read_text() == "text"
+
+
+def test_files_are_published_readable_by_all(tmp_path):
+    """A dist file only its owner may read (Relate writes its database files 0600) is published with mode 644."""
+    root = tree(tmp_path)
+    ex = write_example(root, "50-x", site_json("x", "X"), {**GOOD_DIST, "assets/db-1/data.rl": bytes(range(64))})
+    (ex / "dist" / "assets" / "db-1" / "data.rl").chmod(0o600)
+    assert run(root, tmp_path / "out", "--no-build").returncode == 0
+    published = tmp_path / "out" / "x" / "assets" / "db-1" / "data.rl"
+    assert published.read_bytes() == bytes(range(64))
+    assert {p.stat().st_mode & 0o777 for p in (tmp_path / "out" / "x").rglob("*") if p.is_file()} == {0o644}
 
 
 def test_meta_csp_parsing():

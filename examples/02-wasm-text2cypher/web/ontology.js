@@ -180,13 +180,15 @@ export function picture(doc, rowCounts = {}) {
   /** @type {Record<string, string>} */ const idOfLabel = {};
   for (const [id, n] of Object.entries(nodes)) idOfLabel[nodeLabel(n)] = id;
   const out = {
-    /** @type {Array<{ref: string, id: string, label: string, x: number, y: number, colour: string | null, theme: string | null, count: number | null}>} */ nodes: [],
+    /** @type {Array<{ref: string, id: string, label: string, x: number, y: number, tall: {x: number, y: number} | null, colour: string | null, theme: string | null, count: number | null}>} */ nodes: [],
     /** @type {Array<{ref: string, type: string, from: string, to: string, count: number | null}>} */ rels: [],
     /** @type {Array<{key: string, from: string, to: string, how: 'optional' | 'implied'}>} */ roles: [],
   };
   for (const [id, n] of Object.entries(nodes)) {
     const d = map(map(n.extensions).display);
-    out.nodes.push({ ref: `node:${id}`, id, label: nodeLabel(n), x: Number(d.x) || 0, y: Number(d.y) || 0,
+    // where the node type sits on a picture taller than wide (a phone), when the document says (this repository's addition)
+    const t = map(map(map(d.custom)['relate-examples']).tall);
+    out.nodes.push({ ref: `node:${id}`, id, label: nodeLabel(n), x: Number(d.x) || 0, y: Number(d.y) || 0, tall: Number.isFinite(t.x) && Number.isFinite(t.y) ? { x: t.x, y: t.y } : null,
       colour: typeof d.colour === 'string' ? d.colour : null, theme: themeOf(n), count: rowCounts[`node:${id}`] ?? null });
     for (const how of /** @type {const} */ (['optional', 'implied'])) {
       for (const l of map(n.labels)[how] ?? []) {

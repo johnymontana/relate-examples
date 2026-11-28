@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 60
     env:
       # In this job a missing optional dependency FAILS instead of printing SKIP and passing.
-      EXAMPLES_REQUIRE: wasm,gliner,browser   # 01's keys; 02's and 03's (wasm, browser) are among them
+      EXAMPLES_REQUIRE: wasm,gliner,browser,native   # 01's keys, 02's (wasm, browser, native) and 03's (wasm, browser)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -190,7 +190,8 @@ jobs:
       # section drives the page against a local stand-in for api.openai.com with a fake key (no network, no secret);
       # it makes a self-signed certificate with openssl, which the runner image has. Transformers.js depends on
       # onnxruntime-node, which nothing here loads and whose install script would fetch CUDA libraries on
-      # linux: skipped, as for 03.
+      # linux: skipped, as for 03. Its native section (key native) needs the binding and the relate CLI installed
+      # above: its build makes the database file the site offers, and the section opens that file with both.
       - name: Example 02's npm packages
         if: steps.plan.outputs.ex02 == 'true'
         env:
@@ -239,3 +240,13 @@ jobs:
             echo "| $name | $result | $((SECONDS - start)) |" >> "$GITHUB_STEP_SUMMARY"
           done
           if (( ${#failed[@]} > 0 )); then echo "failed: ${failed[*]}"; exit 1; fi
+      # The site the pages workflow would publish, from the dist/ each run.sh above built (site/build.mjs's checks:
+      # every page's CSP <meta>, relative URLs, the cards; example 02's database download among the files), so a
+      # site that would not build fails here, before main, instead of in the deploy. Only when every example ran.
+      - name: The site as the pages workflow builds it
+        if: steps.plan.outputs.ex01 == 'true' && steps.plan.outputs.ex02 == 'true' && steps.plan.outputs.ex03 == 'true'
+        env:
+          SITE_PREBUILT: "1"
+        run: |
+          node site/build.mjs --out "$RUNNER_TEMP/site"
+          test -f "$RUNNER_TEMP/site/02-wasm-text2cypher/database.json"

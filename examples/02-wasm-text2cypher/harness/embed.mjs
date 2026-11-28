@@ -17,7 +17,7 @@
  *                                       (online), then N committed texts (default 8: elements, questions, a
  *                                       paraphrase, search texts) embedded in the tab and compared with
  *                                       data/embeddings.json, within PAGE_TOLERANCE per component; prints the
- *                                       largest difference (NOTES T6). Needs `npm run build` first. Not in run.sh.
+ *                                       largest difference (NOTES T2). Needs `npm run build` first. Not in run.sh.
  *
  * The texts: what each element of the ontology document embeds (web/ontograph.js `elements`), every
  * `question` of data/questions.json and of data/paraphrases.json, every `search_text` of

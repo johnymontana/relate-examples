@@ -1,32 +1,60 @@
 # The Evidence view (harness/evidence.mjs, web/evidence.js): data/eval/evidence.json, derived from data/eval/results.json
 
 data/eval/evidence.json is what results.json, questions.json and retrieval.mjs give, byte for byte: yes
-  26 cells, 1118 replies; 416 kB against results.json's 1247 kB
+  26 cells, 1118 replies; 418 kB against results.json's 1256 kB
 every cell's counts, prompt tokens and cost equal results.json's own aggregates: yes
 every cell's counts by tag equal results.json's: yes
 every cell answers all 43 questions once: yes
 each prompt's tokens per question are the same in every hosted cell, and in every browser cell (one count per kind of model): yes
+replies to the prompt built today, per cell (by its hash; by its size, for a reply recorded without a hash; to an earlier prompt):
+  gpt-6.2-sol schema                           43 by hash, 0 by size, 0 earlier
+  gpt-6.2-sol grounded                         43 by hash, 0 by size, 0 earlier
+  gpt-6.2-sol grounded-minus-aliases           43 by hash, 0 by size, 0 earlier
+  gpt-6.2-sol grounded-minus-cookbook          43 by hash, 0 by size, 0 earlier
+  gpt-6.2-sol grounded-minus-descriptions      43 by hash, 0 by size, 0 earlier
+  gpt-6.2-sol grounded-minus-guidance          43 by hash, 0 by size, 0 earlier
+  gpt-6.2-sol grounded-minus-labels            43 by hash, 0 by size, 0 earlier
+  gpt-6.2-sol grounded-minus-vocabularies      43 by hash, 0 by size, 0 earlier
+  gpt-6.2-sol focused                          43 by hash, 0 by size, 0 earlier
+  gpt-6.2-astra schema                         43 by hash, 0 by size, 0 earlier
+  gpt-6.2-astra grounded                       43 by hash, 0 by size, 0 earlier
+  gpt-6.1-terra schema                         43 by hash, 0 by size, 0 earlier
+  gpt-6.1-terra grounded                       43 by hash, 0 by size, 0 earlier
+  gpt-6-luna schema                            43 by hash, 0 by size, 0 earlier
+  gpt-6-luna grounded                          43 by hash, 0 by size, 0 earlier
+  gpt-6-luna grounded-minus-aliases            43 by hash, 0 by size, 0 earlier
+  gpt-6-luna grounded-minus-cookbook           43 by hash, 0 by size, 0 earlier
+  gpt-6-luna grounded-minus-descriptions       43 by hash, 0 by size, 0 earlier
+  gpt-6-luna grounded-minus-guidance           43 by hash, 0 by size, 0 earlier
+  gpt-6-luna grounded-minus-labels             43 by hash, 0 by size, 0 earlier
+  gpt-6-luna grounded-minus-vocabularies       43 by hash, 0 by size, 0 earlier
+  gpt-6-luna focused                           43 by hash, 0 by size, 0 earlier
+  Qwen3.5-4B-q4f16_1-MLC schema                0 by hash, 43 by size, 0 earlier
+  Qwen3.5-4B-q4f16_1-MLC focused               43 by hash, 0 by size, 0 earlier
+  Qwen3.5-2B-q4f16_1-MLC schema                0 by hash, 43 by size, 0 earlier
+  Qwen3.5-2B-q4f16_1-MLC focused               43 by hash, 0 by size, 0 earlier
+every question has today's focused prompt from retrieval.mjs: yes
 the notes read from the replies name questions that exist: yes
 
 ## the view: 26 cells, 1118 replies, 43 questions (15 controls, 28 traps)
 
 ### 1. Does grounding help, and how much?
 From the schema alone to the whole ontology, every hosted model answered more questions right: gpt-6.2-sol 33 to 42, gpt-6.2-astra 35 to 43, gpt-6.1-terra 30 to 43 and gpt-6-luna 28 to 41, of 43. With the schema alone they answered 28 to 35; with the whole ontology, 41 to 43.
-In the browser, with the focused prompt against the schema alone: Qwen3.5 4B from 7 to 25 and Qwen3.5 2B from 0 to 5, of 43.
+In the browser, with the focused prompt against the schema alone: Qwen3.5 4B from 7 to 24 and Qwen3.5 2B from 0 to 6, of 43.
   paired: gpt-6.2-sol, schema only to whole ontology: 9 questions went from wrong to right, 0 questions from right to wrong (p = 0.004)
   paired: gpt-6.2-astra, schema only to whole ontology: 8 questions went from wrong to right, 0 questions from right to wrong (p = 0.008)
   paired: gpt-6.1-terra, schema only to whole ontology: 13 questions went from wrong to right, 0 questions from right to wrong (p < 0.001)
   paired: gpt-6-luna, schema only to whole ontology: 14 questions went from wrong to right, 1 question from right to wrong (p < 0.001)
-  paired: Qwen3.5 4B, schema only to focused: 20 questions went from wrong to right, 2 questions from right to wrong (p < 0.001)
-  paired: Qwen3.5 2B, schema only to focused: 5 questions went from wrong to right, 0 questions from right to wrong (p = 0.063)
+  paired: Qwen3.5 4B, schema only to focused: 19 questions went from wrong to right, 2 questions from right to wrong (p < 0.001)
+  paired: Qwen3.5 2B, schema only to focused: 6 questions went from wrong to right, 0 questions from right to wrong (p = 0.031)
 Hosted models, from OpenAI: Asked through OpenAI's API under strict Structured Outputs, with every prompt.
   gpt-6.2-sol      Schema only: 33 of 43 · 77% | Whole ontology: 42 of 43 · 98% | Focused: 43 of 43 · 100%
   gpt-6.2-astra    Schema only: 35 of 43 · 81% | Whole ontology: 43 of 43 · 100% | Focused: not asked
   gpt-6.1-terra    Schema only: 30 of 43 · 70% | Whole ontology: 43 of 43 · 100% | Focused: not asked
-  gpt-6-luna       Schema only: 28 of 43 · 65% | Whole ontology: 41 of 43 · 95% | Focused: 40 of 43 · 93%
+  gpt-6-luna       Schema only: 28 of 43 · 65% | Whole ontology: 41 of 43 · 95% | Focused: 42 of 43 · 98%
 Small models in the browser: Qwen3.5 through WebLLM: Asked through this page on WebGPU, with the schema-only and the focused prompt: the whole ontology does not fit their 8,192-token context.
-  Qwen3.5 4B       Schema only: 7 of 43 · 16% | Whole ontology: not asked: it does not fit the model's context | Focused: 25 of 43 · 58%
-  Qwen3.5 2B       Schema only: 0 of 43 · 0% | Whole ontology: not asked: it does not fit the model's context | Focused: 5 of 43 · 12%
+  Qwen3.5 4B       Schema only: 7 of 43 · 16% | Whole ontology: not asked: it does not fit the model's context | Focused: 24 of 43 · 56%
+  Qwen3.5 2B       Schema only: 0 of 43 · 0% | Whole ontology: not asked: it does not fit the model's context | Focused: 6 of 43 · 14%
 
 ### 2. Where does it help?
 With the schema alone the hosted models answered 14 to 15 of the 15 controls and 14 to 20 of the 28 traps. With the whole ontology, 14 to 15 of the controls and 26 to 28 of the traps.
@@ -39,11 +67,11 @@ With the schema alone the hosted models answered 14 to 15 of the 15 controls and
   gpt-6.1-terra, whole ontology      controls 15 of 15  traps 28 of 28
   gpt-6-luna, schema only            controls 14 of 15  traps 14 of 28
   gpt-6-luna, whole ontology         controls 15 of 15  traps 26 of 28
-  gpt-6-luna, focused                controls 15 of 15  traps 25 of 28
+  gpt-6-luna, focused                controls 15 of 15  traps 27 of 28
   Qwen3.5 4B, schema only            controls 5 of 15   traps 2 of 28
-  Qwen3.5 4B, focused                controls 10 of 15  traps 15 of 28
+  Qwen3.5 4B, focused                controls 10 of 15  traps 14 of 28
   Qwen3.5 2B, schema only            controls 0 of 15   traps 0 of 28
-  Qwen3.5 2B, focused                controls 2 of 15   traps 3 of 28
+  Qwen3.5 2B, focused                controls 2 of 15   traps 4 of 28
 by tag, in the order the page shows them (traps by the hosted models' lift, then the controls): one-way, alias, vocabulary, naics, applicant-owner, funding-round, head-office, direction, money, citations, full-text, yearly-revenue, dialect, control
   The 4 hosted models together: Each question counts once for each of the 4 models, so a tag of 6 questions has 24 answers. The focused prompt is left out here: it was asked of 2 of them.
     One-way links          3 q   schema only 0 of 12 · 0% | whole ontology 12 of 12 · 100%
@@ -108,25 +136,25 @@ by tag, in the order the page shows them (traps by the hosted models' lift, then
   gpt-6-luna
     One-way links          3 q   schema only 0 of 3 · 0% | whole ontology 3 of 3 · 100% | focused 3 of 3 · 100%
     Another word           3 q   schema only 0 of 3 · 0% | whole ontology 3 of 3 · 100% | focused 3 of 3 · 100%
-    Coded values           6 q   schema only 2 of 6 · 33% | whole ontology 6 of 6 · 100% | focused 5 of 6 · 83%
+    Coded values           6 q   schema only 2 of 6 · 33% | whole ontology 6 of 6 · 100% | focused 6 of 6 · 100%
     NAICS tree             2 q   schema only 1 of 2 · 50% | whole ontology 2 of 2 · 100% | focused 2 of 2 · 100%
     Applicant and owner    3 q   schema only 2 of 3 · 67% | whole ontology 3 of 3 · 100% | focused 3 of 3 · 100%
-    Funding rounds         4 q   schema only 1 of 4 · 25% | whole ontology 4 of 4 · 100% | focused 3 of 4 · 75%
+    Funding rounds         4 q   schema only 1 of 4 · 25% | whole ontology 4 of 4 · 100% | focused 4 of 4 · 100%
     Head office            2 q   schema only 1 of 2 · 50% | whole ontology 2 of 2 · 100% | focused 2 of 2 · 100%
     Direction              6 q   schema only 4 of 6 · 67% | whole ontology 6 of 6 · 100% | focused 6 of 6 · 100%
     Money                  4 q   schema only 2 of 4 · 50% | whole ontology 3 of 4 · 75% | focused 4 of 4 · 100%
     Citations              2 q   schema only 1 of 2 · 50% | whole ontology 2 of 2 · 100% | focused 2 of 2 · 100%
     A word in a name       2 q   schema only 2 of 2 · 100% | whole ontology 1 of 2 · 50% | focused 1 of 2 · 50%
-    Yearly revenue         2 q   schema only 2 of 2 · 100% | whole ontology 2 of 2 · 100% | focused 1 of 2 · 50%
+    Yearly revenue         2 q   schema only 2 of 2 · 100% | whole ontology 2 of 2 · 100% | focused 2 of 2 · 100%
     Relate's Cypher        4 q   schema only 3 of 4 · 75% | whole ontology 4 of 4 · 100% | focused 4 of 4 · 100%
     Control                15 q  schema only 14 of 15 · 93% | whole ontology 15 of 15 · 100% | focused 15 of 15 · 100%
   Qwen3.5 4B
     One-way links          3 q   schema only 0 of 3 · 0% | focused 3 of 3 · 100%
     Another word           3 q   schema only 0 of 3 · 0% | focused 2 of 3 · 67%
-    Coded values           6 q   schema only 0 of 6 · 0% | focused 4 of 6 · 67%
+    Coded values           6 q   schema only 0 of 6 · 0% | focused 3 of 6 · 50%
     NAICS tree             2 q   schema only 0 of 2 · 0% | focused 1 of 2 · 50%
     Applicant and owner    3 q   schema only 0 of 3 · 0% | focused 2 of 3 · 67%
-    Funding rounds         4 q   schema only 0 of 4 · 0% | focused 2 of 4 · 50%
+    Funding rounds         4 q   schema only 0 of 4 · 0% | focused 1 of 4 · 25%
     Head office            2 q   schema only 0 of 2 · 0% | focused 2 of 2 · 100%
     Direction              6 q   schema only 1 of 6 · 17% | focused 1 of 6 · 17%
     Money                  4 q   schema only 0 of 4 · 0% | focused 1 of 4 · 25%
@@ -147,13 +175,13 @@ by tag, in the order the page shows them (traps by the hosted models' lift, then
     Money                  4 q   schema only 0 of 4 · 0% | focused 0 of 4 · 0%
     Citations              2 q   schema only 0 of 2 · 0% | focused 0 of 2 · 0%
     A word in a name       2 q   schema only 0 of 2 · 0% | focused 0 of 2 · 0%
-    Yearly revenue         2 q   schema only 0 of 2 · 0% | focused 0 of 2 · 0%
+    Yearly revenue         2 q   schema only 0 of 2 · 0% | focused 1 of 2 · 50%
     Relate's Cypher        4 q   schema only 0 of 4 · 0% | focused 0 of 4 · 0%
     Control                15 q  schema only 0 of 15 · 0% | focused 2 of 15 · 13%
 
 ### 3. Which questions, exactly?
 columns: gpt-6.2-sol S, gpt-6.2-sol O, gpt-6.2-sol F, gpt-6.2-astra S, gpt-6.2-astra O, gpt-6.1-terra S, gpt-6.1-terra O, gpt-6-luna S, gpt-6-luna O, gpt-6-luna F, Qwen3.5 4B S, Qwen3.5 4B F, Qwen3.5 2B S, Qwen3.5 2B F
-marks: ✓ right 415, ✗ wrong 118, ! did not run 58, – no query 11; No question is wrong in every one of the 14 cells.
+marks: ✓ right 417, ✗ wrong 109, ! did not run 65, – no query 11; No question is wrong in every one of the 14 cells.
   ✓✓✓✓✓✓✓✓✓✓✗✓!✓  ceo-microsoft (control)
   ✓✓✓✓✓✓✓✓✓✓✗✓!✓  board-size-ibm (control)
   ✓✓✓✓✓✓✓✓✓✓✗✓–!  founders-meta (control)
@@ -172,27 +200,27 @@ marks: ✓ right 415, ✗ wrong 118, ! did not run 58, – no query 11; No quest
   ✗✓✓✗✓✗✓✗✓✓✗✓!✗  competitors-count-microsoft
   ✗✓✓✗✓✗✓✗✓✓✗✓!✗  partners-nike
   ✓✓✓✓✓✗✓✗✓✓✗!–!  investors-people-google
-  ✓✓✓✓✓✓✓✗✓✓✗✓!✗  portfolio-count-nvidia
-  ✗✓✓✓✓✗✓✗✓✗✗✓–✗  grants-energy-department
+  ✓✓✓✓✓✓✓✗✓✓✗✓!!  portfolio-count-nvidia
+  ✗✓✓✓✓✗✓✗✓✓✗✗–!  grants-energy-department
   ✓✓✓✓✓✓✓✓✓✓✗✓!!  annual-report-filers
   ✓✓✓✓✓✗✓✗✓✓✗!–!  post-ipo-debt-meta
   ✓✓✓✓✓✗✓✓✓✓✗✓–✗  granted-patents-siemens
   ✗✓✓✗✓✗✓✗✓✓✗!!✗  ticker-ba-nyse
-  ✗✓✓✗✓✗✓✗✓✓✗✓✗✗  listed-tokyo
+  ✗✓✓✗✓✗✓✗✓✓✗✓✗!  listed-tokyo
   ✓✓✓✓✓✓✓✓✓✓✓✗!!  headcount-top-three (control)
   ✓✓✓✓✓✓✓✗✗✓✗✗!!  revenue-over-300-billion
-  ✓✓✓✓✓✓✓✓✓✓!✗!✗  funding-total-alibaba
+  ✓✓✓✓✓✓✓✓✓✓!!!!  funding-total-alibaba
   ✓✓✓✓✓✓✓✓✓✓✗✓!✓  head-office-meta
   ✗✓✓✓✓✗✓✗✓✓✗✓!✓  head-office-ups
   ✓✓✓✓✓✓✓✓✓✓✗✓!✗  naics-retail-count
   ✗✓✓✗✓✗✓✗✓✓✗✗✗✗  naics-sector-of-513210
-  ✓✓✓✓✓✓✓✓✓✗✓✓!✗  revenue-2020-microsoft
+  ✓✓✓✓✓✓✓✓✓✓✓✓!✓  revenue-2020-microsoft
   ✓✓✓✓✓✓✓✓✓✓✗✓!!  revenue-peak-year-intel
   ✗✓✓✗✓✗✓✗✓✓✗✓!!  patents-count-microsoft
-  ✓✓✓✓✓✓✓✓✓✓✗✗–✗  patents-fujitsu-applicants
+  ✓✓✓✓✓✓✓✓✓✓✗✗–!  patents-fujitsu-applicants
   ✓✓✓✓✓✓✓✓✓✓✗!–✗  citing-walmart-patents
   ✓✓✓✓✓✓✓✗✓✓✗✗!!  most-citing-bp-patent
-  ✗✗✓✓✓✓✓✗✓✓✓✓!✗  word-bank-count (control)
+  ✗✗✓✓✓✓✓✗✓✓✓✓!!  word-bank-count (control)
   ✓✓✓✓✓✓✓✓✗✗✗!!✗  ceo-costco
   ✓✓✓✗✓✗✓✓✓✓✗✓!✗  ceo-hyundai
   ✓✓✓✓✓✓✓✓✓✓✗✓!!  news-boeing-labour (control)
@@ -205,16 +233,13 @@ Wrong for every hosted model with the schema alone (7):
   listed-tokyo: right with the whole ontology for 4 of 4
   naics-sector-of-513210: right with the whole ontology for 4 of 4
   patents-count-microsoft: right with the whole ontology for 4 of 4
-Wrong for a hosted model even when grounded (5):
-  grants-energy-department: gpt-6-luna, focused
+Wrong for a hosted model even when grounded (3):
   revenue-over-300-billion: gpt-6-luna, whole ontology
-  revenue-2020-microsoft: gpt-6-luna, focused
   word-bank-count: gpt-6.2-sol, whole ontology
   ceo-costco: gpt-6-luna, whole ontology and gpt-6-luna, focused
-Right with the schema alone, wrong when grounded (4):
+Right with the schema alone, wrong when grounded (3):
   chain-above-youtube: Qwen3.5 4B, focused
   headcount-top-three: Qwen3.5 4B, focused
-  revenue-2020-microsoft: gpt-6-luna, focused
   ceo-costco: gpt-6-luna, whole ontology and gpt-6-luna, focused
 Traps every hosted model got right with the schema alone (12):
   chain-above-youtube: Direction
@@ -246,14 +271,14 @@ gpt-6-luna: 41 of 43 with the whole prompt; 34 to 41 without one layer. Leaving 
 ### 5. What does it cost?
   hosted, schema only (counted by the API): 2,330 tokens on average, 2,322 to 2,350
   hosted, whole ontology (counted by the API): 17,090 tokens on average, 17,083 to 17,111
-  hosted, focused (counted by the API): 4,920 tokens on average, 3,965 to 6,105
+  hosted, focused (counted by the API): 5,010 tokens on average, 3,965 to 6,222
   browser, schema only (counted by the model's tokenizer): 2,360 tokens on average, 2,350 to 2,377
-  browser, focused (counted by the model's tokenizer): 5,110 tokens on average, 4,088 to 6,375
-  gpt-6.2-sol, focused against whole ontology: 4,920 tokens against 17,090 (71% fewer): 43 of 43 right against 42 (+1)
-  gpt-6-luna, focused against whole ontology: 4,920 tokens against 17,090 (71% fewer): 40 of 43 right against 41 (−1)
-  Qwen3.5 4B, focused against schema only: 5,110 tokens against 2,360 for the schema alone: 25 of 43 right against 7 (+18)
-  Qwen3.5 2B, focused against schema only: 5,110 tokens against 2,360 for the schema alone: 5 of 43 right against 0 (+5)
-  billed: gpt-6.2-sol: whole ontology 98% cached, $0.14 for the 43 questions; focused 0% cached, $0.45
+  browser, focused (counted by the model's tokenizer): 5,210 tokens on average, 4,088 to 6,507
+  gpt-6.2-sol, focused against whole ontology: 5,010 tokens against 17,090 (71% fewer): 43 of 43 right against 42 (+1)
+  gpt-6-luna, focused against whole ontology: 5,010 tokens against 17,090 (71% fewer): 42 of 43 right against 41 (+1)
+  Qwen3.5 4B, focused against schema only: 5,210 tokens against 2,360 for the schema alone: 24 of 43 right against 7 (+17)
+  Qwen3.5 2B, focused against schema only: 5,210 tokens against 2,360 for the schema alone: 6 of 43 right against 0 (+6)
+  billed: gpt-6.2-sol: whole ontology 98% cached, $0.14 for the 43 questions; focused 0% cached, $0.46
   billed: gpt-6-luna: whole ontology 98% cached, $0.01 for the 43 questions; focused 0% cached, $0.02
   retrieval now, on the 43 questions:
     Words alone (names and aliases)          215 of 217 · 99%; every one of them for 41 of 43 questions; 19.9 elements a question
@@ -263,16 +288,15 @@ gpt-6-luna: 41 of 43 with the whole prompt; 34 to 41 without one layer. Leaving 
     Words alone (names and aliases)          20 of 49 · 41%; every one of them for 1 of 10 questions; 11.0 elements a question
     Meaning alone (the vector search)        46 of 49 · 94%; every one of them for 9 of 10 questions; 22.4 elements a question
     Both, as the focused prompt uses them    46 of 49 · 94%; every one of them for 9 of 10 questions; 24.6 elements a question
-  When the focused rows above were measured, retrieval's selection held 216 of the 217 elements the reference queries use, every one of them for 42 of 43 questions.
+  Every focused reply in this view answered the prompt retrieval builds today (each checked by its prompt's hash), so these are the figures those prompts rested on.
 
 ### 6. What are the limits? (each is also shown beside the section it qualifies)
-  [accuracy] One run per cell: Each model was asked each question once under each prompt it was given, with no seed. A difference of one or two questions between two cells is within noise; 43 questions is a small number.
-  [accuracy] The browser rows: The Qwen3.5 rows were measured once, on one machine (an Apple M4 Max, Chrome 158 headless, WebGPU on Metal), with the schema-only and the focused prompt only, under WebLLM's JSON constraint rather than strict Structured Outputs. They say how small models do on this page, not how they compare with the hosted models on equal terms. A reply cut off at the 512-token limit counts as wrong: 11 replies, 10 of them Qwen3.5 2B's with the schema alone.
+  [accuracy] One run per cell: Each model was asked each question once under each prompt it was given. The hosted models were asked without a seed; the in-browser models decode greedily with seed 0, so asking again on the same machine repeats their replies, and a difference for them shows how much the prompt matters, not chance. A difference of one or two questions between two cells is within noise; 43 questions is a small number.
+  [accuracy] The browser rows: Each Qwen3.5 cell is one run, on one machine (an Apple M4 Max, Chrome 158 headless, WebGPU on Metal), with the schema-only and the focused prompt only, under WebLLM's JSON constraint rather than strict Structured Outputs. They say how small models do on this page, not how they compare with the hosted models on equal terms. A reply cut off at the 512-token limit counts as wrong: 11 replies, 10 of them Qwen3.5 2B's with the schema alone.
   [where] Who wrote the questions: The 43 questions, their reference queries, the scorer and the ontology were written by the same people, and repaired on these same questions after the first run: four "traps" were retagged as controls, three answers the document stated were taken out of it, and the citation rule was added during the evaluation. Several traps follow a worked example of the ontology with another company, so they also measure how well an example transfers.
   [where] What the schema-only prompt leaves out: The schema-only prompt has names and types only, with no sampled values. A schema that listed each property's common values would likely close several coded-value and other-word traps; this evaluation does not say how many.
   [grid] Not every trap bites: 12 of the 28 traps were answered right by all 4 hosted models with the schema alone (listed above), so for those models they cannot show what grounding adds. And a miss is not always the prompt's doing: where the replies were read, the marks of that question say what they show (4 questions).
   [ablations] Two models, one run each: The ablations were run for gpt-6.2-sol and gpt-6-luna only, once each. gpt-6.2-sol answered 42 of 43 with the whole prompt, so a layer it can do without shows as a change of one or none, in either direction.
-  [cost] Measured before the last retrieval change: The focused rows were measured before retrieval's revision of 27 November 2026 and were not run again. The retrieval figures here are retrieval as it is now; the selection held as many of the reference queries' elements then, as the line above says.
   [cost] Tokens, not dollars: The prompt sizes are the count each model's own tokenizer or API reported. The dollar figures are what OpenAI's reported usage cost at the prices of the day of the evaluation (harness/prices.mjs): the whole-ontology prompt is the same for every question, so OpenAI served most of it from its cache, at a tenth to a twentieth of the price, by model; the focused prompt changes with the question, and none of it was cached.
 
 every mark of the grid is its reply's verdict in results.json: yes
