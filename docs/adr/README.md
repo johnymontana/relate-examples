@@ -36,6 +36,9 @@ the code cites goes there too, as a design id.
 | [0021](0021-ex02-ontology-searched-as-a-graph.md) | Example 02 holds the ontology as a graph, searches it for a focused prompt, and commits its vectors | example 02 |
 | [0022](0022-ex02-store-from-the-document-behind-a-write-guard.md) | Example 02's data store is built in memory from the ontology document, behind a write guard | example 02 |
 | [0023](0023-ex02-page-in-relate-brand.md) | Example 02's page follows Relate's brand (extends ADR-0015) | example 02 |
+| [0024](0024-ex01-curated-ontologies-without-pole-o.md) | Example 01's bundled ontologies are curated, without the POLE+O base | example 01 |
+| [0025](0025-ex01-studio-packages-vendored-with-overlays.md) | Example 01 ships Neo4j's solution packages verbatim, each with an overlay of its own | example 01 |
+| [0026](0026-ex01-property-values-in-a-second-model-call.md) | Example 01 reads property values in a second model call, and joins them by the mentions | example 01 |
 
 ## Writing one
 
