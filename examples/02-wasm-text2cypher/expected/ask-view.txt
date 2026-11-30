@@ -1,0 +1,143 @@
+# The Ask view: inside the two prompts, and a result as a graph (harness/ask-view.mjs)
+
+## Inside the two prompts (web/anatomy.js)
+
+schema only: 3,055 tokens (estimated): instructions 1,171 (38%), structure 1,884 (62%)
+grounded, the whole ontology: 21,082 tokens (estimated): instructions 1,171 (6%), structure 1,884 (9%), descriptions 8,472 (40%), aliases 1,785 (8%), vocabularies 3,459 (16%), labels 244 (1%), guidance 1,909 (9%), cookbook 2,158 (10%)
+each division, joined again, is the prompt the session sends: schema yes, grounded yes
+runs of one part each, as the page draws the texts: schema 2, grounded 445
+
+each layer switched off (a live model's next ask):
+  without descriptions: 12,610 tokens (8,472 fewer); only that layer goes yes; the session sends this prompt yes
+  without aliases: 19,297 tokens (1,785 fewer); only that layer goes yes; the session sends this prompt yes
+  without vocabularies: 17,623 tokens (3,459 fewer); only that layer goes yes; the session sends this prompt yes
+  without labels: 20,838 tokens (244 fewer); only that layer goes yes; the session sends this prompt yes
+  without guidance: 19,173 tokens (1,909 fewer); only that layer goes yes; the session sends this prompt yes
+  without cookbook: 18,924 tokens (2,158 fewer); only that layer goes yes; the session sends this prompt yes
+every meaning layer off: the schema-only prompt byte for byte yes
+the layers a choice is built with: full structure, descriptions, aliases, vocabularies, labels, guidance; focused structure, descriptions, vocabularies, labels, guidance (structure stays: yes)
+
+focused, customers-goldman-sachs: 6,191 tokens (estimated): instructions 1,171 (19%), structure 1,884 (30%), descriptions 1,617 (26%), vocabularies 469 (8%), labels 50 (1%), guidance 623 (10%), cookbook 377 (6%)
+  joined again, the prompt the session sends: yes
+  kept (given its meaning) and left with its structure only: node 3 kept, 14 left; relationship 7 kept, 19 left; property 6 kept, 77 left; guidance 7 kept, 19 left; cookbook 3 kept, 13 left
+  node types kept: node:industry-category, node:organization, node:person
+  every node and relationship type kept is one retrieval selected: yes
+
+the layer ablations the page quotes (data/eval/summary.txt), of 43 questions:
+  descriptions: gpt-6-luna 38 without it, 41 with it; gpt-6.2-sol 42 without it, 42 with it
+  aliases: gpt-6-luna 39 without it, 41 with it; gpt-6.2-sol 43 without it, 42 with it
+  vocabularies: gpt-6-luna 40 without it, 41 with it; gpt-6.2-sol 42 without it, 42 with it
+  labels: gpt-6-luna 41 without it, 41 with it; gpt-6.2-sol 43 without it, 42 with it
+  guidance: gpt-6-luna 39 without it, 41 with it; gpt-6.2-sol 42 without it, 42 with it
+  cookbook: gpt-6-luna 34 without it, 41 with it; gpt-6.2-sol 43 without it, 42 with it
+  each count is the number of correct rows data/eval/results.json holds for it: 24 of 24 yes
+  structure and the instructions are never measured without (no row): yes
+
+## A result as a graph (web/resultgraph.js)
+
+node types: 17, each with its key, its display colour and the caption its display settings name: yes
+  captions: Organization name, Person name, Investor uri, Investment series, AnnualRevenue year, SECFiling formType, Place id, City name, Region name, Country name, IndustryCategory name, NAICSCode name, Patent name, CPCClass code, Technology name, Article title, Chunk text
+  shared labels (never a node's own type): Investor, Place
+the limits: at most 60 nodes, 5 neighbours at a time, 40 values looked up for each column, 400 relationships read
+
+web/lint.js shape, on fixtures:
+  MATCH (:Organization {name: 'Microsoft'})-[:HAS_CEO]->(ceo:Person) RETURN ceo.name AS ceo
+    columns ceo=ceo.name; anchors @6.name='Microsoft'; links @6-HAS_CEO-out-ceo
+    names: column ceo -> Person.name (caption); anchor @6 -> Organization.name (unique)
+  MATCH (o:Organization)-[:HAS_CEO]->(p) WHERE o.name = 'Costco' WITH p, o RETURN p.name AS name, collect(DISTINCT o.name) AS companies
+    columns name=p.name companies=o.name[]; anchors o.name='Costco'; links o-HAS_CEO-out-p
+    names: column name -> Person.name (caption); column companies -> Organization.name (unique); anchor o -> Organization.name (unique)
+  MATCH (o:Organization) WITH o.name AS name, o.nbEmployees AS n RETURN name, n ORDER BY n DESC LIMIT 3
+    columns name=o.name n=o.nbEmployees; anchors none; links none
+    names: column name -> Organization.name (unique)
+  MATCH (o:Organization) RETURN count(o) AS total
+    columns total=?; anchors none; links none
+    names: nothing (This result names no entity: its column total is worked out (a count, a sum, an expression). A table says it better than a graph.)
+  MATCH (a:Organization) RETURN a.name AS name UNION MATCH (b:Person) RETURN b.name AS name
+    columns none; anchors none; links none; a UNION: no columns
+    names: nothing (This result names no entity: no column is a key or a name of a node type. A table says it better than a graph.)
+
+a result of nodes, relationships or paths is drawn as it is:
+  MATCH p = (o:Organization {name: 'Microsoft'})-[:HAS_CEO]->(:Person) RETURN p
+    graph: Microsoft (Organization), Satya Nadella (Person); HAS_CEO yes
+  MATCH (:Organization {name: 'Microsoft'})-[r:HAS_CEO]->(:Person) RETURN r
+    graph: Microsoft (Organization), Satya Nadella (Person); HAS_CEO yes
+  MATCH (o:Organization {name: 'Nike'})-[:HAS_PARTNER]-(p:Organization) RETURN o, p ORDER BY p.name LIMIT 3
+    graph: Nike (Organization), Alibaba Group (Organization), Amazon (Organization), Apollo Global Management (Organization); HAS_COMPETITOR, HAS_PARTNER, HAS_PARTNER, HAS_COMPETITOR, HAS_PARTNER yes
+
+every recorded answer (gpt-6.2-sol.json), drawn from its rows:
+  ceo-microsoft                    schema 2 nodes, 2 relationships | grounded 2 nodes, 2 relationships | both name 2
+  board-size-ibm                   schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  founders-meta                    schema 6 nodes, 7 relationships | grounded 6 nodes, 7 relationships | both name 6
+  ceo-of-two                       schema 3 nodes, 4 relationships | grounded 3 nodes, 4 relationships | both name 3
+  shared-board-apple-disney        schema 2 nodes, 0 relationships | grounded 4 nodes, 10 relationships | both name 2
+  shared-technology-tesla-toyota   schema 14 nodes, 0 relationships | grounded 16 nodes, 34 relationships | both name 14
+  founded-boeing                   schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  articles-nestle                  schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  filings-alphabet                 schema nothing to draw | grounded 1 node, 0 relationships | both name 0
+  boards-three-or-more             schema 13 nodes, 0 relationships | grounded 13 nodes, 0 relationships | both name 13
+  boards-arnault                   schema 4 nodes, 10 relationships | grounded 4 nodes, 10 relationships | both name 4
+  chain-above-youtube              schema 3 nodes, 5 relationships | grounded 3 nodes, 5 relationships | both name 3
+  predecessor-yum                  schema 2 nodes, 2 relationships | grounded 2 nodes, 2 relationships | both name 2
+  successor-merrill-lynch          schema 2 nodes, 5 relationships | grounded 2 nodes, 5 relationships | both name 2
+  customers-goldman-sachs          schema 5 nodes, 15 relationships | grounded 9 nodes, 23 relationships | both name 5
+  competitors-count-microsoft      schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  partners-nike                    schema 7 nodes, 45 relationships | grounded 15 nodes, 108 relationships | both name 7
+  investors-people-google          schema 5 nodes, 1 relationship | grounded 5 nodes, 1 relationship | both name 5
+  portfolio-count-nvidia           schema nothing to draw | grounded nothing to draw | both name 0
+  grants-energy-department         schema nothing to draw | grounded 8 nodes, 23 relationships (1 note) | both name 0
+  annual-report-filers             schema nothing to draw | grounded nothing to draw | both name 0
+  post-ipo-debt-meta               schema nothing to draw | grounded 1 node, 0 relationships (1 note) | both name 0
+  granted-patents-siemens          schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  ticker-ba-nyse                   schema nothing to draw | grounded 1 node, 0 relationships | both name 0
+  listed-tokyo                     schema nothing to draw | grounded 11 nodes, 49 relationships | both name 0
+  headcount-top-three              schema 3 nodes, 8 relationships | grounded 3 nodes, 8 relationships | both name 3
+  revenue-over-300-billion         schema 7 nodes, 61 relationships | grounded 7 nodes, 61 relationships | both name 7
+  funding-total-alibaba            schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  head-office-meta                 schema 1 node, 0 relationships | grounded 2 nodes, 1 relationship | both name 1
+  head-office-ups                  schema nothing to draw | grounded 5 nodes, 7 relationships | both name 0
+  naics-retail-count               schema 2 nodes, 0 relationships | grounded 2 nodes, 0 relationships | both name 2
+  naics-sector-of-513210           schema nothing to draw | grounded 2 nodes, 0 relationships | both name 0
+  revenue-2020-microsoft           schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  revenue-peak-year-intel          schema 1 node, 0 relationships (1 note) | grounded 1 node, 0 relationships (1 note) | both name 1
+  patents-count-microsoft          schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  patents-fujitsu-applicants       schema 2 nodes, 2 relationships | grounded 2 nodes, 2 relationships | both name 2
+  citing-walmart-patents           schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+  most-citing-bp-patent            schema 3 nodes, 6 relationships | grounded 3 nodes, 6 relationships | both name 3
+  word-bank-count                  schema nothing to draw | grounded nothing to draw | both name 0
+  ceo-costco                       schema 1 node, 0 relationships | grounded 2 nodes, 2 relationships | both name 1
+  ceo-hyundai                      schema 2 nodes, 1 relationship | grounded 2 nodes, 1 relationship | both name 2
+  news-boeing-labour               schema 4 nodes, 2 relationships | grounded 5 nodes, 4 relationships | both name 4
+  news-toyota-rivals-batteries     schema 9 nodes, 20 relationships | grounded 10 nodes, 33 relationships | both name 9
+
+pictures: 73 of the entities rows name, 13 that name none (each says why), 0 of nodes returned
+every node drawn is keyed by its type's key, in its type's display colour: 273 of 273 yes
+every relationship drawn is one the store holds, from its start to its end (the first 6 of each picture, counted again by their ends' keys): 179 of 179 yes
+questions whose two pictures share an entity, keyed alike on both sides: 33 of the 33 where both sides drew one
+an entity the query names only inside a full-text SEARCH is drawn too: Goldman Sachs is in the grounded picture (found through organization_name_fulltext) as in the schema-only one: grounded yes, schema-only yes yes
+what a picture with nothing to draw says:
+  The query returned no rows, so there is nothing to draw.
+  This result names no entity: its column companies is worked out (a count, a sum, an expression). A table says it better than a graph.
+  This result names no entity: its column company_count is worked out (a count, a sum, an expression). A table says it better than a graph.
+  This result names no entity: its column filing_count is worked out (a count, a sum, an expression). A table says it better than a graph.
+  This result names no entity: its column organizationCount is worked out (a count, a sum, an expression). A table says it better than a graph.
+  This result names no entity: its column organizations is worked out (a count, a sum, an expression). A table says it better than a graph.
+  This result names no entity: its column total is worked out (a count, a sum, an expression). A table says it better than a graph.
+  This result names no entity: its column totalRaisedUSD is worked out (a count, a sum, an expression). A table says it better than a graph.
+what a picture says it left out:
+  AnnualRevenue.year does not pick out one node: '2021' matches 154, so it is not drawn.
+  Investment.series does not pick out one node: 'Grant' matches 82, so it is not drawn.
+  Investment.series does not pick out one node: 'Post Ipo Debt' matches 182, so it is not drawn.
+
+a node's neighbours, a few at a time:
+  Microsoft's first 5: HAS_CEO Satya Nadella; FOUNDED_BY Bill Gates; HAS_INVESTMENT Series Unknown; MENTIONS Microsoft's AI-Powered Ascent: Record Fi; ASSIGNED Video display modification based on sens
+  its 17 kinds of relationship, fewest first (HAS_CEO 1, FOUNDED_BY 2, HAS_INVESTMENT 2, MENTIONS 6, ASSIGNED 7, IN_CITY 8, HAS_CATEGORY 9, FILED 13, APPLIED_FOR 14, REPORTED 18, CLASSIFIED_AS 25, USES_TECHNOLOGY 30, HAS_BOARD_MEMBER 40, HAS_COMPETITOR 48, HAS_SUPPLIER 60, HAS_CUSTOMER 62, HAS_PARTNER 121): the first 10 neighbours take one of each kind in that order before a second of any, and each kind's first is its best-connected neighbour yes
+  after expansion 1: 6 of 6 relationships drawn are held by the store, from start to end yes
+  after expansion 2: 11 of 11 relationships drawn are held by the store, from start to end yes
+  after expansion 3: 15 of 15 relationships drawn are held by the store, from start to end yes
+  ceo-microsoft, grounded: Microsoft (Organization) has 466 relationships; three expansions show 5, 10, 15 of them, the picture 6, 10, 13 nodes yes
+  shown on until the picture is full: 60 nodes (the limit 60), 79 of 466 relationships shown, and it says so yes
+
+a caption with several values (Investment.series, 20 different, the commonest on over 60 rounds): the notes name 2 of them with the counts the store gives, 2 of 2 equal yes
+
+reads the pictures made through the engine's guarded query: 300, refused or writing: 0 yes

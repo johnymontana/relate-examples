@@ -1,6 +1,6 @@
 # Example 02's store lives in memory, under a graph type derived from the ontology
 
-Status: accepted · Decided: 2026-11-23 (02's D2; P1, P3, P6, P7) · Scope: example 02
+Status: superseded by ADR-0022 · Decided: 2026-11-23 (02's D2; P1, P3, P6, P7) · Scope: example 02
 
 Example 02's graph is a fixed demo: 38 nodes and 43 relationships. It loads in milliseconds, so the
 store is **in memory and rebuilt on every visit** (D2). There is no OPFS store. That means no lock

@@ -1,0 +1,1531 @@
+code,name
+A01G31/02,Special apparatus therefor (self-acting watering devices A01G27/00)
+A01G31/06,Hydroponic culture on racks or in stacked containers
+A01G7/045,{with electric lighting}
+A01K27/008,{with pockets or similar for carrying accessories}
+A01K27/009,"{with electric-shock, sound, magnetic- or radio-waves emitting devices}"
+A01K29/005,"{Monitoring or measuring activity, e.g. detecting heat or mating}"
+A01K5/0114,{Pet food dispensers; Pet food trays (time-controlled A01K5/0291)}
+A01N37/46,N-acyl derivatives
+A01N43/90,"having two or more relevant hetero rings, condensed among themselves or with a common carbocyclic ring system"
+A23F3/30,"Further treatment of dried tea extract; Preparations produced thereby, e.g. instant tea ({A23F3/166 takes precedence}; flavouring A23F3/40)"
+A23F5/00,Coffee; Coffee substitutes; Preparations thereof
+A23F5/262,"{the extraction liquid flows through a stationary bed of solid substances, e.g. in percolation columns}"
+A23L2/54,Mixing with gases
+A23L2/56,Flavouring or bittering agents (sweeteners A23L2/60)
+A23L2/60,Sweeteners
+A23L27/88,{Taste or flavour enhancing agents}
+A23V2002/00,"Food compositions, function of food ingredients or processes for food or foodstuffs"
+A43B11/00,"Footwear with arrangements to facilitate putting-on or removing, e.g. with straps"
+A43B13/122,{characterised by the outsole or external layer}
+A43B13/16,Pieced soles (with several layers of different material A43B13/12)
+A43B13/181,{Resiliency achieved by the structure of the sole}
+A43B13/20,"Pneumatic soles {filled with a compressible fluid, e.g. air, gas (inflatable linings for skiboots A43B5/0407)}"
+A43B13/223,{Profiled soles}
+A43C11/00,Other fastenings specially adapted for shoes (dress fastenings in general A44B)
+A43C11/008,"{Combined fastenings, e.g. to accelerate undoing or fastening}"
+A43C11/165,"{characterised by a spool, reel or pulley for winding up cables, laces or straps by rotation}"
+A44B99/00,Subject matter not provided for in other groups of this subclass
+A45C11/00,"Receptacles for purposes not provided for in groups A45C1/00-A45C9/00 (specially adapted for toiletry or cosmetic equipment A45D29/20, A45D44/18; travelling sewing kits A45F3/48)"
+A47F10/04,for storing or handling self-service hand-carts or baskets
+A47F2010/025,{using stock management systems}
+A47F3/08,with arrangements for continuously or intermittently moving the merchandise
+A47J27/004,{with integral electrical heating means (drinking cups with integral heating means A47J36/2466)}
+A47J31/0647,{with means to adjust the brewing chamber volume to accommodate different quantities of brewing material}
+A47J31/0668,{specially adapted for cartridges}
+A47J31/20,"having immersible, e.g. rotatable, filters"
+A47J31/3633,{Means to perform transfer from a loading position to an infusing position}
+A47J31/3638,{Means to eject the cartridge after brewing}
+A47J31/3676,{Cartridges being employed}
+A47J31/368,{Permeable cartridges being employed}
+A47J31/3685,{Brewing heads therefor}
+A47J31/404,{Powder dosing devices}
+A47J31/407,{with ingredient-containing cartridges; Cartridge-perforating means}
+A47J31/42,Beverage-making apparatus with incorporated grinding or roasting means for coffee {(coffee mills A47J42/00; coffee roasters in general A23N12/08)}
+A47J31/4407,"{Lids, covers or knobs}"
+A47J31/446,{Filter holding means; Attachment of filters to beverage-making apparatus}
+A47J31/4489,"{Steam nozzles, e.g. for introducing into a milk container to heat and foam milk}"
+A47J31/4492,{Means to read code provided on ingredient pod or cartridge}
+A47J31/46,"Dispensing spouts, pumps, drain valves or like liquid transporting devices"
+A47J31/467,{for the infusion}
+A47J31/60,Cleaning devices
+A47J37/1295,{Frying baskets or other food holders}
+A47J43/0465,{with magnetic drive}
+A47J43/0722,"{Mixing, whipping or cutting tools}"
+A47J43/18,"Holding or clamping devices for supporting fowl, venison, or other meat, or vegetables, during cooking or during subsequent cutting"
+A47J43/20,"Shapes for preparing foodstuffs, e.g. meat-patty moulding devices {, pudding moulds}"
+A61B1/00045,{Display arrangement}
+A61B1/00149,{using articulated arms}
+A61B1/313,"for introducing through surgical openings, e.g. laparoscopes"
+A61B2560/0295,adapted for recording user messages or annotations
+A61B2560/0412,Low-profile patch shaped housings
+A61B3/13,Ophthalmic microscopes
+A61B34/20,"Surgical navigation systems; Devices for tracking or guiding surgical instruments, e.g. for frameless stereotaxis"
+A61B34/30,Surgical robots
+A61B5/0002,"{Remote monitoring of patients using telemetry, e.g. transmission of vital signals via a communication network (A61B5/07 takes precedence; transmission systems for measured values G08C; transmission H04B; transmission of digital information H04L; wireless communication networks H04W)}"
+A61B5/0006,{ECG or EEG signals}
+A61B5/0022,"{Monitoring a patient using a global network, e.g. telephone networks, internet}"
+A61B5/0059,"{using light, e.g. diagnosis by transillumination, diascopy, fluorescence (A61B5/0093, A61B5/1455, A61B5/02416 and A61B5/0261 take precedence)}"
+A61B5/0205,"Simultaneously evaluating both cardiovascular conditions and different types of body conditions, e.g. heart and respiratory condition"
+A61B5/02055,{Simultaneously evaluating both cardiovascular condition and temperature}
+A61B5/02125,{of pulse wave propagation time}
+A61B5/02141,"{Details of apparatus construction, e.g. pump units or housings therefor, cuff pressurising systems, arrangements of fluid conduits or circuits (A61B5/02233, A61B5/0235 take precedence)}"
+A61B5/02438,"{with portable devices, e.g. worn by the patient}"
+A61B5/0261,"{using optical means, e.g. infrared light}"
+A61B5/0295,"using plethysmography, i.e. measuring the variations in the volume of a body part as modified by the circulation of blood therethrough, e.g. impedance plethysmography"
+A61B5/055,"involving electronic [EMR] or nuclear [NMR] magnetic resonance, e.g. magnetic resonance imaging"
+A61B5/08,"Detecting, measuring or recording devices for evaluating the respiratory organs (A61B5/0205 takes precedence)"
+A61B5/11,"Measuring movement of the entire body or parts thereof, e.g. head or hand tremor, mobility of a limb (for measuring pulse A61B5/02 {;A61B5/1038 takes precedence; motion detection to correct for motion artifacts in physiological signals A61B5/721})"
+A61B5/1103,{Detecting eye twinkling}
+A61B5/1118,{Determining activity level}
+A61B5/14551,{for measuring blood gases}
+A61B5/14552,{Details of sensors specially adapted therefor}
+A61B5/18,for vehicle drivers {or machine operators}
+A61B5/6828,{Leg}
+A61B5/6833,{Adhesive patches}
+A61B5/6887,"{mounted on external non-worn devices, e.g. non-medical devices}"
+A61B5/6893,{Cars}
+A61B5/72,"{Signal processing specially adapted for physiological signals or for diagnostic purposes (character recognition, recognising digital ink, document-oriented image-based pattern recognition G06V30/00; recognition or understanding of postal images G06V30/424)}"
+A61B5/7207,{of noise induced by motion artifacts}
+A61B5/721,{using a separate sensor to detect motion or using motion information derived from signals other than the physiological signal to be measured}
+A61B5/7214,"{using signal cancellation, e.g. based on input of two identical physiological sensors spaced apart, or based on two signals derived from the same sensor, for different optical wavelengths}"
+A61B5/7275,"{Determining trends in physiological measurement data; Predicting development of a medical condition based on physiological measurements, e.g. determining a risk factor}"
+A61B6/032,{Transmission computed tomography [CT]}
+A61B6/54,{Control of apparatus or devices for radiation diagnosis}
+A61B90/20,Surgical microscopes characterised by non-optical aspects
+A61B90/37,{Surgical systems with images on a monitor during operation}
+A61F13/42,with wetness indicator or alarm
+A61F13/49,"Absorbent articles specially adapted to be worn around the waist, e.g. diapers"
+A61F13/49001,"{having preferential bending zones, e.g. fold lines or grooves}"
+A61F13/49011,{the elastic means is located at the waist region}
+A61F13/4902,{characterised by the elastic material}
+A61F13/4942,{the barrier not being integral with the top- or back-sheet}
+A61F13/51104,"{the top sheet having a three-dimensional cross-section, e.g. corrugations, embossments, recesses or projections}"
+A61F13/51394,"{creating a visual effect, e.g. having a printed or coloured topsheet, printed or coloured sub-layer but being visible from the topsheet, other than embossing for purposes of bonding, wicking, acquisition, leakage-prevention}"
+A61F13/515,characterised by the interconnection of the topsheet and the backsheet
+A61F13/532,inhomogeneous in the plane of the pad
+A61F13/5323,"{having absorbent material located in discrete regions, e.g. pockets}"
+A61F13/533,having discontinuous areas of compression
+A61F13/535,"inhomogeneous in the plane of the pad, e.g. core absorbent layers being of different sizes {(A61F13/5323, A61F13/537 take precedence)}"
+A61F13/536,having discontinuous areas of compression
+A61F13/537,"characterised by a layer facilitating or inhibiting flow in one direction or plane, e.g. a wicking layer {(A61F13/538 takes precedence)}"
+A61F13/538,characterised by specific fibre orientation or weave
+A61F13/539,characterised by the connection of the absorbent layers with each other or with the outer layers
+A61F13/55115,"{characterized by the features before use, e.g. how are the diapers folded or arranged in a package}"
+A61F2013/422,{the alarm being a colour change}
+A61F2013/428,{for articles with superabsorbent materials}
+A61F2013/4587,{with channels or deep spot depressions on the upper surface (A61F13/4704 and A61F13/49001 take precedence)}
+A61F2013/49026,{with variable spacing}
+A61F2013/49092,{comprising leg cuffs}
+A61F2013/5307,{characterized by the quantity or ratio of superabsorbent material}
+A61F2013/530927,{having longitudinal barriers}
+A61F5/028,"{Braces for providing support to the lower back, e.g. lumbo sacral supports}"
+A61F9/007,Methods or devices for eye surgery
+A61J1/03,for pills or tablets (containers for pills or tablets with special dispensing means therefor B65D83/04)
+A61J1/1418,{Threaded type}
+A61K2039/505,{comprising antibodies}
+A61K2039/5156,{expressing foreign proteins}
+A61K2039/5158,"{Antigen-pulsed cells, e.g. T-cells}"
+A61K2800/48,"Thickener, Thickening system"
+A61K31/4162,condensed with heterocyclic ring systems
+A61K31/436,"the heterocyclic ring system containing a six-membered ring having oxygen as a ring hetero atom, e.g. rapamycin"
+A61K31/5377,"not condensed and containing further heterocyclic rings, e.g. timolol"
+A61K38/00,"Medicinal preparations containing peptides (peptides containing beta-lactam rings A61K31/00; cyclic dipeptides not having in their molecule any other peptide link than those which form their ring, e.g. piperazine-2,5-diones, A61K31/00; ergot alkaloids of the cyclic peptide type A61K31/48; containing macromolecular compounds having statistically distributed amino acid units A61K31/74; medicinal preparations containing antigens or antibodies A61K39/00; medicinal preparations characterised by the non-active ingredients, e.g. peptides as drug carriers, A61K47/00)"
+A61K39/0011,{Cancer antigens}
+A61K39/3955,"{against proteinaceous materials, e.g. enzymes, hormones, lymphokines}"
+A61K39/39558,"{against tumor tissues, cells, antigens}"
+A61K45/06,"Mixtures of active ingredients without chemical characterisation, e.g. antiphlogistics and cardiaca"
+A61K47/65,"Peptidic linkers, binders or spacers, e.g. peptidic enzyme-labile linkers"
+A61K47/6803,"{Drugs conjugated to an antibody or immunoglobulin, e.g. cisplatin-antibody conjugates}"
+A61K47/6849,"{the antibody targeting a receptor, a cell surface antigen or a cell surface determinant}"
+A61K47/6855,{the tumour determinant being from breast cancer cell}
+A61K8/73,Polysaccharides
+A61L15/24,Macromolecular compounds obtained by reactions only involving carbon-to-carbon unsaturated bonds; Derivatives thereof {(A61L15/225 takes precedence)}
+A61P35/00,Antineoplastic agents
+A61P35/02,specific for leukemia
+A61Q11/00,"Preparations for care of the teeth, of the oral cavity or of dentures; Dentifrices, e.g. toothpastes; Mouth rinses"
+A61Q19/00,Preparations for care of the skin
+A62B1/20,"by making use of sliding-ropes, sliding-poles or chutes, e.g. hoses, pipes, sliding-grooves, sliding-sheets"
+A63B2024/0065,"{Evaluating the fitness, e.g. fitness level or fitness index}"
+A63B2220/836,Sensors arranged on the body of the user
+A63B24/0006,{Computerised comparison for qualitative assessment of motion sequences or the course of a movement}
+A63B24/0062,"{Monitoring athletic performances, e.g. for determining the work of a user on an exercise apparatus, the completed jogging or cycling distance}"
+A63B71/0616,"{Means for conducting or scheduling competition, league, tournaments or rankings}"
+A63B71/0622,"{Visual, audio or audio-visual systems for entertaining, instructing or motivating the user}"
+A63F13/213,"comprising photodetecting means, e.g. cameras, photodiodes or infrared cells (A63F13/219, A63F13/655 take precedence)"
+A63F13/25,Output arrangements for video game devices
+B01D2256/245,Methane
+B01D2257/304,Hydrogen sulfide
+B01D53/1462,{Removing mixtures of hydrogen sulfide and carbon dioxide}
+B01D53/75,Multi-step processes
+B01D61/58,Multistep processes
+B01J19/245,{placed in series}
+B01J21/04,Alumina
+B01J2208/00212,Plates; Jackets; Cylinders
+B01J2219/24,Stationary reactors without moving elements inside
+B01J2229/186,not in framework positions
+B01J2229/42,Addition of matrix or binder particles
+B01J23/20,"Vanadium, niobium or tantalum"
+B01J23/626,{with tin}
+B01J23/6484,{Niobium}
+B01J29/088,{Y-type faujasite}
+B01J29/40,"of the pentasil type, e.g. types ZSM-5, ZSM-8 or ZSM-11, as exemplified by patent documents US3702886, GB1334243 and US3709979, respectively"
+B01J29/80,Mixtures of different zeolites
+B01J37/0009,{Use of binding agents; Moulding; Pressing; Powdering; Granulating; Addition of materials ameliorating the mechanical properties of the product catalyst}
+B01J37/009,"{Preparation by separation, e.g. by filtration, decantation, screening}"
+B01J37/04,"Mixing {(B01J37/0009, B01J37/0018 take precedence)}"
+B01J37/08,"Heat treatment {(B01J37/0009, B01J37/0018 take precedence)}"
+B05C19/04,"the particulate material being projected, poured or allowed to flow onto the surface of the work (B05C19/02 takes precedence; involving spraying or electrostatic projection B05B ){(B05C19/005 takes precedence)}"
+B05D1/265,{Extrusion coatings}
+B05D1/34,Applying different liquids or other fluent materials simultaneously
+B05D3/06,by exposure to radiation (B05D3/02 takes precedence {; plasma treatment B05D3/141})
+B05D3/067,{Curing or cross-linking the coating}
+B05D3/068,"{using ionising radiations (gamma, X, electrons)}"
+B05D3/12,by mechanical means
+B21D22/022,{by heating the blank or stamping associated with heat treatment (C21D takes precedence)}
+B22F2999/00,Aspects linked to processes or compositions used in powder metallurgy
+B22F3/24,After-treatment of workpieces or articles {(B22F3/1146 takes precedence)}
+B23K15/0086,"{welding for purposes other than joining, e.g. built-up welding}"
+B23K2101/34,"Coated articles {, e.g. plated or painted; Surface treated articles}"
+B23K2103/08,Non-ferrous metals or alloys
+B23K2103/50,"{Inorganic material, e.g. metals, not provided for in B23K2103/02 – B23K2103/26}"
+B23K26/26,of rectilinear seams
+B23K26/32,taking account of the properties of the material involved
+B23K26/322,involving coated metal parts (using absorbing layers on the workpiece B23K26/18)
+B23K26/342,Build-up welding
+B23K26/40,taking account of the properties of the material involved
+B23K26/60,Preliminary treatment
+B23K35/0261,"{Rods, electrodes, wires}"
+B25J9/1679,{characterised by the tasks executed}
+B25J9/1689,{Teleoperation}
+B28B1/001,"{Rapid manufacturing of 3D objects by additive depositing, agglomerating or laminating of material (selective deposition modelling of metallic powder B22F10/00; rapid manufacturing of 3D objects in general and in particular of plastics B29C64/00)}"
+B29B11/00,"Making preforms (B29C61/06 takes precedence {; combined with blow-moulding B29C49/02, with thermoforming B29C51/02; making preforms for manufacturing of light guides B29D11/00721})"
+B29B11/16,"comprising fillers or reinforcement {(non-woven fabrics per se D04H1/00, D04H3/00)}"
+B29C2035/0822,{using IR radiation}
+B29C2035/0827,{using UV radiation}
+B29C2035/0833,{using actinic light}
+B29C2035/0838,{using laser}
+B29C2035/0844,{using X-ray}
+B29C35/0805,{using electromagnetic radiation}
+B29C35/16,Cooling {(cooling extruded material B29C48/911; cooling preforms for blow moulding B29C49/6427; cooling blown articles B29C49/66; cooling tyres during post cure inflation B29D30/0643)}
+B29C64/00,"Additive manufacturing, i.e. manufacturing of three-dimensional [3D] objects by additive deposition, additive agglomeration or additive layering, e.g. by 3D printing, stereolithography or selective laser sintering"
+B29C64/106,"using only liquids or viscous materials, e.g. depositing a continuous bead of viscous material"
+B29C64/129,"characterised by the energy source therefor, e.g. by global irradiation combined with a mask"
+B29C64/135,"the energy source being concentrated, e.g. scanning lasers or focused light sources"
+B29C64/141,using only solid materials
+B29C64/153,"using layers of powder being selectively joined, e.g. by selective laser sintering or melting"
+B29C64/165,"using a combination of solid and fluid materials, e.g. a powder selectively bound by a liquid binder, catalyst, inhibitor or energy absorber"
+B29C64/20,Apparatus for additive manufacturing; Details thereof or accessories therefor
+B29C64/25,"Housings, e.g. machine housings"
+B29C64/386,Data acquisition or data processing for additive manufacturing
+B29C64/40,Structures for supporting 3D objects during manufacture and intended to be sacrificed after completion thereof
+B29C69/001,"{a shaping technique combined with cutting, e.g. in parts or slices combined with rearranging and joining the cut parts (for reinforced material B29C70/545; B29C49/4278, B29C51/268 take precedence)}"
+B29C70/16,using fibres of substantial or continuous length {(non-woven fabrics per se D04H3/00)}
+B29C70/28,Shaping operations therefor
+B29C70/38,"Automated lay-up, e.g. using robots, laying filaments according to predetermined patterns {(application heads for tyres B29D30/28)}"
+B29C70/382,{Automated fiber placement [AFP]}
+B29C70/384,"{Fiber placement heads, e.g. component parts, details or accessories}"
+B29C70/545,"{Perforating, cutting or machining during or after moulding}"
+B29D11/00009,{Production of simple or compound lenses}
+B29D11/00634,{Production of filters}
+B29D11/00644,{polarizing}
+B29D11/00653,{photochromic}
+B29D11/00865,"{Applying coatings; tinting; colouring (printing, marking or copying processes B41M; identification in general G09F3/00; producing decorative effects in general B44C; positioning or marking of lenses B24B13/0055)}"
+B29D35/122,{Soles}
+B29D35/128,{Moulds or apparatus therefor}
+B29K2063/00,"Use of {EP, i.e.} epoxy resins {or derivatives thereof}, as moulding material"
+B29K2101/10,Thermosetting resins
+B29K2105/0058,{Liquid or visquous}
+B29K2105/06,"containing reinforcements, fillers or inserts"
+B29K2105/0872,{Prepregs}
+B29K2105/10,"{Cords, strands or rovings, e.g.} oriented {cords, strands or rovings}"
+B29K2105/101,{Oriented}
+B29K2105/12,"of short lengths, e.g. chopped filaments, staple fibres or bristles"
+B29K2105/25,{Solid}
+B29K2105/253,{Preform}
+B29K2995/005,Oriented
+B29L2031/00,Other particular articles
+B29L2031/3076,"{Aircrafts (blades, propellers B29L2031/08)}"
+B32B15/012,"{one layer being formed of an iron alloy or steel, another layer being formed of aluminium or an aluminium alloy}"
+B32B15/013,"{one layer being formed of an iron alloy or steel, another layer being formed of a metal other than iron or aluminium}"
+B32B2307/4026,"within the layer by addition of a colorant, e.g. pigments, dyes"
+B32B2457/00,Electrical equipment
+B32B2551/00,Optical elements
+B32B2555/02,Diapers or napkins
+B32B27/08,of synthetic resin
+B32B27/32,comprising polyolefins {(comprising vinyl (co)polymers or acrylic (co)polymers B32B27/30)}
+B32B27/36,comprising polyesters
+B32B3/30,"characterised by a layer formed with recesses or projections, e.g. {hollows, grooves, protuberances, ribs (apertured layer B32B3/266; layer with cavities or internal voids B32B3/26)}"
+B32B5/022,{Non-woven fabric}
+B32B7/12,using interposed adhesives or interposed materials with bonding properties
+B33Y10/00,Processes of additive manufacturing
+B33Y30/00,Apparatus for additive manufacturing; Details thereof or accessories therefor
+B33Y40/00,"Auxiliary operations or equipment, e.g. for material handling"
+B33Y50/02,for controlling or regulating additive manufacturing processes
+B33Y70/00,Materials specially adapted for additive manufacturing
+B33Y80/00,Products made by additive manufacturing
+B41J11/002,"{Curing or drying the ink on the copy materials, e.g. by heating or irradiating}"
+B41M1/04,Flexographic printing
+B60C1/0016,{Compositions of the tread}
+B60H2001/00949,"{comprising additional heating/cooling sources, e.g. second evaporator}"
+B60K1/04,"of the electric storage means for propulsion (exchanging batteries for electric propulsion of vehicles B60L53/80; for auxiliary purposes only B60R16/04; supplying batteries to, or removing batteries from, vehicles B60S5/06)"
+B60K2001/0438,{Arrangement under the floor}
+B60K28/06,responsive to incapacity of driver
+B60K28/066,{actuating a signalling device (B60K28/063 takes precedence)}
+B60K35/00,Instruments specially adapted for vehicles; Arrangement of instruments in or on vehicles
+B60L1/02,to electric heating circuits
+B60L15/20,"for control of the vehicle or its driving motor to achieve a desired performance, e.g. speed, torque, programmed variation of speed"
+B60L2200/10,Air crafts
+B60L2210/10,DC to DC converters
+B60L2240/545,Temperature
+B60L2240/547,Voltage
+B60L2240/549,Current
+B60L2240/622,by satellite navigation
+B60L2240/70,"Interactions with external data bases, e.g. traffic centres"
+B60L3/0046,"{relating to electric energy storage systems, e.g. batteries or capacitors}"
+B60L3/0069,"{relating to the isolation, e.g. ground fault or leak current}"
+B60L50/61,"by batteries charged by engine-driven generators, e.g. series hybrid electric vehicles"
+B60P3/007,"{for delivery of small articles, e.g. milk, frozen articles}"
+B60P3/06,"for carrying vehicles (B60P3/12 takes precedence; caravans, camping, or like vehicles with vehicle-carrying means {B60P3/36})"
+B60P3/11,for carrying aircraft
+B60Q1/525,"{automatically indicating risk of collision between vehicles in traffic or with pedestrians, e.g. after risk assessment using the vehicle sensor data}"
+B60Q9/00,"Arrangement or adaptation of signal devices not provided for in one of main groups B60Q1/00 - B60Q7/00 {, e.g. haptic signalling}"
+B60Q9/008,{for anti-collision purposes}
+B60R11/04,Mounting of cameras operative during drive; Arrangement of controls thereof relative to the vehicle
+B60R16/023,for transmission of signals between vehicle parts or subsystems
+B60R16/0231,"{Circuits relating to the driving or the functioning of the vehicle (monitoring tyres B60C23/00; indicating overspeed B60K31/00; for dash boards B60K37/00, B60Q3/10; for indicating emergencies B60Q1/52; brake control systems B60T; registering or indicating the working of vehicles G07C5/00; measuring distance G01C, e.g. combinations of speed and distance G01C23/00; engine indicators G01L; measuring speed or acceleration G01P)}"
+B60R16/03,for supply of electrical power to vehicle subsystems {or for (circuit arrangements for charging batteries H02J7/00)}
+B60R16/037,"for occupant comfort {, e.g. for automatic adjustment of appliances according to personal settings, e.g. seats, mirrors, steering wheel}"
+B60R2325/205,Mobile phones
+B60R25/24,using electronic identifiers containing a code not memorised by the user
+B60S1/52,Arrangement of nozzles; {Liquid spreading means}(nozzles per se B05B)
+B60T2220/02,Driver type; Driving style; Driver adaptive features
+B60T7/12,for automatic initiation; for initiation not subject to will of driver or passenger {(limiting speed of vehicles other than rail vehicles B60K31/00)}
+B60W10/00,Conjoint control of vehicle sub-units of different type or different function (for propulsion of purely electrically-propelled vehicles with power supplied within the vehicle B60L50/00 - B60L58/00)
+B60W10/04,including control of propulsion units
+B60W10/06,including control of combustion engines
+B60W10/08,"including control of electric propulsion units, e.g. motors or generators"
+B60W10/18,including control of braking systems
+B60W10/20,including control of steering systems
+B60W20/10,Controlling the power contribution of each of the prime movers to meet required power demand
+B60W20/13,in order to stay within battery power input or output limits; in order to prevent overcharging or battery depletion
+B60W20/40,"Controlling the engagement or disengagement of prime movers, e.g. for transition between prime movers {(power-up or power-down of the driveline B60W30/192)}"
+B60W2040/0818,{Inactivity or incapacity of driver}
+B60W2040/0827,{due to sleepiness}
+B60W2040/0872,{Driver physiology}
+B60W2050/146,{Display means}
+B60W2510/244,Charge state
+B60W2520/10,Longitudinal speed
+B60W2520/14,Yaw
+B60W2540/10,Accelerator pedal position
+B60W2540/12,Brake pedal position
+B60W2540/18,Steering angle
+B60W2540/22,Psychological state; Stress level or workload
+B60W2540/26,Incapacity
+B60W2710/0666,Engine torque
+B60W2720/10,Longitudinal speed
+B60W30/00,"Purposes of road vehicle drive control systems not related to the control of a particular sub-unit, e.g. of systems using conjoint control of vehicle sub-units"
+B60W30/06,Automatic manoeuvring for parking
+B60W30/09,"Taking automatic action to avoid collision, e.g. braking and steering"
+B60W30/0953,{the prediction being responsive to vehicle dynamic parameters}
+B60W30/0956,{the prediction being responsive to traffic or environmental parameters}
+B60W30/12,Lane keeping
+B60W30/16,"Control of distance between vehicles, e.g. keeping a distance to preceding vehicle"
+B60W30/165,"Automatically following the path of a preceding lead vehicle, e.g. ""electronic tow-bar"""
+B60W30/18163,{Lane change; Overtaking manoeuvres}
+B60W30/182,"Selecting between different operative modes, e.g. comfort and performance modes"
+B60W40/02,related to ambient conditions
+B60W40/04,Traffic conditions
+B60W40/08,related to drivers or passengers
+B60W40/09,Driving style or behaviour
+B60W40/105,Speed
+B60W50/0097,{Predicting future conditions}
+B60W50/0205,{Diagnosing or detecting failures; Failure detection models}
+B60W50/035,"Bringing the control units into a predefined state, e.g. giving priority to particular actuators"
+B60W50/082,{Selecting or switching between different modes of propelling}
+B60W50/10,Interpretation of driver requests or demands
+B60W50/14,"Means for informing the driver, warning the driver or prompting a driver intervention"
+B60Y2200/92,Hybrid vehicles
+B60Y2300/43,Control of engines
+B62B2203/10,comprising lifting means
+B62B3/0618,{using fluid lifting mechanisms}
+B62B5/0026,{Propulsion aids}
+B62B5/0069,{Control}
+B62B5/0076,{Remotely controlled}
+B62D1/04,Hand wheels
+B62D1/181,"with power actuated adjustment, e.g. with position memory"
+B62D1/183,"adjustable between in-use and out-of-use positions, e.g. to improve access"
+B62D1/184,Mechanisms for locking columns at selected positions
+B62D1/185,"adjustable by axial displacement, e.g. telescopically (B62D1/183, B62D1/187, B62D1/19 take precedence)"
+B62D1/187,"with tilt adjustment; with tilt and axial adjustment (B62D1/183, B62D1/19 takes precedence)"
+B62D1/195,{Yieldable supports for the steering column}
+B62D15/027,"{Parking aids, e.g. instruction means}"
+B62D15/0285,{Parking performed automatically}
+B62D21/02,comprising longitudinally or transversely arranged frame members
+B62D25/025,{Side sills thereof}
+B62D25/04,Door pillars {; windshield pillars}
+B62D27/02,rigid
+B62D29/007,"{predominantly of special steel or specially treated steel, e.g. stainless steel or locally surface hardened steel}"
+B62D5/001,"{Mechanical components or aspects of steer-by-wire systems, not otherwise provided for in this maingroup}"
+B62D5/005,"{means for generating torque on steering wheel or input member, e.g. feedback}"
+B62D5/006,{power actuated}
+B62D5/04,"electrical, e.g. using an electric servo-motor connected to, or forming part of, the steering gear"
+B62D6/007,"{adjustable by the driver, e.g. sport mode}"
+B63B35/4413,"{Floating drilling platforms, e.g. carrying water-oil separating devices}"
+B63C11/16,"with air supply by suction from diver, e.g. snorkels"
+B63C2011/128,"{Straps, or the like for fastening diving masks; Accessories therefor, e.g. buckles}"
+B63C2011/165,{comprising two or more air ducts leading from the mouthpiece to the air inlet or outlet opening}
+B64C2211/00,Modular constructions of airplanes or helicopters
+B64C39/024,"{of the remote controlled vehicle type, i.e. RPV}"
+B64D1/22,Taking-up articles from earth's surface
+B64D11/04,Galleys
+B64D2045/0085,"{Devices for aircraft health monitoring, e.g. monitoring flutter or vibration}"
+B64D25/14,Inflatable escape chutes
+B64D41/00,Power installations for auxiliary purposes
+B64D45/00,Aircraft indicators or protectors not otherwise provided for (camouflage F41H3/00)
+B64D45/04,Landing aids; Safety measures to prevent collision with earth's surface
+B64D9/00,"Equipment for handling freight; Equipment for facilitating passenger embarkation or the like (emergency equipment B64D17/00, B64D19/00, B64D25/00; structures integral with fuselage to facilitate loading, fuselage floors specially adapted for freight, steps mounted on and retractable within aircraft B64C; ground installations B64F)"
+B64F1/02,"for arresting aircraft, e.g. nets or cables"
+B64F1/10,using self-propelled vehicles
+B64F1/22,for handling aircraft
+B64F1/32,for handling freight
+B64F5/40,Maintaining or repairing aircraft
+B64F5/60,Testing or inspecting aircraft components or systems
+B65D1/0246,"{Closure retaining means, e.g. beads, screw-threads}"
+B65D11/10,{of polygonal cross-section and all parts being permanently connected to each other (B65D11/18 takes precedence)}
+B65D25/20,External fittings (of containers made by folding or erecting blanks made of paper B65D5/44)
+B65D25/38,Devices for discharging contents ({containers formed by folding or erecting paper blanks B65D5/72} ; incorporated in removable or non-permanently secured closure members B65D47/00; for discharging thin flat articles B65D83/08)
+B65D41/0407,{with integral sealing means (B65D41/065 takes precedence)}
+B65D50/046,"{and such deformation causes the disengagement of locking means, e.g. the release of a pawl-like element from a tooth or abutment, to allow removal of the closure by simultaneous rotation}"
+B65D50/063,{the closure or container being provided with two spaced sets of screw threads or the like}
+B65D65/466,{Bio- or photodegradable packaging materials}
+B65D83/04,"for dispensing annular, disc-shaped, or spherical or like small articles, e.g. tablets or pills"
+B65D85/8043,"{Packages adapted to allow liquid to pass through the contents (B65D85/808 takes precedence; filters or reusable cartridges for coffee or tea makers, not used as packages A47J31/06)}"
+B65G1/0435,{with pulling or pushing means on either stacking crane or stacking area}
+B65G1/06,with means for presenting articles for removal at predetermined position or level (B65G1/12 takes precedence)
+B65G1/1373,{for fulfilling orders in warehouses}
+B65H59/00,"Adjusting or controlling tension in filamentary material, e.g. for preventing snarling; Applications of tension indicators"
+B66B1/468,{Call registering systems}
+B66B2201/103,Destination call input before entering the elevator car
+B66B2201/4653,wherein the call is registered using portable devices
+B66F5/04,with fluid-pressure-operated lifting gear
+B66F9/063,{Automatically guided}
+B67C3/007,"{Applications of control, warning or safety devices in filling machinery (flow-control B67C3/28)}"
+B67D1/0005,{the apparatus comprising means for automatically controlling the amount to be dispensed}
+B67D1/0009,{the beverage being stored in an intermediate container connected to a supply}
+B67D1/0016,"{the beverage being stored in an intermediate container before dispensing, i.e. pre-mix dispensers}"
+B67D1/0017,{the apparatus comprising means for automatically controlling the amount to be dispensed}
+B67D1/0021,"{the components being mixed at the time of dispensing, i.e. post-mix dispensers}"
+B67D1/0034,{for controlling the amount of each component}
+B67D1/004,{the diluent being supplied from water mains}
+B67D1/0041,"{Fully automated cocktail bars, i.e. apparatuses combining the use of packaged beverages, pre-mix and post-mix dispensers}"
+B67D1/0044,{for mixing inside the dispensing nozzle}
+B67D1/0046,{Mixing chambers}
+B67D1/0058,{In-line carbonators}
+B67D1/0078,{Ingredient cartridges}
+B67D1/0081,{Dispensing valves}
+B67D1/04,Apparatus utilising compressed air or other gas acting directly or indirectly on beverages in storage containers
+B67D1/0412,{the whole dispensing unit being fixed to the container}
+B67D1/06,Mountings or arrangements of dispensing apparatus in or on shop or bar counters (shop or bar counters per se A47F9/00)
+B67D1/07,"Cleaning beverage-dispensing apparatus {(B67D1/0834, B67D1/0837 take precedence)}"
+B67D1/0805,{Openings for filling}
+B67D1/0857,{Cooling arrangements (cooling systems per se F25B)}
+B67D1/0872,"{Aesthetics, advertising}"
+B67D1/0888,"{Means comprising electronic circuitry (e.g. control panels, switching or controlling means)}"
+B67D1/0894,{for the vessel to be filled}
+B67D1/0895,{Heating arrangements}
+B67D1/1252,"{Gas pressure control means, e.g. for maintaining proper carbonation (for beer engines B67D1/025)}"
+B67D1/1477,"{Devices for assisting tap handling, e.g. levers}"
+B67D1/16,Devices for collecting spilled beverages
+B67D2001/0092,"{Containers for gas, for, e.g. CO2, N2}"
+B67D2001/0093,{Valves}
+B67D2001/0811,{provided with coded information}
+B67D2001/0812,"{Bottles, cartridges or similar containers}"
+B67D2210/00049,Pipes
+B67D2210/00083,Access code recognition means
+B67D2210/00089,"Remote control means, e.g. by electromagnetic signals"
+B67D2210/00091,Bar management means
+B67D3/0029,{provided with holders for bottles or similar containers}
+B67D3/0051,{dispensing by tilting}
+B67D3/0061,"{of liquid containers, e.g. filling, emptying, closing or opening means}"
+B67D7/348,"{by interrogating an information transmitter, e.g. a transponder (B67D7/145 takes precedence)}"
+B82Y30/00,"Nanotechnology for materials or surface science, e.g. nanocomposites"
+B82Y40/00,Manufacture or treatment of nanostructures
+C01B17/0404,"{by processes comprising a dry catalytic conversion of hydrogen sulfide-containing gases, e.g. the Claus process}"
+C01B17/0456,{the hydrogen sulfide-containing gas being a Claus process tail gas}
+C01B32/154,Preparation
+C01B32/186,by chemical vapour deposition [CVD]
+C04B35/62805,{Oxide ceramics}
+C04B35/62886,{by wet chemical techniques}
+C07C67/03,by reacting an ester group with a hydroxy group
+C07C67/08,by reacting carboxylic acids or symmetrical anhydrides with the hydroxy or O-metal group of organic compounds
+C07C67/54,by distillation
+C07D471/04,Ortho-condensed systems
+C07D487/14,Ortho-condensed systems
+C07D498/14,Ortho-condensed systems
+C07D498/22,in which the condensed system contains four or more hetero rings
+C07D519/00,Heterocyclic compounds containing more than one system of two or more relevant hetero rings condensed among themselves or condensed with a common carbocyclic ring system not provided for in groups C07D453/00 or C07D455/00
+C07F5/025,{Boronic and borinic acid compounds}
+C07K14/70503,{Immunoglobulin superfamily}
+C07K14/7051,{T-cell receptor (TcR)-CD3 complex}
+C07K14/70578,"{NGF-receptor/TNF-receptor superfamily, e.g. CD27, CD30, CD40, CD95 (NGF-receptor C07K14/71, TNF-receptor C07K14/7151)}"
+C07K14/7151,"{for tumor necrosis factor [TNF], for lymphotoxin [LT]}"
+C07K16/2803,{against the immunoglobulin superfamily}
+C07K16/2827,"{against B7 molecules, e.g. CD80, CD86}"
+C07K16/2863,"{against receptors for growth factors, growth regulators}"
+C07K16/2866,"{against receptors for cytokines, lymphokines, interferons}"
+C07K16/2878,"{against the NGF-receptor/TNF-receptor superfamily, e.g. CD27, CD30, CD40, CD95}"
+C07K16/30,from tumour cells
+C07K16/3061,{Blood cells}
+C07K16/32,against translation products of oncogenes
+C07K2317/14,"Specific host cells or culture conditions, e.g. components, pH or temperature"
+C07K2317/24,"containing regions, domains or residues from different species, e.g. chimeric, humanized or veneered"
+C07K2317/31,multispecific
+C07K2317/33,"Crossreactivity, e.g. for species or epitope, or lack of said crossreactivity"
+C07K2317/56,"variable (Fv) region, i.e. VH and/or VL"
+C07K2317/565,Complementarity determining region [CDR]
+C07K2317/622,Single chain antibody (scFv)
+C07K2317/73,"Inducing cell death, e.g. apoptosis, necrosis or inhibition of cell proliferation"
+C07K2317/76,"Antagonist effect on antigen, e.g. neutralization or inhibition of binding"
+C07K2317/92,"Affinity (KD), association rate (Ka), dissociation rate (Kd) or EC50 value"
+C07K2317/94,"Stability, e.g. half-life, pH, temperature or enzyme-resistance"
+C07K2319/00,Fusion polypeptide
+C07K2319/03,containing a transmembrane segment
+C08B37/0009,"{alpha-D-Glucans, e.g. polydextrose, alternan, glycogen; (alpha-1,4)(alpha-1,6)-D-Glucans; (alpha-1,3)(alpha-1,4)-D-Glucans, e.g. isolichenan or nigeran; (alpha-1,4)-D-Glucans; (alpha-1,3)-D-Glucans, e.g. pseudonigeran; Derivatives thereof}"
+C08B37/0021,"{Dextran, i.e. (alpha-1,4)-D-glucan; Derivatives thereof, e.g. Sephadex, i.e. crosslinked dextran}"
+C08F10/02,Ethene
+C08F110/02,Ethene
+C08J3/215,at least one additive being also premixed with a liquid phase
+C08J5/00,Manufacture of articles or shaped materials containing macromolecular substances (manufacture of semi-permeable membranes B01D67/00 - B01D71/00)
+C08J9/0066,{Use of inorganic compounding ingredients}
+C08J9/236,using binding agents
+C08K3/04,Carbon
+C08L2205/02,containing two or more polymers of the same C08L -group
+C08L5/00,Compositions of polysaccharides or of their derivatives not provided for in groups C08L1/00 or C08L3/00
+C08L5/02,Dextran; Derivatives thereof
+C08L7/00,Compositions of natural rubber
+C08L9/06,Copolymers with styrene
+C09D201/00,Coating compositions based on unspecified macromolecular compounds
+C09D5/00,"Coating compositions, e.g. paints, varnishes or lacquers, characterised by their physical nature or the effects produced {(electrically insulating plastics, resins or waxes H01B3/30)}; Filling pastes"
+C10G1/10,from rubber or rubber waste
+C10G11/18,"according to the ""fluidised-bed"" technique"
+C10G2300/202,"Heteroatoms content, i.e. S, N, O, P"
+C10G2400/02,Gasoline
+C10G2400/30,Aromatics
+C10L1/04,essentially based on blends of hydrocarbons
+C10L10/02,for reducing smoke development
+C10L2200/043,"Kerosene, jet fuel"
+C10L2200/0438,"Middle or heavy distillates, heating oil, gasoil, marine fuels, residua"
+C10L2200/0453,"Petroleum or natural waxes, e.g. paraffin waxes, asphaltenes"
+C10L2200/0469,Renewables or materials of biological origin
+C10L2270/02,for internal combustion engines
+C10L2270/023,for gasoline engines
+C10L2270/026,"for diesel engines, e.g. automobiles, stationary, marine"
+C10L3/06,"Natural gas; Synthetic natural gas obtained by processes not covered by C10G, C10K3/02 or C10K3/04 {(liquefying by pressure and cold treatment F25J)}"
+C10M177/00,"Special methods of preparation of lubricating compositions; Chemical modification by after-treatment of components or of the whole of a lubricating composition, not covered by other classes"
+C11D3/222,"{Natural or synthetic polysaccharides, e.g. cellulose, starch, gum, alginic acid or cyclodextrin}"
+C11D3/225,"{etherified, e.g. CMC}"
+C12M47/12,{Purification (C12M47/04 takes precedence)}
+C12N15/63,Introduction of foreign genetic material using vectors; Vectors; Use of hosts therefor; Regulation of expression
+C12N15/8286,{for insect resistance}
+C12N2510/00,Genetically modified cells
+C12N5/0636,{T lymphocytes}
+C12N9/0008,{acting on the aldehyde or oxo group of donors (1.2)}
+C12N9/1051,{Hexosyltransferases (2.4.1)}
+C12N9/16,acting on ester bonds (3.1)
+C12P19/04,"Polysaccharides, i.e. compounds containing more than five saccharide radicals attached to each other by glycosidic bonds"
+C12P19/18,"produced by the action of a glycosyl transferase, e.g. alpha-, beta- or gamma-cyclodextrins"
+C12P7/40,containing a carboxyl group {including Peroxycarboxylic acids}
+C12P7/42,Hydroxy-carboxylic acids
+C12P7/52,Propionic acid; Butyric acids
+C12Y204/01005,Dextransucrase (2.4.1.5)
+C21B13/0013,{introduction of iron oxide into a bath of molten iron containing a carbon reductant}
+C21B13/0026,{introduction of iron oxide in the flame of a burner or a hot gas stream}
+C21C5/54,Processes yielding slags of special composition
+C21D1/18,Hardening (C21D1/02 takes precedence); Quenching with or without subsequent tempering (quenching devices C21D1/62)
+C21D1/26,Methods of annealing
+C21D1/673,for die quenching
+C21D10/005,{by laser shock processing}
+C21D2211/001,Austenite
+C21D2211/002,Bainite
+C21D2211/005,Ferrite
+C21D2211/008,Martensite
+C21D6/002,{containing Cr (C21D6/004 takes precedence)}
+C21D6/004,{containing Cr and Ni}
+C21D6/005,{containing Mn}
+C21D6/008,{containing Si}
+C21D8/0205,{of ferrous alloys}
+C21D8/0226,{Hot rolling}
+C21D8/0236,{Cold rolling}
+C21D8/0247,{characterised by the heat treatment}
+C21D8/0257,"{with diffusion of elements, e.g. decarburising, nitriding}"
+C21D8/0263,{following hot rolling}
+C21D8/0273,{Final recrystallisation annealing}
+C21D8/0278,{involving a particular surface treatment (C21D8/0294 takes precedence)}
+C21D8/0447,{characterised by the heat treatment}
+C21D9/46,for sheet metals
+C21D9/48,deep-drawing sheets
+C22C38/00,"Ferrous alloys, e.g. steel alloys (cast-iron alloys C22C37/00)"
+C22C38/001,{containing N}
+C22C38/002,"{containing In, Mg, or other elements not provided for in one single group C22C38/001 - C22C38/60}"
+C22C38/02,containing silicon
+C22C38/04,containing manganese
+C22C38/06,containing aluminium
+C22C38/12,"containing tungsten, tantalum, molybdenum, vanadium, or niobium"
+C22C38/14,containing titanium or zirconium
+C22C38/18,containing chromium
+C22C38/22,with molybdenum or tungsten
+C22C38/26,with niobium or tantalum
+C22C38/28,with titanium or zirconium
+C22C38/32,with boron
+C22C38/34,with more than 1.5% by weight of silicon
+C22C38/38,with more than 1.5% by weight of manganese
+C22C38/44,with molybdenum or tungsten
+C22C38/48,with niobium or tantalum
+C22C38/50,with titanium or zirconium
+C22C38/54,with boron
+C22C38/58,with more than 1.5% by weight of manganese
+C23C14/16,on metallic substrates or on substrates of boron or silicon
+C23C2/02,"Pretreatment of the material to be coated, e.g. for coating on selected surface areas (C23C2/30 takes precedence)"
+C23C2/06,Zinc or cadmium or alloys based thereon
+C23C2/12,Aluminium or alloys based thereon
+C23C2/28,"Thermal after-treatment, e.g. treatment in oil bath"
+C23C2/40,Plates; Strips
+D04H3/14,with bonds between thermoplastic yarns or filaments produced by welding
+D04H3/16,"with bonds between thermoplastic filaments produced in association with filament formation, e.g. immediately following extrusion"
+D06F25/00,"Washing machines with receptacles, e.g. perforated, having a rotary movement, e.g. oscillatory movement, the receptacle serving both for washing and for centrifugally separating water from the laundry and having further drying means, e.g. using hot air  (control of washing or of washing and drying D06F33/00, D06F34/00; domestic laundry dryers D06F58/00)"
+D06F39/02,Devices for adding soap or other washing agents
+D06F39/14,Doors or covers; Securing means therefor
+D06F58/02,having dryer drums rotating about a horizontal axis
+D06F58/206,{Heat pump arrangements}
+D06F58/24,Condensing arrangements
+E01H5/061,{by scraper blades}
+E01H5/12,"Apparatus or implements specially adapted for breaking, disintegrating, or loosening layers of ice or hard snow {with or without clearing or removing (E01H5/10 takes precedence); Roughening ice or hard snow by means of tools (by means of gritting materials E01H10/00; roughening or breaking-up pavements E01C23/08, E01C23/12)}"
+E05F15/77,using wireless control
+E21B15/003,"{adapted to be moved on their substructure, e.g. with skidding means; adapted to drill a plurality of wells}"
+E21B15/02,specially adapted for underwater drilling (E21B15/04 takes precedence)
+E21B19/004,{supporting a riser from a drilling or production platform}
+E21B33/06,"Blow-out preventers {, i.e. apparatus closing around a drill pipe, e.g. annular blow-out preventers (rotating blow-out preventers E21B33/085)}"
+E21B33/064,specially adapted for underwater well heads
+E21B43/122,{Gas lift}
+E21B43/26,by forming crevices or fractures
+E21B43/267,reinforcing fractures by propping
+E21B47/00,Survey of boreholes or wells (monitoring pressure or flow of drilling fluid E21B21/08)
+E21B7/12,Underwater drilling (using heave compensators E21B19/09)
+E21B7/128,from floating support with independent underwater anchored guide base
+F01D15/12,Combinations with mechanical gearing (driven by multiple engines F01D13/00)
+F01D25/18,Lubricating arrangements (of machines or engines in general F01M)
+F01M1/02,using lubricating pumps (pumps in general F04; lubricating pumps per se F16N)
+F01M1/10,"Lubricating systems characterised by the provision therein of lubricant venting or purifying means, e.g. of filters"
+F01M11/0004,{Oilsumps}
+F01M11/03,Mounting or connecting of lubricant purifying means relative to the machine or engine; Details of lubricant purifying means (filters B01D)
+F01M11/04,Filling or draining lubricant of or from machines or engines
+F01M11/0458,{Lubricant filling and draining}
+F01M11/10,Indicating devices; Other safety devices
+F01M11/12,concerning lubricant level
+F01M2001/1071,{comprising oil tanks}
+F01M2011/0095,{Supplementary oil tank}
+F01M2011/0483,{with a lubricant cartridge for facilitating the change}
+F02C3/04,having a turbine driving a compressor (power transmission arrangements F02C7/36; control of working fluid flow F02C9/16)
+F02C3/107,with two or more rotors connected by power transmission
+F02C6/00,Plural gas-turbine plants; Combinations of gas-turbine plants with other apparatus; Adaptations of gas-turbine plants for special use
+F02C7/06,Arrangements of bearings (bearings F16C); Lubricating ({of turbo machines F01D25/18; of machines or} engines in general F01M)
+F02C7/14,"of fluids in the plant {, e.g. lubricant or fuel (F02C7/185 takes precedence)}"
+F02C7/185,{Cooling means for reducing the temperature of the cooling air or gas}
+F02C7/36,"Power transmission arrangements between the different shafts of the gas turbine plant, or between the gas-turbine plant and the power user ({F02C3/107 - F02C3/13 and} F02C7/32 take precedence; couplings for transmitting rotation F16D; gearing in general F16H)"
+F02D41/26,"using computer, e.g. microprocessor"
+F02K3/06,with front fan
+F04B17/05,driven by internal-combustion engines
+F04B19/22,of reciprocating-piston type
+F04B2205/02,Pressure in the inlet chamber
+F04B47/00,"Pumps or pumping installations specially adapted for raising fluids from great depths, e.g. well pumps (by using positive or negative pressurised fluid medium acting directly on the liquid to be pumped F04F1/00)"
+F04B49/065,{and making use of computers}
+F04B49/103,{Responsive to speed}
+F04B49/20,by changing the driving speed
+F04B51/00,"Testing machines, pumps, or pumping installations"
+F04B53/10,Valves; Arrangement of valves
+F05D2220/32,in gas turbines
+F05D2220/323,"for aircraft propulsion, e.g. jet engines"
+F05D2220/50,for auxiliary power units (APU's)
+F05D2220/76,an electrical generator
+F05D2260/213,by the provision of a heat exchanger within the cooling circuit
+F05D2260/4031,as in toothed gearing
+F05D2260/80,Diagnostics
+F16F9/3481,{characterised by shape or construction of throttling passages in piston (F16F9/344 takes precedence)}
+F16K15/044,{spring-loaded}
+F16K15/147,{the closure elements having specially formed slits or being of an elongated easily collapsible form}
+F16N19/00,Lubricant containers for use in lubricators or lubrication systems
+F16N19/003,{Indicating oil level (measuring liquid level in general G01F)}
+F16N2250/18,Level
+F16N2250/36,Viscosity
+F16N37/00,Equipment for transferring lubricant from one container to another
+F25B21/00,"Machines, plants or systems, using electric or magnetic effects"
+F25B2321/002,by using magneto-caloric effects
+F25B2321/0022,with a rotating or otherwise moving magnet
+F27B2014/002,"{Smelting process, e.g. sequences to melt a specific material}"
+F27B3/18,Arrangements of devices for charging
+F27B3/24,Cooling arrangements
+F27D1/12,incorporating cooling arrangements (constructions of tube assemblies in general F28)
+F27D2003/168,{through a lance}
+F27D3/0025,{Charging or loading melting furnaces with material in the solid state}
+F27D3/16,Introducing a fluid jet or current into the charge {(porous elements for gas flushing of molten metals B22D1/005)}
+F27D3/18,Charging particulate material using a fluid carrier
+F28D9/0037,{the conduits for the other heat-exchange medium also being formed by paired plates touching each other (F28D9/0043 takes precedence)}
+F28F9/001,{Casings in the form of plate-like arrangements; Frames enclosing a heat exchange core}
+F41B9/0046,"{Disruptors, i.e. for neutralising explosive devices}"
+F42B33/06,"Dismantling fuzes, cartridges, projectiles, missiles, rockets or bombs ({F42B33/004 and} F42B33/04 take precedence; {elimination of undesirable components of explosives C06B21/0091})"
+F42B33/067,{by combustion (incineration apparatuses or processes for used articles F23G7/003)}
+F42C15/188,using a rotatable carrier
+F42D5/04,"Rendering explosive charges harmless, e.g. destroying ammunition ({F42B39/14 and F42B39/20 take precedence } ; extracting primers, dismantling ammunition F42B33/04, F42B33/06  {; chemical deactivating of explosives C06B21/0091}); Rendering detonation of explosive charges harmless"
+G01B11/002,{for measuring two or more coordinates}
+G01B11/25,"by projecting a pattern, e.g. {one or more lines,} moiré fringes on the object (G01B11/255 takes precedence {; image analysis for depth or shape recovery G06T7/50})"
+G01C21/00,"Navigation; Navigational instruments not provided for in groups G01C1/00 - G01C19/00 (measuring distance traversed on the ground by a vehicle G01C22/00; control of position, course, altitude or attitude of vehicles G05D1/00; traffic control systems for road vehicles involving transmission of navigation instructions to the vehicle G08G1/0968)"
+G01C21/20,"Instruments for performing navigational calculations (G01C21/24, G01C21/26 take precedence)"
+G01C21/206,{specially adapted for indoor navigation}
+G01C21/26,specially adapted for navigation in a road network
+G01C21/32,Structuring or formatting of map data
+G01C21/34,Route searching; Route guidance
+G01C21/3407,{specially adapted for specific applications}
+G01C21/3423,"{Multimodal routing, i.e. combining two or more modes of transportation, where the modes can be any of, e.g. driving, walking, cycling, public transport}"
+G01C21/3438,"{Rendez-vous, i.e. searching a destination where several users can meet, and the routes to this destination for these users; Ride sharing, i.e. searching a route such that at least two users can share a vehicle for at least part of the route}"
+G01C21/3453,"{Special cost functions, i.e. other than distance or default speed limit of road segments}"
+G01C21/3484,"{Personalized, e.g. from learned user behaviour or user-defined profiles}"
+G01C21/3492,"{employing speed data or traffic data, e.g. real-time or historical (traffic control systems for road vehicles involving transmission of navigation instructions to the vehicle G08G1/0968)}"
+G01C21/36,Input/output arrangements for on-board computers
+G01C21/3626,{Details of the output of route guidance instructions (traffic control systems for road vehicles involving transmission of navigation instructions to the vehicle G08G1/0968)}
+G01C21/3685,{the POI's being parking facilities}
+G01C21/3697,"{Output of additional, non-guidance related information, e.g. low fuel level (G01C21/3679 takes precedence)}"
+G01C3/06,Use of electric means to obtain final indication
+G01C3/32,"by focusing the object, e.g. on a ground glass screen"
+G01J1/42,using electric radiation detectors (optical or mechanical part G01J1/04; by comparison with a reference light or electric value G01J1/10)
+G01J4/04,Polarimeters using electric detection means (G01J4/02 takes precedence)
+G01M15/14,Testing gas-turbine engines or jet-propulsion engines
+G01M7/00,Vibration-testing of structures; Shock-testing of structures (G01M9/00 takes precedence)
+G01N30/74,"Optical detectors {(measurement of intensity, velocity, spectral content, polarisation, or phase of infrared, visible or ultraviolet light G01J)}"
+G01N33/2888,"{Lubricating oil characteristics, e.g. deterioration (lubricating properties G01N33/30)}"
+G01R33/032,"using magneto-optic devices, e.g. Faraday {or Cotton-Mouton effect}"
+G01R33/26,using optical pumping
+G01S1/02,using radio waves (G01S19/00 takes precedence)
+G01S1/70,using electromagnetic waves other than radio waves
+G01S1/72,"using ultrasonic, sonic or infrasonic waves"
+G01S11/12,using electromagnetic waves other than radio waves
+G01S13/865,{Combination of radar systems with lidar systems}
+G01S13/931,of land vehicles
+G01S17/06,Systems determining position data of a target
+G01S17/42,Simultaneous measurement of distance and other co-ordinates (indirect measurement G01S17/46)
+G01S17/46,Indirect determination of position data
+G01S17/66,Tracking systems using electromagnetic waves other than radio waves
+G01S17/89,for mapping or imaging
+G01S19/13,Receivers
+G01S19/42,Determining position
+G01S3/781,Details
+G01S3/786,the desired condition being maintained automatically
+G01S5/16,using electromagnetic waves other than radio waves
+G01S5/163,{Determination of attitude (using inertial means G01C9/00; control of attitude G05D1/49)}
+G01S7/4812,{transmitted and received beams following a coaxial path}
+G01S7/4816,{of receivers alone}
+G01S7/499,using polarisation effects
+G01W2001/003,"{Clear air turbulence detection or forecasting, e.g. for aircrafts}"
+G02B1/14,"Protective coatings, e.g. hard coatings"
+G02B2027/0118,{comprising devices for improving the contrast of the display / brillance control visibility}
+G02B2027/0123,{comprising devices increasing the field of view}
+G02B2027/0125,{Field-of-view increase by wavefront division}
+G02B2027/0138,"{comprising image capture systems, e.g. camera}"
+G02B2027/014,{comprising information/image processing systems}
+G02B2027/0156,{with optionally usable elements}
+G02B2027/0178,{Eyeglass type (eyeglass details G02C)}
+G02B2027/0187,"{slaved to motion of at least a part of the body of the user, e.g. head, eye}"
+G02B27/0006,"{with means to keep optical surfaces clean, e.g. by preventing or removing dirt, stains, contamination, condensation (G02B1/18 takes precedence; cleaning in general B08B)}"
+G02B27/0081,"{with means for altering, e.g. enlarging, the entrance or exit pupil}"
+G02B27/0093,"{with means for monitoring data relating to the user, e.g. head-tracking, eye-tracking}"
+G02B27/0101,{characterised by optical features (G02B27/0172 takes precedence)}
+G02B27/017,{Head mounted}
+G02B27/0172,{characterised by optical features}
+G02B27/4205,"{having a diffractive optical element [DOE] contributing to image formation, e.g. whereby modulation transfer function MTF or optical aberrations are relevant}"
+G02B27/4272,{having plural diffractive elements positioned sequentially along the optical path}
+G02B5/1823,{in an overlapping or superposed manner}
+G02B5/1828,"{having means for producing variable diffraction (controlling the direction of light by means of one or more diffracting elements G02B26/0808; acousto-optical elements G02F1/11, G02F1/33; electro- or magneto-optical diffraction G02F1/292, G02F1/2955)}"
+G02B5/1866,"{Transmission gratings characterised by their structure, e.g. step profile, contours of substrate or grooves, pitch variations, materials (G02B5/1809, G02B5/1828, G02B5/1833, G02B5/1838 and G02B5/1847 take precedence)}"
+G02B6/0016,"{Grooves, prisms, gratings, scattering particles or rough surfaces}"
+G02B6/0035,{provided on the surface of the light guide or in the bulk of it}
+G02B6/005,"{provided by one optical element, or plurality thereof, placed on the light output side of the light guide}"
+G02B6/0065,{Manufacturing aspects; Material aspects}
+G02B6/34,utilising prism or grating {(G02B6/293 takes precedence)}
+G02C11/10,{Electronic devices other than hearing aids}
+G02C2200/04,Junctions between frame elements having a click function
+G02C2202/16,Laminated or compound lenses
+G02C5/14,Side-members
+G02C5/146,{having special front end}
+G02C5/16,resilient or with resilient parts
+G02C5/2254,{comprising elastic means other than coil spring}
+G02C7/102,{Photochromic filters}
+G02C7/104,{having spectral characteristics for purposes other than sun-protection}
+G02C7/108,{Colouring materials}
+G02C7/12,Polarisers
+G03B17/02,Bodies
+G03B17/08,Waterproof bodies or housings
+G03F7/0002,"{Lithographic processes using patterning methods other than those involving the exposure to radiation, e.g. by stamping}"
+G05B15/02,electric
+G05B19/042,using digital processors (G05B19/05 takes precedence)
+G05B19/0423,{Input/output}
+G05B19/056,{Programming the PLC}
+G05B19/418,"Total factory control, i.e. centrally controlling a plurality of machines, e.g. direct or distributed numerical control [DNC], flexible manufacturing systems [FMS], integrated manufacturing systems [IMS] or computer integrated manufacturing [CIM]"
+G05B19/4185,{characterised by the network communication}
+G05B19/41865,"{characterised by job scheduling, process planning, material flow}"
+G05B2219/14055,"Make log, journal, history file of state changes"
+G05B2219/163,"Domotique, domestic, home control, automation, smart, intelligent house"
+G05B2219/25011,"Domotique, I-O bus, home automation, building automation"
+G05B2219/2642,"Domotique, domestic, home control, automation, smart house"
+G05B2219/31229,"Supervisor, master, workstation controller, automation, machine control"
+G05B23/0235,"{based on a comparison with predetermined threshold or range, e.g. ""classical methods"", carried out during normal operation; threshold adaptation or choice; when or how to compare with the threshold}"
+G05B23/027,"{Alarm generation, e.g. communication protocol; Forms of alarm}"
+G05B9/02,electric
+G05D1/0011,{associated with a remote control arrangement}
+G05D1/0016,{characterised by the operator's input device (input arrangements for computing systems in general G06F3/00)}
+G05D1/0022,{characterised by the communication link (data switching networks in general H04L12/00)}
+G05D1/0027,"{involving a plurality of vehicles, e.g. fleet or convoy travelling (fleet control of land vehicles from a control room G05D1/0297; traffic control systems for road vehicles G08G1/00; for marine craft G08G3/00; for aircraft G08G5/00)}"
+G05D1/0033,{by having the operator tracking the vehicle either by direct line of sight or via one or more cameras located remotely from the vehicle}
+G05D1/0061,{for transition from automatic pilot to manual pilot and vice versa}
+G05D1/0088,"{characterized by the autonomous decision making process, e.g. artificial intelligence, predefined behaviours (using knowledge based models G06N5/00)}"
+G05D1/02,Control of position or course in two dimensions
+G05D1/021,{specially adapted to land vehicles}
+G05D1/0212,{with means for defining a desired trajectory (involving a plurality of land vehicles G05D1/0287)}
+G05D1/0214,"{in accordance with safety or protection criteria, e.g. avoiding hazardous areas (monitoring the location of vehicles within a certain area, e.g. forbidden or allowed areas, in traffic control systems for road vehicles G08G1/13)}"
+G05D1/0219,{ensuring the processing of the whole working surface}
+G05D1/0221,{involving a learning process}
+G05D1/0223,"{involving speed control of the vehicle (vehicle fittings for automatically controlling, i.e. preventing speed from exceeding an arbitrarily established velocity or maintaining speed at a particular velocity, as selected by the vehicle operator B60K31/00)}"
+G05D1/0246,{using a video camera in combination with image processing means}
+G05D1/0251,"{extracting 3D information from a plurality of images taken from different locations, e.g. stereo vision (stereoscopic image analysis H04N13/00; depth recovery from images G06T7/593)}"
+G05D1/0255,"{using acoustic signals, e.g. ultra-sonic singals (sonar systems designed for anti-collision purposes G01S15/93)}"
+G05D1/0257,{using a radar (radar systems designed for anti-collision purposes between land vehicles or between land vehicle and fixed obstacles G01S13/931)}
+G05D1/0274,{using mapping information stored in a memory device (navigation using map-matching G01C21/30)}
+G05D1/0276,{using signals provided by a source external to the vehicle (involving a plurality of vehicles G05D1/0287; automatically controlling vehicle speed responsive to externally generated signals B60K31/0058)}
+G05D1/0278,"{using satellite positioning signals, e.g. GPS}"
+G05D1/028,{using a RF signal}
+G05D1/0289,"{with means for avoiding collisions between vehicles (vehicle fittings for automatically controlling speed including means for detecting potential obstacles B60K31/0008; avoiding obstacles by action on the steering system B62D; radar, sonar, lidar systems designed for anti-collision purposes G01S13/93, G01S15/93, G01S17/93)}"
+G05D1/0291,"{Fleet control (monitoring fleets in traffic control systems for road vehicles G08G1/127, G08G1/127)}"
+G05D1/0293,{Convoy travelling}
+G05D1/0295,{by at least one leading vehicle of the fleet}
+G05D1/0297,{by controlling means in a control room}
+G05D1/101,{specially adapted for aircraft}
+G05F1/66,Regulating electric power
+G06F1/163,"{Wearable computers, e.g. on a belt}"
+G06F1/1632,"{External expansion units, e.g. docking stations}"
+G06F1/206,{comprising thermal management}
+G06F1/28,"Supervision thereof, e.g. detecting power-supply failure by out of limits supervision"
+G06F1/3206,"Monitoring of events, devices or parameters that trigger a change in power modality"
+G06F1/3234,Power saving characterised by the action undertaken
+G06F11/0766,{Error or fault reporting or storing}
+G06F11/079,"{Root cause analysis, i.e. error or fault diagnosis (in a hardware test environment G06F11/22; in a software test environment G06F11/36)}"
+G06F11/0793,{Remedial or corrective actions (recovery from an exception in an instruction pipeline G06F9/3861; by retry G06F11/1402; for recovering from a failure of a protocol instance or entity H04L69/40)}
+G06F11/10,"Adding special bits or symbols to the coded information, e.g. parity check, casting out 9's or 11's"
+G06F11/1076,"{Parity data used in redundant arrays of independent storages, e.g. in RAID systems}"
+G06F11/1092,"{Rebuilding, e.g. when physically replacing a failing disk}"
+G06F11/1451,{by selection of backup contents}
+G06F11/1464,{for networked environments}
+G06F11/2094,{Redundant storage or storage space (G06F11/2056 takes precedence)}
+G06F11/3604,{Software analysis for verifying properties of programs (byte-code verification G06F9/44589)}
+G06F11/3664,{Environments for testing or debugging software}
+G06F11/3668,"{Software testing (software testing in telephone exchanges H04M3/242, testing of hardware G06F11/22)}"
+G06F11/3688,"{for test execution, e.g. scheduling of test suites}"
+G06F12/023,{Free address space management}
+G06F13/102,"{where the programme performs an interfacing function, e.g. device driver (G06F13/105 takes precedence; scheduling within device drivers G06F9/52; contention policies within device drivers G06F9/4881)}"
+G06F13/12,"using hardware independent of the central processor, e.g. channel or peripheral processor"
+G06F13/385,{for adaptation of a particular data processing system to different peripheral devices}
+G06F13/4221,"{being an input/output bus, e.g. ISA bus, EISA bus, PCI bus, SCSI bus}"
+G06F15/8007,{single instruction multiple data [SIMD] multiprocessors}
+G06F16/2237,"{Vectors, bitmaps or matrices}"
+G06F16/23,Updating
+G06F16/2358,"{Change logging, detection, and notification (replication G06F16/27)}"
+G06F16/2365,{Ensuring data consistency and integrity}
+G06F16/2379,{Updates performed during online database operations; commit processing}
+G06F16/243,{Natural language query formulation}
+G06F16/244,{Grouping and aggregation}
+G06F16/245,Query processing
+G06F16/2455,Query execution
+G06F16/2457,with adaptation to user needs
+G06F16/24575,{using context}
+G06F16/248,Presentation of query results
+G06F16/258,{Data format conversion from or to a database}
+G06F16/26,Visual data mining; Browsing structured data
+G06F16/288,{Entity relationship models}
+G06F16/29,Geographical information databases
+G06F16/3334,"{Selection or weighting of terms from queries, including natural language queries}"
+G06F16/367,{Ontology}
+G06F16/387,"using geographical or spatial information, e.g. location"
+G06F16/4387,{by the use of playlists}
+G06F16/58,"Retrieval characterised by using metadata, e.g. metadata not derived from the content or metadata generated manually"
+G06F16/81,"Indexing, e.g. XML tags; Data structures therefor; Storage structures"
+G06F16/9024,{Graphs; Linked lists (G06F16/9027 takes precedence)}
+G06F16/9027,{Trees}
+G06F16/90335,{Query processing}
+G06F16/93,Document management systems
+G06F16/951,Indexing; Web crawling techniques
+G06F16/9577,"{Optimising the visualization of content, e.g. distillation of HTML documents}"
+G06F16/986,"{Document structures and storage, e.g. HTML extensions}"
+G06F17/00,"Digital computing or data processing equipment or methods, specially adapted for specific functions (information retrieval, database structures or file system structures therefor G06F16/00)"
+G06F17/16,"Matrix or vector computation {, e.g. matrix-matrix or matrix-vector multiplication, matrix factorization (matrix transposition G06F7/78)}"
+G06F17/18,"for evaluating statistical data {, e.g. average values, frequency distributions, probability functions, regression analysis (forecasting specially adapted for a specific administrative, business or logistic context G06Q10/04)}"
+G06F2009/4557,{Distribution of virtual machine instances; Migration and load balancing}
+G06F2009/45595,{Network integration; Enabling network access in virtual machine instances}
+G06F21/10,"Protecting distributed programs or content, e.g. vending or licensing of copyrighted material (protection in video systems or pay television H04N7/16) {; Digital rights management [DRM]}"
+G06F21/31,User authentication
+G06F21/316,"{by observing the pattern of computer usage, e.g. typical user behaviour}"
+G06F21/32,"using biometric data, e.g. fingerprints, iris scans or voiceprints"
+G06F21/33,using certificates
+G06F21/34,"involving the use of external additional devices, e.g. dongles or smart cards"
+G06F21/577,{Assessing vulnerabilities and evaluating computer system security}
+G06F21/60,Protecting data
+G06F21/602,{Providing cryptographic facilities or services}
+G06F21/62,"Protecting access to data via a platform, e.g. using keys or access control rules"
+G06F21/6209,"{to a single file or object, e.g. in a secure envelope, encrypted and accessed using a key, or with access control rules appended to the object itself}"
+G06F21/6218,"{to a system of files or objects, e.g. local or distributed file system or database}"
+G06F21/6245,"{Protecting personal data, e.g. for financial or medical purposes}"
+G06F21/6263,"{during internet communication, e.g. revealing personal data from cookies}"
+G06F21/629,{to features or functions of an application}
+G06F21/64,"Protecting data integrity, e.g. using checksums, certificates or signatures"
+G06F2201/81,Threshold
+G06F2201/84,"Using snapshots, i.e. a logical point-in-time copy of the data"
+G06F2203/04803,"Split screen, i.e. subdividing the display area or the window area into separate subareas"
+G06F2211/1059,"Parity-single bit-RAID5, i.e. RAID 5 implementations"
+G06F2221/034,Test or assess a computer or a system
+G06F2221/2101,Auditing as a secondary aspect
+G06F2221/2141,"Access rights, e.g. capability lists, access control lists, access tables, access matrices"
+G06F3/002,{Specific input/output arrangements not covered by G06F3/01 - G06F3/16 (other optical apparatus G02B27/00)}
+G06F3/01,Input arrangements or combined input and output arrangements for interaction between user and computer (G06F3/16 takes precedence)
+G06F3/011,"{Arrangements for interaction with the human body, e.g. for user immersion in virtual reality (blind teaching G09B21/00)}"
+G06F3/012,{Head tracking input arrangements}
+G06F3/013,{Eye tracking input arrangements (G06F3/015 takes precedence)}
+G06F3/017,"{Gesture based interaction, e.g. based on a set of recognized hand gestures (interaction based on gestures traced on a digitiser G06F3/04883)}"
+G06F3/0325,"{using a plurality of light emitters or reflectors or a plurality of detectors forming a reference frame from which to derive the orientation of the object, e.g. by triangulation or on the basis of reference deformation in the picked up image}"
+G06F3/041,"Digitisers, e.g. for touch screens or touch pads, characterised by the transducing means"
+G06F3/0416,{Control or interface arrangements specially adapted for digitisers}
+G06F3/0425,"{using a single imaging device like a video camera for tracking the absolute position of a single or a plurality of objects with respect to an imaged reference surface, e.g. video camera imaging a display or a projection screen, a table or a wall surface, on which a computer generated image is displayed or projected (tracking a projected light spot to determine a position on a display surface G06F3/0386)}"
+G06F3/044,by capacitive means
+G06F3/0481,"based on specific properties of the displayed interaction object or a metaphor-based environment, e.g. interaction with desktop elements like windows or icons, or assisted by a cursor's changing behaviour or appearance"
+G06F3/04815,"Interaction with a metaphor-based environment or interaction object displayed as three-dimensional, e.g. changing the user viewpoint with respect to the environment or object"
+G06F3/04817,using icons (graphical or visual programming using iconic symbols G06F8/34)
+G06F3/0482,"Interaction with lists of selectable items, e.g. menus"
+G06F3/0484,"for the control of specific functions or operations, e.g. selecting or manipulating an object, an image or a displayed text element, setting a parameter value or selecting a range"
+G06F3/04842,Selection of displayed objects or displayed text elements (G06F3/0482 takes precedence)
+G06F3/04845,"for image manipulation, e.g. dragging, rotation, expansion or change of colour"
+G06F3/04847,"Interaction techniques to control parameter settings, e.g. interaction with sliders or dials"
+G06F3/0488,"using a touch-screen or digitiser, e.g. input of commands through traced gestures"
+G06F3/04883,"for inputting data by handwriting, e.g. gesture or text"
+G06F3/04886,"by partitioning the display area of the touch-screen or the surface of the digitising tablet into independently controllable areas, e.g. virtual keyboards or menus"
+G06F3/0608,{Saving storage space on storage systems}
+G06F3/0611,{in relation to response time}
+G06F3/0613,{in relation to throughput}
+G06F3/0619,"{in relation to data integrity, e.g. data losses, bit errors}"
+G06F3/0635,"{by changing the path, e.g. traffic rerouting, path reconfiguration}"
+G06F3/064,{Management of blocks}
+G06F3/0641,{De-duplication techniques}
+G06F3/0647,{Migration mechanisms}
+G06F3/0665,"{at area level, e.g. provisioning of virtual or logical volumes}"
+G06F3/067,"{Distributed or networked storage systems, e.g. storage area networks [SAN], network attached storage [NAS]}"
+G06F3/0689,"{Disk arrays, e.g. RAID, JBOD}"
+G06F3/16,Sound input; Sound output (speech processing G10L)
+G06F3/165,"{Management of the audio stream, e.g. setting of volume, audio stream path}"
+G06F3/167,"{Audio in a user interface, e.g. using voice commands for navigating, audio feedback}"
+G06F30/20,"Design optimisation, verification or simulation (optimisation, verification or simulation of circuit designs G06F30/30)"
+G06F30/27,"using machine learning, e.g. artificial intelligence, neural networks, support vector machines [SVM] or training a model"
+G06F40/166,"Editing, e.g. inserting or deleting"
+G06F40/205,Parsing
+G06F40/279,Recognition of textual entities
+G06F40/295,Named entity recognition
+G06F40/30,Semantic analysis
+G06F7/00,Methods or arrangements for processing data by operating upon the order or content of the data handled (logic circuits H03K19/00)
+G06F8/00,"Arrangements for software engineering (testing or debugging G06F11/36; administrative, planning or organisation aspects of software project management G06Q10/06)"
+G06F8/30,Creation or generation of source code
+G06F8/36,Software reuse
+G06F8/60,Software deployment
+G06F8/65,Updates (security arrangements therefor G06F21/57)
+G06F9/451,Execution arrangements for user interfaces
+G06F9/455,"Emulation; Interpretation; Software simulation, e.g. virtualisation or emulation of application or operating system execution engines"
+G06F9/45558,{Hypervisor-specific management and integration aspects}
+G06F9/4881,"{Scheduling strategies for dispatcher, e.g. round robin, multi-level priority queues}"
+G06F9/50,"Allocation of resources, e.g. of the central processing unit [CPU]"
+G06F9/5005,{to service a request}
+G06F9/5027,"{the resource being a machine, e.g. CPUs, Servers, Terminals}"
+G06F9/505,{considering the load}
+G06F9/5072,{Grid computing}
+G06F9/5077,{Logical partitioning of resources; Management or configuration of virtualized resources (specific details on emulation or internal functioning of virtual machines G06F9/455)}
+G06F9/54,Interprogram communication
+G06F9/541,"{via adapters, e.g. between incompatible applications}"
+G06K19/06028,{using bar codes}
+G06K19/06037,{multi-dimensional coding}
+G06K19/0723,"{the record carrier comprising an arrangement for non-contact communication, e.g. wireless communication circuits on transponder cards, non-contact smart cards or RFIDs}"
+G06K7/10722,{Photodetector array or CCD scanning}
+G06K7/10752,{Exposure time control}
+G06K7/10821,{further details of bar or optical code scanning devices}
+G06K7/1413,{1D bar codes}
+G06N20/00,Machine learning
+G06N20/20,Ensemble learning
+G06N3/04,"Architecture, e.g. interconnection topology"
+G06N3/045,Combinations of networks
+G06N3/08,Learning methods
+G06N3/084,"Backpropagation, e.g. using gradient descent"
+G06N3/086,"using evolutionary algorithms, e.g. genetic algorithms or genetic programming"
+G06N3/126,"Evolutionary algorithms, e.g. genetic algorithms or genetic programming"
+G06N5/01,Dynamic search techniques; Heuristics; Dynamic trees; Branch-and-bound
+G06N5/02,Knowledge representation; Symbolic representation
+G06N5/022,Knowledge engineering; Knowledge acquisition
+G06N5/04,Inference or reasoning models
+G06Q10/02,"Reservations, e.g. for tickets, services or events"
+G06Q10/025,"{Coordination of plural reservations, e.g. plural trip segments, transportation combined with accommodation}"
+G06Q10/04,"Forecasting or optimisation specially adapted for administrative or management purposes, e.g. linear programming or ""cutting stock problem"" (market predictions or forecasting for commercial activities G06Q30/0202)"
+G06Q10/047,"Optimisation of routes or paths, e.g. travelling salesman problem"
+G06Q10/06,"Resources, workflows, human or project management; Enterprise or organisation planning; Enterprise or organisation modelling"
+G06Q10/06311,"{Scheduling, planning or task assignment for a person or group}"
+G06Q10/063112,{Skill-based matching of a person or a group to a task}
+G06Q10/063116,{Schedule adjustment for a person or group}
+G06Q10/06315,{Needs-based resource requirements planning or analysis}
+G06Q10/0635,Risk analysis of enterprise or organisation activities
+G06Q10/08,"Logistics, e.g. warehousing, loading or distribution; Inventory or stock management"
+G06Q10/083,Shipping
+G06Q10/0832,"Special goods or special handling procedures, e.g. handling of hazardous or fragile goods"
+G06Q10/0833,Tracking
+G06Q10/0835,Relationships between shipper or supplier and carriers
+G06Q10/08355,{Routing methods}
+G06Q10/0836,Recipient pick-ups
+G06Q10/0837,Return transactions
+G06Q10/0838,{Historical data}
+G06Q10/087,"Inventory or stock management, e.g. order filling, procurement or balancing against orders"
+G06Q10/0875,"Itemisation or classification of parts, supplies or services, e.g. bill of materials"
+G06Q10/10,Office automation; Time management
+G06Q10/101,"Collaborative creation, e.g. joint development of products or services"
+G06Q10/1095,{Meeting or appointment}
+G06Q10/20,Administration of product repair or maintenance
+G06Q10/30,Administration of product recycling or disposal
+G06Q20/00,"Payment architectures, schemes or protocols (apparatus for performing or posting payment transactions G07F7/08, G07F19/00; electronic cash registers G07G1/12)"
+G06Q20/0658,{e-cash managed locally}
+G06Q20/085,{involving remote charge determination or related payment systems}
+G06Q20/10,specially adapted for electronic funds transfer [EFT] systems; specially adapted for home banking systems
+G06Q20/102,{Bill distribution or payments}
+G06Q20/105,"{involving programming of a portable memory device, e.g. IC cards, ""electronic purses""}"
+G06Q20/108,"{Remote banking, e.g. home banking}"
+G06Q20/12,specially adapted for electronic shopping systems
+G06Q20/14,specially adapted for billing systems
+G06Q20/18,"involving self-service terminals [SST], vending machines, kiosks or multimedia terminals"
+G06Q20/20,Point-of-sale [POS] network systems
+G06Q20/202,"{Interconnection or interaction of plural electronic cash registers [ECR] or to host computer, e.g. network details, transfer of information from host to ECR or from ECR to ECR}"
+G06Q20/208,"{Input by product or record sensing, e.g. weighing or scanner processing}"
+G06Q20/22,Payment schemes or models
+G06Q20/227,"{characterised in that multiple accounts are available, e.g. to the payer}"
+G06Q20/32,using wireless devices
+G06Q20/322,{Aspects of commerce using mobile devices [M-devices]}
+G06Q20/3223,{Realising banking transactions through M-devices}
+G06Q20/3224,{Transactions dependent on location of M-devices}
+G06Q20/325,{using wireless networks}
+G06Q20/3274,"{using a pictured code, e.g. barcode or QR-code, being displayed on the M-device}"
+G06Q20/3276,"{using a pictured code, e.g. barcode or QR-code, being read by the M-device}"
+G06Q20/3278,{RFID or NFC payments by means of M-devices}
+G06Q20/36,using electronic wallets or electronic money safes
+G06Q20/367,{involving electronic purses or money safes}
+G06Q20/3674,{involving authentication}
+G06Q20/38,Payment protocols; Details thereof
+G06Q20/382,{insuring higher security of transaction}
+G06Q20/3829,{involving key management}
+G06Q20/387,{Payment using discounts or coupons (relating to marketing G06Q30/02)}
+G06Q20/389,{Keeping log of transactions for guaranteeing non-repudiation of a transaction}
+G06Q20/40,"Authorisation, e.g. identification of payer or payee, verification of customer or shop credentials; Review and approval of payers, e.g. check credit lines or negative lists"
+G06Q20/401,{Transaction verification}
+G06Q20/4012,{Verifying personal identification numbers [PIN]}
+G06Q20/4014,{Identity check for transactions}
+G06Q20/4016,{involving fraud or risk level assessment in transaction processing}
+G06Q20/405,{Establishing or using transaction specific rules}
+G06Q2220/00,Business processing using cryptography
+G06Q2240/00,"Transportation facility access, e.g. fares, tolls or parking"
+G06Q30/00,Commerce
+G06Q30/016,After-sales
+G06Q30/02,Marketing; Price estimation or determination; Fundraising
+G06Q30/0201,Market modelling; Market analysis; Collecting market data
+G06Q30/0202,Market predictions or forecasting for commercial activities
+G06Q30/0218,{based on score}
+G06Q30/0242,Determining effectiveness of advertisements
+G06Q30/0244,{Optimization}
+G06Q30/0254,{based on statistics}
+G06Q30/0255,{based on user history}
+G06Q30/0267,{Wireless devices}
+G06Q30/0269,{based on user profile or attribute}
+G06Q30/0277,{Online advertisement}
+G06Q30/0281,"{Customer communication at a business location, e.g. providing product or service information, consulting}"
+G06Q30/0282,Rating or review of business operators or products
+G06Q30/0283,Price estimation or determination
+G06Q30/06,"Buying, selling or leasing transactions"
+G06Q30/0601,Electronic shopping [e-shopping]
+G06Q30/0605,{Supply or demand aggregation}
+G06Q30/0613,{Third-party assisted}
+G06Q30/0617,{Representative agent}
+G06Q30/0619,{Neutral agent}
+G06Q30/0625,"{Directed, with specific intent or strategy}"
+G06Q30/0631,{Item recommendations}
+G06Q30/0633,"{Lists, e.g. purchase orders, compilation or processing}"
+G06Q30/0635,{Processing of requisition or of purchase orders}
+G06Q30/0639,{Item locations}
+G06Q30/0641,{Shopping interfaces}
+G06Q30/0643,{Graphical representation of items or shoppers}
+G06Q30/0645,Rental transactions; Leasing transactions
+G06Q40/00,Finance; Insurance; Tax strategies; Processing of corporate or income taxes
+G06Q40/02,"Banking, e.g. interest calculation or account maintenance (credit or loans G06Q40/03)"
+G06Q40/03,Credit; Loans; Processing thereof
+G06Q40/04,"Trading; Exchange, e.g. stocks, commodities, derivatives or currency exchange"
+G06Q40/08,Insurance
+G06Q50/01,{Social networking}
+G06Q50/12,Hotels or restaurants
+G06Q50/14,Travel agencies
+G06Q50/265,"{Personal security, identity or safety}"
+G06T1/0007,{Image acquisition}
+G06T1/20,"Processor architectures; Processor configuration, e.g. pipelining"
+G06T11/60,Editing figures and text; Combining figures or text
+G06T13/40,"of characters, e.g. humans, animals or virtual beings"
+G06T13/80,"2D [Two Dimensional] animation, e.g. using sprites"
+G06T17/20,"Finite element generation, e.g. wire-frame surface description, {tesselation}"
+G06T19/006,"{Mixed reality (object pose determination, tracking or camera calibration for mixed reality G06T7/00)}"
+G06T2200/24,involving graphical user interfaces [GUIs]
+G06T2207/10016,Video; Image sequence
+G06T2207/10021,Stereoscopic video; Stereoscopic image sequence
+G06T2207/10024,Color image
+G06T2207/10028,Range image; Depth image; 3D point clouds
+G06T2207/10081,Computed x-ray tomography [CT]
+G06T2207/10152,Varying illumination
+G06T2207/20081,Training; Learning
+G06T2207/20084,Artificial neural networks [ANN]
+G06T2207/20224,Image subtraction
+G06T2207/30004,Biomedical image processing
+G06T2207/30101,Blood vessel; Artery; Vein; Vascular
+G06T2207/30168,Image quality inspection
+G06T2207/30196,Human being; Person
+G06T2207/30201,Face
+G06T2207/30208,Marker matrix
+G06T2207/30232,Surveillance
+G06T3/40,"Scaling of whole images or parts thereof, e.g. expanding or contracting"
+G06T7/0002,"{Inspection of images, e.g. flaw detection}"
+G06T7/0012,{Biomedical image inspection}
+G06T7/0014,{using an image reference approach}
+G06T7/11,Region-based segmentation
+G06T7/13,Edge detection
+G06T7/194,involving foreground-background segmentation
+G06T7/20,"Analysis of motion (motion estimation for coding, decoding, compressing or decompressing digital video signals H04N19/43, H04N19/51)"
+G06T7/215,Motion-based segmentation
+G06T7/248,{involving reference images or patches}
+G06T7/251,{involving models}
+G06T7/292,Multi-camera tracking
+G06T7/62,"of area, perimeter, diameter or volume"
+G06T7/70,Determining position or orientation of objects or cameras (camera calibration G06T7/80)
+G06T7/73,using feature-based methods
+G06T7/74,{involving reference images or patches}
+G06V10/82,using neural networks
+G07C2009/00793,{by Hertzian waves}
+G07C2009/0092,"{for cargo, freight or shipping containers and applications therefore in general}"
+G07C5/00,Registering or indicating the working of vehicles
+G07C5/008,{communicating information to a remotely located station (transmission systems for measured values G08C)}
+G07C5/08,"Registering or indicating performance data other than driving, working, idle, or waiting time, with or without registering driving, working, idle or waiting time"
+G07C5/0808,{Diagnosing performance data (testing of vehicles G01M17/00; testing of electrical installation on vehicles G01R31/005)}
+G07C5/0816,"{Indicating performance data, e.g. occurrence of a malfunction}"
+G07C5/085,{using electronic data carriers}
+G07C5/0866,{the electronic data carrier being a digital video recorder in combination with video camera}
+G07C9/00182,{operated with unidirectional data transmission between data carrier and locks}
+G07C9/00309,{operated with bidirectional data transmission between data carrier and locks}
+G07C9/00563,"{using personal physical data of the operator, e.g. finger prints, retinal images, voicepatterns}"
+G07C9/00571,{operated by interacting with a central unit}
+G07C9/00896,{specially adapted for particular uses}
+G07C9/37,"using biometric data, e.g. fingerprints, iris scans or voice recognition"
+G07F13/02,by volume
+G07F13/025,{wherein the volume is determined during delivery}
+G07F13/065,{for drink preparation}
+G07F7/0609,"{by fluid containers, e.g. bottles, cups, gas containers}"
+G08B13/1472,{with force or weight detection}
+G08B13/19613,{Recognition of a predetermined image pattern or behaviour pattern indicating theft or intrusion}
+G08B13/19645,"{Multiple cameras, each having view on one of a plurality of scenes, e.g. multiple cameras for multi-room surveillance or for tracking an object by view hand-over}"
+G08B13/19669,{Event triggers storage or change of storage policy}
+G08B13/19695,{Arrangements wherein non-video detectors start video recording or forwarding but do not generate an alarm themselves}
+G08B19/005,{combined burglary and fire alarm systems}
+G08B21/06,"indicating a condition of sleep, e.g. anti-dozing alarms"
+G08B21/18,Status alarms (G08B21/02 takes precedence)
+G08B21/182,"{Level alarms, e.g. alarms responsive to variables exceeding a threshold}"
+G08B25/002,{Generating a prealarm to the central station}
+G08B25/008,"{Alarm setting and unsetting, i.e. arming or disarming of the security system}"
+G08B25/08,"using communication transmission lines {(G08B13/19658, G08B21/0286, G08B25/016 take precedence)}"
+G08B27/003,{Signalling to neighbouring houses}
+G08B29/185,{Signal analysis techniques for reducing or preventing false alarms or for enhancing the reliability of the system}
+G08B7/066,"{guiding along a path, e.g. evacuation path lighting strip}"
+G08C17/02,using a radio link
+G08C2201/93,"Remote control using other portable devices, e.g. mobile phone, PDA, laptop"
+G08G1/0112,"{from the vehicle, e.g. floating car data [FCD]}"
+G08G1/0129,{for creating historical data or processing based on historical data}
+G08G1/052,with provision for determining speed or overspeed {(speed measuring in general G01P)}
+G08G1/09626,"{where the origin of the information is within the own vehicle, e.g. a local storage device, digital map}"
+G08G1/096716,{where the received information does not generate an automatic action on the vehicle control}
+G08G1/096775,{where the origin of the information is a central station}
+G08G1/096791,{where the origin of the information is another vehicle}
+G08G1/0969,having a display in the form of a map
+G08G1/143,{inside the vehicles}
+G08G1/144,"{on portable or mobile units, e.g. personal digital assistant [PDA]}"
+G08G1/146,"{where the parking area is a limited parking space, e.g. parking garage, restricted space}"
+G08G1/16,Anti-collision systems (road vehicle drive control systems for predicting or avoiding probable or impending collision otherwise than by control of a particular sub-unit B60W30/08)
+G08G1/161,"{Decentralised systems, e.g. inter-vehicle communication}"
+G08G1/163,{involving continuous checking}
+G08G1/165,"{for passive traffic, e.g. including static obstacles, trees}"
+G08G1/166,"{for active traffic, e.g. moving vehicles, pedestrians, bikes}"
+G08G1/167,"{Driving aids for lane monitoring, lane changing, e.g. blind spot detection}"
+G08G1/168,"{Driving aids for parking, e.g. acoustic or visual feedback on parking space}"
+G08G1/20,"{Monitoring the location of vehicles belonging to a group, e.g. fleet of vehicles, countable or determined number of vehicles}"
+G08G1/202,"{Dispatching vehicles on the basis of a location, e.g. taxi dispatching}"
+G08G1/22,"{Platooning, i.e. convoy of communicating vehicles}"
+G08G5/0013,{with a ground station}
+G08G5/0021,{located in the aircraft}
+G08G5/0034,{Assembly of a flight plan}
+G08G5/0043,"{Traffic management of multiple aircrafts from the ground (G08G5/003 takes precedence; data processing specially designed for resource management, e.g. scheduling or allocating time, human or machine resources G06Q10/06)}"
+G08G5/006,"{in accordance with predefined flight zones, e.g. to avoid prohibited zones}"
+G08G5/0069,{specially adapted for an unmanned aircraft}
+G08G5/0091,{for monitoring atmospheric conditions (radar or analogous systems specially adapted for meteorological use G01S13/95; meteorology G01W)}
+G08G5/025,{Navigation or guidance aids (radar or analogous systems specially adapted for landing purposes G01S13/913)}
+G09B19/167,{Control of land vehicles}
+G09B5/02,"with visual presentation of the material to be studied, e.g. using film strip"
+G09B5/04,with audible presentation of the material to be studied (sound recording or reproducing G11B)
+G09C1/00,"Apparatus or methods whereby a given sequence of signs, e.g. an intelligible text, is transformed into an unintelligible sequence of signs by transposing the signs or groups of signs or by replacing them by others according to a predetermined system (cryptographic typewriters G09C3/00)"
+G10L15/02,Feature extraction for speech recognition; Selection of recognition unit
+G10L15/08,Speech classification or search
+G10L15/1815,"{Semantic context, e.g. disambiguation of the recognition hypotheses based on word meaning}"
+G10L15/1822,{Parsing for meaning understanding}
+G10L15/22,"Procedures used during a speech recognition process, e.g. man-machine dialogue"
+G10L15/26,Speech to text systems (G10L15/08 takes precedence)
+G10L15/28,Constructional details of speech recognition systems
+G10L15/30,"Distributed recognition, e.g. in client-server systems, for mobile phones or network applications"
+G10L15/32,"Multiple recognisers used in sequence or in parallel; Score combination systems therefor, e.g. voting systems"
+G10L17/04,"Training, enrolment or model building"
+G10L17/22,Interactive procedures; Man-machine interfaces
+G10L17/24,the user being prompted to utter a password or a predefined phrase
+G10L2015/088,{Word spotting}
+G10L2015/221,{Announcement of recognition results}
+G10L2015/223,{Execution procedure of a spoken command}
+G10L2015/228,{of application context}
+G10L21/00,"Speech or voice signal processing techniques to produce another audible or non-audible signal, e.g. visual or tactile, in order to modify its quality or its intelligibility (G10L19/00 takes precedence)"
+G10L21/06,"Transformation of speech into a non-audible representation, e.g. speech visualisation or speech processing for tactile aids (G10L15/26 takes precedence)"
+G10L25/51,for comparison or discrimination
+G16B40/00,"ICT specially adapted for biostatistics; ICT specially adapted for bioinformatics-related machine learning or data mining, e.g. knowledge discovery or pattern finding"
+G16H10/60,"for patient-specific data, e.g. for electronic patient records"
+G16H15/00,"ICT specially adapted for medical reports, e.g. generation or transmission thereof"
+G16H20/30,"relating to physical therapies or activities, e.g. physiotherapy, acupressure or exercising"
+G16H40/67,for remote operation
+G16H50/30,for calculating health indices; for individual health risk assessment
+G16H50/80,"for detecting, monitoring or modelling epidemics or pandemics, e.g. flu"
+G16H80/00,"ICT specially adapted for facilitating communication between medical practitioners or patients, e.g. for collaborative diagnosis, therapy or health monitoring"
+H01L21/02271,"{deposition by decomposition or reaction of gaseous or vapour phase compounds, i.e. chemical vapour deposition (H01L21/02266 takes precedence)}"
+H01L21/0254,{Nitrides}
+H01L21/31111,{by chemical means}
+H01L21/76802,{by forming openings in dielectrics}
+H01L21/76843,{formed in openings in a dielectric}
+H01L21/76877,"{Filling of holes, grooves or trenches, e.g. vias, with conductive material}"
+H01L21/76879,"{by selective deposition of conductive material in the vias, e.g. selective C.V.D. on semiconductor material, plating (plating on semiconductors in general H01L21/288)}"
+H01L23/5226,{Via connections in a multilevel interconnection structure}
+H01L23/528,{Geometry or} layout of the interconnection structure {(H01L27/0207 takes precedence; algorithms G06F30/00)}
+H01L23/53223,"{Additional layers associated with aluminium layers, e.g. adhesion, barrier, cladding layers}"
+H01L23/53238,"{Additional layers associated with copper layers, e.g. adhesion, barrier, cladding layers}"
+H01L23/53252,"{Additional layers associated with noble-metal layers, e.g. adhesion, barrier, cladding layers}"
+H01L23/53266,"{Additional layers associated with refractory-metal layers, e.g. adhesion, barrier, cladding layers}"
+H01L23/5329,{Insulating materials}
+H01L29/0649,"{Dielectric regions, e.g. SiO2 regions, air gaps}"
+H01L29/2003,{Nitride compounds}
+H01L29/201,"including two or more compounds {, e.g. alloys (H01L29/2006 takes precedence)}"
+H01L29/205,"in different semiconductor regions {, e.g. heterojunctions}"
+H01L29/207,further characterised by the doping material {(H01L29/2006 takes precedence)}
+H01L29/42316,{for field-effect transistors}
+H01L29/4236,"{within a trench, e.g. trench gate electrode, groove gate electrode}"
+H01L29/66462,"{with a heterojunction interface channel or gate, e.g. HFET, HIGFET, SISFET, HJFET, HEMT}"
+H01L29/66795,"{with a horizontal current flow in a vertical sidewall of a semiconductor body, e.g. FinFET, MuGFET}"
+H01L29/778,"with two-dimensional charge carrier gas channel, e.g. HEMT {; with two-dimensional charge-carrier layer formed at a heterojunction interface (H01L29/803 takes precedence)}"
+H01L29/7786,"{with direct single heterostructure, i.e. with wide bandgap layer formed on top of active layer, e.g. direct single heterostructure MIS-like HEMT}"
+H01L29/7787,"{with wide bandgap charge-carrier supplying layer, e.g. direct single heterostructure MODFET}"
+H01L29/785,"{having a channel with a horizontal current flow in a vertical sidewall of a semiconductor body, e.g. FinFET, MuGFET}"
+H01L2924/0002,"Not covered by any one of groups H01L24/00, H01L24/00 and H01L2224/00"
+H01L31/048,Encapsulation of modules
+H01L33/385,{the electrode extending at least partially onto a side surface of the semiconductor body}
+H01L33/42,Transparent materials
+H01L33/62,"Arrangements for conducting electric current to or from the semiconductor body, e.g. lead-frames, wire-bonds or solder balls"
+H01M10/052,Li-accumulators
+H01M10/0525,"Rocking-chair batteries, i.e. batteries with lithium insertion or intercalation in both electrodes; Lithium-ion batteries"
+H01M10/0562,Solid materials
+H01M10/0565,"Polymeric materials, e.g. gel-type or solid-type"
+H01M10/613,Cooling or keeping cold
+H01M10/625,Vehicles
+H01M10/6556,Solid parts with flow channel passages or pipes for heat exchange (closed pipes H01M10/6552)
+H01M2220/20,"Batteries in motive systems, e.g. vehicle, ship, plane"
+H01M4/366,{as layered products}
+H01Q21/061,{Two dimensional planar arrays}
+H01Q7/00,Loop antennas with a substantially uniform current distribution around the loop and having a directional radiation pattern in a plane perpendicular to the plane of the loop
+H01R12/724,{containing contact members forming a right angle}
+H02J50/10,using inductive coupling
+H02J7/0014,{Circuits for equalisation of charge between batteries}
+H02J7/0044,{specially adapted for holding portable devices containing batteries (H02J7/0045 takes precedence)}
+H02J7/007,{Regulation of charging or discharging current or voltage}
+H02J9/06,"with automatic change-over {, e.g. UPS systems}"
+H02K9/193,with provision for replenishing the cooling medium; with means for preventing leakage of the cooling medium
+H02M1/08,Circuits specially adapted for the generation of control voltages for semiconductor devices incorporated in static converters
+H02M1/14,Arrangements for reducing ripples from dc input or output
+H02M3/158,including plural semiconductor devices as final control devices for a single load
+H02M7/487,Neutral point clamped inverters
+H02S20/25,Roof tile elements
+H04B1/38,"Transceivers, i.e. devices in which transmitter and receiver form a structural unit and in which at least one part is used for functions of transmitting and receiving"
+H04B1/3822,specially adapted for use in vehicles (H04B1/3827 takes precedence)
+H04B10/11,"Arrangements specific to free-space transmission, i.e. transmission through air or vacuum"
+H04B10/1149,{Arrangements for indoor wireless networking of information}
+H04B10/116,Visible light communication
+H04B17/318,Received signal strength
+H04B7/0626,"{Channel coefficients, e.g. channel state information [CSI]}"
+H04B7/0695,{using beam selection}
+H04H20/63,"to plural spots in a confined site, e.g. MATV [Master Antenna Television]"
+H04H20/71,Wireless systems
+H04H60/33,Arrangements for monitoring the users' behaviour or opinions
+H04J11/0079,"{Acquisition of downlink reference signals, e.g. detection of cell-ID}"
+H04L1/0006,{by adapting the transmission format}
+H04L12/2803,{Home automation networks}
+H04L12/2809,"{indicating that an appliance service is present in a home automation network (monitoring functionality H04L43/0817; discovery or management thereof, e.g. service location protocol [SLP] or web services, H04L67/51)}"
+H04L12/2816,{Controlling appliance services of a home automation network by calling their functionalities (arrangements in telecontrol or telemetry systems for selectively calling a substation from a main station; in which substation desired apparatus is selected for applying a control signal thereto or for obtaining measured values therefrom H04Q9/00)}
+H04L12/282,{based on user interaction within the home (receiver circuitry for displaying additional information being controlled by a remote control apparatus H04N21/42204)}
+H04L12/2825,{Reporting to a device located outside the home and the home network (access arrangements H04L12/2856; for remote control or remote monitoring of applications H04L67/025; telephonic communication systems adapted for combination with telemetering systems H04M11/002)}
+H04L12/2834,{Switching of information between an external network and a home network (access arrangements H04L12/2856)}
+H04L12/2856,"{Access arrangements, e.g. Internet access (asynchronous transfer mode networks H04L12/5601; broadband local area networks H04L12/2801; optical access or distribution networks H04Q11/0067; access to open networks H04L12/5691; digital subscriber line end-user equipment and bit-level processing of data on a PSTN-based network H04M11/00; home network gateways H04L12/2834; wireless access networks H04W)}"
+H04L12/40,Bus networks
+H04L12/46,Interconnection of networks
+H04L12/4633,"{Interconnection of networks using encapsulation techniques, e.g. tunneling}"
+H04L12/4641,"{Virtual LANs, VLANs, e.g. virtual private networks [VPN] (LAN interconnection over a bridge based backbone H04L12/462; encapsulation techniques H04L12/4633; routing of packets H04L45/00; packet switches H04L49/00; virtual private networks for security H04L63/0272)}"
+H04L12/66,"Arrangements for connecting between networks having differing types of switching systems, e.g. gateways"
+H04L2012/40215,{Controller Area Network CAN}
+H04L2209/46,"Secure multiparty computation, e.g. millionaire problem"
+H04L2209/56,"Financial cryptography, e.g. electronic payment or e-cash"
+H04L2463/121,Timestamp
+H04L41/00,"Arrangements for maintenance, administration or management of data switching networks, e.g. of packet switching networks"
+H04L41/04,Network management architectures or arrangements
+H04L41/0645,{by additionally acting on or stimulating the network after receiving notifications}
+H04L41/0654,using network fault recovery (ring fault isolation or reconfiguration in loop networks without recovery actions by a network management system H04L12/437)
+H04L41/0806,"for initial configuration or provisioning, e.g. plug-and-play"
+H04L41/0893,Assignment of logical groups to network elements
+H04L41/12,Discovery or management of network topologies
+H04L41/16,using machine learning or artificial intelligence
+H04L41/22,comprising specially adapted graphical user interfaces [GUI]
+H04L41/5054,"Automatic deployment of services triggered by the service manager, e.g. service implementation by automatic configuration of network components"
+H04L41/5096,{wherein the managed service relates to distributed or central networked applications}
+H04L43/00,Arrangements for monitoring or testing data switching networks
+H04L43/04,"Processing captured monitoring data, e.g. for logfile generation"
+H04L43/08,"Monitoring or testing based on specific metrics, e.g. QoS, energy consumption or environmental parameters"
+H04L43/0817,by checking functioning
+H04L43/0876,"Network utilisation, e.g. volume of load or congestion level"
+H04L43/10,"Active monitoring, e.g. heartbeat, ping or trace-route"
+H04L43/12,Network monitoring probes
+H04L43/16,Threshold monitoring
+H04L45/14,{Routing performance; Theoretical aspects}
+H04L45/22,{Alternate routing}
+H04L45/28,using route fault recovery
+H04L45/306,{Route determination based on the nature of the carried application}
+H04L45/3065,{for real time traffic}
+H04L45/42,Centralised routing
+H04L45/50,"using label swapping, e.g. multi-protocol label switch [MPLS]"
+H04L45/64,using an overlay routing layer
+H04L47/125,"by balancing the load, e.g. traffic engineering"
+H04L47/193,"at the transport layer, e.g. TCP related"
+H04L47/24,"Traffic characterised by specific attributes, e.g. priority or QoS"
+H04L47/2458,{Modification of priorities while in transit}
+H04L47/2466,using signalling traffic
+H04L47/2483,involving identification of individual flows
+H04L47/726,Reserving resources in multiple paths to be used simultaneously (by balancing the load H04L47/125)
+H04L47/781,{Centralised allocation of resources}
+H04L49/00,Packet switching elements
+H04L49/70,{Virtual switches}
+H04L5/0007,"{the frequencies being orthogonal, e.g. OFDM(A), DMT}"
+H04L5/0035,{Resource allocation in a cooperative multipoint environment}
+H04L5/0048,"{Allocation of pilot signals, i.e. of signals known to the receiver}"
+H04L5/0053,"{Allocation of signaling, i.e. of overhead other than pilot signals}"
+H04L5/0091,{Signaling for the administration of the divided path}
+H04L51/02,"using automatic reactions or user delegation, e.g. automatic replies or chatbot-generated messages"
+H04L51/04,"Real-time or near real-time messaging, e.g. instant messaging [IM]"
+H04L51/066,"Format adaptation, e.g. format conversion or compression"
+H04L51/10,Multimedia information
+H04L61/103,"across network layers, e.g. resolution of network layer into physical layer addresses or address resolution protocol [ARP]"
+H04L63/02,"{for separating internal from external traffic, e.g. firewalls}"
+H04L63/0281,{Proxies}
+H04L63/0428,"{wherein the data content is protected, e.g. by encrypting or encapsulating the payload}"
+H04L63/0442,"{wherein the sending and receiving network entities apply asymmetric encryption, i.e. different keys for encryption and decryption (cryptographic mechanisms or cryptographic arrangements for public-key encryption H04L9/30)}"
+H04L63/061,"{for key exchange, e.g. in peer-to-peer networks (cryptographic mechanisms or cryptographic arrangements for key agreement H04L9/0838)}"
+H04L63/08,{for authentication of entities (cryptographic mechanisms or cryptographic arrangements for entity authentication H04L9/32)}
+H04L63/0807,"{using tickets, e.g. Kerberos (cryptographic mechanisms or cryptographic arrangements for entity authentication using tickets or tokens H04L9/3213)}"
+H04L63/0823,{using certificates (cryptographic mechanisms or cryptographic arrangements for entity authentication involving certificates H04L9/3263)}
+H04L63/083,{using passwords (cryptographic mechanisms or cryptographic arrangements for entity authentication using a predetermined code H04L9/3226)}
+H04L63/0853,"{using an additional device, e.g. smartcard, SIM or a different communication terminal (cryptographic mechanisms or cryptographic arrangements for entity authentication involving additional secure or trusted devices H04L9/3234)}"
+H04L63/0861,"{using biometrical features, e.g. fingerprint, retina-scan (cryptographic mechanisms or cryptographic arrangements for entity authentication using biological data H04L9/3231)}"
+H04L63/0876,"{based on the identity of the terminal or configuration, e.g. MAC address, hardware or software configuration or device fingerprint}"
+H04L63/0884,"{by delegation of authentication, e.g. a proxy authenticates an entity to be authenticated on behalf of this entity vis-à-vis an authentication entity}"
+H04L63/10,{for controlling access to devices or network resources}
+H04L63/101,{Access control lists [ACL]}
+H04L63/102,{Entity profiles}
+H04L63/105,{Multiple levels of security}
+H04L63/107,"{wherein the security policies are location-dependent, e.g. entities privileges depend on current location or allowing specific operations only from locally connected terminals}"
+H04L63/108,{when the policy decisions are valid for a limited amount of time}
+H04L63/123,"{received data contents, e.g. message integrity}"
+H04L63/14,{for detecting or protecting against malicious traffic}
+H04L63/1416,"{Event detection, e.g. attack signature detection}"
+H04L63/1425,"{Traffic logging, e.g. anomaly detection}"
+H04L63/1433,{Vulnerability analysis}
+H04L63/20,{for managing network security; network security policies in general (filtering policies H04L63/0227)}
+H04L65/1016,IP multimedia subsystem [IMS]
+H04L65/1069,Session establishment or de-establishment
+H04L65/1073,Registration or de-registration
+H04L65/403,"Arrangements for multi-party communication, e.g. for conferences (data switching systems for conference H04L12/18; arrangements for connecting several subscribers to a common circuit, i.e. affording conference facilities H04M3/56; television conferencing systems H04N7/15)"
+H04L65/60,Network streaming of media packets
+H04L67/02,"based on web technology, e.g. hypertext transfer protocol [HTTP]"
+H04L67/06,"specially adapted for file transfer, e.g. file transfer protocol [FTP]"
+H04L67/10,in which an application is distributed across nodes in the network (software deployment G06F8/60; multiprogramming arrangements G06F9/46)
+H04L67/104,Peer-to-peer [P2P] networks
+H04L67/1046,{Joining mechanisms}
+H04L67/1095,"Replication or mirroring of data, e.g. scheduling or transport for data synchronisation between network nodes"
+H04L67/1097,"for distributed storage of data in networks, e.g. transport arrangements for network file system [NFS], storage area networks [SAN] or network attached storage [NAS]"
+H04L67/12,"specially adapted for proprietary or special-purpose networking environments, e.g. medical networks, sensor networks, networks in vehicles or remote metering networks"
+H04L67/125,involving control of end-device applications over a network
+H04L67/141,Setup of application sessions (admission control or resource allocation in data switching networks H04L47/70)
+H04L67/303,Terminal profiles
+H04L67/306,User profiles
+H04L69/10,"Streamlined, light-weight or high-speed protocols, e.g. express transfer protocol [XTP] or byte stream"
+H04L69/16,"Implementation or adaptation of Internet protocol [IP], of transmission control protocol [TCP] or of user datagram protocol [UDP]"
+H04L69/165,Combined use of TCP and UDP protocols; selection criteria therefor
+H04L9/00,{Cryptographic mechanisms or cryptographic} arrangements for secret or secure communications; Network security protocols
+H04L9/0637,"{Modes of operation, e.g. cipher block chaining [CBC], electronic codebook [ECB] or Galois/counter mode [GCM]}"
+H04L9/0643,"{Hash functions, e.g. MD5, SHA, HMAC or f9 MAC}"
+H04L9/0819,"{Key transport or distribution, i.e. key establishment techniques where one party creates or otherwise obtains a secret value, and securely transfers it to the other(s) (network architectures or network communication protocols for key distribution in a packet data network H04L63/062)}"
+H04L9/0861,{Generation of secret information including derivation or calculation of cryptographic keys or passwords}
+H04L9/0872,"{using geo-location information, e.g. location data, time, relative position or proximity to other entities}"
+H04L9/0894,"{Escrow, recovery or storing of secret information, e.g. secret key escrow or cryptographic key storage}"
+H04L9/14,using a plurality of keys or algorithms
+H04L9/30,"Public key, i.e. encryption algorithm being computationally infeasible to invert or user's encryption keys not requiring secrecy"
+H04L9/3066,"{involving algebraic varieties, e.g. elliptic or hyper-elliptic curves}"
+H04L9/32,"including means for verifying the identity or authority of a user of the system {or for message authentication, e.g. authorization, entity authentication, data integrity or data verification, non-repudiation, key authentication or verification of credentials}"
+H04L9/3213,"{using tickets or tokens, e.g. Kerberos (network architectures or network communication protocols for entities authentication using tickets in a packet data network H04L63/0807)}"
+H04L9/3226,"{using a predetermined code, e.g. password, passphrase or PIN (network architectures or network communication protocols for supporting authentication of entities using passwords in a packet data network H04L63/083)}"
+H04L9/3231,"{Biological data, e.g. fingerprint, voice or retina (network architectures or network communication protocols for supporting authentication of entities using biometrical features in a packet data network H04L63/0861)}"
+H04L9/3234,"{involving additional secure or trusted devices, e.g. TPM, smartcard, USB or software token (network architectures or network communication protocols for supporting authentication of entities using an additional device in a packet data network H04L63/0853)}"
+H04L9/3236,{using cryptographic hash functions}
+H04L9/3239,"{involving non-keyed hash functions, e.g. modification detection codes [MDCs], MD5, SHA or RIPEMD}"
+H04L9/3242,"{involving keyed hash functions, e.g. message authentication codes [MACs], CBC-MAC or HMAC}"
+H04L9/3247,{involving digital signatures}
+H04L9/3263,"{involving certificates, e.g. public key certificate [PKC] or attribute certificate [AC]; Public key infrastructure [PKI] arrangements (network architectures or network communication protocols for supporting authentication of entities using certificates in a packet data network H04L63/0823)}"
+H04L9/3271,{using challenge-response}
+H04L9/3297,"{involving time stamps, e.g. generation of time stamps}"
+H04L9/50,"{using hash chains, e.g. blockchains or hash trees}"
+H04M11/04,"with alarm systems, e.g. fire, police or burglar alarm systems"
+H04M2201/40,using speech recognition
+H04M3/5166,"{in combination with interactive voice response systems or voice portals, e.g. as front-ends}"
+H04M3/5233,{Operator skill based call distribution}
+H04N21/23418,"{involving operations for analysing video streams, e.g. detecting features or characteristics (television picture signal circuitry for scene change detection H04N5/147; filtering for image enhancement G06T5/00; methods or arrangements for recognising scenes G06V20/00; arrangements characterised by components specially adapted for monitoring, identification or recognition of video in broadcast systems H04H60/59)}"
+H04N21/235,"Processing of additional data, e.g. scrambling of additional data or processing content descriptors"
+H04N21/25866,{Management of end-user data (customer care in data networks H04L41/5077)}
+H04N21/26258,"{for generating a list of items to be played back in a given order, e.g. playlist, or scheduling item distribution according to such list (retrieval of multimedia data based on playlists G06F16/40)}"
+H04N21/2668,"Creating a channel for a dedicated end-user group, e.g. insertion of targeted commercials based on end-user profiles {(information retrieval from the Internet by querying with filtering and personalisation G06F16/9535; arrangements for replacing or switching information during the broadcast H04H20/10; push services over packet-switching network H04L12/1859; adaptation of message content in packet-switching networks H04L51/063)}"
+H04N21/4122,"{additional display device, e.g. video projector (digital output for controlling a plurality of local displays G06F3/1423)}"
+H04N21/4126,"{The peripheral being portable, e.g. PDAs or mobile phones}"
+H04N21/41407,"{embedded in a portable device, e.g. video client on a mobile phone, PDA, laptop (constructional details of equipment or arrangements specially adapted for portable computer application G06F1/1626; arrangements specially adapted for mobile receivers in broadcast systems H04H20/57)}"
+H04N21/4223,Cameras (H04N23/00 takes precedence)
+H04N21/4312,"{involving specific graphical features, e.g. screen layout, special fonts or colors, blinking icons, highlights or animations}"
+H04N21/4316,"{for displaying supplemental content in a region of the screen, e.g. an advertisement in a separate window}"
+H04N21/4334,{Recording operations (recording of a television signal H04N5/76; arrangements for recording or accumulating broadcast information or broadcast-related information H04H60/27)}
+H04N21/4394,"{involving operations for analysing the audio stream, e.g. detecting features or characteristics in audio streams (arrangements characterised by components specially adapted for monitoring, identification or recognition of audio in broadcast systems H04H60/58)}"
+H04N21/44008,"{involving operations for analysing video streams, e.g. detecting features or characteristics in the video stream (arrangements characterised by components specially adapted for monitoring, identification or recognition of video in broadcast systems H04H60/59)}"
+H04N21/44218,"{Detecting physical presence or behaviour of the user, e.g. using sensors to detect if the user is leaving the room or changes his face expression during a TV program (methods or arrangements for recognising human body or animal bodies or body parts G06V40/10; methods or arrangements for acquiring or recognising human faces, facial parts, facial sketches, facial expressions G06V40/16; methods or arrangements for recognising movements or behaviour G06V40/20; arrangements for identifying users in broadcast systems H04H60/45)}"
+H04N21/44222,"{Analytics of user selections, e.g. selection of programs or purchase activity (monitoring of user selections in data processing systems G06F11/34; arrangements for monitoring the user's behaviour or opinions in broadcast systems H04H60/33)}"
+H04N21/4532,"{involving end-user characteristics, e.g. viewer profile, preferences (monitoring of user activities for profile generation for accessing a video database G06F16/739; user profiles in network data switching protocols H04L67/306; processing of user preferences or user profiles in wireless networks H04W8/18)}"
+H04N21/458,"Scheduling content for creating a personalised stream, e.g. by combining a locally stored advertisement with an incoming stream; Updating operations, e.g. for OS modules {; time-related management operations (arrangements for replacing or switching information during the broadcast or during the distribution H04H20/10)}"
+H04N21/47214,"{for content reservation or setting reminders; for requesting event notification, e.g. of sport results or stock market (stock exchange data over packet-switching network H04L12/1804; push services over packet-switching network H04L12/1859; notification of incoming messages in packet switching networks H04L51/224)}"
+H04N21/47217,"{for controlling playback functions for recorded or on-demand content, e.g. using progress bars, mode or play-point indicators or bookmarks (specific graphical features in visual interfaces H04N21/4312)}"
+H04N21/4782,"Web browsing {, e.g. WebTV}"
+H04N21/4788,"communicating with other users, e.g. chatting {(arrangements for providing for computer conferences, e.g. chat rooms, to substation in data switching networks H04L12/1813; distributed application using peer-to-peer [P2P] networks H04L67/104)}"
+H04N21/4821,"{using a grid, e.g. sorted out by channel and broadcast time}"
+H04N21/4828,{for searching program descriptors (retrieval of video data G06F16/739)}
+H04N21/6587,"Control parameters, e.g. trick play commands, viewpoint selection"
+H04N21/812,{involving advertisement data (advertising per se G06Q30/02)}
+H04N21/8133,"{specifically related to the content, e.g. biography of the actors in a movie, detailed information about an article seen in a video program}"
+H04N21/84,"Generation or processing of descriptive data, e.g. content descriptors {(systems specially adapted for using meta-information in broadcast systems H04H60/73)}"
+H04N21/8456,"{by decomposing the content in the time domain, e.g. in time segments}"
+H04N21/8547,involving timestamps for synchronizing content
+H04N5/77,between a recording apparatus and a television camera
+H04N7/142,"{Constructional details of the terminal equipment, e.g. arrangements of the camera and the display}"
+H04N7/15,Conference systems
+H04N7/157,{defining a virtual conference space and using avatars or agents (computer conference optimisation or adaptation H04L12/1827)}
+H04N7/18,"Closed-circuit television [CCTV] systems, i.e. systems in which the video signal is not broadcast"
+H04N7/183,{for receiving images from a single remote source}
+H04N7/185,"{from a mobile camera, e.g. for remote control}"
+H04Q9/00,"Arrangements in telecontrol or telemetry systems for selectively calling a substation from a main station, in which substation desired apparatus is selected for applying a control signal thereto or for obtaining measured values therefrom"
+H04R1/028,"{associated with devices performing functions other than acoustics, e.g. electric candles}"
+H04R2420/07,Applications of wireless loudspeakers or wireless microphones
+H04R27/00,Public address systems (circuits for preventing acoustic reaction H04R3/02; circuits for distributing signals to loudspeakers H04R3/12; {monitoring or testing arrangements for public address systems H04R29/007}; amplifiers H03F)
+H04R3/005,{for combining the signals of two or more microphones (specially adapted for hearing aids H04R25/407)}
+H04R5/0335,"{Earpiece support, e.g. headbands or neckrests (for monophonic headphones H04R1/105)}"
+H04S7/301,"{Automatic calibration of stereophonic sound system, e.g. with test microphone}"
+H04S7/308,{Electronic adaptation dependent on speaker or headphone connection}
+H04W12/02,"Protecting privacy or anonymity, e.g. protecting personally identifiable information [PII]"
+H04W12/04,"Key management, e.g. using generic bootstrapping architecture [GBA]"
+H04W12/06,Authentication
+H04W12/08,Access security
+H04W16/10,Dynamic resource partitioning
+H04W16/14,Spectrum sharing arrangements {between different networks}
+H04W16/28,using beam steering
+H04W24/08,"Testing, {supervising or monitoring} using real traffic"
+H04W24/10,Scheduling measurement reports {; Arrangements for measurement reports}
+H04W28/0221,{power availability or consumption}
+H04W28/0226,{based on location or mobility (handoff or reselection H04W36/00; mobile application services making use of the location of users or terminals H04W4/02)}
+H04W28/0231,{based on communication conditions (dynamic wireless traffic scheduling definition based on channel quality criteria H04W72/54)}
+H04W28/0252,{per individual bearer or channel (dynamic wireless traffic scheduling H04W72/12)}
+H04W28/0289,{Congestion control (load shedding arrangements in network planning H04W16/08; performing reselection for handling the traffic H04W36/22; wireless traffic scheduling H04W72/12)}
+H04W36/08,Reselecting an access point
+H04W36/30,by measured or perceived connection quality data
+H04W4/00,Services specially adapted for wireless communication networks; Facilities therefor
+H04W4/02,Services making use of location information
+H04W4/021,"Services related to particular areas, e.g. point of interest [POI] services, venue services or geofences"
+H04W4/023,{using mutual or relative location information between multiple location based services [LBS] targets or of distance thresholds}
+H04W4/024,Guidance services
+H04W4/025,{using location based information parameters}
+H04W4/029,Location-based management or tracking services
+H04W4/08,User group management
+H04W4/40,"for vehicles, e.g. vehicle-to-pedestrians [V2P]"
+H04W4/50,Service provisioning or reconfiguring
+H04W4/70,Services for machine-to-machine communication [M2M] or machine type communication [MTC]
+H04W4/80,"Services using short range communication, e.g. near-field communication [NFC], radio-frequency identification [RFID] or low energy communication"
+H04W40/02,"Communication route or path selection, e.g. power-based or shortest path routing"
+H04W48/16,"Discovering, processing access restriction or access information"
+H04W52/04,TPC
+H04W52/322,{Power control of broadcast channels}
+H04W56/001,{Synchronization between nodes}
+H04W64/00,"Locating users or terminals {or network equipment} for network management purposes, e.g. mobility management"
+H04W64/006,"{with additional information processing, e.g. for direction or speed determination}"
+H04W72/044,based on the type of the allocated resource
+H04W72/0453,"Resources in frequency domain, e.g. a carrier in FDMA"
+H04W76/10,Connection setup
+H04W76/11,Allocation or use of connection identifiers
+H04W76/15,Setup of multiple wireless link connections
+H04W8/183,{Processing at user equipment or user record carrier}
+H04W8/24,Transfer of terminal data
+H04W8/26,Network addressing or numbering for mobility support
+H04W84/12,WLAN [Wireless Local Area Networks]
+H04W84/18,"Self-organising networks, e.g. ad-hoc networks or sensor networks"
+H04W84/20,Master-slave {selection or change} arrangements
+H04W88/02,Terminal devices
+H04W88/06,"adapted for operation in multiple networks {or having at least two operational modes}, e.g. multi-mode terminals"
+H05K7/1492,"{having electrical distribution arrangements, e.g. power supply or data communications}"
+H05K7/20736,{within cabinets for removing heat from server blades}
+H05K7/20836,"{Thermal management, e.g. server temperature control}"
+Y02P20/52,"using catalysts, e.g. selective catalysts"
+Y02T10/70,"Energy storage systems for electromobility, e.g. batteries"
+Y02T10/7072,"Electromobility specific charging systems or methods for batteries, ultracapacitors, supercapacitors or double-layer capacitors"
+Y02T10/84,"Data processing systems or methods, management, administration"
+Y02T10/92,"Energy efficient charging or discharging systems for batteries, ultracapacitors, supercapacitors or double-layer capacitors specially adapted for vehicles"
+Y02T90/12,Electric charging stations
+Y02T90/14,Plug-in electric vehicles
+Y02T90/16,Information or communication technologies improving the operation of electric vehicles
+Y02W30/82,Recycling of waste of electrical or electronic equipment [WEEE]
+Y04S10/126,"the energy generation units being or involving electric vehicles [EV] or hybrid vehicles [HEV], i.e. power aggregation of EV or HEV, vehicle to grid arrangements [V2G]"
+Y04S30/12,Remote or cooperative charging
+Y04S30/14,"Details associated with the interoperability, e.g. vehicle recognition, authentication, identification or billing"
+Y10S901/01,Mobile robot
+Y10S903/93,Conjoint control of different elements
+Y10T156/10,Methods of surface bonding and/or assembly therefor
+Y10T24/45241,Slot and tab or tongue
+Y10T29/49716,Converting
+Y10T29/49826,Assembling or joining

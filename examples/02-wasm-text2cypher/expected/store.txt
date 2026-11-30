@@ -1,0 +1,256 @@
+# The companies store on Relate 1.3.0 WASM (harness/store.mjs)
+
+document: data/companies.ontology.yaml (id companies, version "1.0.0"); SDK 0.13.0 core issues: 0
+plan: 172 steps (schema 80, load 45, deferred 2, verify 45); batches of 500 rows; tables from data/tables/
+
+## web/csv.js: RFC 4180, strict
+
+ok  one record, no line end: [["a","b","c"]]
+ok  a final line end adds no record: [["a","b"],["c","d"]]
+ok  empty text: []
+ok  a lone line end is one empty cell: [[""]]
+ok  empty cells, an empty line between records: [["","a",""],[""],["b",""]]
+ok  quoted comma: [["a,b","c"]]
+ok  quoted line ends, LF and CRLF kept: [["line 1\nline 2\r\nline 3","x"],["y","z"]]
+ok  doubled quotes: [["say \"hi\"","\"","\"\""]]
+ok  an empty quoted cell: [["","x"]]
+ok  spaces are data: [[" a "," b "]]
+ok  refused: a space before a quote leaves the cell unquoted: "a quote inside an unquoted cell (record 1, line 1)"
+ok  unicode is data: [["Zürich","東京","🙂"]]
+ok  a byte-order mark is data (the loader refuses it): [["﻿a","b"]]
+ok  CRLF records with lineEnd \r\n: [["a","b"],["c\nd","e"]]
+ok  refused: CRLF read as LF: "a \\r outside a quoted cell (record 1, line 1)"
+ok  refused: a bare LF when lineEnd is \r\n: "a line end without its \\r (record 1, line 1)"
+ok  refused: an unclosed quote: "a quoted cell is not closed (record 1, line 1)"
+ok  refused: a quote inside an unquoted cell: "a quote inside an unquoted cell (record 1, line 1)"
+ok  refused: text after a closing quote: "text after a closing quote (record 1, line 1)"
+ok  the error names its record and line: "a quote inside an unquoted cell (record 3, line 4)"
+ok  every table (47) round-trips byte for byte through parseCsv and an RFC 4180 minimal-quoting writer: yes
+
+## The schema (ddl.cypher)
+
+graph type: 17 node types (shared labels: Investor, Place), 26 relationship types
+read back equal to the derived one, text for text: yes (43 elements, 18 CONSTRAINT items)
+constraints created: KEY 17, UNIQUE 1; carried by the graph type (each statement accepted as a no-op): EXISTS 37, PROPERTY_TYPE 4
+indexes created: FULLTEXT 2, POINT 1, RANGE 14, VECTOR 1
+SHOW CONSTRAINTS: NODE_KEY 17, NODE_PROPERTY_EXISTENCE 51, NODE_PROPERTY_TYPE 79, NODE_PROPERTY_UNIQUENESS 1, RELATIONSHIP_PROPERTY_EXISTENCE 3, RELATIONSHIP_PROPERTY_TYPE 4, RELATIONSHIP_SOURCE_LABEL 26, RELATIONSHIP_TARGET_LABEL 26
+SHOW INDEXES: FULLTEXT 2, LOOKUP 2, POINT 1, RANGE 32, VECTOR 1
+every created constraint and index under its document name: yes; no carried constraint under its name: yes
+
+## The load: rows per table (manifest.json)
+
+ok  load     nodes         organization                                   398 rows (manifest 398), 1 batch; sha256 as the manifest's: yes
+ok  load     nodes         person                                        2905 rows (manifest 2905), 6 batches; sha256 as the manifest's: yes
+ok  load     nodes         investment                                     456 rows (manifest 456), 1 batch; sha256 as the manifest's: yes
+ok  load     nodes         annual-revenue                                2412 rows (manifest 2412), 5 batches; sha256 as the manifest's: yes
+ok  load     nodes         sec-filing                                    1065 rows (manifest 1065), 3 batches; sha256 as the manifest's: yes
+ok  load     nodes         city                                           650 rows (manifest 650), 2 batches; sha256 as the manifest's: yes
+ok  load     nodes         region                                         260 rows (manifest 260), 1 batch; sha256 as the manifest's: yes
+ok  load     nodes         country                                         59 rows (manifest 59), 1 batch; sha256 as the manifest's: yes
+ok  load     nodes         industry-category                              203 rows (manifest 203), 1 batch; sha256 as the manifest's: yes
+ok  load     nodes         naics-code                                     713 rows (manifest 713), 2 batches; sha256 as the manifest's: yes
+ok  load     nodes         patent                                        1464 rows (manifest 1464), 3 batches; sha256 as the manifest's: yes
+ok  load     nodes         cpc-class                                     1530 rows (manifest 1530), 4 batches; sha256 as the manifest's: yes
+ok  load     nodes         technology                                     204 rows (manifest 204), 1 batch; sha256 as the manifest's: yes
+ok  load     nodes         article                                       1012 rows (manifest 1012), 3 batches; sha256 as the manifest's: yes
+ok  load     labels        investor-organization                          268 rows (manifest 268), 1 batch; sha256 as the manifest's: yes
+ok  load     labels        investor-person                                 33 rows (manifest 33), 1 batch; sha256 as the manifest's: yes
+ok  load     labels        place-city                                     650 rows (manifest 650), 2 batches; sha256 as the manifest's: yes
+ok  load     labels        place-region                                   260 rows (manifest 260), 1 batch; sha256 as the manifest's: yes
+ok  load     relationships organization-has-subsidiary-organization        43 rows (manifest 43), 1 batch; sha256 as the manifest's: yes
+ok  load     relationships organization-predecessor-organization            3 rows (manifest 3), 1 batch; sha256 as the manifest's: yes
+ok  load     relationships organization-has-competitor-organization      1658 rows (manifest 1658), 4 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-has-partner-organization         1995 rows (manifest 1995), 4 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-has-supplier-organization        1242 rows (manifest 1242), 3 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-has-customer-organization        1214 rows (manifest 1214), 3 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-has-ceo-person                    137 rows (manifest 137), 1 batch; sha256 as the manifest's: yes
+ok  load     relationships organization-has-board-member-person          2760 rows (manifest 2760), 6 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-founded-by-person                 252 rows (manifest 252), 1 batch; sha256 as the manifest's: yes
+ok  load     relationships organization-has-investment-investment         456 rows (manifest 456), 1 batch; sha256 as the manifest's: yes
+ok  load     relationships organization-invested-in-investment            446 rows (manifest 446), 1 batch; sha256 as the manifest's: yes
+ok  load     relationships person-invested-in-investment                   38 rows (manifest 38), 1 batch; sha256 as the manifest's: yes
+ok  load     relationships organization-reported-annual-revenue          2412 rows (manifest 2412), 5 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-filed-sec-filing                 1065 rows (manifest 1065), 3 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-in-city-city                     1621 rows (manifest 1621), 4 batches; sha256 as the manifest's: yes
+ok  load     relationships city-in-region-region                          650 rows (manifest 650), 2 batches; sha256 as the manifest's: yes
+ok  load     relationships city-in-country-country                        649 rows (manifest 649), 2 batches; sha256 as the manifest's: yes
+ok  load     relationships region-in-country-country                      259 rows (manifest 259), 1 batch; sha256 as the manifest's: yes
+ok  load     relationships organization-has-category-industry-category   1289 rows (manifest 1289), 3 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-classified-as-naics-code         4038 rows (manifest 4038), 9 batches; sha256 as the manifest's: yes
+ok  load     relationships naics-code-broader-naics-code                  689 rows (manifest 689), 2 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-applied-for-patent               1472 rows (manifest 1472), 3 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-assigned-patent                  1196 rows (manifest 1196), 3 batches; sha256 as the manifest's: yes
+ok  load     relationships patent-cites-patent                           1025 rows (manifest 1025), 3 batches; sha256 as the manifest's: yes
+ok  load     relationships patent-has-cpc-class-cpc-class                5245 rows (manifest 5245), 11 batches; sha256 as the manifest's: yes
+ok  load     relationships organization-uses-technology-technology       4270 rows (manifest 4270), 9 batches; sha256 as the manifest's: yes
+ok  load     relationships article-mentions-organization                 1015 rows (manifest 1015), 3 batches; sha256 as the manifest's: yes
+ok  deferred nodes         chunk                                         1845 rows (manifest 1845), 4 batches; sha256 as the manifest's: yes
+ok  deferred relationships article-has-chunk-chunk                       1845 rows (manifest 1845), 4 batches; sha256 as the manifest's: yes
+
+## The store: nodes and relationships per label and type
+
+nodes 15176 (manifest 15176), relationships 38984 (manifest 38984)
+(:Organization) 398 (manifest 398)
+(:Person) 2905 (manifest 2905)
+(:Investment) 456 (manifest 456)
+(:AnnualRevenue) 2412 (manifest 2412)
+(:SECFiling) 1065 (manifest 1065)
+(:City) 650 (manifest 650)
+(:Region) 260 (manifest 260)
+(:Country) 59 (manifest 59)
+(:IndustryCategory) 203 (manifest 203)
+(:NAICSCode) 713 (manifest 713)
+(:Patent) 1464 (manifest 1464)
+(:CPCClass) 1530 (manifest 1530)
+(:Technology) 204 (manifest 204)
+(:Article) 1012 (manifest 1012)
+(:Investor) 301 (manifest 301)
+(:Place) 910 (manifest 910)
+[:HAS_SUBSIDIARY] 43 (manifest 43)
+[:PREDECESSOR] 3 (manifest 3)
+[:HAS_COMPETITOR] 1658 (manifest 1658)
+[:HAS_PARTNER] 1995 (manifest 1995)
+[:HAS_SUPPLIER] 1242 (manifest 1242)
+[:HAS_CUSTOMER] 1214 (manifest 1214)
+[:HAS_CEO] 137 (manifest 137)
+[:HAS_BOARD_MEMBER] 2760 (manifest 2760)
+[:FOUNDED_BY] 252 (manifest 252)
+[:HAS_INVESTMENT] 456 (manifest 456)
+[:INVESTED_IN] 484 (manifest 484)
+[:REPORTED] 2412 (manifest 2412)
+[:FILED] 1065 (manifest 1065)
+[:IN_CITY] 1621 (manifest 1621)
+[:IN_REGION] 650 (manifest 650)
+[:IN_COUNTRY] 908 (manifest 908)
+[:HAS_CATEGORY] 1289 (manifest 1289)
+[:CLASSIFIED_AS] 4038 (manifest 4038)
+[:BROADER] 689 (manifest 689)
+[:APPLIED_FOR] 1472 (manifest 1472)
+[:ASSIGNED] 1196 (manifest 1196)
+[:CITES] 1025 (manifest 1025)
+[:HAS_CPC_CLASS] 5245 (manifest 5245)
+[:USES_TECHNOLOGY] 4270 (manifest 4270)
+[:MENTIONS] 1015 (manifest 1015)
+(:Chunk) 1845 (manifest 1845)
+[:HAS_CHUNK] 1845 (manifest 1845)
+every City is a Place (implied): yes
+every Region is a Place (implied): yes
+
+## The content digest (harness/store.py computes the same natively)
+
+sha256 8299adca56d8be68e788916b374f1122b58837a88b60df8eb0eba964186479b4
+  N AnnualRevenue          2412 rows  9cca6ec9a9c2d424
+  N Article                1012 rows  084d5b654999c3dd
+  N CPCClass               1530 rows  791cd2f322283087
+  N Chunk                  1845 rows  14d2cf9ab99e9e93
+  N City                    650 rows  10d43a78aea2b4ce
+  N Country                  59 rows  a3ab3253c51c1c30
+  N IndustryCategory        203 rows  800dc629b97d4840
+  N Investment              456 rows  0ec262f27014a7a1
+  N Investor                301 rows  9dd9e7975aa1224f
+  N NAICSCode               713 rows  95ac19daa899c6de
+  N Organization            398 rows  a85a73e7d9b0db0d
+  N Patent                 1464 rows  f464203e09239e41
+  N Person                 2905 rows  3054ad4c1eb0c036
+  N Place                   910 rows  66639f54ea70dc1d
+  N Region                  260 rows  6acd689775e61996
+  N SECFiling              1065 rows  89f317837a4241a2
+  N Technology              204 rows  80756e04d70ddaf6
+  R APPLIED_FOR            1472 rows  14cf931be7f5c7d3
+  R ASSIGNED               1196 rows  39eea907c049ea82
+  R BROADER                 689 rows  31944d1390fa944d
+  R CITES                  1025 rows  569e4ed1ecc0afbd
+  R CLASSIFIED_AS          4038 rows  edb7df815177fec4
+  R FILED                  1065 rows  af31c9d9826f07af
+  R FOUNDED_BY              252 rows  40f5a87fe0d1d3b1
+  R HAS_BOARD_MEMBER       2760 rows  c57d2c89e06523dc
+  R HAS_CATEGORY           1289 rows  b3cfc0176fe52d00
+  R HAS_CEO                 137 rows  1fd62e76ec0d4c9c
+  R HAS_CHUNK              1845 rows  fc337d2228d7b74f
+  R HAS_COMPETITOR         1658 rows  2311bd44068d0933
+  R HAS_CPC_CLASS          5245 rows  455a1e4a6a21f8a3
+  R HAS_CUSTOMER           1214 rows  f926d2d4df50cd2b
+  R HAS_INVESTMENT          456 rows  a7316d0382fc5b80
+  R HAS_PARTNER            1995 rows  ba7970b021ca6648
+  R HAS_SUBSIDIARY           43 rows  0b272d78e0b62d44
+  R HAS_SUPPLIER           1242 rows  db26f5b715d273bb
+  R INVESTED_IN             484 rows  84ae072b806803b6
+  R IN_CITY                1621 rows  a44f5f85ffc03deb
+  R IN_COUNTRY              908 rows  0b92d8d47dce1702
+  R IN_REGION               650 rows  7f5ebb84a70cf006
+  R MENTIONS               1015 rows  1d6cbf39de1b4fd9
+  R PREDECESSOR               3 rows  e2374909882c5033
+  R REPORTED               2412 rows  c669522357ea3b24
+  R USES_TECHNOLOGY        4270 rows  4ed3ba6a46c6a66b
+  NODES                       1 rows  deaea8c335276408
+  RELATIONSHIPS               1 rows  dbd53132411cc187
+  GRAPH TYPE                  1 rows  04b02de265c5e5f8
+  INDEXES                    36 rows  6dd44bec9ce8ae50
+  NAMED CONSTRAINTS          18 rows  3b5cab4f9872dd73
+
+## The digest sees every kind of change, and only where it is
+
+ok  STRING: Organization.name, changed on the first: changes N Organization  d6713160cb1dc1e1
+ok  INTEGER: Organization.nbEmployees, changed on the first: changes N Organization  f0996dc823342cc5
+ok  FLOAT: Organization.importance, swapped between the first two: changes N Organization  9098feef6c4f6f38
+ok  BOOLEAN: Organization.isPublic, changed on the first: changes N Organization  fbc73f7dbc095561
+ok  DATE: Organization.foundingDate, changed on the first: changes N Organization  4cc52fd2c06b511f
+ok  ZONED DATETIME: Article.date, changed on the first: changes N Article  47a0c8678445d2ba
+ok  POINT: City.location, swapped between the first two: changes N City  aaa6613489ee215b
+ok  LIST<STRING>: Technology.categories, changed on the first: changes N Technology  93d66f1f21e7e750
+ok  VECTOR<FLOAT32>: Chunk.embedding, swapped between the first two: changes N Chunk  fd81ddc355c498ea
+ok  a relationship property: IN_CITY.isPrimary: changes R IN_CITY  c11001c5f89150a8
+ok  a relationship added: HAS_SUBSIDIARY: changes R HAS_SUBSIDIARY, RELATIONSHIPS  3db4ec5d8ef1f872
+ok  a label added: AnnualRevenue: changes N AnnualRevenue  3991e2730b6b786d
+ok  a property the document does not declare: AnnualRevenue: changes N AnnualRevenue  34f37d4a573b8f1b
+ok  one coordinate of the first Chunk's embedding, one float32 step up: changes N Chunk
+every change undone: the digest is the loaded store's again: yes
+
+## Writes the graph type and constraints refuse on the loaded store
+
+INVESTED_IN from a Person that is not an Investor: ConstraintValidationFailed: endpoint label presence verification failed: expected Investor
+the shared label Place removed from a City an IN_COUNTRY starts at: ConstraintValidationFailed: endpoint label presence verification failed: expected Place
+HAS_CEO from a Person: ConstraintValidationFailed: endpoint label presence verification failed: expected Organization
+an Organization without its name (EXISTS): semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
+IN_CITY without isPrimary (a relationship EXISTS): semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
+a Chunk embedding as a plain list: semantic error: ConstraintValidationFailed: `constraint_<generated>` property type
+a Patent applicationDate as text: semantic error: ConstraintValidationFailed: `constraint_<generated>` property type
+a second Organization with the same uri (KEY): semantic error: ConstraintValidationFailed: `organization_uri_key` uniqueness
+a Place id shared by a City and a Region (KEY on the shared label): semantic error: ConstraintValidationFailed: `place_id_key` uniqueness
+the store after every refusal: the same digest: yes
+
+## A load that repeats, or stops partway
+
+the plan again on the loaded store: refused before any write: the store is empty: 15176, not 0 (a plan runs on a fresh store only: rebuild in a fresh handle)
+organization-has-subsidiary-organization.csv row 1 naming a to:uri the store lacks: the load stops: organization-has-subsidiary-organization: rows 1-43: relationships_created 42, not 43 (an end or member node is missing)
+  it left 13331 nodes and 42 relationships (a MATCH that finds no end is no error: the batch's other rows were written, and its stats gave it away); the plan again on that store: the store is empty: 13331, not 0
+the same plan in a fresh handle: the same digest as the first load: yes
+organization.csv row 3 column importance changed from 97.9651107788086 to 97.9651107788087, the store loaded again: changes N Organization
+
+## What the plan and the loader refuse, before any write
+
+ok  a relationship mapping before the mapping of an end: LoadError: extensions.data_source_mappings.load[0] (organization-has-ceo-person): needs Organization nodes, and organization, which gives them, runs after it
+ok  a label mapping before its depends_on: LoadError: extensions.data_source_mappings.load[0] (investor-organization): depends_on organization, which does not run before it
+ok  an end label that is not the relationship's: LoadError: extensions.data_source_mappings.load[24] (organization-has-ceo-person).from_node.label: Person, but relationships.has-ceo runs from Organization
+ok  a table column no mapping reads: LoadError: extensions.data_source_mappings.load[1] (person): extensions.data_source_tables.person column summary is not mapped
+ok  a property type its column does not support: LoadError: extensions.data_source_mappings.load[0] (organization).properties.nb-employees: the property is STRING, extensions.data_source_tables.organization column nbEmployees supports INTEGER
+ok  a mapping key that is not the KEY: LoadError: extensions.data_source_mappings.load[1] (person).key: not nodes.person's KEY (uri)
+ok  match_label on a node that does not carry the label: LoadError: extensions.data_source_mappings.load[15] (investor-person).match_label: Region is not a node whose labels.optional or labels.implied names Investor
+ok  a deferred mapping that does not exist: LoadError: extensions.custom.relate-examples.loading.deferred: no mapping nothing
+ok  no cell rule for a type in use: LoadError: extensions.custom.relate-examples.loading.cells.BOOLEAN: no rule for a type the mappings use
+ok  a shorthand key: DdlError: nodes.person.properties.uri: the shorthand key is not read here; write the constraint longhand under constraints
+ok  two relationship entries with one type: DdlError: relationships.has-ceo-2: HAS_CEO is also relationships.has-ceo's; a graph type allows one source and one target label per type
+ok  an end label with no node entry: DdlError: relationships.invested-in.from.label: Funder has no node entry, so the graph type has no node type to end at
+ok  a member without a shared label's property: DdlError: nodes.organization: carries Investor (nodes.investor), but has no id :: STRING (nodes.investor.properties.uri)
+ok  a RANGE index on a KEY property: DdlError: nodes.person.extensions.indexes.person-uri-range: a RANGE index equivalent to a KEY or UNIQUE constraint is refused (01's R9)
+ok  a label that is not a plain name: DdlError: nodes.person.labels.identifier: "Person`) DETACH DELETE (n" is not a plain name (^[A-Za-z][A-Za-z0-9_]{0,127}$)
+ok  an unknown index option: DdlError: nodes.chunk.extensions.indexes.chunk-embedding-vector.options.vector.quantization: no VECTOR index option of that name is known here
+ok  a row repeating a primary key: LoadError: person.csv row 2: the primary key (uri) repeats an earlier row's
+ok  an empty cell in a column that is not nullable: LoadError: person.csv row 1 column name: empty, and the column is not nullable
+ok  an INTEGER cell with a fraction: LoadError: organization.csv row 1 column nbEmployees: "12.5" is not a valid INTEGER cell (^-?[0-9]+$)
+ok  a BOOLEAN cell spelled otherwise: LoadError: organization.csv row 1 column isPublic: "TRUE" is neither true nor false
+ok  a header that is not the table's: LoadError: person.csv: the header is id,name,summary, the table declares uri,name,summary
+ok  a byte-order mark: LoadError: person.csv: a byte-order mark, and the document says bom: false
+ok  CRLF line ends: CsvError: a \r outside a quoted cell (record 1, line 1)
+ok  a vector file one float short: LoadError: chunk-embeddings.f32: 2833916 bytes, 1845 rows of 384 float32 need 2833920
+ok  a cell that is not UTF-8: TypeError: The encoded data was not valid for encoding utf-8

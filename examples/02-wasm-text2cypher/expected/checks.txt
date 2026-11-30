@@ -1,0 +1,229 @@
+# The Ontology view's Checks section (harness/checks.mjs)
+
+## The documents against the specification (the Ontology Graph Spec SDK 0.13.0, web/checks.js specReport)
+
+core              30 rules  curated: 0 issues  schema: 0 issues
+    What every document must get right: its schema URL; constraints, indexes and relationship ends that name what exists; end counts that make sense; patterns and lists of values given properly; no label, alias or index given twice.
+    the rules: SchemaUrl, NodeTypeConstraint, RelationshipTypeConstraint, NodeConstraints, RelationshipConstraints, NodeIndexesExists, NodeIndexOptions, RelationshipIndexes, RelationshipIndexOptions, NodeExistenceConstraint, RelationshipExistenceConstraint, RelationshipNodes, RelationshipTargetCount, NodePropertyPatternOneOf, RelationshipPropertyPatternOneOf, RelationshipMappingKey, StringLength, NodeAliasDuplicate, RelationshipAliasDuplicate, NodePropertyAliasDuplicate, RelationshipPropertyAliasDuplicate, NodeLabelDuplicate, NodeIndexLabelDuplicate, NodeIndexPropertyDuplicate, RelationshipIndexPropertyDuplicate, NodeConstraintPropertyDuplicate, RelationshipConstraintPropertyDuplicate, NodeMappingKeyDuplicate, RelationshipMappingKeyDuplicate, TableColumnSupportedDuplicate
+labelled           3 rules  curated: 0 issues  schema: 0 issues
+    Every node type has a label and every relationship type a type, and both ends of every relationship type are node types.
+    the rules: NodeLabel, RelationshipType, RelationshipTargetNodes
+consistentSchema  11 rules  curated: 0 issues  schema: 0 issues
+    Every property has a name of its own; indexes and constraints name real properties; no two constraints cover the same properties; no index shares a constraint's name.
+    the rules: NodePropertyEmptyName, NodePropertyDuplicateName, RelationshipPropertyEmptyName, RelationshipPropertyDuplicateName, NodeIndexProperties, RelationshipIndexProperties, NodeConstraintProperties, NodeConstraintDuplicatePropertySet, RelationshipConstraintDuplicatePropertySet, NodeExistenceCompositeConflict, NodeIndexConstraintNameConflict
+mappable           5 rules  curated: 0 issues  schema: nothing to check
+    The data mappings can run: every node mapping has a key, a mapping depends only on mappings that exist, and every table column has a name of its own and a type.
+    the rules: NodeMappingKey, MappingDependencies, TableColumnEmptyName, TableColumnDuplicateName, TableColumnType
+bulkImportable     4 rules  curated: 0 issues  schema: 0 issues
+    Labels and relationship types are names a bulk importer accepts, and keys and composite constraints have types it can load.
+    the rules: NodeLabelToken, RelationshipTypeToken, NodeMappingKeyType, NodeCompositeConstraintPropertyType
+wellConstrained    4 rules  curated: 0 issues  schema: 0 issues
+    Every node type has properties, constraints cover them, and no constraint repeats what a key already says.
+    the rules: NodeProperties, NodeConstraintCoverage, NodeKeyOverlap, RelationshipKeyOverlap
+structuredImport  29 rules  curated: 0 issues  schema: nothing to check
+    Complete for an import from tables: every node type, relationship type and property is mapped from a column, relationship ends are mapped with matching types, and a vector index has its dimension.
+    the rules: NodeLabel, RelationshipType, NodeMappingKey, NodeMappingMissing, RelationshipMappingMissing, NodePropertyMappingMissing, RelationshipPropertyMappingMissing, RelationshipEndpointMapping, RelationshipEndpointColumnType, NodeIndexProperties, NodeIndexVectorDimension, NodeIndexPropertyDuplicate, RelationshipIndexProperties, RelationshipIndexVectorDimension, RelationshipIndexPropertyDuplicate, NodeConstraintProperties, NodeConstraintDuplicatePropertySet, NodeExistenceCompositeConflict, NodeIndexConstraintNameConflict, TableColumnEmptyName, TableColumnDuplicateName, TableColumnType, NodePropertyEmptyName, NodePropertyDuplicateName, NodePropertyUnsupportedLocalImportType, RelationshipPropertyEmptyName, RelationshipPropertyDuplicateName, RelationshipPropertyUnsupportedLocalImportType, MappingDependencies
+
+what the comparison found:
+  Both documents pass every set, with no issue: the specification's checks find nothing wrong with either.
+  The schema-only document passes the mappable and structured import sets only because it has no tables or mappings for them to check (the curated document has 47 tables and 47 mappings, every one checked).
+  None of the sets asks what an element means. The schema-only document has 0 descriptions, 0 aliases, 0 lists of allowed values, 0 rules and 0 worked examples; the curated document has 126, 488, 6, 26 and 16. The specification's checks cannot tell the two apart: what separates them is meaning, and the Evidence view measures what it is worth.
+both documents have no issue in any set, as document.txt and introspect.txt pin: yes
+
+a copy of the curated document broken in four places (two aliases repeated, end counts that cannot both hold, a constraint on no property, a property with no name): 6 issues, each with the entry it opens
+  core missing_node_constraint_property at /nodes/person/constraints/bogus/properties/0: node:person (opens node:person)
+  core relationship_min_count_exceeds_max at /relationships/has-ceo/from: relationship:has-ceo (opens relationship:has-ceo)
+  core duplicate_node_alias at /nodes/organization/aliases/7: node:organization (opens node:organization)
+  core duplicate_node_alias at /nodes/organization/aliases/8: node:organization (opens node:organization)
+  consistentSchema missing_property_name at /nodes/city/properties/name/name: property:city.name (opens node:city)
+  structuredImport missing_property_name at /nodes/city/properties/name/name: property:city.name (opens node:city)
+every issue names an element that opens an entry: yes
+issueRef reads a path to an index and to the document as a whole: yes
+
+## The store against the document (web/engine.js `checks`, batch by batch, as the page runs them)
+
+251 checks (245 rules of web/conformance.js plan and 6 of coverage), run in 21 batches of at most 12; 5 things the document says that no check can test
+a batch asked while the store was loading waited for it, and its result is the one a later run gives: yes
+every result through the engine (its guard and its transfer form) equals harness/store-checks.mjs's, run on its own store with web/conformance.js directly (251 results): yes
+none refused by the guard or the engine: yes
+the store was never written to, so never built again: 0 rebuilds, generation 1 yes
+checks {}: fails, bad-request yes
+checks {"ids":["nosuch#type"]}: fails, bad-request yes
+checks {"ids":[]}: fails, bad-request yes
+checks {"ids":["property:organization.uri#type"],"whatIf":["one-ceo"]}: fails, bad-request yes
+checks {"whatIf":["nosuch"]}: fails, bad-request yes
+checks {"ids":["property:organization.uri#type"],"examples":99}: fails, bad-request yes
+
+## What the section shows (web/checks.js checksView)
+
+"All 251 checks ran: 251 hold, 0 are broken."
+"Read them with care: Relate itself enforces 181 of them on every write, so those confirm the engine; 20 only describe this slice, their figures read from it; the other 50 test what nothing else holds the data to."
+totals: 251 checks, 251 hold, 0 broken, 0 refused, 0 not run; 181 enforced, 50 tests, 20 describe the slice
+  the same totals as store-checks.txt (its plan and its one_of lists): yes
+  every check has one standing and every standing is counted once: yes
+
+by kind (checks, hold; enforced, tests, describes):
+  Property types          83  83    83   0   0   a value has the type the document declares
+  Required properties     37  37    37   0   0   every node or relationship has the property
+  Keys                    34  34    34   0   0   every node has its key, and no two share one
+  Unique properties        1   1     1   0   0   no two nodes share the value
+  Allowed values           6   6     0   6   0   a value is one of those the document lists
+  Listed values in use     6   6     0   6   0   every value the document lists occurs in the store
+  Patterns                24  24     0  24   0   a text matches the pattern the document gives
+  Ranges                  23  23     0   4  19   a number, a date or a list's size lies within the range the document records
+  Counts per node         11  11     0  10   1   each node has as many relationships of a type as the document declares
+  Relationship ends       26  26    26   0   0   a relationship runs between the node types the document names
+  the kinds add up to the total: yes
+
+by element (checks, hold; enforced, tests, describes):
+  :Organization           45  45    28  11   6
+  :Person                  6   6     6   0   0
+  :Investor                3   3     3   0   0
+  :Investment             14  14     8   4   2
+  :AnnualRevenue          13  13     9   2   2
+  :SECFiling              16  16    10   4   2
+  :Place                   3   3     3   0   0
+  :City                    8   8     7   1   0
+  :Region                  6   6     5   1   0
+  :Country                 8   8     5   3   0
+  :IndustryCategory        9   9     7   1   1
+  :NAICSCode               9   9     7   1   1
+  :Patent                 25  25    17   6   2
+  :CPCClass                6   6     5   1   0
+  :Technology              6   6     5   0   1
+  :Article                16  16    12   3   1
+  :Chunk                  14  14    11   2   1
+  :HAS_SUBSIDIARY          1   1     1   0   0
+  :PREDECESSOR             1   1     1   0   0
+  :HAS_COMPETITOR          1   1     1   0   0
+  :HAS_PARTNER             1   1     1   0   0
+  :HAS_SUPPLIER            1   1     1   0   0
+  :HAS_CUSTOMER            1   1     1   0   0
+  :HAS_CEO                 2   2     1   1   0
+  :HAS_BOARD_MEMBER        1   1     1   0   0
+  :FOUNDED_BY              1   1     1   0   0
+  :HAS_INVESTMENT          2   2     1   1   0
+  :INVESTED_IN             2   2     1   1   0
+  :REPORTED                2   2     1   1   0
+  :FILED                   2   2     1   1   0
+  :IN_CITY                 8   8     8   0   0
+  :IN_REGION               2   2     1   1   0
+  :IN_COUNTRY              2   2     1   1   0
+  :HAS_CATEGORY            1   1     1   0   0
+  :CLASSIFIED_AS           1   1     1   0   0
+  :BROADER                 2   2     1   1   0
+  :APPLIED_FOR             1   1     1   0   0
+  :ASSIGNED                1   1     1   0   0
+  :CITES                   1   1     1   0   0
+  :HAS_CPC_CLASS           1   1     1   0   0
+  :USES_TECHNOLOGY         1   1     1   0   0
+  :MENTIONS                2   2     1   1   0
+  :HAS_CHUNK               3   3     1   1   1
+  every check belongs to one node or relationship type, and the types add up to the total: yes
+  every check's link opens an Explore entry: yes
+
+what each standing means:
+  Relate enforces it: The store's graph type and constraints are made from this same document, so Relate refuses any write that breaks the rule. The check reads the data again: it could fail only if that enforcement had.
+  Tests the data: Nothing in the store enforces the rule, and the data could have broken it: a value outside it would have loaded. This is where a check earns its keep.
+  Describes this slice: The rule's own figures are the slice's: its bounds are exactly the least and greatest the data holds. A figure read from the data cannot fail on that data, so the check shows the document still describes the slice, not that the data was held to it.
+
+every range and count, with what it can show:
+  tests     property:organization.importance#range: Organization.importance is from 0 to 100 (score); the store: 78.348 to 100
+      The slice runs from 78.348 to 100, inside a bound it does not reach: a real limit (a score, a scale) that a value could have crossed, and nothing in the store enforces it.
+  describes property:organization.nb-employees#range: Organization.nbEmployees is from 37 to 2,870,000 (people); the store: 37 to 2,870,000
+      The slice runs from 37 to 2,870,000: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:organization.founding-date#range: Organization.foundingDate is from 1477-01-01 to 2022-09-06 (date); the store: 1477-01-01 to 2022-09-06
+      The slice runs from 1477-01-01 to 2022-09-06: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:organization.ipo-date#range: Organization.ipoDate is from 1897-01-01 to 2025-12-19 (date); the store: 1897-01-01 to 2025-12-19
+      The slice runs from 1897-01-01 to 2025-12-19: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:organization.revenue-value#range: Organization.revenueValue is from 2,000,000 to 300,870,903,000,000 (units of revenueCurrency); the store: 2,000,000 to 300,870,903,000,000
+      The slice runs from 2,000,000 to 300,870,903,000,000: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:organization.capitalization-value#range: Organization.capitalizationValue is from 697,936,000 to 1,018,290,000,000,000 (units of capitalizationCurrency); the store: 697,936,000 to 1,018,290,000,000,000
+      The slice runs from 697,936,000 to 1,018,290,000,000,000: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:organization.total-investment-value#range: Organization.totalInvestmentValue is from 20,000 to 1,060,000,000,000 (units of totalInvestmentCurrency); the store: 20,000 to 1,060,000,000,000
+      The slice runs from 20,000 to 1,060,000,000,000: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:investment.amount#range: Investment.amount is from 18,000 to 860,000,000,000 (units of currency); the store: 18,000 to 860,000,000,000
+      The slice runs from 18,000 to 860,000,000,000: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:investment.date#range: Investment.date is from 1968-07-31 to 2026-01-27 (date); the store: 1968-07-31 to 2026-01-27
+      The slice runs from 1968-07-31 to 2026-01-27: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:annual-revenue.year#range: AnnualRevenue.year is from 1994 to 2025 (calendar year of the fiscal year); the store: 1994 to 2025
+      The slice runs from 1994 to 2025: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:annual-revenue.value#range: AnnualRevenue.value is from 2,000,000 to 302,231,360,000,000 (units of currency); the store: 2,000,000 to 302,231,360,000,000
+      The slice runs from 2,000,000 to 302,231,360,000,000: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:sec-filing.filing-date#range: SECFiling.filingDate is from 2020-01-24 to 2026-02-06 (date); the store: 2020-01-24 to 2026-02-06
+      The slice runs from 2020-01-24 to 2026-02-06: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:sec-filing.period-of-report#range: SECFiling.periodOfReport is from 2018-03-31 to 2025-11-30 (date); the store: 2018-03-31 to 2025-11-30
+      The slice runs from 2018-03-31 to 2025-11-30: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:industry-category.level#range: IndustryCategory.level is from 1 to 5 (depth, 1 broadest); the store: 1 to 5
+      The slice runs from 1 to 5: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:naics-code.level#range: NAICSCode.level is from 1 to 5 (depth, 1 sector); the store: 1 to 5
+      The slice runs from 1 to 5: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:patent.application-date#range: Patent.applicationDate is from 2004-09-10 to 2025-05-22 (date); the store: 2004-09-10 to 2025-05-22
+      The slice runs from 2004-09-10 to 2025-05-22: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:patent.granted-date#range: Patent.grantedDate is from 2013-01-29 to 2026-01-13 (date); the store: 2013-01-29 to 2026-01-13
+      The slice runs from 2013-01-29 to 2026-01-13: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  tests     property:patent.importance#range: Patent.importance is from 0 to 100 (score); the store: 2.844 to 92.693
+      The slice runs from 2.844 to 92.693, inside a bound it does not reach: a real limit (a score, a scale) that a value could have crossed, and nothing in the store enforces it.
+  describes property:technology.categories#range: Technology.categories holds from 1 to 26 items; the store: 1 to 26
+      The slice runs from 1 to 26: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  describes property:article.date#range: Article.date is from 2000-02-25T05:20:00Z to 2026-02-20T10:51:00Z (UTC date and time); the store: 2000-02-25 05:20 to 2026-02-20 10:51
+      The slice runs from 2000-02-25 05:20 to 2026-02-20 10:51: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  tests     property:article.sentiment#range: Article.sentiment is from -1 to 1 (sentiment); the store: -0.975 to 0.998
+      The slice runs from -0.975 to 0.998, inside a bound it does not reach: a real limit (a score, a scale) that a value could have crossed, and nothing in the store enforces it.
+  describes property:chunk.index#range: Chunk.index is from 0 to 3 (position in the article, from 0); the store: 0 to 3
+      The slice runs from 0 to 3: the range's bounds are exactly its least and greatest values, as the document's ranges were written from this slice, so it cannot fail on it.
+  tests     property:chunk.sentiment#range: Chunk.sentiment is from -1 to 1 (sentiment); the store: -0.975 to 0.998
+      The slice runs from -0.975 to 0.998, inside a bound it does not reach: a real limit (a score, a scale) that a value could have crossed, and nothing in the store enforces it.
+  tests     relationship:has-ceo.from#count: every Organization has at most 1 HAS_CEO going out; the store: 0 to 1
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has from 0 to 1, and a node with another number would have loaded.
+  tests     relationship:has-investment.to#count: every Investment has exactly 1 HAS_INVESTMENT coming in; the store: always 1
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has exactly 1, and a node with another number would have loaded.
+  tests     relationship:invested-in.from#count: every Investor has at least 1 INVESTED_IN going out; the store: 1 to 14
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has from 1 to 14, and a node with another number would have loaded.
+  tests     relationship:reported.to#count: every AnnualRevenue has exactly 1 REPORTED coming in; the store: always 1
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has exactly 1, and a node with another number would have loaded.
+  tests     relationship:filed.to#count: every SECFiling has exactly 1 FILED coming in; the store: always 1
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has exactly 1, and a node with another number would have loaded.
+  tests     relationship:in-region.from#count: every City has exactly 1 IN_REGION going out; the store: always 1
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has exactly 1, and a node with another number would have loaded.
+  tests     relationship:in-country.from#count: every Place has at most 1 IN_COUNTRY going out; the store: 0 to 1
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has from 0 to 1, and a node with another number would have loaded.
+  tests     relationship:broader.from#count: every NAICSCode has at most 1 BROADER going out; the store: 0 to 1
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has from 0 to 1, and a node with another number would have loaded.
+  tests     relationship:mentions.from#count: every Article has at least 1 MENTIONS going out; the store: 1 to 2
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has from 1 to 2, and a node with another number would have loaded.
+  describes relationship:has-chunk.from#count: every Article has at most 4 HAS_CHUNK going out; the store: 0 to 4
+      The rule's bound is exactly the slice's own extreme (in the slice each node has from 0 to 4): a figure read from the data, which cannot fail on it.
+  tests     relationship:has-chunk.to#count: every Chunk has exactly 1 HAS_CHUNK coming in; the store: always 1
+      A count of one is how the model is built, not a figure read from the data, and nothing in the store enforces it: in the slice each node has exactly 1, and a node with another number would have loaded.
+
+the kinds Relate enforces on this store (web/ddl.js storeSchema, from the same document): EXISTS, KEY, UNIQUE, ends, type; every check of those kinds is enforced: yes
+  e.g. property:organization.uri#type: The store's graph type declares Organization.uri as STRING, and Relate refuses a write that sets a value of another type.
+  e.g. constraint:organization.organization-name-exists#EXISTS: The store's graph type declares Organization.name NOT NULL, and Relate refuses a write that leaves it out.
+  e.g. constraint:organization.organization-uri-key#key-present: The store has a KEY constraint on Organization.uri, and Relate refuses a write that leaves the key out or repeats one.
+  e.g. relationship:has-subsidiary#ends: The store's graph type allows HAS_SUBSIDIARY only from :Organization to :Organization, and Relate refuses a write that links any other labels.
+
+not checked (5):
+  constraint:city.city-location-type (PROPERTY_TYPE): the property's own type check says the same
+  constraint:patent.patent-application-date-type (PROPERTY_TYPE): the property's own type check says the same
+  constraint:patent.patent-granted-date-type (PROPERTY_TYPE): the property's own type check says the same
+  constraint:chunk.chunk-embedding-type (PROPERTY_TYPE): the property's own type check says the same
+  index:chunk.chunk-embedding-vector (range): an index's range is of search scores, not of a stored value
+
+the checks each Explore entry has (its own and its properties'; a vocabulary its property's):
+  node types: :Organization 45, :Person 6, :Investor 3, :Investment 14, :AnnualRevenue 13, :SECFiling 16, :Place 3, :City 8, :Region 6, :Country 8, :IndustryCategory 9, :NAICSCode 9, :Patent 25, :CPCClass 6, :Technology 6, :Article 16, :Chunk 14
+  relationship types: :HAS_SUBSIDIARY 1, :PREDECESSOR 1, :HAS_COMPETITOR 1, :HAS_PARTNER 1, :HAS_SUPPLIER 1, :HAS_CUSTOMER 1, :HAS_CEO 2, :HAS_BOARD_MEMBER 1, :FOUNDED_BY 1, :HAS_INVESTMENT 2, :INVESTED_IN 2, :REPORTED 2, :FILED 2, :IN_CITY 8, :IN_REGION 2, :IN_COUNTRY 2, :HAS_CATEGORY 1, :CLASSIFIED_AS 1, :BROADER 2, :APPLIED_FOR 1, :ASSIGNED 1, :CITES 1, :HAS_CPC_CLASS 1, :USES_TECHNOLOGY 1, :MENTIONS 2, :HAS_CHUNK 3
+  vocabularies: values of Investment.series 3, values of SECFiling.formType 3, values of Patent.status 3, values of Organization.foundingDatePrecision 3, values of IN_CITY.isHeadOffice 1, values of NAICSCode.level 2, values of CPCClass.code 2, values of Country.name 3, values of Organization.stockExchange 3, values of Organization.revenueCurrency 2
+  the node and relationship types' counts add up to every check: yes
+  a property opens its holder's checks: yes
+  holderOf and linkOf on a constraint: node:organization and property:organization.uri
+
+## What a broken rule looks like: three rules the document does not make, each one of its own made stricter, on this store
+
+stock-symbol-required: "Every organization has a stock symbol" (every Organization has stockSymbol); the document says nothing of it
+  238 of 398 organizations break it; the first: Artis Ventures, Lead Edge Capital, quant Mutual Fund, New Mexico Economic Development Department, Eight Roads
+one-ceo: "Every organization has exactly one CEO" (every Organization has exactly 1 HAS_CEO going out); the document says "every Organization has at most 1 HAS_CEO going out"
+  261 of 398 organizations break it; In the store, each has 0 to 1.; the first: Artis Ventures · has 0, Lead Edge Capital · has 0, Sumitomo Mitsui Banking · has 0, quant Mutual Fund · has 0, RENAULT · has 0
+employees-from-1000: "Every organization employs at least 1,000 people" (Organization.nbEmployees is at least 1,000 (people)); the document says "Organization.nbEmployees is from 37 to 2,870,000 (people)"
+  14 of 398 organizations break it; In the store, the values run 37 to 2,870,000.; the first: Sequoia Capital · 569, DST Global · 144, Tiger Global Management · 228, China Investment · 689, Benchmark · 101
+each what-if is its own check: a statement of the document's, made stricter, by the same plan: yes

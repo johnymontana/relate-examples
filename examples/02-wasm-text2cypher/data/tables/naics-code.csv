@@ -1,0 +1,714 @@
+code,name,level
+110000,"Agriculture, Forestry, Fishing and Hunting",1
+111000,Crop Production,2
+111100,Oilseed and Grain Farming,3
+111190,Other Grain Farming,4
+111199,All Other Grain Farming,5
+112000,Animal Production and Aquaculture,2
+112100,Cattle Ranching and Farming,3
+112120,Dairy Cattle and Milk Production,4
+112300,Poultry and Egg Production,3
+112500,Aquaculture,3
+112510,Aquaculture,4
+112511,Finfish Farming and Fish Hatcheries,5
+210000,"Mining, Quarrying, and Oil and Gas Extraction",1
+211000,Oil and Gas Extraction,2
+211100,Oil and Gas Extraction,3
+211120,Crude Petroleum Extraction,4
+212000,Mining (except Oil and Gas),2
+212200,Metal Ore Mining,3
+213000,Support Activities for Mining,2
+213100,Support Activities for Mining,3
+213110,Support Activities for Mining,4
+213112,Support Activities for Oil and Gas Operations,5
+220000,Utilities,1
+221000,Utilities,2
+221100,"Electric Power Generation, Transmission and Distribution",3
+221110,Electric Power Generation,4
+221113,Nuclear Electric Power Generation,5
+221115,Wind Electric Power Generation,5
+221200,Natural Gas Distribution,3
+221210,Natural Gas Distribution,4
+230000,Construction,1
+236000,Construction of Buildings,2
+237000,Heavy and Civil Engineering Construction,2
+237100,Utility System Construction,3
+237110,Water and Sewer Line and Related Structures Construction,4
+238000,Specialty Trade Contractors,2
+238200,Building Equipment Contractors,3
+238220,"Plumbing, Heating, and Air-Conditioning Contractors",4
+238290,Other Building Equipment Contractors,4
+238300,Building Finishing Contractors,3
+238310,Drywall and Insulation Contractors,4
+310000,Manufacturing,1
+311000,Food Manufacturing,2
+311100,Animal Food Manufacturing,3
+311110,Animal Food Manufacturing,4
+311200,Grain and Oilseed Milling,3
+311210,Flour Milling and Malt Manufacturing,4
+311211,Flour Milling,5
+311300,Sugar and Confectionery Product Manufacturing,3
+311340,Nonchocolate Confectionery Manufacturing,4
+311350,Chocolate and Confectionery Manufacturing,4
+311351,Chocolate and Confectionery Manufacturing from Cacao Beans,5
+311352,Confectionery Manufacturing from Purchased Chocolate,5
+311600,Animal Slaughtering and Processing,3
+311610,Animal Slaughtering and Processing,4
+311611,Animal (except Poultry) Slaughtering,5
+311900,Other Food Manufacturing,3
+311920,Coffee and Tea Manufacturing,4
+311940,Seasoning and Dressing Manufacturing,4
+311942,Spice and Extract Manufacturing,5
+311990,All Other Food Manufacturing,4
+311999,All Other Miscellaneous Food Manufacturing,5
+312000,Beverage and Tobacco Product Manufacturing,2
+312100,Beverage Manufacturing,3
+312110,Soft Drink and Ice Manufacturing,4
+312111,Soft Drink Manufacturing,5
+312120,Breweries,4
+312200,Tobacco Manufacturing,3
+312230,Tobacco Manufacturing,4
+313000,Textile Mills,2
+313200,Fabric Mills,3
+313210,Broadwoven Fabric Mills,4
+313300,Textile and Fabric Finishing and Fabric Coating Mills,3
+313310,Textile and Fabric Finishing Mills,4
+314000,Textile Product Mills,2
+314900,Other Textile Product Mills,3
+314990,All Other Textile Product Mills,4
+314999,All Other Miscellaneous Textile Product Mills,5
+315000,Apparel Manufacturing,2
+315100,Apparel Knitting Mills,3
+315120,Apparel Knitting Mills,4
+315190,Other Apparel Knitting Mills,4
+315200,Cut and Sew Apparel Manufacturing,3
+316000,Leather and Allied Product Manufacturing,2
+316200,Footwear Manufacturing,3
+316210,Footwear Manufacturing,4
+320000,Manufacturing,1
+322000,Paper Manufacturing,2
+322100,"Pulp, Paper, and Paperboard Mills",3
+322200,Converted Paper Product Manufacturing,3
+322290,Other Converted Paper Product Manufacturing,4
+322291,Sanitary Paper Product Manufacturing,5
+323000,Printing and Related Support Activities,2
+323100,Printing and Related Support Activities,3
+323110,Printing,4
+323111,Commercial Printing (except Screen and Books),5
+323120,Support Activities for Printing,4
+324000,Petroleum and Coal Products Manufacturing,2
+324100,Petroleum and Coal Products Manufacturing,3
+324110,Petroleum Refineries,4
+324190,Other Petroleum and Coal Products Manufacturing,4
+324199,All Other Petroleum and Coal Products Manufacturing,5
+325000,Chemical Manufacturing,2
+325100,Basic Chemical Manufacturing,3
+325110,Petrochemical Manufacturing,4
+325130,Synthetic Dye and Pigment Manufacturing,4
+325200,"Resin, Synthetic Rubber, and Artificial and Synthetic Fibers and Filaments Manufacturing",3
+325210,Resin and Synthetic Rubber Manufacturing,4
+325211,Plastics Material and Resin Manufacturing,5
+325300,"Pesticide, Fertilizer, and Other Agricultural Chemical Manufacturing",3
+325320,Pesticide and Other Agricultural Chemical Manufacturing,4
+325400,Pharmaceutical and Medicine Manufacturing,3
+325410,Pharmaceutical and Medicine Manufacturing,4
+325412,Pharmaceutical Preparation Manufacturing,5
+325600,"Soap, Cleaning Compound, and Toilet Preparation Manufacturing",3
+325610,Soap and Cleaning Compound Manufacturing,4
+325611,Soap and Other Detergent Manufacturing,5
+325620,Toilet Preparation Manufacturing,4
+325900,Other Chemical Product and Preparation Manufacturing,3
+325990,All Other Chemical Product and Preparation Manufacturing,4
+325992,"Photographic Film, Paper, Plate, and Chemical Manufacturing",5
+325998,All Other Miscellaneous Chemical Product and Preparation Manufacturing,5
+326000,Plastics and Rubber Products Manufacturing,2
+327000,Nonmetallic Mineral Product Manufacturing,2
+327100,Clay Product and Refractory Manufacturing,3
+327120,Clay Building Material and Refractories Manufacturing,4
+330000,Manufacturing,1
+331000,Primary Metal Manufacturing,2
+331100,Iron and Steel Mills and Ferroalloy Manufacturing,3
+331110,Iron and Steel Mills and Ferroalloy Manufacturing,4
+331200,Steel Product Manufacturing from Purchased Steel,3
+331220,Rolling and Drawing of Purchased Steel,4
+331221,Rolled Steel Shape Manufacturing,5
+331222,Steel Wire Drawing,5
+332000,Fabricated Metal Product Manufacturing,2
+332300,Architectural and Structural Metals Manufacturing,3
+332500,Hardware Manufacturing,3
+332510,Hardware Manufacturing,4
+332800,"Coating, Engraving, Heat Treating, and Allied Activities",3
+332810,"Coating, Engraving, Heat Treating, and Allied Activities",4
+332812,"Metal Coating, Engraving (except Jewelry and Silverware), and Allied Services to Manufacturers",5
+332900,Other Fabricated Metal Product Manufacturing,3
+332990,All Other Fabricated Metal Product Manufacturing,4
+332992,Small Arms Ammunition Manufacturing,5
+333000,Machinery Manufacturing,2
+333100,"Agriculture, Construction, and Mining Machinery Manufacturing",3
+333110,Agricultural Implement Manufacturing,4
+333111,Farm Machinery and Equipment Manufacturing,5
+333120,Construction Machinery Manufacturing,4
+333300,Commercial and Service Industry Machinery Manufacturing,3
+333310,Commercial and Service Industry Machinery Manufacturing,4
+333314,Optical Instrument and Lens Manufacturing,5
+333316,Photographic and Photocopying Equipment Manufacturing,5
+333400,"Ventilation, Heating, Air-Conditioning, and Commercial Refrigeration Equipment Manufacturing",3
+333410,"Ventilation, Heating, Air-Conditioning, and Commercial Refrigeration Equipment Manufacturing",4
+333500,Metalworking Machinery Manufacturing,3
+333510,Metalworking Machinery Manufacturing,4
+333517,Machine Tool Manufacturing,5
+333600,"Engine, Turbine, and Power Transmission Equipment Manufacturing",3
+333610,"Engine, Turbine, and Power Transmission Equipment Manufacturing",4
+333618,Other Engine Equipment Manufacturing,5
+333900,Other General Purpose Machinery Manufacturing,3
+333920,Material Handling Equipment Manufacturing,4
+333923,"Overhead Traveling Crane, Hoist, and Monorail System Manufacturing",5
+334000,Computer and Electronic Product Manufacturing,2
+334100,Computer and Peripheral Equipment Manufacturing,3
+334110,Computer and Peripheral Equipment Manufacturing,4
+334111,Electronic Computer Manufacturing,5
+334112,Computer Storage Device Manufacturing,5
+334118,Computer Terminal and Other Computer Peripheral Equipment Manufacturing,5
+334200,Communications Equipment Manufacturing,3
+334220,Radio and Television Broadcasting and Wireless Communications Equipment Manufacturing,4
+334300,Audio and Video Equipment Manufacturing,3
+334310,Audio and Video Equipment Manufacturing,4
+334400,Semiconductor and Other Electronic Component Manufacturing,3
+334410,Semiconductor and Other Electronic Component Manufacturing,4
+334412,Bare Printed Circuit Board Manufacturing,5
+334413,Semiconductor and Related Device Manufacturing,5
+334419,Other Electronic Component Manufacturing,5
+334500,"Navigational, Measuring, Electromedical, and Control Instruments Manufacturing",3
+334510,"Navigational, Measuring, Electromedical, and Control Instruments Manufacturing",4
+334511,"Search, Detection, Navigation, Guidance, Aeronautical, and Nautical System and Instrument Manufacturing",5
+334512,"Automatic Environmental Control Manufacturing for Residential, Commercial, and Appliance Use",5
+334515,Instrument Manufacturing for Measuring and Testing Electricity and Electrical Signals,5
+334519,Other Measuring and Controlling Device Manufacturing,5
+334600,Manufacturing and Reproducing Magnetic and Optical Media,3
+334610,Manufacturing and Reproducing Magnetic and Optical Media,4
+334613,Blank Magnetic and Optical Recording Media Manufacturing,5
+334614,"Software and Other Prerecorded Compact Disc, Tape, and Record Reproducing",5
+335000,"Electrical Equipment, Appliance, and Component Manufacturing",2
+335100,Electric Lighting Equipment Manufacturing,3
+335120,Lighting Fixture Manufacturing,4
+335121,Residential Electric Lighting Fixture Manufacturing,5
+335130,Electric Lighting Equipment Manufacturing,4
+335131,Residential Electric Lighting Fixture Manufacturing,5
+335200,Household Appliance Manufacturing,3
+335220,Major Household Appliance Manufacturing,4
+335300,Electrical Equipment Manufacturing,3
+335310,Electrical Equipment Manufacturing,4
+335313,Switchgear and Switchboard Apparatus Manufacturing,5
+335314,Relay and Industrial Control Manufacturing,5
+335900,Other Electrical Equipment and Component Manufacturing,3
+335920,Communication and Energy Wire and Cable Manufacturing,4
+335921,Fiber Optic Cable Manufacturing,5
+336000,Transportation Equipment Manufacturing,2
+336100,Motor Vehicle Manufacturing,3
+336110,Automobile and Light Duty Motor Vehicle Manufacturing,4
+336111,Automobile Manufacturing,5
+336112,Light Truck and Utility Vehicle Manufacturing,5
+336120,Heavy Duty Truck Manufacturing,4
+336200,Motor Vehicle Body and Trailer Manufacturing,3
+336210,Motor Vehicle Body and Trailer Manufacturing,4
+336211,Motor Vehicle Body Manufacturing,5
+336300,Motor Vehicle Parts Manufacturing,3
+336310,Motor Vehicle Gasoline Engine and Engine Parts Manufacturing,4
+336320,Motor Vehicle Electrical and Electronic Equipment Manufacturing,4
+336390,Other Motor Vehicle Parts Manufacturing,4
+336400,Aerospace Product and Parts Manufacturing,3
+336410,Aerospace Product and Parts Manufacturing,4
+336411,Aircraft Manufacturing,5
+336412,Aircraft Engine and Engine Parts Manufacturing,5
+336414,Guided Missile and Space Vehicle Manufacturing,5
+336500,Railroad Rolling Stock Manufacturing,3
+336510,Railroad Rolling Stock Manufacturing,4
+336600,Ship and Boat Building,3
+336610,Ship and Boat Building,4
+336611,Ship Building and Repairing,5
+336900,Other Transportation Equipment Manufacturing,3
+336990,Other Transportation Equipment Manufacturing,4
+336991,"Motorcycle, Bicycle, and Parts Manufacturing",5
+336992,"Military Armored Vehicle, Tank, and Tank Component Manufacturing",5
+339000,Miscellaneous Manufacturing,2
+339100,Medical Equipment and Supplies Manufacturing,3
+339110,Medical Equipment and Supplies Manufacturing,4
+339112,Surgical and Medical Instrument Manufacturing,5
+339115,Ophthalmic Goods Manufacturing,5
+339900,Other Miscellaneous Manufacturing,3
+339920,Sporting and Athletic Goods Manufacturing,4
+420000,"Wholesale Trade, Export, Broker, Import",1
+423000,"Merchant Wholesalers, Durable Goods",2
+423100,Motor Vehicle and Motor Vehicle Parts and Supplies Merchant Wholesalers,3
+423120,Motor Vehicle Supplies and New Parts Merchant Wholesalers,4
+423400,Professional and Commercial Equipment and Supplies Merchant Wholesalers,3
+423410,Photographic Equipment and Supplies Merchant Wholesalers,4
+423430,Computer and Computer Peripheral Equipment and Software Merchant Wholesalers,4
+423450,"Medical, Dental, and Hospital Equipment and Supplies Merchant Wholesalers",4
+423600,Household Appliances and Electrical and Electronic Goods Merchant Wholesalers,3
+423620,"Household Appliances, Electric Housewares, and Consumer Electronics Merchant Wholesalers",4
+423700,"Hardware, and Plumbing and Heating Equipment and Supplies Merchant Wholesalers",3
+423740,Refrigeration Equipment and Supplies Merchant Wholesalers,4
+423800,"Machinery, Equipment, and Supplies Merchant Wholesalers",3
+423810,Construction and Mining (except Oil Well) Machinery and Equipment Merchant Wholesalers,4
+423830,Industrial Machinery and Equipment Merchant Wholesalers,4
+423900,Miscellaneous Durable Goods Merchant Wholesalers,3
+423990,Other Miscellaneous Durable Goods Merchant Wholesalers,4
+424000,"Merchant Wholesalers, Nondurable Goods",2
+424300,"Apparel, Piece Goods, and Notions Merchant Wholesalers",3
+424310,"Piece Goods, Notions, and Other Dry Goods Merchant Wholesalers",4
+424400,Grocery and Related Product Merchant Wholesalers,3
+424450,Confectionery Merchant Wholesalers,4
+424600,Chemical and Allied Products Merchant Wholesalers,3
+424690,Other Chemical and Allied Products Merchant Wholesalers,4
+424900,Miscellaneous Nondurable Goods Merchant Wholesalers,3
+424930,"Flower, Nursery Stock, and Florists' Supplies Merchant Wholesalers",4
+425000,Wholesale Electronic Markets and Agents and Brokers,2
+425100,Wholesale Electronic Markets and Agents and Brokers,3
+425120,Wholesale Trade Agents and Brokers,4
+440000,Retail Trade,1
+441000,Motor Vehicle and Parts Dealers,2
+441100,Automobile Dealers,3
+441110,New Car Dealers,4
+441300,"Automotive Parts, Accessories, and Tire Stores",3
+441310,Automotive Parts and Accessories Stores,4
+441330,Automotive Parts and Accessories Retailers,4
+442000,Furniture and Home Furnishings Stores,2
+442100,Furniture Stores,3
+442110,Furniture Stores,4
+443000,Electronics and Appliance Stores,2
+443100,Electronics and Appliance Stores,3
+443140,Electronics and Appliance Stores,4
+443142,Electronics Stores,5
+444000,Building Material and Garden Equipment and Supplies Dealers,2
+444100,Building Material and Supplies Dealers,3
+444110,Home Centers,4
+444130,Hardware Stores,4
+444140,Hardware Retailers,4
+444180,Other Building Material Dealers,4
+444190,Other Building Material Dealers,4
+445000,Food and Beverage Stores,2
+445100,Grocery Stores,3
+445110,Supermarkets and Other Grocery (except Convenience) Stores,4
+445120,Convenience Stores,4
+445130,Convenience Retailers and Vending Machine Operators,4
+445131,Convenience Retailers,5
+445300,"Beer, Wine, and Liquor Stores",3
+445310,"Beer, Wine, and Liquor Stores",4
+445320,"Beer, Wine, and Liquor Retailers",4
+446000,Health and Personal Care Stores,2
+446100,Health and Personal Care Stores,3
+446110,Pharmacies and Drug Stores,4
+446130,Optical Goods Stores,4
+447000,Gasoline Stations,2
+447100,Gasoline Stations,3
+447190,Other Gasoline Stations,4
+448000,Clothing and Clothing Accessories Stores,2
+448100,Clothing Stores,3
+448200,Shoe Stores,3
+448210,Shoe Stores,4
+449000,"Furniture, Home Furnishings, Electronics, and Appliance Retailers",2
+449100,Furniture and Home Furnishings Retailers,3
+449110,Furniture Retailers,4
+449200,Electronics and Appliance Retailers,3
+449210,Electronics and Appliance Retailers,4
+450000,Retail Trade,1
+451000,"Sporting Goods, Hobby, Musical Instrument, and Book Stores",2
+451100,"Sporting Goods, Hobby, and Musical Instrument Stores",3
+451110,Sporting Goods Stores,4
+451120,"Hobby, Toy, and Game Stores",4
+451140,Musical Instrument and Supplies Stores,4
+452000,General Merchandise Stores,2
+452200,Department Stores,3
+452210,Department Stores,4
+452300,"General Merchandise Stores, including Warehouse Clubs and Supercenters",3
+452310,"General Merchandise Stores, including Warehouse Clubs and Supercenters",4
+452311,Warehouse Clubs and Supercenters,5
+452319,All Other General Merchandise Stores,5
+453000,Miscellaneous Store Retailers,2
+453900,Other Miscellaneous Store Retailers,3
+453990,All Other Miscellaneous Store Retailers,4
+453998,All Other Miscellaneous Store Retailers (except Tobacco Stores),5
+454000,Nonstore Retailers,2
+454100,Electronic Shopping and Mail-Order Houses,3
+454110,Electronic Shopping and Mail-Order Houses,4
+455000,General Merchandise Retailers,2
+455100,Department Stores,3
+455110,Department Stores,4
+455200,"Warehouse Clubs, Supercenters, and Other General Merchandise Retailers",3
+455210,"Warehouse Clubs, Supercenters, and Other General Merchandise Retailers",4
+455211,Warehouse Clubs and Supercenters,5
+455219,All Other General Merchandise Retailers,5
+456000,Health and Personal Care Retailers,2
+456100,Health and Personal Care Retailers,3
+456110,Pharmacies and Drug Retailers,4
+456130,Optical Goods Retailers,4
+457000,Gasoline Stations and Fuel Dealers,2
+457100,Gasoline Stations,3
+457120,Other Gasoline Stations,4
+458000,"Clothing, Clothing Accessories, Shoe, and Jewelry Retailers",2
+458200,Shoe Retailers,3
+458210,Shoe Retailers,4
+459000,"Sporting Goods, Hobby, Musical Instrument, Book, and Miscellaneous Retailers",2
+459100,"Sporting Goods, Hobby, and Musical Instrument Retailers",3
+459110,Sporting Goods Retailers,4
+459120,"Hobby, Toy, and Game Retailers",4
+459140,Musical Instrument and Supplies Retailers,4
+459900,Other Miscellaneous Retailers,3
+459990,All Other Miscellaneous Retailers,4
+459999,All Other Miscellaneous Retailers,5
+480000,Transportation and Warehousing,1
+481000,Air Transportation,2
+481100,Scheduled Air Transportation,3
+481110,Scheduled Air Transportation,4
+481111,Scheduled Passenger Air Transportation,5
+481112,Scheduled Freight Air Transportation,5
+483000,Water Transportation,2
+483100,"Deep Sea, Coastal, and Great Lakes Water Transportation",3
+483110,"Deep Sea, Coastal, and Great Lakes Water Transportation",4
+483112,Deep Sea Passenger Transportation,5
+484000,Truck Transportation,2
+484100,General Freight Trucking,3
+484110,"General Freight Trucking, Local",4
+485000,Transit and Ground Passenger Transportation,2
+485100,Urban Transit Systems,3
+485110,Urban Transit Systems,4
+488000,Support Activities for Transportation,2
+488100,Support Activities for Air Transportation,3
+488110,Airport Operations,4
+488119,Other Airport Operations,5
+488400,Support Activities for Road Transportation,3
+488490,Other Support Activities for Road Transportation,4
+488500,Freight Transportation Arrangement,3
+488510,Freight Transportation Arrangement,4
+488900,Other Support Activities for Transportation,3
+488990,Other Support Activities for Transportation,4
+488999,All Other Support Activities for Transportation,5
+490000,Transportation and Warehousing,1
+491000,Postal Service,2
+491100,Postal Service,3
+491110,Postal Service,4
+492000,Couriers and Messengers,2
+492100,Couriers and Express Delivery Services,3
+492110,Couriers and Express Delivery Services,4
+510000,Information,1
+511000,Publishing Industries (except Internet),2
+511100,"Newspaper, Periodical, Book, and Directory Publishers",3
+511190,Other Publishers,4
+511199,All Other Publishers,5
+511200,Software Publishers,3
+511210,Software Publishers,4
+512000,Motion Picture and Sound Recording Industries,2
+512100,Motion Picture and Video Industries,3
+512110,Motion Picture and Video Production,4
+512200,Sound Recording Industries,3
+512240,Sound Recording Studios,4
+512290,Other Sound Recording Industries,4
+513000,Publishing Industries,2
+513100,"Newspaper, Periodical, Book, and Directory Publishers",3
+513190,Other Publishers,4
+513199,All Other Publishers,5
+513200,Software Publishers,3
+513210,Software Publishers,4
+515000,Broadcasting (except Internet),2
+515100,Radio and Television Broadcasting,3
+515110,Radio Broadcasting,4
+515112,Radio Stations,5
+515120,Television Broadcasting,4
+515200,Cable and Other Subscription Programming,3
+515210,Cable and Other Subscription Programming,4
+516000,Broadcasting and Content Providers,2
+516100,Radio and Television Broadcasting Stations,3
+516110,Radio Broadcasting Stations,4
+516120,Television Broadcasting Stations,4
+516200,"Media Streaming Distribution Services, Social Networks, and Other Media Networks and Content Providers",3
+516210,"Media Streaming Distribution Services, Social Networks, and Other Media Networks and Content Providers",4
+517000,Telecommunications,2
+517100,Wired and Wireless Telecommunications (except Satellite),3
+517110,Wired and Wireless Telecommunications Carriers (except Satellite),4
+517111,Wired Telecommunications Carriers,5
+517112,Wireless Telecommunications Carriers (except Satellite),5
+517120,Telecommunications Resellers and Agents for Wireless Telecommunication Services,4
+517121,Telecommunications Resellers,5
+517300,Wired and Wireless Telecommunications Carriers,3
+517310,Wired and Wireless Telecommunications Carriers,4
+517311,Wired Telecommunications Carriers,5
+517312,Wireless Telecommunications Carriers (except Satellite),5
+517800,All Other Telecommunications,3
+517810,All Other Telecommunications,4
+517900,Other Telecommunications,3
+517910,Other Telecommunications,4
+517911,Telecommunications Resellers,5
+517919,All Other Telecommunications,5
+518000,"Data Processing, Hosting, and Related Services",2
+518200,"Data Processing, Hosting, and Related Services",3
+518210,"Data Processing, Hosting, and Related Services",4
+519000,Other Information Services,2
+519100,Other Information Services,3
+519190,All Other Information Services,4
+519200,"Web Search Portals, Libraries, Archives, and Other Information Services",3
+519290,Web Search Portals and All Other Information Services,4
+520000,"Finance and Insurance, Financial Services",1
+521000,Monetary Authorities-Central Bank,2
+522000,Credit Intermediation and Related Activities,2
+522100,Depository Credit Intermediation,3
+522110,Commercial Banking,4
+522130,Credit Unions,4
+522180,Savings Institutions and Other Depository Credit Intermediation,4
+522190,Other Depository Credit Intermediation,4
+522200,Nondepository Credit Intermediation,3
+522210,Credit Card Issuing,4
+522220,Sales Financing,4
+522290,Other Nondepository Credit Intermediation,4
+522292,Real Estate Credit,5
+522293,International Trade Financing,5
+522294,Secondary Market Financing,5
+522298,All Other Nondepository Credit Intermediation,5
+522299,"International, Secondary Market, and All Other Nondepository Credit Intermediation",5
+522300,Activities Related to Credit Intermediation,3
+522310,Mortgage and Nonmortgage Loan Brokers,4
+522320,"Financial Transactions Processing, Reserve, and Clearinghouse Activities",4
+523000,"Securities, Commodity Contracts, and Other Financial Investments and Related Activities",2
+523100,Securities and Commodity Contracts Intermediation and Brokerage,3
+523110,Investment Banking and Securities Dealing,4
+523120,Securities Brokerage,4
+523150,Investment Banking and Securities Intermediation,4
+523900,Other Financial Investment Activities,3
+523910,Miscellaneous Intermediation,4
+523920,Portfolio Management,4
+523930,Investment Advice,4
+523940,Portfolio Management and Investment Advice,4
+523990,All Other Financial Investment Activities,4
+523999,Miscellaneous Financial Investment Activities,5
+524000,Insurance Carriers and Related Activities,2
+524100,Insurance Carriers,3
+524110,"Direct Life, Health, and Medical Insurance Carriers",4
+524113,Direct Life Insurance Carriers,5
+524114,Direct Health and Medical Insurance Carriers,5
+524120,"Direct Insurance (except Life, Health, and Medical) Carriers",4
+524126,Direct Property and Casualty Insurance Carriers,5
+524128,"Other Direct Insurance (except Life, Health, and Medical) Carriers",5
+524130,Reinsurance Carriers,4
+524200,"Agencies, Brokerages, and Other Insurance Related Activities",3
+524210,Insurance Agencies and Brokerages,4
+524290,Other Insurance Related Activities,4
+524291,Claims Adjusting,5
+524292,Third Party Administration of Insurance and Pension Funds,5
+524298,All Other Insurance Related Activities,5
+525000,"Funds, Trusts, and Other Financial Vehicles",2
+525100,Insurance and Employee Benefit Funds,3
+525110,Pension Funds,4
+525190,Other Insurance Funds,4
+530000,Real Estate and Rental and Leasing,1
+531000,Real Estate,2
+531100,Lessors of Real Estate,3
+531120,Lessors of Nonresidential Buildings (except Miniwarehouses),4
+531130,Lessors of Miniwarehouses and Self-Storage Units,4
+531200,Offices of Real Estate Agents and Brokers,3
+531210,Offices of Real Estate Agents and Brokers,4
+531300,Activities Related to Real Estate,3
+531390,Other Activities Related to Real Estate,4
+532000,Rental and Leasing Services,2
+540000,"Professional, Scientific, and Technical Services",1
+541000,"Professional, Scientific, and Technical Services",2
+541100,Legal Services,3
+541110,Offices of Lawyers,4
+541190,Other Legal Services,4
+541199,All Other Legal Services,5
+541200,"Accounting, Tax Preparation, Bookkeeping, and Payroll Services",3
+541210,"Accounting, Tax Preparation, Bookkeeping, and Payroll Services",4
+541211,Offices of Certified Public Accountants,5
+541219,Other Accounting Services,5
+541300,"Architectural, Engineering, and Related Services",3
+541330,Engineering Services,4
+541340,Drafting Services,4
+541350,Building Inspection Services,4
+541370,Surveying and Mapping (except Geophysical) Services,4
+541400,Specialized Design Services,3
+541410,Interior Design Services,4
+541420,Industrial Design Services,4
+541430,Graphic Design Services,4
+541490,Other Specialized Design Services,4
+541500,Computer Systems Design and Related Services,3
+541510,Computer Systems Design and Related Services,4
+541511,Custom Computer Programming Services,5
+541512,Computer Systems Design Services,5
+541519,Other Computer Related Services,5
+541600,"Management, Scientific, and Technical Consulting Services",3
+541610,Management Consulting Services,4
+541611,Administrative Management and General Management Consulting Services,5
+541612,Human Resources Consulting Services,5
+541614,"Process, Physical Distribution, and Logistics Consulting Services",5
+541618,Other Management Consulting Services,5
+541690,Other Scientific and Technical Consulting Services,4
+541700,Scientific Research and Development Services,3
+541710,"Research and Development in the Physical, Engineering, and Life Sciences",4
+541713,Research and Development in Nanotechnology,5
+541714,Research and Development in Biotechnology (except Nanobiotechnology),5
+541715,"Research and Development in the Physical, Engineering, and Life Sciences (except Nanotechnology and Biotechnology)",5
+541720,Research and Development in the Social Sciences and Humanities,4
+541800,"Advertising, Public Relations, and Related Services",3
+541820,Public Relations Agencies,4
+541870,Advertising Material Distribution Services,4
+541890,Other Services Related to Advertising,4
+541900,"Other Professional, Scientific, and Technical Services",3
+541930,Translation and Interpretation Services,4
+541990,"All Other Professional, Scientific, and Technical Services",4
+550000,Management of Companies and Enterprises,1
+551000,Management of Companies and Enterprises,2
+551100,Management of Companies and Enterprises,3
+551110,Management of Companies and Enterprises,4
+551111,Offices of Bank Holding Companies,5
+551112,Offices of Other Holding Companies,5
+551114,"Corporate, Subsidiary, and Regional Managing Offices",5
+560000,Administrative and Support and Waste Management and Remediation Services,1
+561000,Administrative and Support Services,2
+561100,Office Administrative Services,3
+561110,Office Administrative Services,4
+561300,Employment Services,3
+561310,Employment Placement Agencies and Executive Search Services,4
+561312,Executive Search Services,5
+561400,Business Support Services,3
+561410,Document Preparation Services,4
+561420,Telephone Call Centers,4
+561421,Telephone Answering Services,5
+561422,Telemarketing Bureaus and Other Contact Centers,5
+561430,Business Service Centers,4
+561431,Private Mail Centers,5
+561439,Other Business Service Centers (including Copy Shops),5
+561440,Collection Agencies,4
+561490,Other Business Support Services,4
+561491,Repossession Services,5
+561499,All Other Business Support Services,5
+561500,Travel Arrangement and Reservation Services,3
+561590,Other Travel Arrangement and Reservation Services,4
+561591,Convention and Visitors Bureaus,5
+561599,All Other Travel Arrangement and Reservation Services,5
+561600,Investigation and Security Services,3
+561610,"Investigation, Guard, and Armored Car Services",4
+561611,Investigation Services,5
+561612,Security Guards and Patrol Services,5
+561700,Services to Buildings and Dwellings,3
+561790,Other Services to Buildings and Dwellings,4
+561900,Other Support Services,3
+561910,Packaging and Labeling Services,4
+561920,Convention and Trade Show Organizers,4
+561990,All Other Support Services,4
+562000,Waste Management and Remediation Services,2
+562200,Waste Treatment and Disposal,3
+562210,Waste Treatment and Disposal,4
+562211,Hazardous Waste Treatment and Disposal,5
+610000,Educational Services,1
+611000,Educational Services,2
+611300,"Colleges, Universities, and Professional Schools",3
+611310,"Colleges, Universities, and Professional Schools",4
+611400,Business Schools and Computer and Management Training,3
+611430,Professional and Management Development Training,4
+611500,Technical and Trade Schools,3
+611510,Technical and Trade Schools,4
+611512,Flight Training,5
+611519,Other Technical and Trade Schools,5
+611600,Other Schools and Instruction,3
+611610,Fine Arts Schools,4
+611620,Sports and Recreation Instruction,4
+611630,Language Schools,4
+611690,All Other Schools and Instruction,4
+611691,Exam Preparation and Tutoring,5
+611692,Automobile Driving Schools,5
+611699,All Other Miscellaneous Schools and Instruction,5
+611700,Educational Support Services,3
+611710,Educational Support Services,4
+620000,"Health Care and Social Assistance, Health",1
+621000,Ambulatory Health Care Services,2
+621100,Offices of Physicians,3
+621110,Offices of Physicians,4
+621111,Offices of Physicians (except Mental Health Specialists),5
+621200,Offices of Dentists,3
+621210,Offices of Dentists,4
+621400,Outpatient Care Centers,3
+621490,Other Outpatient Care Centers,4
+621491,HMO Medical Centers,5
+621500,Medical and Diagnostic Laboratories,3
+621510,Medical and Diagnostic Laboratories,4
+621511,Medical Laboratories,5
+621600,Home Health Care Services,3
+621610,Home Health Care Services,4
+623000,Nursing and Residential Care Facilities,2
+624000,Social Assistance,2
+624300,Vocational Rehabilitation Services,3
+624310,Vocational Rehabilitation Services,4
+710000,"Arts, Entertainment, and Recreation, Leisure",1
+711000,"Performing Arts, Spectator Sports, and Related Industries",2
+711100,Performing Arts Companies,3
+711110,Theater Companies and Dinner Theaters,4
+711200,Spectator Sports,3
+711210,Spectator Sports,4
+711211,Sports Teams and Clubs,5
+711300,"Promoters of Performing Arts, Sports, and Similar Events",3
+711310,"Promoters of Performing Arts, Sports, and Similar Events with Facilities",4
+711320,"Promoters of Performing Arts, Sports, and Similar Events without Facilities",4
+711400,"Agents and Managers for Artists, Athletes, Entertainers, and Other Public Figures",3
+711410,"Agents and Managers for Artists, Athletes, Entertainers, and Other Public Figures",4
+711500,"Independent Artists, Writers, and Performers",3
+711510,"Independent Artists, Writers, and Performers",4
+712000,"Museums, Historical Sites, and Similar Institutions",2
+712100,"Museums, Historical Sites, and Similar Institutions",3
+713000,"Amusement, Gambling, and Recreation Industries",2
+713900,Other Amusement and Recreation Industries,3
+713910,Golf Courses and Country Clubs,4
+720000,Accommodation and Food Services,1
+721000,Accommodation,2
+721100,Traveler Accommodation,3
+721110,Hotels (except Casino Hotels) and Motels,4
+721120,Casino Hotels,4
+721190,Other Traveler Accommodation,4
+721191,Bed-and-Breakfast Inns,5
+721199,All Other Traveler Accommodation,5
+722000,Food Services and Drinking Places,2
+722300,Special Food Services,3
+722310,Food Service Contractors,4
+722320,Caterers,4
+722500,Restaurants and Other Eating Places,3
+722510,Restaurants and Other Eating Places,4
+722511,Full-Service Restaurants,5
+722513,Limited-Service Restaurants,5
+722514,"Cafeterias, Grill Buffets, and Buffets",5
+722515,Snack and Nonalcoholic Beverage Bars,5
+810000,Other Services (except Public Administration),1
+811000,Repair and Maintenance,2
+812000,Personal and Laundry Services,2
+812100,Personal Care Services,3
+812110,"Hair, Nail, and Skin Care Services",4
+812112,Beauty Salons,5
+812300,Drycleaning and Laundry Services,3
+812320,Drycleaning and Laundry Services (except Coin-Operated),4
+812900,Other Personal Services,3
+812990,All Other Personal Services,4
+813000,"Religious, Grantmaking, Civic, Professional, and Similar Organizations",2
+813100,Religious Organizations,3
+813110,Religious Organizations,4
+813200,Grantmaking and Giving Services,3
+813210,Grantmaking and Giving Services,4
+813211,Grantmaking Foundations,5
+813400,Civic and Social Organizations,3
+813410,Civic and Social Organizations,4
+813900,"Business, Professional, Labor, Political, and Similar Organizations",3
+813920,Professional Organizations,4
+920000,Public Administration,1
+921000,"Executive, Legislative, and Other General Government Support",2
+921100,"Executive, Legislative, and Other General Government Support",3
+921110,Executive Offices,4
+921120,Legislative Bodies,4
+921190,Other General Government Support,4
+922000,"Justice, Public Order, and Safety Activities",2
+922100,"Justice, Public Order, and Safety Activities",3
+922120,Police Protection,4
+922190,"Other Justice, Public Order, and Safety Activities",4
+926000,Administration of Economic Programs,2
+926100,Administration of Economic Programs,3
+926130,"Regulation and Administration of Communications, Electric, Gas, and Other Utilities",4
+927000,Space Research and Technology,2
+928000,National Security and International Affairs,2
+928100,National Security and International Affairs,3
+928110,National Security,4
+928120,International Affairs,4

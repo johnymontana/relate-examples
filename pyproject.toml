@@ -4,9 +4,14 @@ version = "0.1.0"
 description = "Runnable examples for Relate, the embedded openCypher graph database"
 requires-python = ">=3.11"
 dependencies = [
-    "relate-db==1.2.0",
+    "relate-db==1.3.0",
     "pytest>=8",
 ]
+
+[dependency-groups]
+# Only for examples/02-wasm-text2cypher/harness/fetch.py, run by hand and online.
+# A plain `uv sync` does not install it: `uv run --group fetch ...` does.
+fetch = ["neo4j==6.1.0"]
 
 [tool.uv]
 package = false

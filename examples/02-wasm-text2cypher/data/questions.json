@@ -1,0 +1,453 @@
+{
+  "description": "Questions about the companies store (data/companies.ontology.yaml, data/tables/), each with a reference ('gold') Cypher query for Relate 1.3.0 that answers it on this data. They are scored apart from the document's cookbook: the cookbook is given to the model as worked examples, these questions are what its queries are judged on. Per question: id; question, as a visitor would type it; gold; search_text when gold searches news by meaning ($search_vector is that text embedded with all-MiniLM-L6-v2); elements, the ontology elements gold uses, in the document's reference form; tags, what it tests (glossary below); needs, what a query writer with only the schema gets wrong, or 'nothing' for a control; compare, how another query's rows are judged against gold's (web/score.js): order lists the gold columns whose order the question asks for (empty: any order), extra_columns allows columns beyond gold's (true throughout: a column the question did not ask for, such as a uri that tells two people apart, the currency beside an amount or whether a head office is confirmed, adds to the answer without changing it, and the document asks for some of them), distinct ignores repeated rows; suggested, offered by the page as a chip.",
+  "tags": {
+    "control": "the schema and the instructions both variants get are enough: labels, relationship ends, property names and types",
+    "dialect": "a control that rests on a rule of Relate's Cypher which the shared instructions state (a descending sort puts nulls first, a vector SEARCH is written inside the pattern that restricts it, a full-text text is whole words); the ontology adds nothing, so it is not a trap",
+    "direction": "a relationship between two nodes of one label, whose direction only the ontology states",
+    "one-way": "a symmetric link stored from one side only, or a pair of inverse links each partly recorded",
+    "funding-round": "the funding round is a node between the recipient and its investors, who are organizations or people",
+    "vocabulary": "a coded value whose spelling only the ontology lists (form types, round series, patent status, exchanges)",
+    "alias": "the question's word is not the property's name (ticker, HQ)",
+    "money": "an amount in plain currency units, in the currency stored beside it",
+    "head-office": "the headquarters flag, missing on most organizations, and the fallback to current primary offices",
+    "naics": "the NAICS tree: sectors spanning several codes, classification at every level, BROADER from narrow to broad",
+    "yearly-revenue": "revenue of a given year, or over time, is an AnnualRevenue node, not the headline figure",
+    "applicant-owner": "a patent's applicant (APPLIED_FOR) and owner (ASSIGNED) are separate and can differ",
+    "citations": "CITES runs from the citing patent to the cited one",
+    "full-text": "names compare exactly; a word in a name is found through the full-text index"
+  },
+  "questions": [
+    {
+      "id": "ceo-microsoft",
+      "question": "Who is the chief executive of Microsoft?",
+      "gold": "MATCH (:Organization {name: 'Microsoft'})-[:HAS_CEO]->(ceo:Person)\nRETURN ceo.name AS ceo",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-ceo", "node:person", "property:person.name"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": true
+    },
+    {
+      "id": "board-size-ibm",
+      "question": "How many people sit on IBM's board of directors?",
+      "gold": "MATCH (:Organization {name: 'IBM'})-[:HAS_BOARD_MEMBER]->(director:Person)\nRETURN count(DISTINCT director) AS boardMembers",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-board-member", "node:person"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "founders-meta",
+      "question": "List the names of the people who founded Meta Platforms.",
+      "gold": "MATCH (:Organization {name: 'Meta Platforms'})-[:FOUNDED_BY]->(founder:Person)\nRETURN founder.name AS founder\nORDER BY founder",
+      "elements": ["node:organization", "property:organization.name", "relationship:founded-by", "node:person", "property:person.name"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "ceo-of-two",
+      "question": "Which person is the chief executive of more than one organization, and which organizations does that person lead?",
+      "gold": "MATCH (org:Organization)-[:HAS_CEO]->(ceo:Person)\nWITH ceo, collect(org.name) AS led\nWHERE size(led) > 1\nUNWIND led AS organization\nRETURN ceo.name AS ceo, organization\nORDER BY ceo, organization",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-ceo", "node:person", "property:person.name"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "shared-board-apple-disney",
+      "question": "Which people sit on the boards of both Apple Inc. and Disney?",
+      "gold": "MATCH (:Organization {name: 'Apple Inc.'})-[:HAS_BOARD_MEMBER]->(director:Person)\n      <-[:HAS_BOARD_MEMBER]-(:Organization {name: 'Disney'})\nRETURN director.name AS director\nORDER BY director",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-board-member", "node:person", "property:person.name"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "shared-technology-tesla-toyota",
+      "question": "Which technologies do both Tesla and Toyota Motor use?",
+      "gold": "MATCH (:Organization {name: 'Tesla'})-[:USES_TECHNOLOGY]->(tech:Technology)\n      <-[:USES_TECHNOLOGY]-(:Organization {name: 'Toyota Motor'})\nRETURN tech.name AS technology\nORDER BY technology",
+      "elements": ["node:organization", "property:organization.name", "relationship:uses-technology", "node:technology", "property:technology.name"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "founded-boeing",
+      "question": "On what date was Boeing founded?",
+      "gold": "MATCH (org:Organization {name: 'Boeing'})\nRETURN org.foundingDate AS founded",
+      "elements": ["node:organization", "property:organization.name", "property:organization.founding-date"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": true
+    },
+    {
+      "id": "articles-nestle",
+      "question": "How many news articles mention Nestlé?",
+      "gold": "MATCH (article:Article)-[:MENTIONS]->(:Organization {name: 'Nestlé'})\nRETURN count(DISTINCT article) AS articles",
+      "elements": ["node:article", "relationship:mentions", "node:organization", "property:organization.name"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "filings-alphabet",
+      "question": "How many SEC filings has Alphabet made?",
+      "gold": "MATCH (:Organization {name: 'Alphabet'})-[:FILED]->(filing:SECFiling)\nRETURN count(filing) AS filings",
+      "elements": ["node:organization", "property:organization.name", "relationship:filed", "node:sec-filing"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "boards-three-or-more",
+      "question": "Which people sit on the boards of at least three organizations? List their names.",
+      "gold": "MATCH (org:Organization)-[:HAS_BOARD_MEMBER]->(director:Person)\nWITH director, count(DISTINCT org) AS boards\nWHERE boards >= 3\nRETURN director.name AS director\nORDER BY director",
+      "elements": ["node:organization", "relationship:has-board-member", "node:person", "property:person.name"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "boards-arnault",
+      "question": "On which organizations' boards does Bernard Arnault sit?",
+      "gold": "MATCH (org:Organization)-[:HAS_BOARD_MEMBER]->(:Person {name: 'Bernard Arnault'})\nRETURN org.name AS organization\nORDER BY organization",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-board-member", "node:person", "property:person.name"],
+      "tags": ["control"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "chain-above-youtube",
+      "question": "Which organizations sit above YouTube in an ownership chain, at any distance?",
+      "gold": "MATCH (owner:Organization)-[:HAS_SUBSIDIARY*1..6]->(:Organization {name: 'YouTube'})\nRETURN DISTINCT owner.name AS owner\nORDER BY owner",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-subsidiary"],
+      "tags": ["direction"],
+      "needs": "HAS_SUBSIDIARY joins two Organizations and the schema does not say the parent is at its start, so the walk can go down from YouTube, which owns nothing, or in both directions, which adds YouTube itself.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "predecessor-yum",
+      "question": "Which organization does the data name as the predecessor of Yum! Brands?",
+      "gold": "MATCH (:Organization {name: 'Yum! Brands'})-[:PREDECESSOR]->(before:Organization)\nRETURN before.name AS predecessor",
+      "elements": ["node:organization", "property:organization.name", "relationship:predecessor"],
+      "tags": ["direction"],
+      "needs": "PREDECESSOR joins two Organizations and the schema does not say the successor is at its start, so the query can look for what Yum! Brands preceded, which is nothing.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "successor-merrill-lynch",
+      "question": "Which organization succeeded Merrill Lynch?",
+      "gold": "MATCH (successor:Organization)-[:PREDECESSOR]->(:Organization {name: 'Merrill Lynch'})\nRETURN successor.name AS successor",
+      "elements": ["node:organization", "property:organization.name", "relationship:predecessor"],
+      "tags": ["direction"],
+      "needs": "Read as 'Merrill Lynch is the predecessor of', PREDECESSOR is followed out of Merrill Lynch, which names no predecessor of its own.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "customers-goldman-sachs",
+      "question": "Which organizations are customers of Goldman Sachs?",
+      "gold": "MATCH (seller:Organization {name: 'Goldman Sachs'})\nMATCH (customer:Organization)\nWHERE (seller)-[:HAS_CUSTOMER]->(customer)\n   OR (customer)-[:HAS_SUPPLIER]->(seller)\nRETURN customer.name AS customer\nORDER BY customer",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-customer", "relationship:has-supplier"],
+      "tags": ["direction", "one-way"],
+      "needs": "HAS_CUSTOMER out of Goldman Sachs finds 4 of its 8 customers; the other 4 are stored only as HAS_SUPPLIER from the customer, which the schema cannot tell.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": true
+    },
+    {
+      "id": "competitors-count-microsoft",
+      "question": "How many different competitors does Microsoft have?",
+      "gold": "MATCH (:Organization {name: 'Microsoft'})-[:HAS_COMPETITOR]-(rival:Organization)\nRETURN count(DISTINCT rival) AS competitors",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-competitor"],
+      "tags": ["one-way"],
+      "needs": "HAS_COMPETITOR is stored from one side only, so following it out of Microsoft counts 15, and an undirected match without DISTINCT counts 48, where the answer is 34.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": true
+    },
+    {
+      "id": "partners-nike",
+      "question": "Which organizations are Nike's partners?",
+      "gold": "MATCH (:Organization {name: 'Nike'})-[:HAS_PARTNER]-(partner:Organization)\nRETURN DISTINCT partner.name AS partner\nORDER BY partner",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-partner"],
+      "tags": ["one-way"],
+      "needs": "HAS_PARTNER is stored from whichever side the source found it, so following it out of Nike finds 7 of its 14 partners.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": true
+    },
+    {
+      "id": "investors-people-google",
+      "question": "Which people invested in Google's funding rounds?",
+      "gold": "MATCH (:Organization {name: 'Google'})-[:HAS_INVESTMENT]->(round:Investment)\n      <-[:INVESTED_IN]-(investor:Investor:Person)\nRETURN DISTINCT investor.name AS investor\nORDER BY investor",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-investment", "node:investment", "relationship:invested-in", "node:investor", "node:person", "property:person.name"],
+      "tags": ["funding-round"],
+      "needs": "The schema shows INVESTED_IN from Investor to Investment but not that the round sits between investor and company, that Investor is a second label on people and organizations, or that an investor's name is read from Person.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "portfolio-count-nvidia",
+      "question": "How many different companies has Nvidia invested in?",
+      "gold": "MATCH (:Investor:Organization {name: 'Nvidia'})-[:INVESTED_IN]->(round:Investment)\n      <-[:HAS_INVESTMENT]-(company:Organization)\nRETURN count(DISTINCT company) AS companies",
+      "elements": ["node:investor", "node:organization", "property:organization.name", "relationship:invested-in", "node:investment", "relationship:has-investment"],
+      "tags": ["funding-round"],
+      "needs": "Nvidia's HAS_INVESTMENT edges would be rounds it received (it has none, so the count is 0); the companies it backed are two hops away, through each round's INVESTED_IN and HAS_INVESTMENT.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "grants-energy-department",
+      "question": "Which companies received grants from the US Department of Energy?",
+      "gold": "MATCH (:Investor:Organization {name: 'US Department of Energy'})-[:INVESTED_IN]->(round:Investment)\n      <-[:HAS_INVESTMENT]-(company:Organization)\nWHERE round.series = 'Grant'\nRETURN DISTINCT company.name AS company\nORDER BY company",
+      "elements": ["node:investor", "node:organization", "property:organization.name", "relationship:invested-in", "node:investment", "property:investment.series", "relationship:has-investment"],
+      "tags": ["funding-round", "vocabulary"],
+      "needs": "A grant is a round whose series is 'Grant'; without that the query also returns Ford and Tesla, whose rounds from the department were debt, and the round between investor and company is not in the schema.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": true
+    },
+    {
+      "id": "annual-report-filers",
+      "question": "How many organizations have filed an annual report with the SEC?",
+      "gold": "MATCH (org:Organization)-[:FILED]->(filing:SECFiling)\nWHERE filing.formType IN ['10-K', '20-F']\nRETURN count(DISTINCT org) AS organizations",
+      "elements": ["node:organization", "relationship:filed", "node:sec-filing", "property:sec-filing.form-type"],
+      "tags": ["vocabulary"],
+      "needs": "formType is a STRING with no values in the schema, so an annual report becomes '10-K', which finds 55 of the 74 organizations: foreign private issuers file 20-F.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "post-ipo-debt-meta",
+      "question": "How much did Meta Platforms raise through post-IPO debt rounds, in US dollars?",
+      "gold": "MATCH (:Organization {name: 'Meta Platforms'})-[:HAS_INVESTMENT]->(round:Investment)\nWHERE round.series = 'Post Ipo Debt' AND round.currency = 'USD'\nRETURN sum(round.amount) AS raised",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-investment", "node:investment", "property:investment.series", "property:investment.amount", "property:investment.currency"],
+      "tags": ["vocabulary", "money"],
+      "needs": "The series is spelled 'Post Ipo Debt', which the schema cannot give ('Post-IPO Debt' and 'debt' match nothing), and the currency code is 'USD'.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "granted-patents-siemens",
+      "question": "How many of Siemens' patents have been granted?",
+      "gold": "MATCH (:Organization {name: 'Siemens'})-[:APPLIED_FOR|ASSIGNED]->(patent:Patent)\nWHERE patent.status = 'Active'\nRETURN count(DISTINCT patent) AS granted",
+      "elements": ["node:organization", "property:organization.name", "relationship:applied-for", "relationship:assigned", "node:patent", "property:patent.status"],
+      "tags": ["vocabulary", "applicant-owner"],
+      "needs": "A granted patent has status 'Active', not 'Granted', which the schema cannot say; a patent of Siemens is one it applied for or owns.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "ticker-ba-nyse",
+      "question": "Which company trades under the ticker BA on the New York Stock Exchange?",
+      "gold": "MATCH (org:Organization)\nWHERE org.stockSymbol = 'BA' AND org.stockExchange = 'New York Stock Exchange (NYSE)'\nRETURN org.name AS company",
+      "elements": ["node:organization", "property:organization.name", "property:organization.stock-symbol", "property:organization.stock-exchange"],
+      "tags": ["alias", "vocabulary"],
+      "needs": "A ticker is stockSymbol and is not unique (BA is also BAE Systems on the London Stock Exchange), and the exchange is spelled 'New York Stock Exchange (NYSE)', not 'NYSE'.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": true
+    },
+    {
+      "id": "listed-tokyo",
+      "question": "Which companies are listed on the Tokyo Stock Exchange? Give each company's name and ticker.",
+      "gold": "MATCH (org:Organization)\nWHERE org.stockExchange = 'Tokyo Stock Exchange (JPX)'\nRETURN org.name AS company, org.stockSymbol AS ticker\nORDER BY company",
+      "elements": ["node:organization", "property:organization.name", "property:organization.stock-exchange", "property:organization.stock-symbol"],
+      "tags": ["alias", "vocabulary"],
+      "needs": "The exchange is stored as 'Tokyo Stock Exchange (JPX)', so 'Tokyo Stock Exchange' or 'TSE' finds nothing, and the ticker is stockSymbol.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": true
+    },
+    {
+      "id": "headcount-top-three",
+      "question": "Which three organizations have the largest headcount, and how many employees does each have?",
+      "gold": "MATCH (org:Organization)\nWHERE org.nbEmployees IS NOT NULL\nRETURN org.name AS organization, org.nbEmployees AS employees\nORDER BY employees DESC, organization\nLIMIT 3",
+      "elements": ["node:organization", "property:organization.name", "property:organization.nb-employees"],
+      "tags": ["control", "dialect"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "revenue-over-300-billion",
+      "question": "Which companies, with their revenue stated in US dollars, report more than 300 billion?",
+      "gold": "MATCH (org:Organization)\nWHERE org.revenueCurrency = 'USD' AND org.revenueValue > 300000000000\nRETURN org.name AS company\nORDER BY company",
+      "elements": ["node:organization", "property:organization.name", "property:organization.revenue-value", "property:organization.revenue-currency"],
+      "tags": ["money"],
+      "needs": "revenueValue is in plain units of revenueCurrency, so without the currency the query ranks won and yen with dollars (Samsung Electronics and Toyota Motor come first), and 300 billion is 300000000000, not 300.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "funding-total-alibaba",
+      "question": "How much money has Alibaba Group raised in its funding rounds? Give the total for each currency in which an amount is recorded.",
+      "gold": "MATCH (:Organization {name: 'Alibaba Group'})-[:HAS_INVESTMENT]->(round:Investment)\nWHERE round.amount IS NOT NULL\nRETURN round.currency AS currency, sum(round.amount) AS raised\nORDER BY currency",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-investment", "node:investment", "property:investment.amount", "property:investment.currency"],
+      "tags": ["money", "funding-round"],
+      "needs": "Each round's amount is in its own currency (HKD and USD here), which the schema does not connect to amount, so one sum adds Hong Kong dollars to US dollars.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "head-office-meta",
+      "question": "In which city is Meta Platforms headquartered?",
+      "gold": "MATCH (:Organization {name: 'Meta Platforms'})-[office:IN_CITY]->(city:City)\nWHERE office.isHeadOffice = true\nRETURN city.name AS city",
+      "elements": ["node:organization", "property:organization.name", "relationship:in-city", "property:in-city.is-head-office", "node:city", "property:city.name"],
+      "tags": ["head-office"],
+      "needs": "The schema lists isPrimary and isHeadOffice on IN_CITY without saying which marks the headquarters; isPrimary marks two of Meta's offices, Menlo Park and Toronto.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "head-office-ups",
+      "question": "Where is UPS's HQ? List every city the data could mean.",
+      "gold": "MATCH (:Organization {name: 'UPS'})-[office:IN_CITY]->(city:City)\nWHERE office.isHeadOffice = true\n   OR (office.isHeadOffice IS NULL AND office.isPrimary AND office.isCurrent)\nRETURN city.name AS city\nORDER BY city",
+      "elements": ["node:organization", "property:organization.name", "relationship:in-city", "property:in-city.is-head-office", "property:in-city.is-primary", "property:in-city.is-current", "node:city", "property:city.name"],
+      "tags": ["head-office", "alias"],
+      "needs": "UPS has no isHeadOffice flag, so filtering on it finds nothing; the fallback is its current primary offices, and isPrimary alone adds Greenwich, a former office (isCurrent false).",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": true
+    },
+    {
+      "id": "naics-retail-count",
+      "question": "How many organizations are classified under the NAICS Retail Trade sector?",
+      "gold": "MATCH (org:Organization)-[:CLASSIFIED_AS]->(sector:NAICSCode)\nWHERE sector.level = 1 AND sector.name = 'Retail Trade'\nRETURN count(DISTINCT org) AS organizations",
+      "elements": ["node:organization", "relationship:classified-as", "node:naics-code", "property:naics-code.level", "property:naics-code.name"],
+      "tags": ["naics"],
+      "needs": "Retail Trade is two sector codes (440000 and 450000); one code finds 41 of the 43 organizations.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "naics-sector-of-513210",
+      "question": "Which NAICS sector does the code 513210 roll up to? Give the sector's code and name.",
+      "gold": "MATCH (:NAICSCode {code: '513210'})-[:BROADER*1..4]->(sector:NAICSCode {level: 1})\nRETURN sector.code AS code, sector.name AS sector",
+      "elements": ["node:naics-code", "property:naics-code.code", "relationship:broader", "property:naics-code.level", "property:naics-code.name"],
+      "tags": ["naics", "direction"],
+      "needs": "BROADER points from the narrower code to the broader one and level 1 is a sector; the schema says neither, so the walk can go down from 513210, which has no narrower code, or the sector can be picked by the shape of its code instead of its level.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "revenue-2020-microsoft",
+      "question": "What was Microsoft's revenue in fiscal year 2020, and in which currency?",
+      "gold": "MATCH (:Organization {name: 'Microsoft'})-[:REPORTED]->(revenue:AnnualRevenue)\nWHERE revenue.year = 2020\nRETURN revenue.value AS revenue, revenue.currency AS currency",
+      "elements": ["node:organization", "property:organization.name", "relationship:reported", "node:annual-revenue", "property:annual-revenue.year", "property:annual-revenue.value", "property:annual-revenue.currency"],
+      "tags": ["yearly-revenue"],
+      "needs": "Organization.revenueValue (245 billion) is the latest headline figure; a given year is an AnnualRevenue node with an INTEGER year (143 billion for 2020).",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "revenue-peak-year-intel",
+      "question": "In which year did Intel report its highest revenue in US dollars, and how much was it?",
+      "gold": "MATCH (:Organization {name: 'Intel'})-[:REPORTED]->(revenue:AnnualRevenue)\nWHERE revenue.currency = 'USD'\nRETURN revenue.year AS year, revenue.value AS revenue\nORDER BY revenue DESC, year\nLIMIT 1",
+      "elements": ["node:organization", "property:organization.name", "relationship:reported", "node:annual-revenue", "property:annual-revenue.year", "property:annual-revenue.value", "property:annual-revenue.currency"],
+      "tags": ["yearly-revenue", "money"],
+      "needs": "Yearly revenue is the AnnualRevenue nodes, not the headline revenueValue (53 billion), and their currency is a separate property.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "patents-count-microsoft",
+      "question": "How many patents does Microsoft have?",
+      "gold": "MATCH (:Organization {name: 'Microsoft'})-[:APPLIED_FOR|ASSIGNED]->(patent:Patent)\nRETURN count(DISTINCT patent) AS patents",
+      "elements": ["node:organization", "property:organization.name", "relationship:applied-for", "relationship:assigned", "node:patent"],
+      "tags": ["applicant-owner"],
+      "needs": "Microsoft relates to a patent as applicant (APPLIED_FOR, 14) or owner (ASSIGNED, 7): either alone misses some, and both without DISTINCT count 21 where the answer is 15.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": true
+    },
+    {
+      "id": "patents-fujitsu-applicants",
+      "question": "Which organizations other than Fujitsu applied for patents that Fujitsu owns?",
+      "gold": "MATCH (applicant:Organization)-[:APPLIED_FOR]->(patent:Patent)\n      <-[:ASSIGNED]-(owner:Organization {name: 'Fujitsu'})\nWHERE applicant <> owner\nRETURN DISTINCT applicant.name AS applicant\nORDER BY applicant",
+      "elements": ["node:organization", "property:organization.name", "relationship:applied-for", "relationship:assigned", "node:patent"],
+      "tags": ["applicant-owner"],
+      "needs": "The schema has APPLIED_FOR and ASSIGNED but not which is the applicant and which the owner, so the query can read them the other way round; Fujitsu applied for 16 of its own patents, which the question leaves out.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "citing-walmart-patents",
+      "question": "How many different patents cite at least one of Walmart's patents?",
+      "gold": "MATCH (:Organization {name: 'Walmart'})-[:APPLIED_FOR|ASSIGNED]->(patent:Patent)<-[:CITES]-(citing:Patent)\nWHERE citing <> patent\nRETURN count(DISTINCT citing) AS citingPatents",
+      "elements": ["node:organization", "property:organization.name", "relationship:applied-for", "relationship:assigned", "node:patent", "relationship:cites"],
+      "tags": ["citations", "direction"],
+      "needs": "CITES runs from the citing patent to the cited one, which a Patent-to-Patent schema cannot say, so the query can count what Walmart's patents cite (9) instead of the 18 that cite them. A patent citing itself is not another patent citing it (it changes nothing here). Walmart's patents with no recorded owner have no citations, so ASSIGNED alone gives the same 18 and the question does not test the applicant and owner.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "most-citing-bp-patent",
+      "question": "Which of BP's patents cites the most other patents? Give its number, its title and how many other patents it cites.",
+      "gold": "MATCH (:Organization {name: 'BP'})-[:APPLIED_FOR|ASSIGNED]->(patent:Patent)-[:CITES]->(other:Patent)\nWHERE patent <> other\nRETURN patent.patentNumber AS patent, patent.name AS title, count(DISTINCT other) AS cited\nORDER BY cited DESC, patent\nLIMIT 1",
+      "elements": ["node:organization", "property:organization.name", "relationship:applied-for", "relationship:assigned", "node:patent", "property:patent.patent-number", "property:patent.name", "relationship:cites"],
+      "tags": ["citations"],
+      "needs": "CITES runs from the citing patent to the cited one, which a Patent-to-Patent schema cannot say, so the query can count the patents that cite BP's patents instead of the ones they cite; a patent that cites itself is not citing another.",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "word-bank-count",
+      "question": "How many organizations have the word 'Bank' in their name?",
+      "gold": "MATCH (org:Organization)\n  SEARCH org IN (FULLTEXT INDEX organization_name_fulltext FOR 'bank' LIMIT 500)\n  SCORE AS score\nRETURN count(org) AS organizations",
+      "elements": ["node:organization", "index:organization.organization-name-fulltext"],
+      "tags": ["control", "dialect"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "ceo-costco",
+      "question": "Who is the chief executive of Costco?",
+      "gold": "MATCH (org:Organization)\n  SEARCH org IN (FULLTEXT INDEX organization_name_fulltext FOR 'costco' LIMIT 1)\n  SCORE AS score\nMATCH (org)-[:HAS_CEO]->(ceo:Person)\nRETURN ceo.name AS ceo",
+      "elements": ["node:organization", "index:organization.organization-name-fulltext", "relationship:has-ceo", "node:person", "property:person.name"],
+      "tags": ["full-text"],
+      "needs": "Names compare exactly and the organization is 'Costco Wholesale', so {name: 'Costco'} finds nothing; the schema lists the full-text index but not that names are the short common name, so the query must find the organization by a word of it.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "ceo-hyundai",
+      "question": "Who is the chief executive of Hyundai?",
+      "gold": "MATCH (org:Organization)\n  SEARCH org IN (FULLTEXT INDEX organization_name_fulltext FOR 'hyundai' LIMIT 1)\n  SCORE AS score\nMATCH (org)-[:HAS_CEO]->(ceo:Person)\nRETURN ceo.name AS ceo",
+      "elements": ["node:organization", "index:organization.organization-name-fulltext", "relationship:has-ceo", "node:person", "property:person.name"],
+      "tags": ["full-text"],
+      "needs": "The organization is 'Hyundai Motor', so {name: 'Hyundai'} finds nothing; the schema lists the full-text index but not that a name is exact, so the query must find the organization by a word of it.",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    },
+    {
+      "id": "news-boeing-labour",
+      "question": "What does the news say about strikes and union talks at Boeing? Give the two most relevant passages with their article titles.",
+      "gold": "MATCH (:Organization {name: 'Boeing'})<-[:MENTIONS]-(article:Article)-[:HAS_CHUNK]->(chunk:Chunk)\n  SEARCH chunk IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 2)\n  SCORE AS score\nRETURN article.title AS article, chunk.text AS passage\nORDER BY score DESC, passage",
+      "search_text": "workers strike and union contract talks",
+      "elements": ["node:organization", "property:organization.name", "relationship:mentions", "node:article", "property:article.title", "relationship:has-chunk", "node:chunk", "property:chunk.text", "property:chunk.embedding", "index:chunk.chunk-embedding-vector"],
+      "tags": ["control", "dialect"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": false},
+      "suggested": false
+    },
+    {
+      "id": "news-toyota-rivals-batteries",
+      "question": "In the news about Toyota Motor's competitors, which three passages best match 'rising battery costs for electric vehicles'? Give the competitor, the article title and the passage.",
+      "gold": "MATCH (:Organization {name: 'Toyota Motor'})-[:HAS_COMPETITOR]-(rival:Organization)\n      <-[:MENTIONS]-(article:Article)-[:HAS_CHUNK]->(chunk:Chunk)\n  SEARCH chunk IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 3)\n  SCORE AS score\nWITH DISTINCT rival, article, chunk, score\nRETURN rival.name AS competitor, article.title AS article, chunk.text AS passage\nORDER BY score DESC, passage",
+      "search_text": "rising battery costs for electric vehicles",
+      "elements": ["node:organization", "property:organization.name", "relationship:has-competitor", "relationship:mentions", "node:article", "property:article.title", "relationship:has-chunk", "node:chunk", "property:chunk.text", "property:chunk.embedding", "index:chunk.chunk-embedding-vector"],
+      "tags": ["control", "dialect"],
+      "needs": "nothing",
+      "compare": {"order": [], "extra_columns": true, "distinct": true},
+      "suggested": false
+    }
+  ]
+}

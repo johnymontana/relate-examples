@@ -1,6 +1,6 @@
 # Example 02 is a port, held byte for byte to the source app's outputs
 
-Status: accepted · Decided: 2026-11-23 (02's D1) · Scope: example 02
+Status: superseded by ADR-0019 · Decided: 2026-11-23 (02's D1) · Scope: example 02
 
 Example 02 brings the repository owner's ontospec-knowledge-graph-extraction app into the browser.
 The original was a FastAPI server using OpenAI, with Neo4j or a toy evaluator. The point of the

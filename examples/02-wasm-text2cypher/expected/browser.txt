@@ -1,204 +1,290 @@
-# Example 02 in headless Chromium (harness/drive.mjs): dist/ as GitHub Pages serves it, ?llm=canned
+# Example 02 in headless Chromium (harness/drive.mjs): dist/ as GitHub Pages serves it, ?test=1, recorded answers
 
-boots: yes; Relate 1.2.0; llm canned
-header: ontology: Corporate Events v2.0.0 · llm: canned answers · store: Relate 1.2.0 (WASM, in this tab)
-ontology browser: 26 collapsible entries (nodes, relationships, cookbook)
-checks tab (the Ontology Graph Spec SDK): decode clean; core clean; labelled clean; consistentSchema 66 issues; mappable 9 issues; bulkImportable clean; wellConstrained clean
-the graph: NVL drew it
-the store: 38 nodes, 43 relationships
+## boot and the store
+the page boots and the store's load completes (phase complete): yes
+title: Text2Cypher with an ontology · Relate
+the manifest: loaded by the page; it lists 15,176 nodes and 38,984 relationships
+the store holds 15,176 nodes and 38,984 relationships, phase complete, Relate 1.3.0: counts equal the manifest's: yes
+the status line says: 15,176 nodes · 38,984 relationships, in this tab
 
-## every suggested question, as the Ask button answers it (canned answers; rows sorted by canonical JSON)
+## every known question with a recorded answer (43 of 43), asked as the Ask button asks it
+the recording is gpt-6.2-sol (effort low); the harness's answers are out/session-asks.json from harness/session.mjs
+per side: the query on the page is the recording's, the rows the page holds and draws are the harness's (cells compared where a cell is text, a number, a boolean or null), the verdict and the differences too
 
-### What is Northwind acquiring?
-grounded: MATCH (a:Company)-[r:ACQUIRES]->(b:Company) WHERE (a.name = 'Northwind Logistics' OR 'Northwind' IN a.aliases) AND r.assertion = 'asserted' AND r.supported >= 0.8 RETURN a.name, b.name, r.supported, r.evidence
-  checks: pass
-  1 row(s)
-    {"a.name":"Northwind Logistics","b.name":"Cascade Freight Systems","r.evidence":"entered into a definitive agreement to acquire Cascade Freight Systems","r.supported":0.99}
-bare: MATCH (a:Company)-[r:ACQUIRES]->(b:Company) WHERE a.name = 'Northwind' RETURN b.name
-  checks: pass
-  0 row(s)
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts | bare query omits the support-probability threshold | bare query matches only the canonical name — alias mentions (tickers, short forms) silently miss | row counts differ: ontology 1 vs bare 0
+ceo-microsoft                      schema 1 row correct | grounded 1 row correct | differences: none ok
+board-size-ibm                     schema 1 row correct | grounded 1 row correct | differences: names ok
+founders-meta                      schema 5 rows correct | grounded 5 rows correct | differences: none ok
+ceo-of-two                         schema 1 row correct | grounded 1 row correct | differences: columns ok
+shared-board-apple-disney          schema 2 rows correct | grounded 2 rows correct | differences: none ok
+shared-technology-tesla-toyota     schema 14 rows correct | grounded 14 rows correct | differences: none ok
+founded-boeing                     schema 1 row correct | grounded 1 row correct | differences: columns, names ok
+articles-nestle                    schema 1 row correct | grounded 1 row correct | differences: names ok
+filings-alphabet                   schema 1 row correct | grounded 1 row correct | differences: names ok
+boards-three-or-more               schema 13 rows correct | grounded 13 rows correct | differences: none ok
+boards-arnault                     schema 3 rows correct | grounded 3 rows correct | differences: none ok
+chain-above-youtube                schema 2 rows correct | grounded 2 rows correct | differences: names ok
+predecessor-yum                    schema 1 row correct | grounded 1 row correct | differences: none ok
+successor-merrill-lynch            schema 1 row correct | grounded 1 row correct | differences: none ok
+customers-goldman-sachs            schema 4 rows wrong | grounded 8 rows correct | differences: rows, names ok
+competitors-count-microsoft        schema 1 row wrong | grounded 1 row correct | differences: rows, direction, names ok
+partners-nike                      schema 7 rows wrong | grounded 14 rows correct | differences: rows, direction ok
+investors-people-google            schema 4 rows correct | grounded 4 rows correct | differences: none ok
+portfolio-count-nvidia             schema 1 row correct | grounded 1 row correct | differences: names ok
+grants-energy-department           schema 0 rows wrong | grounded 8 rows correct | differences: rows, vocabulary, names ok
+annual-report-filers               schema 1 row correct | grounded 1 row correct | differences: none ok
+post-ipo-debt-meta                 schema 1 row correct | grounded 1 row correct | differences: columns, vocabulary ok
+granted-patents-siemens            schema 1 row correct | grounded 1 row correct | differences: names ok
+ticker-ba-nyse                     schema 0 rows wrong | grounded 1 row correct | differences: rows, vocabulary ok
+listed-tokyo                       schema 0 rows wrong | grounded 11 rows correct | differences: rows, vocabulary ok
+headcount-top-three                schema 3 rows correct | grounded 3 rows correct | differences: names ok
+revenue-over-300-billion           schema 7 rows correct | grounded 7 rows correct | differences: columns, names ok
+funding-total-alibaba              schema 2 rows correct | grounded 2 rows correct | differences: none ok
+head-office-meta                   schema 1 row correct | grounded 1 row correct | differences: columns, names ok
+head-office-ups                    schema 0 rows wrong | grounded 2 rows correct | differences: rows, names ok
+naics-retail-count                 schema 1 row correct | grounded 1 row correct | differences: vocabulary, names ok
+naics-sector-of-513210             schema 0 rows wrong | grounded 1 row correct | differences: rows, vocabulary ok
+revenue-2020-microsoft             schema 1 row correct | grounded 1 row correct | differences: none ok
+revenue-peak-year-intel            schema 1 row correct | grounded 1 row correct | differences: columns ok
+patents-count-microsoft            schema 1 row wrong | grounded 1 row correct | differences: rows, names ok
+patents-fujitsu-applicants         schema 1 row correct | grounded 1 row correct | differences: names ok
+citing-walmart-patents             schema 1 row correct | grounded 1 row correct | differences: names ok
+most-citing-bp-patent              schema 1 row correct | grounded 1 row correct | differences: names ok
+word-bank-count                    schema 1 row wrong | grounded 1 row wrong | differences: none ok
+ceo-costco                         schema 1 row correct | grounded 1 row correct | differences: names ok
+ceo-hyundai                        schema 1 row correct | grounded 1 row correct | differences: none ok
+news-boeing-labour                 schema 2 rows correct | grounded 2 rows correct | differences: none ok
+news-toyota-rivals-batteries       schema 3 rows correct | grounded 3 rows correct | differences: direction, names ok
 
-### Which acquisitions were rumored but never asserted?
-grounded: MATCH (a:Company)-[r:ACQUIRES]->(b:Company) WHERE r.assertion IN ['hypothetical', 'forward_looking'] RETURN a.name, b.name, r.assertion, r.evidence
-  checks: pass
-  1 row(s)
-    {"a.name":"Northwind Logistics","b.name":"Halcyon Semiconductor Corporation","r.assertion":"hypothetical","r.evidence":"Industry watchers speculate that Northwind could make a bid for Halcyon"}
-bare: MATCH (a:Company)-[r:ACQUIRES]->(b:Company) RETURN a.name, b.name
-  checks: pass
-  3 row(s)
-    {"a.name":"Northwind Logistics","b.name":"Cascade Freight Systems"}
-    {"a.name":"Northwind Logistics","b.name":"Halcyon Semiconductor Corporation"}
-    {"a.name":"Solstice Aerospace","b.name":"Duarte Robotics"}
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts | row counts differ: ontology 1 vs bare 3
+43 of 43 questions agree with the recording and the harness in query, rows, verdict and differences: yes
+  on 86 of 86 sides the prompt's size is the page's estimate with, beside it, the prompt tokens OpenAI reported when the answer was recorded, as the recording has them: yes
+both answers match the reference on 33, and there "What the ontology changed" leads with that, the differences after it
+results drawn as passages (a long text in a row), each field as the page words it, title and date when the query returns them:
+  news-boeing-labour schema: title "title", no date, passage "passage"
+  news-boeing-labour grounded: title "article_title", no date, passage "passage"
+  news-toyota-rivals-batteries schema: title "articleTitle", no date, passage "passage", beside it competitor
+  news-toyota-rivals-batteries grounded: title "articleTitle", no date, passage "passage", beside it competitor
 
-### Which investigations did regulators deny?
-grounded: MATCH (reg:Regulator)-[r:INVESTIGATES]->(c:Company) RETURN reg.name, c.name, r.assertion, r.evidence
-  checks: pass
-  3 row(s)
-    {"c.name":"Halcyon Semiconductor Corporation","r.assertion":"hypothetical","r.evidence":"regulators are reportedly weighing an inquiry into Halcyon's disclosures","reg.name":"Securities and Exchange Commission"}
-    {"c.name":"Northwind Logistics","r.assertion":"negated","r.evidence":"The FTC said it will not pursue action against Northwind over the Cascade deal","reg.name":"Federal Trade Commission"}
-    {"c.name":"Solstice Aerospace","r.assertion":"forward_looking","r.evidence":"the FAA is expected to open a review of Solstice's test flights next quarter","reg.name":"Federal Aviation Administration"}
-bare: MATCH (reg:Regulator)-[:INVESTIGATES]->(c:Company) RETURN reg.name, c.name
-  checks: pass
-  3 row(s)
-    {"c.name":"Halcyon Semiconductor Corporation","reg.name":"Securities and Exchange Commission"}
-    {"c.name":"Northwind Logistics","reg.name":"Federal Trade Commission"}
-    {"c.name":"Solstice Aerospace","reg.name":"Federal Aviation Administration"}
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts
+## the controls: a chip, the Ask box, a question the recording lacks, the prompt and the retrieval
+the third chip (customers-goldman-sachs) asks "Which organizations are customers of Goldman Sachs?": both sides drawn: yes
+"Inside the prompt" opens and closes from each side, its text the side's prompt: schema: the prompt sent (about 3,100 tokens); grounded: the prompt sent (about 21,100 tokens)
+a known question typed in lower case, without its ?: Ask enabled true; asked as ceo-microsoft (known), question restored to its own text: yes
+  the keyboard asked it (Enter on the Ask button) and is still in the page's controls or on the question, not on the page: yes
+a question the recording lacks: Ask disabled true; the page says: "The recorded answers cover the 43 known questions only, and this is not one of them. Pick…": yes
+the focused prompt, customers-goldman-sachs: retrieval hybrid, 21 elements (the harness: hybrid, 21); the button says "21 elements retrieved"; the dialog lists 21; the grounded reply is stale (the recording was made for the full prompt), the schema side rows
+  its retrieval note says the question's vector came with the page: yes
+a question of one's own, focused, under ?test=1: retrieval words, and the grounded side says "Retrieved by the question's words only: there is no vector for it, because the embedding model is off under ?test=1. A question worded away from the …": yes
+news-boeing-labour: the grounded side offers Passages, Table, Graph; its passages switch to a table and back: table (2 rows), then passages (2 rows): yes
 
-### Who is the CEO of Northwind?
-grounded: MATCH (p:Person)-[r:CEO_OF]->(c:Company) WHERE (c.name = 'Northwind Logistics' OR 'Northwind' IN c.aliases) AND r.assertion = 'asserted' RETURN p.name, c.name, r.evidence
-  checks: pass
-  1 row(s)
-    {"c.name":"Northwind Logistics","p.name":"Priya Raman","r.evidence":"Priya Raman, Chief Executive Officer of Northwind"}
-bare: MATCH (p:Person)-[r:CEO_OF]->(c:Company) WHERE c.name = 'Northwind' RETURN p.name, c.name
-  checks: pass
-  0 row(s)
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts | bare query matches only the canonical name — alias mentions (tickers, short forms) silently miss | row counts differ: ontology 1 vs bare 0
+## inside the two prompts (D41)
+from the Ask box, with the recorded answers: the schema-only prompt in 2 parts, the grounded one in 8, each part's tokens and share the harness's: yes
+  the 6 switches are shown and disabled, saying why ("The recorded answers were given to the whole prompt, so its layers cannot be sw…"); the dialog says these are the prompts sent (true): yes
+  what removing each layer cost, as data/eval/summary.txt has it, on 6 layers: yes
+    Measured without it: gpt-6-luna 34 of 43 right (41 with it) · gpt-6.2-sol 43 of 43 right (42 with it)
+with OpenAI chosen the switches are live; worked examples switched off: the grounded prompt reads "about 18,900 tokens" (the harness: about 18,900 tokens), "without: worked examples", and the Ask box says "The grounded side's next prompt leaves out: worked examples.": yes
+  back to the recorded answers, the switch is kept for a live model and the recording ignores it ("What grounding is made of, layer by layer."): yes
+an ask whose grounded prompt left out the worked examples: its side says "without: worked examples", its prompt 18,924 tokens (the harness: 18,924), and the recording, made for the whole prompt, is not run (stale): yes
+the focused prompt (customers-goldman-sachs): its parts and what it kept (node 3 of 17, relationship 7 of 26, property 6 of 83, guidance 7 of 26, cookbook 3 of 16) are the harness's: yes
+  its aliases switch says the focused prompt never carries them: yes
 
-### Which companies compete with each other?
-grounded: MATCH (a:Company)-[r:COMPETES_WITH]->(b:Company) WHERE r.assertion = 'asserted' AND r.supported >= 0.8 RETURN a.name, b.name, r.evidence
-  checks: pass
-  2 row(s)
-    {"a.name":"Alder Cloud Services","b.name":"Bluepine Analytics","r.evidence":"Alder's new analytics tier puts it in direct competition with Bluepine"}
-    {"a.name":"Halcyon Semiconductor Corporation","b.name":"Vantage Energy Partners","r.evidence":"Halcyon competes with Vantage Energy Partners in the industrial sensor market"}
-bare: MATCH (a:Company)-[r:COMPETES_WITH]->(b:Company) RETURN a.name, b.name
-  checks: pass
-  2 row(s)
-    {"a.name":"Alder Cloud Services","b.name":"Bluepine Analytics"}
-    {"a.name":"Halcyon Semiconductor Corporation","b.name":"Vantage Energy Partners"}
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts | bare query omits the support-probability threshold
+## results as a graph (D42)
+ceo-microsoft                  schema 2 nodes, 2 relationships | grounded 2 nodes, 2 relationships | both name 2
+customers-goldman-sachs        schema 5 nodes, 15 relationships | grounded 9 nodes, 23 relationships | both name 5
+competitors-count-microsoft    schema 1 node, 0 relationships | grounded 1 node, 0 relationships | both name 1
+word-bank-count                schema nothing to draw | grounded nothing to draw | both name 0
+grants-energy-department       schema no rows, no graph offered | grounded 8 nodes, 23 relationships, 1 note | both name 0
+news-boeing-labour             schema 4 nodes, 2 relationships | grounded 5 nodes, 4 relationships | both name 4
+every picture holds the harness's nodes (keyed by their type's key, captioned and coloured by the document), relationships, notes and reasons, marks what both sides name, and lists every node for the keyboard: yes
+ceo-microsoft, grounded: Microsoft opened from the keyboard list (it opens); its neighbours shown: 5 of 466, the picture 6 nodes and 6 relationships, the same relationships as the harness's (5 of 466, 6, 6); the panel says "5 of its 466 relationships shown." and offers "Show 5 more": yes
+  its panel lists what it is linked to in the picture, 6 relationships each with its type, direction and other end (-> ASSIGNED Video display modification…; -> FOUNDED_BY Bill Gates; -> HAS_BOARD_MEMBER Satya Nadella…), the picture's own: yes
+  no stray "null" printed between the blocks of the page, the node's panel and the pictures included: yes
+at 390 pixels wide: the graph is 320 pixels wide with no sideways scroll, its 6 captions laid out in two columns overlapping 0, cut to a few letters 0, cut at all 2 (the shortest still at least 120 pixels wide), outside the panel 0, and the prompt view 354 wide, nothing wider inside it: yes
 
-### What products does Halcyon make?
-grounded: MATCH (c:Company)-[r:MAKES]->(p:Product) WHERE (c.name = 'Halcyon Semiconductor Corporation' OR 'HLCN' IN c.aliases) AND r.assertion = 'asserted' RETURN p.name
-  checks: pass
-  2 row(s)
-    {"p.name":"Aurora 14 Pro"}
-    {"p.name":"Aurora 14"}
-bare: MATCH (c:Company)-[r:MAKES]->(p:Product) WHERE c.name = 'Halcyon' RETURN p.name
-  checks: pass
-  0 row(s)
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts | bare query matches only the canonical name — alias mentions (tickers, short forms) silently miss | row counts differ: ontology 2 vs bare 0
+## the Ontology view
+the first entry, node:organization (:Organization): its description is the document's: yes; 23 properties listed
+  "A company, bank, fund, government body or other organization. Two kinds are mixed: 214 profiled organizations…"
+NVL holds 17 node types and 26 relationship types (the document has 17 and 26), 0 outside its panel, 0 circles touching another: yes
+a relationship type from the index, relationship:has-subsidiary: its description is the document's: yes
+the Ontology Graph Spec SDK's check of the document: Checked by the Ontology Graph Spec SDK 0.13.0: it decodes, with no core issue, and no issue in the stricter sets.: yes
+from a difference: property:person.uri opens node:person with property:person.uri marked, "A person connected to an anchor organization: its chief exe…", and lights what the two queries used (ask) yes
+from a difference: relationship:has-competitor opens relationship:has-competitor, "The two organizations compete. Neither end is special: the …", and lights what the two queries used (ask) yes
 
-### Who supplies Halcyon?
-grounded: MATCH (a:Company)-[r:SUPPLIES]->(b:Company) WHERE r.assertion = 'asserted' AND r.supported >= 0.8 RETURN a.name, b.name, r.evidence
-  checks: pass
-  3 row(s)
-    {"a.name":"Alder Cloud Services","b.name":"Northwind Logistics","r.evidence":"Northwind runs its routing platform on Alder's cloud"}
-    {"a.name":"Duarte Robotics","b.name":"Kestrel Medical Systems","r.evidence":"Duarte Robotics supplies actuator modules to Kestrel Medical"}
-    {"a.name":"Torrent Microsystems","b.name":"Halcyon Semiconductor Corporation","r.evidence":"Torrent will provide advanced packaging services for Halcyon's chipsets"}
-bare: MATCH (a:Company)-[:SUPPLIES]->(b:Company) RETURN a.name, b.name
-  checks: pass
-  4 row(s)
-    {"a.name":"Alder Cloud Services","b.name":"Northwind Logistics"}
-    {"a.name":"Duarte Robotics","b.name":"Kestrel Medical Systems"}
-    {"a.name":"Kestrel Medical Systems","b.name":"Fernhill Foods"}
-    {"a.name":"Torrent Microsystems","b.name":"Halcyon Semiconductor Corporation"}
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts | bare query omits the support-probability threshold | row counts differ: ontology 3 vs bare 4
+## the Ontology view: the picture, the entries beside the store, the search, what each query used
+labels: 17 node types labelled under their circles, each the label whole, none hyphenated (on two lines, between its words: IndustryCategory): yes
+names: 18 relationship types named on their lines, and 8 that start and end at one node type named under its label (organization 6, naics-code 1, patent 1): yes
+  at 1280 by 720, with :Organization open: 45 pieces of text, none over another, none on another type's circle, none outside the panel: yes
+the legend: 4 things the picture encodes, and the document's 8 colour families: yes
+every node and relationship type opened: the count, 83 property figures (how many carry it, distinct, range or lengths, values, the range and vocabulary checks, the queries behind them) and both ends of each relationship type read as harness/explore.mjs counted them: yes
+every vocabulary opened: each value's count in the store beside its meaning, as the harness counted it: 10 of 10 yes; no stray "null" under any of them: yes
+property:organization.stock-exchange opens :Organization with its row marked (property:organization.stock-exchange): yes
+guidance:names-are-exact: 4 elements it is about, each a link (the document lists 4); the picture selects 2; the first opens node:organization: yes
+cookbook:parent-company: 2 elements it is about, each a link (the document lists 2); the picture selects 2; the first opens relationship:has-subsidiary: yes
+search "funding": 20 parts in words 7, meaning 3, reached 10, 5 types lit, by words and meaning with the committed vector
+search "who owns a company": 23 parts in words 10, meaning 4, reached 9, 8 types lit, by words and meaning with the committed vector
+search "where is it based": 25 parts in words 1, meaning 7, reached 17, 8 types lit, by words and meaning with the committed vector
+search "patents and inventions": 21 parts in words 12, meaning 4, reached 5, 7 types lit, by words and meaning with the committed vector
+search "news about electric car batteries": 14 parts in words 4, reached 10, 5 types lit, by words and meaning with the committed vector
+  every example search shows what the harness's retrieval found, grouped as web/explore.js groups it, and the picture lights the same types, naming only those, its text legible: yes
+a typed search under ?test=1, "Which carmakers worry about what batteries cost?": words, 0 found (the harness: 0); the page says "Nothing found for “Which carmakers worry about what batteries cost?”, searched by its words alone, because the embedding model is off under…": yes
+"Show the whole model" clears what is lit: yes
+competitors-count-microsoft: 1 lit relationship types loop on one node type, each marked on its label (HAS_COMPETITOR A B !), the picture's text legible: yes
+competitors-count-microsoft, from "See what each query used": both 3, only the schema-only query 1, only the grounded one 0; against the rules: schema directed-link relationship:has-competitor; marked on the picture node:organization A B, relationship:has-competitor A B !: yes
+customers-goldman-sachs: 2 lit relationship types loop on one node type, each marked on its label (HAS_CUSTOMER A B; HAS_SUPPLIER B), the picture's text legible: yes
+customers-goldman-sachs, from "See what each query used": both 3, only the schema-only query 0, only the grounded one 2; against the rules: none; marked on the picture node:organization A B, relationship:has-customer A B, relationship:has-supplier B: yes
+the focused prompt (customers-goldman-sachs): what retrieval selected listed with its scores, 21 (the harness: 21), and marked R on the picture: yes
+at 390 pixels wide: the picture is 356 by 678, drawn from the document's positions for a tall picture (true), 0 types outside it, 0 circles touching another, the smallest label at least 12 pixels tall, no sideways scroll: yes
+  with the whole model, no relationship type is named on a line (0) and the loops of a node type with more than two are folded into one line (node:organization: 6 types to itself); with :Person open, its 3 named (HAS_CEO, HAS_BOARD_MEMBER, FOUNDED_BY); either way the text legible: yes
 
-### Is Halcyon under regulatory scrutiny?
-grounded: MATCH (reg:Regulator)-[r:INVESTIGATES]->(c:Company) RETURN reg.name, c.name, r.assertion, r.evidence
-  checks: pass
-  3 row(s)
-    {"c.name":"Halcyon Semiconductor Corporation","r.assertion":"hypothetical","r.evidence":"regulators are reportedly weighing an inquiry into Halcyon's disclosures","reg.name":"Securities and Exchange Commission"}
-    {"c.name":"Northwind Logistics","r.assertion":"negated","r.evidence":"The FTC said it will not pursue action against Northwind over the Cascade deal","reg.name":"Federal Trade Commission"}
-    {"c.name":"Solstice Aerospace","r.assertion":"forward_looking","r.evidence":"the FAA is expected to open a review of Solstice's test flights next quarter","reg.name":"Federal Aviation Administration"}
-bare: MATCH (reg:Regulator)-[:INVESTIGATES]->(c:Company) RETURN reg.name, c.name
-  checks: pass
-  3 row(s)
-    {"c.name":"Halcyon Semiconductor Corporation","reg.name":"Securities and Exchange Commission"}
-    {"c.name":"Northwind Logistics","reg.name":"Federal Trade Commission"}
-    {"c.name":"Solstice Aerospace","reg.name":"Federal Aviation Administration"}
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts
+## the Ontology view's Checks section (D50 to D53)
+the Organization entry in Explore says it has 45 checks (the harness: 45), none run yet: yes
+  "·45 checks of its rules can be run on the store in this tab. See them in Checks"
+the arrow key moves from Explore to Checks, with the focus, and hides Explore: yes
+opening the section runs nothing: the run is idle, 251 of 251 rows not run yet (the harness: 251 checks): yes
+1. the specification: 7 SDK sets, each with its rules and its result on both documents, the harness's: yes
+   core              30 rules  curated 0 issues, schema 0 issues
+   labelled           3 rules  curated 0 issues, schema 0 issues
+   consistentSchema  11 rules  curated 0 issues, schema 0 issues
+   mappable           5 rules  curated 0 issues, schema nothing to check
+   bulkImportable     4 rules  curated 0 issues, schema 0 issues
+   wellConstrained    4 rules  curated 0 issues, schema 0 issues
+   structuredImport  29 rules  curated 0 issues, schema nothing to check
+   what the comparison found is the harness's: yes
+2. Run: the checks ran through the engine, 251 of 251 (done), the store never written to (0 rebuilds), and no request left the page (0 made): yes
+   "All 251 checks ran on the store in this tab, and the 3 rules below as well."
+   the tiles: 251 checks, 251 hold, 0 broken, 0 could not run, the harness's: yes
+   the summary is the harness's: yes
+   "All 251 checks ran: 251 hold, 0 are broken."
+   "Read them with care: Relate itself enforces 181 of them on every write, so those confirm the engine; 20 only describe this slice, their figures read from it; t…"
+   what a check can show: 181 enforced, 20 describe the slice, 50 test the data, in the legend and the bar: yes
+   10 kinds, each with its checks, those that hold and its standings, the harness's: yes
+   each stacked bar (all checks, each kind) is as long as its share of the largest and each segment its count: yes
+   43 elements in the table, each with its checks, the harness's: yes
+   a table under each chart (standings, kinds) and the elements as a table: yes
+4. every check: 251 rows, each with its result, its standing, why, and the store's extent where it has one, the harness's: yes
+   each of the 43 groups says its count of checks and how they went, the harness's: yes
+   e.g. property:organization.importance#range: tests, the store: 78.348 to 100
+   its three queries open on request: yes
+3. what a broken rule looks like: 3 rules the document does not make, each with how many break it and the first of them, the harness's: yes
+   stock-symbol-required: 238 of 398 organizations break it; first Artis Ventures
+   one-ceo: 261 of 398 organizations break it; In the store, each has 0 to 1.; first Artis Ventures · has 0
+   employees-from-1000: 14 of 398 organizations break it; In the store, the values run 37 to 2,870,000.; first Sequoia Capital · 569
+from Explore, :HAS_CHUNK says 3 of its 3 checks hold, and its link lands on them: 3 shown, its group open (relationship:has-chunk): yes
+a check's link opens its entry in Explore (relationship:has-chunk): yes
+at 390 pixels wide the section has no sideways scroll, and nothing in it runs past the screen but a table in its own frame: yes
 
-### Which industries does Halcyon operate in?
-grounded: MATCH (c:Company)-[r:OPERATES_IN]->(i:Industry) WHERE r.assertion = 'asserted' RETURN c.name, i.name
-  checks: pass
-  12 row(s)
-    {"c.name":"Alder Cloud Services","i.name":"Cloud Infrastructure"}
-    {"c.name":"Bluepine Analytics","i.name":"Data & Analytics"}
-    {"c.name":"Cascade Freight Systems","i.name":"Logistics"}
-    {"c.name":"Copperleaf Mining","i.name":"Mining"}
-    {"c.name":"Duarte Robotics","i.name":"Robotics"}
-    {"c.name":"Fernhill Foods","i.name":"Food Production"}
-    {"c.name":"Halcyon Semiconductor Corporation","i.name":"Semiconductors"}
-    {"c.name":"Kestrel Medical Systems","i.name":"Healthcare Devices"}
-    {"c.name":"Northwind Logistics","i.name":"Logistics"}
-    {"c.name":"Solstice Aerospace","i.name":"Aerospace"}
-    {"c.name":"Torrent Microsystems","i.name":"Semiconductors"}
-    {"c.name":"Vantage Energy Partners","i.name":"Semiconductors"}
-bare: MATCH (c:Company)-[:OPERATES_IN]->(i:Industry) RETURN c.name, i.name
-  checks: pass
-  12 row(s)
-    {"c.name":"Alder Cloud Services","i.name":"Cloud Infrastructure"}
-    {"c.name":"Bluepine Analytics","i.name":"Data & Analytics"}
-    {"c.name":"Cascade Freight Systems","i.name":"Logistics"}
-    {"c.name":"Copperleaf Mining","i.name":"Mining"}
-    {"c.name":"Duarte Robotics","i.name":"Robotics"}
-    {"c.name":"Fernhill Foods","i.name":"Food Production"}
-    {"c.name":"Halcyon Semiconductor Corporation","i.name":"Semiconductors"}
-    {"c.name":"Kestrel Medical Systems","i.name":"Healthcare Devices"}
-    {"c.name":"Northwind Logistics","i.name":"Logistics"}
-    {"c.name":"Solstice Aerospace","i.name":"Aerospace"}
-    {"c.name":"Torrent Microsystems","i.name":"Semiconductors"}
-    {"c.name":"Vantage Energy Partners","i.name":"Semiconductors"}
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts
+## the Ontology view's Document section (D54 to D56)
+the arrow key moves from Checks to Document, with the focus (document), and the arrow back returns: yes
+yaml/written: 3045 lines drawn (3045; shown when the section opened), 150222 bytes, the text drawn is the harness's (sha e9fc46c1e11a): yes
+yaml/longhand: 3438 lines drawn (3438; its first 240 lines at once, the rest after), 155013 bytes, the text drawn is the harness's (sha f582bf0849bc): yes
+yaml/shorthand: 3425 lines drawn (3425; its first 240 lines at once, the rest after), 154766 bytes, the text drawn is the harness's (sha 3d67a6e41d57): yes
+json/written: 6986 lines drawn (6986; its first 240 lines at once, the rest after), 214523 bytes, the text drawn is the harness's (sha 65d9020f941c): yes
+json/longhand: 6929 lines drawn (6929; its first 240 lines at once, the rest after), 286498 bytes, the text drawn is the harness's (sha 87027d1416cd): yes
+json/shorthand: 6903 lines drawn (6903; its first 240 lines at once, the rest after), 285887 bytes, the text drawn is the harness's (sha f8e3e22c8d42): yes
+the contents list has 51 parts, each with its line and length, the harness's: yes
+  node:organization: Enter on its entry brings line 48 into view, "organization:", and the list marks it: yes
+  relationship:has-ceo: Enter on its entry brings line 1143 into view, "has-ceo:", and the list marks it: yes
+  custom:cookbook: Enter on its entry brings line 2796 into view, "cookbook:", and the list marks it: yes
+the frame takes the keyboard (PageDown moves it down): yes
+Copy puts the shown text on the clipboard (Copied 3,045 lines.): yes
+what the SDK offers says it left out 51 values, put in 0 and changed 0, and that shorthand folds 13 labels and 0 flags against 59 named constraints, the harness's: yes
+10 kinds of addition, each counted in both documents, where it sits, and under which node and relationship types, the harness's: yes
+   descriptions  schema only 0, curated 127: Where: the document as a whole, 17 node types, 26 relationship types and 83 properties (28,651 characters of …
+   aliases       schema only 0, curated 488: Where: 17 node types, 26 relationship types and 74 properties (on 117 elements)
+   vocabularies  schema only 0, curated 55: Where: 54 properties and 1 index (6 lists of allowed values (117 values); 10 notes saying what values mean (1…
+   rules         schema only 0, curated 26: Where: 9 node types, 25 relationship types, 32 properties and 3 indexes (naming 69 elements)
+   examples      schema only 0, curated 16: Where: 7 node types, 19 relationship types, 24 properties and 2 indexes (naming 52 elements)
+   counts        schema only 0, curated 11: Where: 10 relationship types (on 10 relationship types)
+   labels        schema only 0, curated 4: Where: 4 node types (on 4 node types)
+   references    schema only 0, curated 63: Where: 12 node types, 16 relationship types and 35 properties
+   display       schema only 0, curated 17: Where: 17 node types (17 caption properties)
+   loading       schema only 0, curated 47: Where: the document as a whole (141 columns; 47 mappings; 7 loading settings)
+"Inside the two prompts" opens the prompt dialog from here: yes
+  :HAS_CEO: both say (:Organization)-[:HAS_CEO]->(:Person) · 0 properties. Open it in Expl…; 6 facets and 0 properties, each with what each document holds, the harness's: yes
+  :Investor: both say label :Investor · 1 property · 0 indexes · key uri. Open it in Explore; 7 facets and 1 properties, each with what each document holds, the harness's: yes
+  :Organization: both say label :Organization · 23 properties · 7 indexes · key uri. Open it in…; 7 facets and 23 properties, each with what each document holds, the harness's: yes
+  every one of the 43 node and relationship types' comparisons draws, with no stray "null" (one without properties included): yes
+5 files offered: companies.ontology.yaml, companies.ontology.json, companies.aura-data-importer.json, companies.relate-schema.cypher, companies.schema.json: yes
+  companies.ontology.yaml: saved as companies.ontology.yaml, 150222 bytes, sha-256 e9fc46c1e11a, the harness's: yes
+  companies.ontology.json: saved as companies.ontology.json, 214523 bytes, sha-256 65d9020f941c, the harness's: yes
+  companies.aura-data-importer.json: saved as companies.aura-data-importer.json, 297186 bytes, sha-256 bbcc2a73e869, the harness's: yes
+  companies.relate-schema.cypher: saved as companies.relate-schema.cypher, 12825 bytes, sha-256 40c2957c3382, the harness's: yes
+  companies.schema.json: saved as companies.schema.json, 28411 bytes, sha-256 44cee17fd4df, the harness's: yes
+the YAML and the schema-only document are the committed files, byte for byte: yes
+the data as a Relate database (D58), against dist/database.json:
+  offered as the manifest says: companies.rl, its size, the snapshot of 2026-11-26, Relate 1.3.0, sha256 8299adca56d8be68…, every word web/database.js gives: yes
+  its 3 commands are the ones harness/docview.mjs printed and harness/download.py runs with the CLI (version, info, query): yes
+  served at its link as Pages serves a file of a type it does not know: 200, application/octet-stream, the manifest's size: yes
+  its SOURCE.md link is data/SOURCE.md: yes
+  the link saves companies.rl, byte for byte the file dist holds: yes
+  Copy puts the query's command on the clipboard as shown (Copied: relate --read-only -d companies…): yes
+  with no manifest (404), it offers no file and says why ("This copy of the page was built without it: the build makes it with R…"), and the five other files stay: yes
+  with a manifest of another format, it offers no file and says why ("The page could not read what this copy was built with (its manifest: …"), and the five other files stay: yes
+at 390 pixels wide there is no sideways scroll, the frame stays on the screen and nothing else runs past it: yes
 
-### Which funds have backed Cascade?
-grounded: MATCH (f:InvestmentFund)-[r:INVESTED_IN]->(c:Company) WHERE r.assertion = 'asserted' RETURN f.name, c.name, r.evidence
-  checks: pass
-  2 row(s)
-    {"c.name":"Bluepine Analytics","f.name":"Foundry Nine Ventures","r.evidence":"Foundry Nine Ventures led Bluepine's Series B"}
-    {"c.name":"Cascade Freight Systems","f.name":"Meridian Capital Partners","r.evidence":"Meridian Capital Partners, which backed Cascade in 2019"}
-bare: MATCH (f:InvestmentFund)-[:INVESTED_IN]->(c:Company) RETURN f.name, c.name
-  checks: pass
-  3 row(s)
-    {"c.name":"Bluepine Analytics","f.name":"Foundry Nine Ventures"}
-    {"c.name":"Cascade Freight Systems","f.name":"Meridian Capital Partners"}
-    {"c.name":"Solstice Aerospace","f.name":"Auric Sovereign Fund"}
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts | row counts differ: ontology 2 vs bare 3
+## the Evidence view (D47 to D49)
+the evidence file is fetched when the view is first shown, not before (0 requests before, 1 after): yes
+1. accuracy: 18 bars (14 measured, the rest "not asked"), each model's right answers and words the harness's: yes
+   its summary is the harness's: yes
+   "From the schema alone to the whole ontology, every hosted model answered more questions right: gpt-6.2-sol 33 to 42, gpt-6.2-astra 35 to 43, gpt-6.1-…"
+   "In the browser, with the focused prompt against the schema alone: Qwen3.5 4B from 7 to 24 and Qwen3.5 2B from 0 to 6, of 43."
+   the paired counts (wrong to right, right to wrong, McNemar p) of 6 comparisons, the harness's: yes
+   each accuracy bar is drawn as long as its share of the 43 (a not-asked bar is empty): yes
+2. controls against traps: 14 rows, each meter the harness's: yes; the summary: yes
+   each controls and traps meter is drawn as long as its share: yes
+   by tag, for each of the 7 choices of whose answers, every tag's bars in the harness's order (traps by the hosted models' lift, then the controls): yes
+   The 4 hosted models together: 14 tags equal; gpt-6.2-sol: 14 tags equal; gpt-6.2-astra: 14 tags equal; gpt-6.1-terra: 14 tags equal; gpt-6-luna: 14 tags equal; Qwen3.5 4B: 14 tags equal; Qwen3.5 2B: 14 tags equal
+3. the grid: 43 questions by 14 cells, every mark's verdict, symbol and spoken label the harness's (✓ right 417, ✗ wrong 109, ! did not run 65, – no query 11): yes
+   and every mark is its reply's in data/eval/evidence.json: yes; 602 marks in all
+   the four groups over the grid are the harness's: yes (wrong for every hosted model with the schema alone: 7; wrong for a hosted model even when grounded: 3; right with the schema alone, wrong when grounded: 3; traps every hosted model got right with the schema alone: 12)
+   each of its 3 orders puts the rows where the harness does: yes
+   a group's question brings its row into view, marked, with the keyboard on it: yes
+   the keyboard: one tab stop in the grid (1), and right, right, down, End, Home and up move it as the grid pattern does: yes
+   a mark opens what that model wrote and why it was scored so (its verdict, reason, query, findings and the question's 14 cells), no stray null: yes
+     right (gpt-6.2-sol, schema only: right): 0 findings as the file has it
+     wrong (Qwen3.5 4B, schema only: wrong): 1 findings as the file has it
+     from inside it, the same question's gpt-6.2-sol, schema opens in its place
+     failed (Qwen3.5 2B, schema only: did not run): 2 findings as the file has it
+     none (Qwen3.5 2B, schema only: no query): 0 findings as the file has it
+   the 4 notes read from the replies, each in its question's dialog, in web/evidence.js's words: yes
+     word-bank-count: as written
+     naics-sector-of-513210: as written
+     ceo-costco: as written
+     revenue-over-300-billion: as written
+4. the ablations: 12 bars, each the harness's count without the layer and its change against the whole prompt: yes; the summary: yes
+   each ablation bar is drawn from the middle, as long as its change against the largest (7), to the left for fewer right: yes
+   a question an ablation lost opens that ablation's reply: yes
+5. the prompts' tokens: 5 rows of 43 dots, each dot where its question's prompt is and each mean the harness's: yes; their words: yes
+   the focused prompt's saving set against its accuracy: yes; what the cells were billed: yes
+     5,010 tokens against 17,090 (71% fewer): 43 of 43 right against 42 (+1)
+     5,010 tokens against 17,090 (71% fewer): 42 of 43 right against 41 (+1)
+     5,210 tokens against 2,360 for the schema alone: 24 of 43 right against 7 (+17)
+     5,210 tokens against 2,360 for the schema alone: 6 of 43 right against 0 (+6)
+   retrieval, on the questions and the paraphrases, by words, by meaning and both: yes; and what retrieval the focused rows answered: yes
+   each saving bar, retrieval bar and gridline of the strip is drawn where its figure is: yes
+6. the limits: each of the 7 beside the section it qualifies, in the harness's words: yes; all listed in the last section: yes
+   a table of numbers under every chart: ev-acc-table, ev-split-table, ev-tags-table, ev-abl-table, ev-tokens-table, ev-saving-table, ev-retrieval-table: yes
+from the Ask view, "See how this question went for every model" on revenue-over-300-billion lands on its row, marked, in view, with the keyboard on it: yes
+a row's question asks it on the Ask view with the recorded answers (customers-goldman-sachs: schema wrong, grounded correct), as the harness's session and the grid's gpt-6.2-sol marks (wrong, right) have it: yes
+the contents at 1280 pixels wide stay under the page's header (sticky, right under it), on one line; a link to section 4 lands with its heading clear of them (true), the keyboard on it (ev-ablations), and marks it as the one in view (#ev-ablations); 12 presses of Tab from there reach nothing hidden under them (0): yes
+at 390 pixels wide the contents do not follow the scroll (static), and each of the 6 sections ends with a link back to them (6): yes
+at 390 pixels wide: no sideways scroll on the page (none), the grid scrolls inside its frame (true) with its question column sticky and a line saying so (true), no figure or label clipped (0): yes
 
-### Who founded Duarte Robotics?
-grounded: MATCH (p:Person)-[r:FOUNDED]->(c:Company) WHERE r.assertion = 'asserted' RETURN p.name, c.name, r.evidence
-  checks: pass
-  1 row(s)
-    {"c.name":"Duarte Robotics","p.name":"Marcus Duarte","r.evidence":"Duarte Robotics, which Marcus Duarte founded in 2015"}
-bare: MATCH (p:Person)-[:FOUNDED]->(c:Company) RETURN p.name, c.name
-  checks: pass
-  1 row(s)
-    {"c.name":"Duarte Robotics","p.name":"Marcus Duarte"}
-notes: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts
+## the in-browser provider (no model is loaded)
+under ?test=1 the recorded provider is default, the in-browser one is unavailable and cannot be chosen (true), saying why: "turned off by ?test=1": yes
+without ?test=1 it is offered ("not loaded") or unavailable with a reason (this machine's WebGPU decides which): yes; no model is loaded either way
 
-the rows equal the Node section's (out/queries.json) for the same query: yes (22 of 22)
+## the first seconds, while the store loads
+before the data is in (0), the Ask box says "Relate is loading the companies into this tab. You can ask now: the queries run as soon as the data is in.": yes
+  a suggestion asked then (ceo-microsoft) says on its grounded side "Waiting for Relate to finish loading the companies; it runs then", and once the data is in it runs and is scored (correct), and the Ask box says nothing of loading: yes
+  the keyboard was on the chip when Enter asked it, and is on the question asked afterwards, not on the page: yes
 
-## the Ask button and a chip
-chip 4 asks "Who is the CEO of Northwind?": the cards show both queries and their rows: yes
-comparison: bare query omits the assertion filter — rumors, denials and speculation come back indistinguishable from facts | bare query matches only the canonical name — alias mentions (tickers, short forms) silently miss | row counts differ: ontology 1 vs bare 0
+## the engine module held back for longer than 30 s
+the module was requested 1 time(s) and the page became ready with "N nodes · N relationships, in this tab": yes
 
-## run your own Cypher (the same checks, the same store)
-a read: MATCH (p:Person)-[:CEO_OF]->(c:Company) RETURN p.name AS ceo, c.name AS company ORDER BY company
-  ✓ read-only · labels/types known · endpoints legal
-  5 row(s) · Relate 1.2.0 (WASM, in this tab)
-    Marcus Duarte / Duarte Robotics
-    Elena Voss / Halcyon Semiconductor Corporation
-    Priya Raman / Northwind Logistics
-    Tom Okonkwo / Torrent Microsystems
-    Sara Lindqvist / Vantage Energy Partners
-a write: MATCH (c:Company {id: 'halcyon'}) DETACH DELETE c
-  ✗ blocked by ontology validation: write/clause violation: query must be read-only
-  0 row(s) · not run: the ontology check refused it
-a syntax error: MATCH (c:Company RETURN c
-  ✓ read-only · labels/types known · endpoints legal
-  ✗ syntax error: parse error: expected RightParen, got "RETURN" (RETURN)
-  0 row(s) · not run: Relate 1.2.0 (WASM, in this tab) cannot plan it
-an unknown property: MATCH (c:Company) WHERE c.revenue > 10 RETURN c.name
-  ✓ read-only · labels/types known · endpoints legal
-  ⚠ Relate: engine: unknown property key (The property key `revenue` does not exist in this database.)
-  0 row(s) · Relate 1.2.0 (WASM, in this tab)
-the store afterwards: 38 nodes (unchanged: yes)
-
-## without ?llm=canned, where WebGPU cannot run the models
-the model panel says there is no usable WebGPU and the canned answers stand in: yes
-
+## storage, requests, errors
+localStorage: ex02.theme
+sessionStorage: none
+IndexedDB: none
+Cache Storage: none
+every name carries the ex02 prefix: yes
+requests: every one to the page's own origin: yes; for a model, its worker or the hub: none
 console errors: none; CSP violations: none

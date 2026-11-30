@@ -1,0 +1,1432 @@
+{
+ "format": 1,
+ "model": "gpt-6.2-sol",
+ "effort": "low",
+ "prompts": {
+  "schema": "42fbd53481cebc4402240a2aa994b3c8483a656ed1d00104a00198647265e592",
+  "grounded": "43991863d4d20e01f9f35e80e8559699ebebecf4cf678236adc5ee2f86051126"
+ },
+ "questions": {
+  "ceo-microsoft": "faa98a6569ca9f20b8e43f4f8efbf4712fa67d22dbd4abbe1810c90e9ec7fec2",
+  "board-size-ibm": "fb6b2fbb3e5544bbb8a3f18c05b0a7ae4184b2cd714e34a58bccd1209deeb1b9",
+  "founders-meta": "ce123e63a61f2e32f402682e33ce5d560eff01ad9f967b80bac6cb0e17ddabf1",
+  "ceo-of-two": "f2cb55d8d6db8b3fd6e32fc9f657ae1adbe8695541c617c64d409cf57660def9",
+  "shared-board-apple-disney": "2b43e92bfec583e7735d5289925956679fdb628bca0f786d88033ca6744f94f3",
+  "shared-technology-tesla-toyota": "3882a8a37c6cadcf607d5552fa7f6fb6f050917bcb0a3ffcd3f4c16e8f1d4c6c",
+  "founded-boeing": "a136d008be1765306a3f6b0be404b0ec65671acec89d94e3ce96833499be78cd",
+  "articles-nestle": "0ad58462ad61371bd6f93d47d3d3b5727c8b7b9427288ebb701b1eda7d17f515",
+  "filings-alphabet": "9d369a43fceef52285cba67ee99a3615773cedf545eba64f1ddc2a762bb772e4",
+  "boards-three-or-more": "eaf2c3b748f9988e0fe42983bdd4936fd6ddbd0b9407cd5e0690f23627e11248",
+  "boards-arnault": "b7e8559b7ac9236f60c8b5bd1cb8bdec784a1c4b34e1372e3492832fa47d832d",
+  "chain-above-youtube": "b6ba9f1ab36cd5f057f235f1959577f16fea2ccd583f2f4e73024e45947c0b27",
+  "predecessor-yum": "561962c6ef189a80feec05671995c7dfb7305b7b99a2c9ffe015cffee9684b67",
+  "successor-merrill-lynch": "bb71dbeaf4e718ed8833180a13e0ee4d830e45bad279552aa6d3ead8d3f0dce3",
+  "customers-goldman-sachs": "e5377151e456e1c99c8685c71873a55708a028b96f70f31d49a0e017e5dca1e4",
+  "competitors-count-microsoft": "8e0bc563fa3dd8c51326c287bc2d27a3d6167cd41efb6cac5b64827f2f59de5c",
+  "partners-nike": "576ef8df53bdbda89473cfd8ecf432bc8dd0796cffa56e4ec73ddee3fe0e48c6",
+  "investors-people-google": "e973faebd6ba8d60ca8ef49d15f01b6fb66890a99708a684c9867dc5a8d6abd9",
+  "portfolio-count-nvidia": "bf2d153a9aea110c0b87ac7ca24309663e76f745cc2d3b213344c146e4949b9c",
+  "grants-energy-department": "70dd224903dae1cc1d14682f17b39b06ca1e0b7d06fe9d015c994d6195df2ac7",
+  "annual-report-filers": "5eb3c53ecabda45536e8b22501fbe6b51c780df333bc63488d44367c10285ddb",
+  "post-ipo-debt-meta": "3f2c8bc2525a1b4a5ee573dbf49f139565eeb103703f9f7e9702926d818f2b4a",
+  "granted-patents-siemens": "c17b99c46d8ce04d9e3e68bb0a648e8f8b0cd0a5e05c71635cee6d27d2401eec",
+  "ticker-ba-nyse": "345673c63e68828dd59cd9401ca6811ac71e25279c602ef2f6720360551fd476",
+  "listed-tokyo": "98dc6926b2d43d5e90fe6de958f5d42d7ddb600a15c3559fd68abafe1e3a723a",
+  "headcount-top-three": "5895a59559aae8c62e9cfcc1fe92d9ad8ed7a7cda20f5c4125be1f8c4001421a",
+  "revenue-over-300-billion": "c7fcbd6262355d9454ecc1ac45896d5503212b09a8e6c1fb64e69782e0fbff61",
+  "funding-total-alibaba": "764a8bc29c6829fa0ecbad0201233119d28f43243aa248634635556099aea5e1",
+  "head-office-meta": "9b0f7b63099af0407560f9fceb3196a44f34ac7595d7b33662180934fd2e4c81",
+  "head-office-ups": "b68c3dff7b2100eec1d29c6cdb79c02aa78af85512fcbdd800e8ccd3d4bda1f4",
+  "naics-retail-count": "50ae6957471cc0bae9181b7e5e013bd8d5c70c83023694c23c2a0c26aef901f5",
+  "naics-sector-of-513210": "e4e9e811e0194701e6c85f69bc62be9e27b05af48181fc0e90e7e6349c9e1498",
+  "revenue-2020-microsoft": "61162b64b8584117308baebfa78227c10ce3a5906e4acb911f84007661b87d9e",
+  "revenue-peak-year-intel": "b682cde747bd1481100843b7e6ef9f0e1dcb0cfcb2420fa7d5c93570756b5479",
+  "patents-count-microsoft": "f7423fabd51aeff02d133576bbd5dea850ee362a239cbc52c8db4279eed6a548",
+  "patents-fujitsu-applicants": "f4b1ecedb9fc3fe1efc34a5cc36768bc1d8ca37396637347a417879ae7bedb71",
+  "citing-walmart-patents": "bf08e17edb596e9ec04022fbe6a054b1a4259989e0abbe6c9855b5f158c1bc0c",
+  "most-citing-bp-patent": "40a0d4b923d22c6075fd64ccddc511ef9fe1567f79845c0b74f4074cd005276b",
+  "word-bank-count": "b1c0253cff4969c59757965b6f88e5ede8bca2c7a4512edd0f5bea9594c25277",
+  "ceo-costco": "10a13547f8ca6178c928e292ee554aec6cada1c0bba13346b10d328abe538069",
+  "ceo-hyundai": "6cf550c91269582c3193563865726a7aa5854e4be616d822b0de2ec5adf88bc1",
+  "news-boeing-labour": "12168b915b730e04b1dd5ff0fa4b8764d90b20ff99576814e342273ba456f3b2",
+  "news-toyota-rivals-batteries": "8d096b5f703894e72c67ba237e7eb9538051c8b2797cd9dd8fdb94497c6cd3fb"
+ },
+ "replies": {
+  "ceo-microsoft": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Microsoft'})-[:HAS_CEO]->(p:Person) RETURN DISTINCT p.name AS chiefExecutive",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2324,
+     "completion": 45,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2369
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Microsoft'})-[:HAS_CEO]->(p:Person) RETURN p.name AS chiefExecutive",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17085,
+     "completion": 44,
+     "reasoning": 0,
+     "cached": 0,
+     "total": 17129
+    }
+   }
+  },
+  "board-size-ibm": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization {name: 'IBM'})-[:HAS_BOARD_MEMBER]->(p:Person) RETURN count(DISTINCT p.uri) AS board_member_count",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2327,
+     "completion": 52,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2379
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'IBM'})-[:HAS_BOARD_MEMBER]->(p:Person) RETURN count(DISTINCT p) AS board_members",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17088,
+     "completion": 48,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17136
+    }
+   }
+  },
+  "founders-meta": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:FOUNDED_BY]->(p:Person) WHERE o.name = 'Meta Platforms' RETURN DISTINCT p.name AS name ORDER BY name",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2327,
+     "completion": 52,
+     "reasoning": 0,
+     "cached": 0,
+     "total": 2379
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Meta Platforms'})-[:FOUNDED_BY]->(p:Person) RETURN p.name AS founder ORDER BY founder",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17088,
+     "completion": 48,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17136
+    }
+   }
+  },
+  "ceo-of-two": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_CEO]->(p:Person) WITH p.uri AS personUri, p.name AS person, collect(DISTINCT o.name) AS organizations WHERE size(organizations) > 1 RETURN person AS person, organizations AS organizations ORDER BY person",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2336,
+     "completion": 74,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2410
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_CEO]->(p:Person) WITH p, collect(DISTINCT o.name) AS organizations WHERE size(organizations) > 1 RETURN p.name AS chiefExecutive, p.uri AS personUri, organizations AS organizations ORDER BY chiefExecutive, personUri",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17097,
+     "completion": 77,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17174
+    }
+   }
+  },
+  "shared-board-apple-disney": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (a:Organization)-[:HAS_BOARD_MEMBER]->(p:Person), (d:Organization)-[:HAS_BOARD_MEMBER]->(p) WHERE toLower(a.name) IN ['apple', 'apple inc', 'apple inc.'] AND toLower(d.name) IN ['disney', 'walt disney', 'walt disney company', 'the walt disney company'] RETURN DISTINCT p.name AS name, p.uri AS uri ORDER BY name",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2330,
+     "completion": 109,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2439
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (disney:Organization) SEARCH disney IN (FULLTEXT INDEX organization_name_fulltext FOR 'disney' LIMIT 1) SCORE AS score MATCH (:Organization {name: 'Apple Inc.'})-[:HAS_BOARD_MEMBER]->(p:Person)<-[:HAS_BOARD_MEMBER]-(disney) RETURN DISTINCT p.name AS person, p.uri AS personUri ORDER BY person",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17091,
+     "completion": 95,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17186
+    }
+   }
+  },
+  "shared-technology-tesla-toyota": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (tesla:Organization)-[:USES_TECHNOLOGY]->(t:Technology), (toyota:Organization)-[:USES_TECHNOLOGY]->(t) WHERE toLower(tesla.name) IN ['tesla', 'tesla inc.', 'tesla, inc.', 'tesla motors'] AND toLower(toyota.name) IN ['toyota motor', 'toyota motor corporation', 'toyota motor corp.', 'toyota'] RETURN DISTINCT t.name AS technology ORDER BY technology",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2326,
+     "completion": 121,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2447
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Tesla'})-[:USES_TECHNOLOGY]->(t:Technology)<-[:USES_TECHNOLOGY]-(:Organization {name: 'Toyota Motor'}) RETURN DISTINCT t.name AS technology ORDER BY technology",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17087,
+     "completion": 66,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17153
+    }
+   }
+  },
+  "founded-boeing": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'Boeing' LIMIT 1) SCORE AS score RETURN o.foundingDate AS foundingDate",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2323,
+     "completion": 56,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2379
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization {name: 'Boeing'}) RETURN o.foundingDate AS foundingDate, o.foundingDatePrecision AS datePrecision",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17084,
+     "completion": 48,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17132
+    }
+   }
+  },
+  "articles-nestle": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (a:Article)-[:MENTIONS]->(o:Organization {name: 'Nestlé'}) RETURN count(DISTINCT a.uri) AS article_count",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2324,
+     "completion": 50,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2374
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (a:Article)-[:MENTIONS]->(:Organization {name: 'Nestlé'}) RETURN count(DISTINCT a) AS articles",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17085,
+     "completion": 46,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17131
+    }
+   }
+  },
+  "filings-alphabet": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:FILED]->(f:SECFiling) WHERE toLower(o.name) IN ['alphabet', 'alphabet inc', 'alphabet inc.'] OR toLower(o.fullName) IN ['alphabet', 'alphabet inc', 'alphabet inc.'] RETURN count(DISTINCT f.id) AS filing_count",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2324,
+     "completion": 85,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2409
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Alphabet'})-[:FILED]->(f:SECFiling) RETURN count(f) AS filingCount",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17085,
+     "completion": 46,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17131
+    }
+   }
+  },
+  "boards-three-or-more": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(p:Person) WITH p, count(DISTINCT o) AS organizationCount WHERE organizationCount >= 3 RETURN p.name AS name ORDER BY name",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2332,
+     "completion": 60,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2392
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(p:Person) WITH p, count(DISTINCT o) AS boardCount WHERE boardCount >= 3 RETURN p.name AS name ORDER BY name",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17093,
+     "completion": 60,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17153
+    }
+   }
+  },
+  "boards-arnault": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(p:Person) WHERE p.name = 'Bernard Arnault' RETURN DISTINCT o.name AS organization ORDER BY organization",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2327,
+     "completion": 53,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2380
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_BOARD_MEMBER]->(:Person {name: 'Bernard Arnault'}) RETURN DISTINCT o.name AS organization ORDER BY organization",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17088,
+     "completion": 49,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17137
+    }
+   }
+  },
+  "chain-above-youtube": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (parent:Organization)-[:HAS_SUBSIDIARY*1..]->(youtube:Organization {name: 'YouTube'}) WHERE parent.uri <> youtube.uri RETURN DISTINCT parent.name AS name ORDER BY name",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2331,
+     "completion": 60,
+     "reasoning": 0,
+     "cached": 0,
+     "total": 2391
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (owner:Organization)-[:HAS_SUBSIDIARY*1..]->(:Organization {name: 'YouTube'}) RETURN DISTINCT owner.name AS organization ORDER BY organization",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17092,
+     "completion": 52,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17144
+    }
+   }
+  },
+  "predecessor-yum": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:PREDECESSOR]->(p:Organization) WHERE o.name = 'Yum! Brands' RETURN DISTINCT p.name AS predecessor",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2330,
+     "completion": 51,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2381
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Yum! Brands'})-[:PREDECESSOR]->(p:Organization) RETURN DISTINCT p.name AS predecessor",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17091,
+     "completion": 48,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17139
+    }
+   }
+  },
+  "successor-merrill-lynch": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (successor:Organization)-[:PREDECESSOR]->(predecessor:Organization {name: 'Merrill Lynch'}) RETURN DISTINCT successor.name AS organization",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2322,
+     "completion": 52,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2374
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (successor:Organization)-[:PREDECESSOR]->(:Organization {name: 'Merrill Lynch'}) RETURN DISTINCT successor.name AS successor",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17083,
+     "completion": 48,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17131
+    }
+   }
+  },
+  "customers-goldman-sachs": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Goldman Sachs'})-[:HAS_CUSTOMER]->(customer:Organization) RETURN DISTINCT customer.name AS customer ORDER BY customer",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2324,
+     "completion": 49,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2373
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (seller:Organization) SEARCH seller IN (FULLTEXT INDEX organization_name_fulltext FOR 'Goldman Sachs' LIMIT 1) SCORE AS score MATCH (customer:Organization) WHERE (seller)-[:HAS_CUSTOMER]->(customer) OR (customer)-[:HAS_SUPPLIER]->(seller) RETURN DISTINCT customer.name AS customer ORDER BY customer",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17085,
+     "completion": 88,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17173
+    }
+   }
+  },
+  "competitors-count-microsoft": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_COMPETITOR]->(c:Organization) WHERE o.name = 'Microsoft' RETURN count(DISTINCT c.uri) AS competitorCount",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2324,
+     "completion": 53,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2377
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Microsoft'})-[:HAS_COMPETITOR]-(c:Organization) RETURN count(DISTINCT c) AS competitorCount",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17085,
+     "completion": 49,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17134
+    }
+   }
+  },
+  "partners-nike": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_PARTNER]->(p:Organization) WHERE toLower(o.name) IN ['nike', 'nike inc', 'nike inc.', 'nike, inc', 'nike, inc.'] RETURN DISTINCT p.name AS partner ORDER BY partner",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2323,
+     "completion": 72,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2395
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'nike' LIMIT 1) SCORE AS score\nMATCH (o)-[:HAS_PARTNER]-(p:Organization)\nRETURN DISTINCT p.name AS partner\nORDER BY partner",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17084,
+     "completion": 72,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17156
+    }
+   }
+  },
+  "investors-people-google": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_INVESTMENT]->(r:Investment), (i:Investor)-[:INVESTED_IN]->(r), (p:Person) WHERE o.name = 'Google' AND p.uri = i.uri RETURN DISTINCT p.name AS investor, p.uri AS investorUri ORDER BY investor",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2324,
+     "completion": 82,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2406
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Google'})-[:HAS_INVESTMENT]->(:Investment)<-[:INVESTED_IN]-(p:Investor:Person) RETURN DISTINCT p.name AS investor, p.uri AS investorUri ORDER BY investor, investorUri",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17085,
+     "completion": 69,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17154
+    }
+   }
+  },
+  "portfolio-count-nvidia": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (n:Organization), (i:Investor)-[:INVESTED_IN]->(v:Investment), (o:Organization)-[:HAS_INVESTMENT]->(v) WHERE toLower(n.name) = 'nvidia' AND i.uri = n.uri RETURN count(DISTINCT o.uri) AS company_count",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2325,
+     "completion": 82,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2407
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (n:Organization:Investor) WHERE toLower(n.name) = 'nvidia' MATCH (n)-[:INVESTED_IN]->(r:Investment)<-[:HAS_INVESTMENT]-(company:Organization) RETURN count(DISTINCT company) AS companies",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17086,
+     "completion": 73,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17159
+    }
+   }
+  },
+  "grants-energy-department": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (a:Article)-[:HAS_CHUNK]->(c:Chunk) WHERE toLower(c.text) CONTAINS 'department of energy' AND (toLower(c.text) CONTAINS 'grant' OR toLower(c.text) CONTAINS 'funding award') SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 100) SCORE AS score MATCH (a)-[:MENTIONS]->(o:Organization) WHERE toLower(c.text) CONTAINS toLower(o.name) WITH o.name AS company, a.title AS article, a.pageUrl AS url, c.text AS evidence, max(score) AS relevance ORDER BY relevance DESC RETURN company AS company, article AS article, url AS url, evidence AS evidence, relevance AS relevance",
+     "search_text": "Companies awarded or receiving grants from the U.S. Department of Energy (DOE)"
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2327,
+     "completion": 188,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2515
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (agency:Organization:Investor)-[:INVESTED_IN]->(:Investment {series: 'Grant'})<-[:HAS_INVESTMENT]-(company:Organization) WHERE toLower(agency.name) CONTAINS 'department of energy' RETURN DISTINCT company.name AS company ORDER BY company",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17088,
+     "completion": 76,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17164
+    }
+   }
+  },
+  "annual-report-filers": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:FILED]->(f:SECFiling) WHERE f.formType IN ['10-K', '20-F', '40-F', 'ARS'] RETURN count(DISTINCT o) AS organizationCount",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2328,
+     "completion": 65,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2393
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:FILED]->(f:SECFiling) WHERE f.formType IN ['10-K', '20-F'] RETURN count(DISTINCT o) AS organizations",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17089,
+     "completion": 57,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17146
+    }
+   }
+  },
+  "post-ipo-debt-meta": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_INVESTMENT]->(i:Investment) WHERE toLower(o.name) IN ['meta platforms', 'meta platforms inc', 'meta platforms, inc.'] AND toLower(i.series) =~ 'post[-_ ]ipo[-_ ]debt' AND i.currency = 'USD' WITH DISTINCT i RETURN sum(i.amount) AS totalRaisedUSD",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2333,
+     "completion": 96,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2429
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Meta Platforms'})-[:HAS_INVESTMENT]->(r:Investment) WHERE r.series = 'Post Ipo Debt' AND r.currency = 'USD' RETURN sum(r.amount) AS totalRaised, 'USD' AS currency",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17094,
+     "completion": 71,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17165
+    }
+   }
+  },
+  "granted-patents-siemens": {
+   "schema": {
+    "reply": {
+     "cypher": "CALL { MATCH (o:Organization)-[:ASSIGNED]->(p:Patent) WHERE o.name = 'Siemens' AND (p.grantedDate IS NOT NULL OR toLower(p.status) = 'granted') RETURN p.uri AS patentUri UNION MATCH (o:Organization)-[:APPLIED_FOR]->(p:Patent) WHERE o.name = 'Siemens' AND (p.grantedDate IS NOT NULL OR toLower(p.status) = 'granted') RETURN p.uri AS patentUri } RETURN count(DISTINCT patentUri) AS grantedPatents",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2326,
+     "completion": 133,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2459
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Siemens'})-[:APPLIED_FOR|ASSIGNED]->(p:Patent) WHERE p.grantedDate IS NOT NULL RETURN count(DISTINCT p) AS grantedPatents",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17087,
+     "completion": 61,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17148
+    }
+   }
+  },
+  "ticker-ba-nyse": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE o.stockSymbol = 'BA' AND toLower(o.stockExchange) IN ['nyse', 'new york stock exchange'] RETURN o.name AS company",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2330,
+     "completion": 55,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2385
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization {stockSymbol: 'BA', stockExchange: 'New York Stock Exchange (NYSE)'}) RETURN o.name AS company",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17091,
+     "completion": 47,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17138
+    }
+   }
+  },
+  "listed-tokyo": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE toLower(o.stockExchange) IN ['tokyo stock exchange', 'tokyo', 'tse', 'tyo', 'xtks'] RETURN o.name AS name, o.stockSymbol AS ticker ORDER BY name",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2333,
+     "completion": 68,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2401
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE o.stockExchange = 'Tokyo Stock Exchange (JPX)' RETURN o.name AS company, o.stockSymbol AS ticker ORDER BY company",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17094,
+     "completion": 51,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17145
+    }
+   }
+  },
+  "headcount-top-three": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE o.nbEmployees IS NOT NULL RETURN o.name AS name, o.nbEmployees AS employees ORDER BY employees DESC, name ASC LIMIT 3",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2333,
+     "completion": 52,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2385
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE o.importance IS NOT NULL AND o.nbEmployees IS NOT NULL RETURN o.name AS organization, o.nbEmployees AS employees ORDER BY employees DESC, organization LIMIT 3",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17094,
+     "completion": 58,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17152
+    }
+   }
+  },
+  "revenue-over-300-billion": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE o.revenueCurrency = 'USD' AND o.revenueValue > 300000000000 RETURN o.name AS company, o.revenueValue AS revenueUsd ORDER BY revenueUsd DESC, company",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2334,
+     "completion": 64,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2398
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE o.importance IS NOT NULL AND o.revenueCurrency = 'USD' AND o.revenueValue > 300000000000 RETURN o.name AS company, o.revenueValue AS revenue, o.revenueCurrency AS currency ORDER BY revenue DESC, company",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17095,
+     "completion": 76,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17171
+    }
+   }
+  },
+  "funding-total-alibaba": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_INVESTMENT]->(i:Investment) WHERE o.name = 'Alibaba Group' AND i.amount IS NOT NULL AND i.currency IS NOT NULL WITH DISTINCT i RETURN i.currency AS currency, sum(i.amount) AS total ORDER BY currency",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2341,
+     "completion": 73,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2414
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE toLower(o.name) CONTAINS 'alibaba' SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'alibaba' LIMIT 1) SCORE AS score MATCH (o)-[:HAS_INVESTMENT]->(r:Investment) WHERE r.amount IS NOT NULL AND r.currency IS NOT NULL RETURN r.currency AS currency, sum(r.amount) AS totalRaised ORDER BY currency",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17102,
+     "completion": 103,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17205
+    }
+   }
+  },
+  "head-office-meta": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[r:IN_CITY]->(c:City) WHERE toLower(o.name) IN ['meta platforms', 'meta platforms inc', 'meta platforms inc.', 'meta platforms, inc.'] AND r.isHeadOffice = true AND r.isCurrent = true RETURN DISTINCT c.name AS city",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2324,
+     "completion": 82,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2406
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Meta Platforms'})-[office:IN_CITY]->(city:City) WHERE office.isHeadOffice = true OR (office.isHeadOffice IS NULL AND office.isPrimary AND office.isCurrent) RETURN city.name AS city, coalesce(office.isHeadOffice, false) AS confirmedHeadOffice ORDER BY city",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17085,
+     "completion": 86,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17171
+    }
+   }
+  },
+  "head-office-ups": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[r:IN_CITY]->(c:City) WHERE (toLower(o.name) IN ['ups', 'united parcel service', 'united parcel service, inc.', 'united parcel service inc.'] OR toLower(o.fullName) IN ['united parcel service', 'united parcel service, inc.', 'united parcel service inc.'] OR o.stockSymbol = 'UPS') AND r.isHeadOffice = true OPTIONAL MATCH (c)-[:IN_REGION]->(g:Region) RETURN DISTINCT c.name AS city, g.name AS region ORDER BY city, region",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2330,
+     "completion": 143,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2473
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'UPS' LIMIT 1) SCORE AS score MATCH (o)-[office:IN_CITY]->(city:City)-[:IN_REGION]->(region:Region) WHERE office.isHeadOffice = true OR (office.isHeadOffice IS NULL AND office.isPrimary AND office.isCurrent) OPTIONAL MATCH (city)-[:IN_COUNTRY]->(country:Country) RETURN DISTINCT city.name AS city, region.name AS region, country.name AS country, coalesce(office.isHeadOffice, false) AS confirmedHeadOffice ORDER BY city, region, country",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17091,
+     "completion": 147,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17238
+    }
+   }
+  },
+  "naics-retail-count": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:CLASSIFIED_AS]->(:NAICSCode)-[:BROADER*0..]->(sector:NAICSCode {name: 'Retail Trade'}) RETURN count(DISTINCT o) AS total",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2329,
+     "completion": 63,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2392
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:CLASSIFIED_AS]->(:NAICSCode {name: 'Retail Trade', level: 1}) WHERE o.importance IS NOT NULL RETURN count(DISTINCT o) AS organizations",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17090,
+     "completion": 61,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17151
+    }
+   }
+  },
+  "naics-sector-of-513210": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (:NAICSCode {code: '513210'})-[:BROADER*1..]->(sector:NAICSCode) WHERE sector.code =~ '[0-9]{2}(-[0-9]{2})?' RETURN DISTINCT sector.code AS code, sector.name AS name",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2338,
+     "completion": 76,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2414
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:NAICSCode {code: '513210'})-[:BROADER*1..4]->(sector:NAICSCode {level: 1}) RETURN sector.code AS code, sector.name AS name",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17099,
+     "completion": 61,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17160
+    }
+   }
+  },
+  "revenue-2020-microsoft": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:REPORTED]->(r:AnnualRevenue) WHERE o.name = 'Microsoft' AND r.year = 2020 RETURN r.value AS revenue, r.currency AS currency",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2332,
+     "completion": 58,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2390
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Microsoft'})-[:REPORTED]->(r:AnnualRevenue {year: 2020}) RETURN r.value AS revenue, r.currency AS currency",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17093,
+     "completion": 54,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17147
+    }
+   }
+  },
+  "revenue-peak-year-intel": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Intel'})-[:REPORTED]->(r:AnnualRevenue) WHERE r.currency = 'USD' RETURN r.year AS year, r.value AS revenue_usd ORDER BY revenue_usd DESC, year DESC LIMIT 1",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2335,
+     "completion": 69,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2404
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Intel'})-[:REPORTED]->(r:AnnualRevenue)\nWHERE r.currency = 'USD'\nRETURN r.year AS year, r.value AS revenue, r.currency AS currency\nORDER BY revenue DESC, year DESC\nLIMIT 1",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17096,
+     "completion": 74,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17170
+    }
+   }
+  },
+  "patents-count-microsoft": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:ASSIGNED]->(p:Patent) WHERE o.name = 'Microsoft' RETURN count(DISTINCT p) AS patent_count",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2323,
+     "completion": 50,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2373
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Microsoft'})-[:APPLIED_FOR|ASSIGNED]->(p:Patent) RETURN count(DISTINCT p) AS patentCount",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17084,
+     "completion": 51,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17135
+    }
+   }
+  },
+  "patents-fujitsu-applicants": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (f:Organization {name: 'Fujitsu'})-[:ASSIGNED]->(p:Patent), (o:Organization)-[:APPLIED_FOR]->(p) WHERE o.uri <> f.uri RETURN DISTINCT o.name AS organization ORDER BY organization",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2330,
+     "completion": 69,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2399
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (owner:Organization {name: 'Fujitsu'})-[:ASSIGNED]->(p:Patent)<-[:APPLIED_FOR]-(applicant:Organization) WHERE applicant <> owner RETURN DISTINCT applicant.name AS organization ORDER BY organization",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17091,
+     "completion": 66,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17157
+    }
+   }
+  },
+  "citing-walmart-patents": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:ASSIGNED|APPLIED_FOR]->(p:Patent), (citing:Patent)-[:CITES]->(p) WHERE o.name = 'Walmart' RETURN count(DISTINCT citing.uri) AS citingPatentCount",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2329,
+     "completion": 70,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2399
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Walmart'})-[:APPLIED_FOR|ASSIGNED]->(p:Patent)<-[:CITES]-(citing:Patent) WHERE citing <> p RETURN count(DISTINCT citing) AS citingPatents",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17090,
+     "completion": 68,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17158
+    }
+   }
+  },
+  "most-citing-bp-patent": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization {name: 'BP'})-[:ASSIGNED|APPLIED_FOR]->(p:Patent) WITH DISTINCT p OPTIONAL MATCH (p)-[:CITES]->(c:Patent) WHERE c.uri <> p.uri WITH p, count(DISTINCT c) AS citationCount RETURN p.patentNumber AS patentNumber, p.name AS title, citationCount AS citationCount ORDER BY citationCount DESC, patentNumber LIMIT 1",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2341,
+     "completion": 109,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2450
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'BP'})-[:APPLIED_FOR|ASSIGNED]->(p:Patent) WITH DISTINCT p OPTIONAL MATCH (p)-[:CITES]->(cited:Patent) WHERE cited <> p RETURN p.patentNumber AS patentNumber, p.name AS title, count(DISTINCT cited) AS patentsCited ORDER BY patentsCited DESC, patentNumber LIMIT 1",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17102,
+     "completion": 100,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17202
+    }
+   }
+  },
+  "word-bank-count": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE toLower(o.name) =~ '.*\\bbank\\b.*' RETURN count(o) AS total",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2329,
+     "completion": 46,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2375
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) WHERE o.name =~ '(?is).*\\bBank\\b.*' RETURN count(o) AS organizations",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17090,
+     "completion": 45,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17135
+    }
+   }
+  },
+  "ceo-costco": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_CEO]->(p:Person) WHERE toLower(o.name) STARTS WITH 'costco' RETURN DISTINCT p.name AS chiefExecutive",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2324,
+     "completion": 54,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2378
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'costco' LIMIT 1) SCORE AS score MATCH (o)-[:HAS_CEO]->(p:Person) RETURN p.name AS chiefExecutive",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17085,
+     "completion": 67,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17152
+    }
+   }
+  },
+  "ceo-hyundai": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (o:Organization)-[:HAS_CEO]->(p:Person) WHERE toLower(o.name) IN ['hyundai', 'hyundai motor', 'hyundai motor company', 'hyundai motors'] RETURN DISTINCT o.name AS organization, p.name AS chiefExecutive",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2324,
+     "completion": 73,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2397
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'hyundai' LIMIT 10) SCORE AS score WITH o, score ORDER BY CASE WHEN toLower(o.name) IN ['hyundai', 'hyundai motor', 'hyundai motor company', 'hyundai motor co', 'hyundai motor co.'] THEN 0 ELSE 1 END, score DESC, o.name LIMIT 1 MATCH (o)-[:HAS_CEO]->(p:Person) RETURN o.name AS organization, p.name AS chiefExecutive",
+     "search_text": null
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17085,
+     "completion": 130,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17215
+    }
+   }
+  },
+  "news-boeing-labour": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (a:Article)-[:MENTIONS]->(o:Organization), (a)-[:HAS_CHUNK]->(c:Chunk) WHERE toLower(o.name) CONTAINS 'boeing' SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 2) SCORE AS score WITH DISTINCT a.title AS title, c.text AS passage, score RETURN title AS title, passage AS passage ORDER BY score DESC LIMIT 2",
+     "search_text": "Boeing labor strikes and union contract negotiations with machinists"
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2340,
+     "completion": 118,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2458
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (a:Article)-[:MENTIONS]->(:Organization {name: 'Boeing'}), (a)-[:HAS_CHUNK]->(c:Chunk) SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 2) SCORE AS score RETURN a.title AS article_title, c.text AS passage ORDER BY score DESC",
+     "search_text": "Boeing labor strikes and union contract negotiations with machinists"
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17101,
+     "completion": 98,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17199
+    }
+   }
+  },
+  "news-toyota-rivals-batteries": {
+   "schema": {
+    "reply": {
+     "cypher": "MATCH (toyota:Organization)-[:HAS_COMPETITOR]->(competitor:Organization), (article:Article)-[:MENTIONS]->(competitor), (article)-[:HAS_CHUNK]->(chunk:Chunk) WHERE toyota.name IN ['Toyota Motor', 'Toyota Motor Corporation'] SEARCH chunk IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 3) SCORE AS score WITH DISTINCT competitor.name AS competitor, article.title AS articleTitle, chunk.text AS passage, score RETURN competitor AS competitor, articleTitle AS articleTitle, passage AS passage ORDER BY score DESC, competitor, articleTitle LIMIT 3",
+     "search_text": "rising battery costs for electric vehicles"
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 2350,
+     "completion": 148,
+     "reasoning": 0,
+     "cached": 2309,
+     "total": 2498
+    }
+   },
+   "grounded": {
+    "reply": {
+     "cypher": "MATCH (:Organization {name: 'Toyota Motor'})-[:HAS_COMPETITOR]-(rival:Organization)<-[:MENTIONS]-(a:Article)-[:HAS_CHUNK]->(c:Chunk) SEARCH c IN (VECTOR INDEX chunk_embedding_vector FOR $search_vector LIMIT 3) SCORE AS score WITH DISTINCT rival, a, c, score RETURN rival.name AS competitor, a.title AS articleTitle, c.text AS passage ORDER BY score DESC, c.id, competitor",
+     "search_text": "rising battery costs for electric vehicles"
+    },
+    "problem": null,
+    "message": null,
+    "usage": {
+     "prompt": 17111,
+     "completion": 121,
+     "reasoning": 0,
+     "cached": 17070,
+     "total": 17232
+    }
+   }
+  }
+ }
+}
