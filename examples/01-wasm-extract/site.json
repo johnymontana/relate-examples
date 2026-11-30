@@ -15,7 +15,7 @@
     "Neo4j's solution packages from studio-agent-use-cases (b76f767), used with Neo4j's permission (confirmed by the repository owner on 2026-11-26); those drawn from the EDM Council's FIBO carry its MIT notices.",
     "GLiNER2.5-small-v1 and -base-v1 weights by Fastino (Apache-2.0), fetched from the Hugging Face Hub at pinned revisions; gliner-rs v0.3.1 (Apache-2.0) runs them.",
     "edgextract by Raphael Mansuy (Apache-2.0): the approach, and the sentence splitter and name rules this page ports.",
-    "create-context-graph (neo4j-labs/create-context-graph, Apache-2.0): its POLE+O base, for a create-context-graph file pasted into the editor, and the list of domains the curated ontologies follow; the documents were written for this page and are synthetic (their people, organisations and identifiers fictional, their places real).",
+    "create-context-graph (neo4j-labs/create-context-graph, Apache-2.0): its POLE+O base, for a create-context-graph file pasted into the editor, and the list of domains the curated ontologies follow.",
     "js-yaml 4.3.2 (MIT)."
   ]
 }
