@@ -28,8 +28,10 @@ jobs:
   run:
     runs-on: ubuntu-24.04
     # On a cold cache example 01 adds a gliner-rs build (cargo install of wasm-pack and
-    # wasm-bindgen, then the crate), 304 MB of weights and Chromium, before its own run.
-    timeout-minutes: 60
+    # wasm-bindgen, then the crate), 304 MB of weights and Chromium, before its own run. That run
+    # takes over an hour since the curated corpus (ADR-0024), and longer with a cold inference
+    # cache: 240 minutes until it is cut back (ci/README.md).
+    timeout-minutes: 240
     env:
       # In this job a missing optional dependency FAILS instead of printing SKIP and passing.
       EXAMPLES_REQUIRE: wasm,gliner,browser,native   # 01's keys, 02's (wasm, browser, native) and 03's (wasm, browser)
@@ -148,6 +150,17 @@ jobs:
         with:
           path: .cache/gliner
           key: ${{ steps.gliner.outputs.cache-primary-key }}
+      # Example 01's harness answers (D24): one file per model call, named by the call's request, so an
+      # older cache answers only what it holds and the rest is asked; run.mjs asks every 33rd cached answer
+      # again and fails on any difference. Restored from the newest earlier run, saved after this one.
+      - name: Restore example 01's inference cache
+        id: ex01-infer
+        if: steps.plan.outputs.ex01 == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .cache/ex01-infer
+          key: ex01-infer-${{ github.sha }}
+          restore-keys: ex01-infer-
 
       # 01's own package-lock.json: @relate/relate-wasm (the Relate WASM bundle, its sha512
       # integrity pinned there), NVL 2.0.0, js-yaml, esbuild, playwright 1.63.0; --omit=peer
@@ -240,6 +253,12 @@ jobs:
             echo "| $name | $result | $((SECONDS - start)) |" >> "$GITHUB_STEP_SUMMARY"
           done
           if (( ${#failed[@]} > 0 )); then echo "failed: ${failed[*]}"; exit 1; fi
+      - name: Save example 01's inference cache
+        if: always() && steps.plan.outputs.ex01 == 'true' && steps.ex01-infer.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .cache/ex01-infer
+          key: ${{ steps.ex01-infer.outputs.cache-primary-key }}
       # The site the pages workflow would publish, from the dist/ each run.sh above built (site/build.mjs's checks:
       # every page's CSP <meta>, relative URLs, the cards; example 02's database download among the files), so a
       # site that would not build fails here, before main, instead of in the deploy. Only when every example ran.

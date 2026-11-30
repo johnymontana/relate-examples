@@ -16,13 +16,19 @@ the CLI for its native section).
 
 | Started by | Examples run | Takes about |
 |---|---|---|
-| a push to `main`, or by hand (`workflow_dispatch`, on any branch) | every example | 19 minutes, 16.5 of them example 01 |
-| a pull request that changes example 01, or anything shared | every example | 19 minutes |
+| a push to `main`, or by hand (`workflow_dispatch`, on any branch) | every example | over an hour (19 minutes before example 01's curated corpus; below) |
+| a pull request that changes example 01, or anything shared | every example | over an hour |
 | a pull request that changes only example 02 or 03 | that example | 3 to 7 minutes (02's run is 3 to 7 minutes, 03's a few seconds) |
 | a pull request that changes only docs, the site's page or `lib/tests/` | none; `pytest` only | 2 minutes |
 
-The first two times are measured; the last two are estimates from the steps that remain, until
-such a pull request has run.
+The 19 minutes was measured, before the curated corpus; the last two are estimates from the steps
+that remain, until such a pull request has run.
+
+Example 01's curated corpus (ADR-0024, ADR-0025: 40 ontologies, 61 documents) made its run much
+longer. On a laptop (6 worker threads), with every one of its 6,903 model answers taken from the
+inference cache (step 5), `harness/run.mjs` takes about 51 minutes, most of it the scores and their
+per-setting grids, and the browser section about 13. A cold cache asks the model for each answer on
+top of that. Neither has been timed on CI yet; cutting the run back is planned work.
 
 A pull request's first step, "Which examples to run", gives the paths it changes to
 [`ci/changed-examples.sh`](changed-examples.sh), which prints the examples to run: the example a
@@ -55,6 +61,10 @@ the run. No `.env` and no network beyond the downloads below.
    builds; on a hit it only re-checks the cached build.
 5. **The GLiNER2.5-small-v1 weights** (`scripts/fetch-gliner.sh small`), cached in `.cache/gliner`
    keyed on `ci/gliner2.5-*.sha256`; every file is re-hashed on each run.
+   Then example 01's inference cache (`.cache/ex01-infer`, D24): the harness's model answers, one
+   file per call named by its request, restored from the newest earlier run (`restore-keys`) and
+   saved after this one, so a run asks the model only for what changed; `harness/run.mjs` asks every
+   33rd cached answer again and fails on any difference, so a stale entry cannot pass unseen.
 6. **Example 01's npm packages** (`npm ci --omit=peer`, which installs `@relate/relate-wasm`
    pinned with its integrity in `package-lock.json`) and the NVL vendor bundle (`npm run vendor`).
 7. **Playwright's Chromium**, the download cached, its system libraries installed on every run.
@@ -82,12 +92,13 @@ the run. No `.env` and no network beyond the downloads below.
    on the `dist/` each `run.sh` built, and a check that example 02's `database.json` is in it. A site
    that would fail `site/build.mjs`'s checks then fails here, before it reaches `main`'s deploy.
 
-The job has a 60-minute timeout. A cold cache adds the gliner-rs build, 304 MB of weights and
-Chromium before example 01's own run, which takes about 10 minutes. Example 02 adds 3 to 7 minutes (its
-browser section drives the page on the recorded answers, then against a local stand-in for
-api.openai.com with a fake key; that part needs `openssl`, which the runner image has, for a
-self-signed certificate) and example 03 a few seconds.
-The first two runs took 27 and 24 minutes. The linux CLI runs on ubuntu-24.04's glibc.
+The job has a 240-minute timeout (60 before example 01's curated corpus). A cold cache adds the
+gliner-rs build, 304 MB of weights, Chromium and every model answer before example 01's own run
+finishes. Example 02 adds 3 to 7 minutes (its browser section drives the page on the recorded
+answers, then against a local stand-in for api.openai.com with a fake key; that part needs
+`openssl`, which the runner image has, for a self-signed certificate) and example 03 a few seconds.
+Before the curated corpus, the first two runs took 27 and 24 minutes. The linux CLI runs on
+ubuntu-24.04's glibc.
 
 ## `pages.yml`: the site
 

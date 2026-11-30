@@ -16,8 +16,11 @@ There are three examples, each with a `README.md` that describes it as built and
 lists every behaviour it depends on or pins (each row with a minimal repro) plus the design ids the
 code cites. Read both before changing an example.
 - `examples/01-wasm-extract/`: markdown to a knowledge graph in a browser tab. GLiNER2.5 through
-  gliner-rs WASM, Relate's WASM build in OPFS, NVL, and a read-only Cypher console. Rows `R1`…`R24`;
-  design ids D, E, G, O, V, X, Y.
+  gliner-rs WASM, Relate's WASM build in OPFS, NVL, and a read-only Cypher console. It bundles 27
+  curated domain ontologies (`data/ontologies/domains/`, ADR-0024) and 13 of Neo4j's solution packages,
+  vendored verbatim with an overlay each (`data/ontologies/studio/`, ADR-0025), with 49 synthetic
+  documents and 12 held-out ones (`data/samples/`), and reads entities, relations and property values
+  (ADR-0026). Rows `R1`…`R24`; design ids D, E, G, O, V, X, Y.
 - `examples/02-wasm-text2cypher/`: Text2Cypher with an ontology, on real companies, in a browser
   tab. A slice of Neo4j's companies2 demo database (`data/tables/`, 15,176 nodes) is loaded into
   Relate's WASM build, in memory, under the graph type, constraints and indexes its curated
@@ -107,11 +110,14 @@ scripts/fetch-gliner.sh small|base [--check|--pin]  # GLiNER2.5 weights → .cac
 (cd examples/03-wasm-agent-memory && ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer)
 
 uv run pytest -q                                    # lib/tests; testpaths = examples + lib/tests, so run from the root
-examples/01-wasm-extract/run.sh                     # offline, ~8-10 min, diffed against expected/ (caffeinate -i on a laptop)
+examples/01-wasm-extract/run.sh                     # offline, ~1 h (the corpus and its grids), diffed against expected/ (caffeinate -i on a laptop)
 examples/01-wasm-extract/run.sh --update            # rewrite expected/ (only after reading the diff)
 examples/01-wasm-extract/run.sh --site              # dist/ served as Pages serves it, on EX01_PORT (default 8701)
 examples/01-wasm-extract/run.sh --serve             # development server from web/ (?models=local: weights from .cache/gliner)
-node examples/01-wasm-extract/harness/convert.mjs [--check]   # regenerate (or compare) the bundled ontologies
+node examples/01-wasm-extract/harness/convert.mjs [--check|--only <package>]   # regenerate (or compare) the solution packages' documents
+node examples/01-wasm-extract/harness/domain.mjs <id> [--lint|--show]   # one ontology: its bar, its documents' lint, extraction, scores, tools
+node examples/01-wasm-extract/harness/vendor-studio.mjs --check  # the vendored packages against their manifest
+node examples/01-wasm-extract/harness/corpus.mjs --merge        # domains' entries.json into data/samples/samples.json
 examples/02-wasm-text2cypher/run.sh                 # offline, 3-7 min: Node, the build (with the database file), Chromium (recorded answers, ?test=1; OpenAI against a local mock, needs openssl), native (binding and CLI)
 examples/02-wasm-text2cypher/run.sh --site          # dist/ served as Pages serves it, on EX02_PORT (default 8702)
 examples/02-wasm-text2cypher/run.sh --llm-eval      # local only: both in-browser models on the 43 questions in the system Chrome (WebGPU; its own profile in .cache/ex02/chrome/), never diffed
@@ -208,7 +214,8 @@ Each section builds its own store, so iterate on one, not the whole run.
   pass a dump through `JSON.parse`/`JSON.stringify`/`postMessage` (send `canon(d)` text).
 - `lib/opfsfmt.py` (stdlib) and its browser twin `examples/01-wasm-extract/web/opfs.js`: the strict
   format guard, pinned by `VERIFIED = "1.3.0"`; exit 3 on anything else.
-- `lib/tests/`: `test_opfsfmt.py`, `test_replay.py`, `test_replay_js.py`, `test_site_build.py`
+- `lib/tests/`: `test_changed_examples.py`, `test_opfsfmt.py`, `test_replay.py`, `test_replay_js.py`,
+  `test_site_build.py`
   (`conftest.py` puts `lib/` on `sys.path`; `lib/` is a plain directory, not a package).
 - `scripts/env.sh`, `scripts/build-gliner-wasm.sh`, `scripts/fetch-gliner.sh` (each `--check` mode
   reads only the cache and prints an `export` line).
