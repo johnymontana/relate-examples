@@ -8,7 +8,7 @@
  * told only what the store holds (nl.js storeCard). It runs in the tab through WebLLM on WebGPU,
  * as 4-bit weights with the WebGPU library its base model already has.
  *
- *   PUBLISHED_MODEL        where the published weights are pinned. EMPTY: they are not published yet
+ *   PUBLISHED_MODEL        where the published weights are pinned: a repository on the Hugging Face Hub at a commit
  *   MODEL_LIB              the base model's WebGPU library, at a pinned commit, with its SRI hash
  *   appConfig(url)         WebLLM's AppConfig for weights at a URL
  *   request(messages)      the chat.completions request for one prompt
@@ -22,20 +22,24 @@
 import { MODES, buildMessages, strip } from './nl.js';
 
 /**
- * WHERE THE PUBLISHED MODEL IS PINNED. Empty for now: the fine-tuned weights are not published,
- * so the page's default is the recorded replies (data/nl-canned.json) and `?nl=live` loads weights
- * only from a URL given as `?nl-model=`, for local development.
+ * WHERE THE PUBLISHED MODEL IS PINNED: the fine-tuned weights on the Hugging Face Hub, at a commit,
+ * so what a visitor loads cannot change under the page. `bytes` is what the 14 files weigh, and the
+ * SRI hashes are those of mlc-chat-config.json and tokenizer.json, which WebLLM checks before it
+ * uses either file (L2). `?nl-model=` names other weights, on the page's own origin, for local
+ * development.
  *
- * To publish: upload the converted weights, then fill in `url` (the repository at a pinned
- * revision, ending `/resolve/<revision>/`), `bytes` (what the visitor downloads) and the SRI
- * hashes of mlc-chat-config.json and tokenizer.json, which WebLLM checks before it uses either
- * file (L2). Add the weights' origin to site.json `connect` and to the page's CSP if it is not the
- * Hugging Face Hub, and re-record the samples from the published weights.
+ * For another model: upload the converted weights, fill in `url` (the repository at a pinned
+ * revision, ending `/resolve/<revision>/`), `bytes` and the two hashes, add the weights' origin to
+ * site.json `connect` and to the page's CSP if it is not the Hugging Face Hub, and record the
+ * samples again from the published weights (`node harness/nl-record.mjs --published`).
  */
 export const PUBLISHED_MODEL = Object.freeze({
-  url: '',
-  bytes: 0,
-  integrity: Object.freeze({ config: '', tokenizer: Object.freeze(/** @type {Record<string, string>} */ ({})) }),
+  url: 'https://huggingface.co/johnymontana/agent-memory-text2cypher-q4f16_1-MLC/resolve/6472de0c99c48ebb4f7007044f2695012cadf453/',
+  bytes: 289588510,
+  integrity: Object.freeze({
+    config: 'sha256-C9EMhe/3/Y+ofDtDHC/nM2GNP89sInrJnzvJOE1SDzw=',
+    tokenizer: Object.freeze(/** @type {Record<string, string>} */ ({ 'tokenizer.json': 'sha256-wDghF+oynN8JcEETL21zWSS2l5JNb2/DlFcT6WzodTk=' })),
+  }),
 });
 
 /** What the model is, for the page's words and its credits. */
@@ -45,8 +49,8 @@ export const MODEL = Object.freeze({
   parameters: '494M',
   quantisation: 'q4f16_1',
   licence: 'Apache-2.0',
-  /** About what a first visit downloads: the weights and tokenizer, and the library below. */
-  megabytes: 290,
+  /** About what a first visit downloads: the weights and tokenizer (290 MB), and the library below (6 MB). */
+  megabytes: 295,
 });
 
 /**

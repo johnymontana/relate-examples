@@ -60,8 +60,9 @@ code cites. Read both before changing an example.
   also written down as an Ontology Graph Spec document (`data/agent-memory.ontology.json`), which
   an Ontology tab draws with NVL, searches and checks the store against. Its Cypher console can
   be asked in English: a small fine-tuned model writes one statement, checked on a scratch copy
-  of the store, and a change waits for a preview and a confirmation. The weights are not
-  published yet, so the page replays the model's recorded replies (`data/nl-canned.json`).
+  of the store, and a change waits for a preview and a confirmation. The weights are on the
+  Hugging Face Hub, pinned at a commit and loaded only when the visitor asks (ADR-0025); until
+  then the page replays the model's recorded replies (`data/nl-canned.json`).
   Rows `M1`…`M15`, `N1`…`N8`, `T1`…`T5`, `L1`…`L4` and `S1`…`S3`; ids D.
 
 Examples 01 and 02 read Ontology Graph Spec 1.1 documents through the official SDK (npm

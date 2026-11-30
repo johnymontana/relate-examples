@@ -6,12 +6,13 @@
  * statement, or declines (nl.js has the prompt and the reply's two forms; nl-model.js the model).
  * This module is the page's side of it, and the only one that touches the DOM:
  *
- *   where the reply comes from   ?nl=canned (the default: the weights are not published yet) answers
- *                                the sample requests from the model's recorded replies
- *                                (data/nl-canned.json) and nothing else. ?nl=live loads the model in
- *                                the tab through WebLLM on WebGPU, after the visitor asks for it,
- *                                and falls back to the recorded replies where it cannot run.
- *                                ?nl=off removes the whole block. ?test=1 means canned.
+ *   where the reply comes from   ?nl=live (the default: ADR-0025) offers the model, which runs in the
+ *                                tab through WebLLM on WebGPU once the visitor loads it from its
+ *                                published weights. Until then, and where it cannot run, the
+ *                                sample requests are answered from the model's recorded replies
+ *                                (data/nl-canned.json). ?nl=canned answers from the recordings
+ *                                and offers nothing else. ?nl=off removes the whole block.
+ *                                ?test=1 means canned.
  *   a read                       is checked on a scratch copy (the worker's nlRead). One that passes
  *                                is put in the Cypher box and run by the console's own query():
  *                                the result table and the graph's highlight are the console's. One
@@ -35,8 +36,15 @@
 import { parseReply, writeParams } from './nl.js';
 import { MODEL, PUBLISHED_MODEL, REFUSALS, appConfig, isChange, modeOf, promptOf, recorded, request, samplesOf, webgpuStatus } from './nl-model.js';
 
-/** The mode `?nl=` asks for: canned unless it says off or live (so ?test=1, which says nothing, is canned). @param {string|null} param @returns {'off'|'canned'|'live'} */
-export const askMode = (param) => (param === 'off' || param === 'live' ? param : 'canned');
+/**
+ * The mode: what `?nl=` says when it says off, canned or live. Otherwise the model is offered
+ * (live) when its weights are published, and the recordings alone answer (canned) under ?test=1,
+ * whose page must fetch nothing, or when nothing is published (ADR-0025).
+ * @param {string|null} param @param {{test?: boolean, published?: boolean}} [page]
+ * @returns {'off'|'canned'|'live'}
+ */
+export const askMode = (param, { test = false, published = PUBLISHED_MODEL.url !== '' } = {}) => (
+  param === 'off' || param === 'canned' || param === 'live' ? param : published && !test ? 'live' : 'canned');
 
 /**
  * Where live mode loads the weights from: the published model, or for local development the URL
@@ -47,7 +55,7 @@ export const askMode = (param) => (param === 'off' || param === 'live' ? param :
  * @returns {{url: string, why: string}}
  */
 export function liveModelUrl(param, href) {
-  if (!param) return { url: PUBLISHED_MODEL.url, why: PUBLISHED_MODEL.url ? '' : 'The live model is not published yet: there are no weights for this page to load.' };
+  if (!param) return { url: PUBLISHED_MODEL.url, why: PUBLISHED_MODEL.url ? '' : 'The model is not published: there are no weights for this page to load.' };
   let u;
   try {
     u = new URL(param, href);
@@ -153,20 +161,22 @@ export function createAsk({ root, mode, model, canned, ui, rpc, hooks }) {
 
   /** Whether replies come from the model in the tab; otherwise from the recordings. */
   const usingModel = () => mode === 'live' && live.status === 'ready';
-  /** Whether the visitor must load the model before asking. */
-  const mustLoad = () => mode === 'live' && (live.status === 'idle' || live.status === 'loading');
+  /** Whether asking must wait: only while the model loads. Before that the recordings answer (ADR-0025). */
+  const mustLoad = () => mode === 'live' && live.status === 'loading';
+  /** Whether the row with the Load button and its note shows: the model can be, is being or has been loaded. */
+  const offered = () => mode === 'live' && (live.status === 'idle' || live.status === 'loading' || live.status === 'ready');
 
   function renderAbout() {
     const what = `A small language model (${MODEL.base.split('/')[1]}, ${MODEL.parameters} parameters), fine-tuned for this one graph, turns a request into one Cypher statement, or declines.`;
     const after = 'What follows the reply is live either way: Relate checks the statement and runs it in this tab. A question lands in the box below, where you can edit it. A change is tried on a copy of the store first and waits for you to apply it.';
     const recordedOnly = 'Below are its recorded replies to a set of sample requests: the model\'s own words, right or wrong, never edited.';
     let how;
-    if (mode === 'canned') how = `Its weights are not published yet, so the model does not run on this page. ${recordedOnly}`;
+    if (mode === 'canned') how = `The model is not loaded on this page. ${recordedOnly}`;
     else if (live.status === 'unpublished') how = `${model.why} ${recordedOnly}`;
     else if (live.status === 'unavailable') how = `This browser cannot run it: ${live.why}. The console works as before. ${recordedOnly}`;
     else if (live.status === 'failed') how = `It could not be loaded here: ${live.why}. ${recordedOnly}`;
     else if (live.status === 'ready') how = 'It is loaded and runs in this tab, on your GPU. Nothing you type leaves the tab.';
-    else how = `It runs in this tab, on your GPU (WebGPU). Loading it downloads about ${MODEL.megabytes} MB once, which the browser then keeps; nothing is fetched until you ask for it.`;
+    else how = `It runs in this tab, on your GPU (WebGPU). Loading it downloads about ${MODEL.megabytes} MB once, which the browser then keeps; nothing is fetched until you ask for it. Until it is loaded, the sample requests below are answered from its recorded replies: the model's own words, right or wrong, never edited.`;
     el.about.textContent = `${what} ${how} ${after}`;
     root.dataset.mode = mode;
     root.dataset.live = live.status;
@@ -204,7 +214,7 @@ export function createAsk({ root, mode, model, canned, ui, rpc, hooks }) {
     el.input.disabled = !free || blocked;
     el.send.disabled = !free || blocked;
     el.input.placeholder = usingModel() ? 'Ask the memory something, or tell it to change something' : 'One of the sample requests above, word for word';
-    el.live.hidden = !blocked && live.status !== 'ready';
+    el.live.hidden = !offered();
     el.load.hidden = live.status !== 'idle';
     el.load.disabled = !free;
     el.undo.disabled = !free || !log.undo.can;
@@ -447,7 +457,8 @@ export function createAsk({ root, mode, model, canned, ui, rpc, hooks }) {
         if (!hit) {
           const known = samplesOf(canned, hooks.scenario()).some((s) => s.text === t);
           say('unknown', known ? 'There is no recording of this request for this mode.'
-            : 'The recorded replies cover the sample requests above and nothing else: this page is replaying what the model said, and the model is not running here. Pick one of the samples, or type one word for word.');
+            : live.status === 'idle' ? 'The recorded replies cover the sample requests above and nothing else, and the model is not loaded yet. Load it above to ask anything, or pick one of the samples.'
+              : 'The recorded replies cover the sample requests above and nothing else: this page is replaying what the model said, and the model is not running here. Pick one of the samples, or type one word for word.');
           return (last = { text: t, mode: told, outcome: 'unknown' });
         }
         reply = hit.recording.reply;

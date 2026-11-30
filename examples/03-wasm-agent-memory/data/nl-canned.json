@@ -1,7 +1,7 @@
 {
  "about": "The replies of the model that writes Cypher from English (web/nl-model.js) to the sample requests of harness/nl-samples.mjs, on each conversation's store after its scripted turns, in each mode. Written by harness/nl-record.mjs from the real model in the page; never edited. prompt: the sha256 of the messages the model was given. verdict: right, wrong, or refused (the page's checks stop the statement), as harness/nl.mjs judges it against the sample's reference.",
  "model": {
-  "name": "r3-qwen-lora-qat-q4f16_1",
+  "name": "johnymontana/agent-memory-text2cypher-q4f16_1-MLC@6472de0c99c48ebb4f7007044f2695012cadf453",
   "base": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
   "quantisation": "q4f16_1",
   "files": {

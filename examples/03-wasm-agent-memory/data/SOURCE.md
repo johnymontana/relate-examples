@@ -92,8 +92,8 @@ NOTES.md D9 says how the page follows the rules.
 
 `nl-canned.json` holds the replies of the model that writes Cypher from English
 (`web/nl-model.js`; NOTES.md D12, D14) to the sample requests of `harness/nl-samples.mjs`. It is
-generated, never edited: `node harness/nl-record.mjs --model <dir>` rewrites it from the real
-model, run in the page in the system Chrome. A reply is the model's own text, kept whether it is
+generated, never edited: `node harness/nl-record.mjs --published` rewrites it from the real
+model, loaded from its published weights and run in the page in the system Chrome. A reply is the model's own text, kept whether it is
 right or not.
 
 | Field | What it is |

@@ -5,21 +5,24 @@
  * in the page and written to data/nl-canned.json. Local and by hand: run.sh never runs it, since
  * the model needs a GPU and its output is not byte-stable across machines (ADR-0004, ADR-0024).
  *
- *   node harness/nl-record.mjs --model <dir>            record every sample, rewrite data/nl-canned.json
- *   node harness/nl-record.mjs --model <dir> --check    record, compare with the file, write nothing (exit 1 on a difference)
- *   node harness/nl-record.mjs --model <dir> --smoke    record nothing: load the model, then use the block as a visitor
+ *   node harness/nl-record.mjs --published              record every sample, rewrite data/nl-canned.json
+ *   node harness/nl-record.mjs --published --check      record, compare with the file, write nothing (exit 1 on a difference)
+ *   node harness/nl-record.mjs --published --smoke      record nothing: load the model, then use the block as a visitor
  *                                                       would, with a question no sample has and a change applied and undone
- *   node harness/nl-record.mjs --model <dir> --serve    serve the page and the weights, to try ?nl=live by hand
+ *   node harness/nl-record.mjs --model <dir> ...        the same, with weights from a directory in place of the published ones
+ *   node harness/nl-record.mjs --model <dir> --serve    serve the page and those weights, to try ?nl=live by hand
  *   options: --headed (show the browser); EX03_NL_MODEL instead of --model; EX03_NL_PORT for --serve (default 8713)
  *
- * <dir> holds the fine-tuned model as WebLLM loads it: mlc-chat-config.json, tensor-cache.json,
- * the params_shard_*.bin files and the tokenizer. The weights are not published yet, so they are
- * served from this machine, under the page's own origin (the page loads development weights from
- * nowhere else: web/ask.js liveModelUrl), with the base model's WebGPU library from where
- * web/nl-model.js MODEL_LIB pins it.
+ * --published loads the weights the page pins (web/nl-model.js PUBLISHED_MODEL), from the Hugging
+ * Face Hub, as a visitor's browser does. --model <dir> is for a model that is not published yet:
+ * <dir> holds it as WebLLM loads it (mlc-chat-config.json, tensor-cache.json, the
+ * params_shard_*.bin files and the tokenizer), and it is served from this machine, under the
+ * page's own origin (the page loads development weights from nowhere else: web/ask.js
+ * liveModelUrl). Either way the base model's WebGPU library comes from where web/nl-model.js
+ * MODEL_LIB pins it.
  *
  * What it does:
- *   1. builds dist/ and serves it as GitHub Pages would (lib/serve.mjs), with the weights beside it;
+ *   1. builds dist/ and serves it as GitHub Pages would (lib/serve.mjs), with a directory's weights beside it;
  *   2. opens the page with ?nl=live in the system Chrome, which reaches the real GPU even headless.
  *      Playwright's own Chromium has no 16-bit shaders (NOTES.md L3). The browser profile is a
  *      throwaway, so no weights from an earlier model are served from a cache;
@@ -48,7 +51,7 @@ import { start } from '../../../lib/serve.mjs';
 import { build } from '../build.mjs';
 import { RELATE } from '../web/memory.js';
 import { MODES } from '../web/nl.js';
-import { MODEL, MODEL_LIB, appConfig, promptOf } from '../web/nl-model.js';
+import { MODEL, MODEL_LIB, PUBLISHED_MODEL, appConfig, promptOf } from '../web/nl-model.js';
 import { SCENARIOS, openStore, verdictOf } from './nl.mjs';
 import { SAMPLES } from './nl-samples.mjs';
 
@@ -56,23 +59,32 @@ const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(EX, 'data', 'nl-canned.json');
 const argv = process.argv.slice(2);
 const arg = (/** @type {string} */ name) => { const i = argv.indexOf(name); return i < 0 ? null : argv[i + 1]; };
-const modelDir = path.resolve(arg('--model') ?? process.env.EX03_NL_MODEL ?? '');
-if ((!arg('--model') && !process.env.EX03_NL_MODEL) || !fs.existsSync(path.join(modelDir, 'mlc-chat-config.json'))) {
-  process.stderr.write('usage: node harness/nl-record.mjs --model <directory with mlc-chat-config.json and the weights> [--check|--serve] [--headed]\n');
+const published = argv.includes('--published');
+const modelDir = published ? '' : path.resolve(arg('--model') ?? process.env.EX03_NL_MODEL ?? '');
+if (published ? (!PUBLISHED_MODEL.url || argv.includes('--serve')) : ((!arg('--model') && !process.env.EX03_NL_MODEL) || !fs.existsSync(path.join(modelDir, 'mlc-chat-config.json')))) {
+  process.stderr.write('usage: node harness/nl-record.mjs --published [--check|--smoke] [--headed]\n       node harness/nl-record.mjs --model <directory with mlc-chat-config.json and the weights> [--check|--smoke|--serve] [--headed]\n');
   process.exit(2);
 }
-const name = path.basename(modelDir);
-const sha256 = (/** @type {string} */ file) => createHash('sha256').update(fs.readFileSync(path.join(modelDir, file))).digest('hex');
+/** What the recording says it was made from: the published repository at its revision, or the directory's name. */
+const name = published ? PUBLISHED_MODEL.url.replace(/^https:\/\/huggingface\.co\//, '').replace(/\/resolve\/([^/]+)\/$/, '@$1') : path.basename(modelDir);
+/** The model's own URL for the page: nothing to add for the published one. */
+const modelParam = published ? '' : `&nl-model=${encodeURIComponent(`models/${name}/`)}`;
+const sha256 = async (/** @type {string} */ file) => {
+  if (!published) return createHash('sha256').update(fs.readFileSync(path.join(modelDir, file))).digest('hex');
+  const res = await fetch(new URL(file, PUBLISHED_MODEL.url));
+  if (!res.ok) throw new Error(`${file}: HTTP ${res.status} from the published weights`);
+  return createHash('sha256').update(Buffer.from(await res.arrayBuffer())).digest('hex');
+};
 const say = (/** @type {string} */ s) => process.stdout.write(`${s}\n`);
 
 await build(path.join(EX, 'dist'), { staleRecordings: true });
 // WebLLM asks for <model url>resolve/main/<file>
-const server = await start({ example: '03-wasm-agent-memory', port: argv.includes('--serve') ? Number(process.env.EX03_NL_PORT ?? 8713) : 0, routes: { [`models/${name}/resolve/main/`]: modelDir } });
-const pageUrl = (/** @type {string} */ scenario) => `${server.base}?scenario=${scenario}&test=1&nl=live&nl-model=${encodeURIComponent(`models/${name}/`)}`;
+const server = await start({ example: '03-wasm-agent-memory', port: argv.includes('--serve') ? Number(process.env.EX03_NL_PORT ?? 8713) : 0, routes: published ? {} : { [`models/${name}/resolve/main/`]: modelDir } });
+const pageUrl = (/** @type {string} */ scenario) => `${server.base}?scenario=${scenario}&test=1&nl=live${modelParam}`;
 
 if (argv.includes('--serve')) {
   say(`serving dist/ and ${name}: open in a browser with WebGPU`);
-  say(`  ${server.base}?nl=live&nl-model=${encodeURIComponent(`models/${name}/`)}`);
+  say(`  ${server.base}?nl=live${modelParam}`);
   say('Ctrl-C stops it.');
   await new Promise(() => {});
 }
@@ -95,7 +107,7 @@ try {
 
   // L2: a library that is not the pinned one is refused before anything runs
   const webllm = `./assets/web-llm-${JSON.parse(fs.readFileSync(path.join(EX, 'node_modules/@mlc-ai/web-llm/package.json'), 'utf8')).version}/web-llm.js`;
-  const cfg = appConfig(new URL(`models/${name}/`, server.base).href);
+  const cfg = appConfig(published ? PUBLISHED_MODEL.url : new URL(`models/${name}/`, server.base).href);
   const refused = await page.evaluate(async ({ lib, config, id }) => {
     const w = await import(new URL(lib, location.href).href);
     config.model_list[0].integrity = { model_lib: `sha256-${'A'.repeat(43)}=` };
@@ -180,7 +192,7 @@ try {
       name,
       base: MODEL.base,
       quantisation: MODEL.quantisation,
-      files: { 'mlc-chat-config.json': sha256('mlc-chat-config.json'), 'tensor-cache.json': sha256('tensor-cache.json') },
+      files: { 'mlc-chat-config.json': await sha256('mlc-chat-config.json'), 'tensor-cache.json': await sha256('tensor-cache.json') },
       lib: MODEL_LIB.url,
       webllm: JSON.parse(fs.readFileSync(path.join(EX, 'node_modules/@mlc-ai/web-llm/package.json'), 'utf8')).version,
       browser: chrome,

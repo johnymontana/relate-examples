@@ -10,13 +10,13 @@
   "requires": [
     "wasm"
   ],
-  "browser": "Runs in any current browser with module workers and WebAssembly. The scripted conversations need no download beyond the page, 9 MB (about 3 MB as the server compresses it). Typing your own text fetches a 23 MB embedding model once, and its 15 MB runtime; without it your text is searched by its words. Asking in English replays the model's recorded replies until its weights are published.",
+  "browser": "Runs in any current browser with module workers and WebAssembly. The scripted conversations need no download beyond the page, 9 MB (about 3 MB compressed). Typing your own text fetches a 23 MB embedding model once, and its 15 MB runtime; without it your text is searched by its words. Asking in English replays recorded replies; the 295 MB model is fetched when you ask and needs WebGPU.",
   "credits": [
     "Relate 1.3.0 WebAssembly build (Apache-2.0), served here as a pinned copy of npm's @relate/relate-wasm 1.3.0.",
     "NVL 2.0.0, the Neo4j Visualization Library (proprietary), used with Neo4j's permission (confirmed by the repository owner on 2026-10-08).",
     "Transformers.js 4.3.2 (huggingface/transformers.js, Apache-2.0) and the onnxruntime-web WebAssembly build it pins (MIT), bundled from npm.",
     "WebLLM 0.2.89 (mlc-ai/web-llm, Apache-2.0), bundled from npm and loaded only with ?nl=live; the WebGPU model library it then runs is fetched from mlc-ai/binary-mlc-llm-libs at a pinned commit and checked against an SRI hash.",
-    "The model that writes Cypher from English is a fine-tune of Qwen2.5-Coder-0.5B-Instruct by the Qwen team (Apache-2.0), made by the repository owner for this example's graph model; its weights are not published yet, and the page ships its recorded replies to a set of sample requests, never edited.",
+    "The model that writes Cypher from English is a fine-tune of Qwen2.5-Coder-0.5B-Instruct (Qwen team, Apache-2.0) by the repository owner for this graph model; its weights (Apache-2.0) come from the Hugging Face Hub at a pinned commit when a visitor loads it, and its recorded replies ship unedited.",
     "all-MiniLM-L6-v2 by the sentence-transformers project (Apache-2.0), as the 8-bit quantised ONNX conversion Xenova/all-MiniLM-L6-v2, fetched from the Hugging Face Hub at a pinned revision and checked against pinned sha256s; the vectors of the scripted texts were computed with it ahead of time.",
     "Public Sans 5.3.0 and IBM Plex Mono 5.3.0 (SIL Open Font License 1.1), from their fontsource npm packages.",
     "The Relate logo, favicon and mascot, from the Relate brand kit v1.0 (November 2026), supplied by the repository owner and used as the kit's rules say; they are trademarks, not under this repository's licence.",

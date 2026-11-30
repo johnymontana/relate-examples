@@ -66,7 +66,9 @@ the switches give the mode: neither read; "Allow changes" read-write; and "Allow
 the parameters the page supplies to a change (the conversation's next number, as a typed turn takes): {"memory":{"id":"note-11"},"message":{"at":"2026-01-01T00:00:00Z","id":"team-11","seq":11,"text":"Note that the deploy freeze starts on Friday"},"session":{"id":"team-you","startedAt":"2026-01-01T00:00:00Z","title":"Your turn"}}
 
 ## The model (web/nl-model.js)
-published weights: none yet (PUBLISHED_MODEL is empty): the page answers from the recordings unless ?nl=live&nl-model= names weights on its own origin
+published weights: https://huggingface.co/johnymontana/agent-memory-text2cypher-q4f16_1-MLC/resolve/6472de0c99c48ebb4f7007044f2695012cadf453/
+  289588510 bytes, at a commit of their repository: yes; WebLLM is asked to check model_lib, config, tokenizer (tokenizer.json)
+the mode a page starts in (web/ask.js askMode, ADR-0025): with no ?nl= live; under ?test=1 canned; ?nl=canned canned; ?nl=off off; were nothing published canned: yes
 the WebGPU library: Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm at 5b7251f, 5742843 bytes, sha256-KiA6qSgARP1LbSecLIvz7xHp5FBDW5c+9JTl1GHk8t0=
 what WebLLM is asked to check before it uses a file: model_lib (a development URL has no hash for the weights); needs shader-f16; context 4096
 a request: temperature 0, seed 0, at most 512 tokens, not streamed
@@ -347,7 +349,7 @@ again: a change that a second run makes again: yes (screen ✓ copy ✓ explain 
 the store after all of them is the store before, and so is its log: yes (18 statements logged)
 
 ## The recorded replies (data/nl-canned.json, made by harness/nl-record.mjs)
-the model: r3-qwen-lora-qat-q4f16_1 (Qwen/Qwen2.5-Coder-0.5B-Instruct, q4f16_1), run by WebLLM 0.2.89 in Chrome 158.0.0.0, with the library Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm
+the model: johnymontana/agent-memory-text2cypher-q4f16_1-MLC@6472de0c99c48ebb4f7007044f2695012cadf453 (Qwen/Qwen2.5-Coder-0.5B-Instruct, q4f16_1), run by WebLLM 0.2.89 in Chrome 158.0.0.0, with the library Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm
 its weights: mlc-chat-config.json sha256 0bd10c85eff7fd8fa87c3b431c2fe733618d3fcf6c227ac99f3bc9384d520f3c, tensor-cache.json sha256 c0a4eb840bba7eb96f48d3b6ace0beef2d6f20354de5d1934ce204021ce7868f
 Each sample request was put to the model on each conversation's store after its scripted turns, once per mode. A reply is
 kept as the model gave it, and marked right, wrong, or refused (the checks stop it). "right" is judged against a reference

@@ -658,7 +658,7 @@ try {
     say(`under the hood, since the conversation was replayed: ${askLogged}`);
 
     // the other two modes, each in a page of its own
-    say('', '### ?nl=off, and ?nl=live where the model cannot run');
+    say('', '### ?nl=off, and ?nl=live where the model cannot run and where it is offered');
     const other = await ctx.newPage();
     other.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
     other.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
@@ -670,13 +670,13 @@ try {
     await other.goto(`${base}?scenario=team&test=1&nl=live`);
     await ready(other);
     await other.evaluate(() => /** @type {any} */ (window).ex03.ask.ready);
-    const unpublished = await other.evaluate(() => ({ s: /** @type {any} */ (window).ex03.ask.state(), about: document.querySelector('#ask .note')?.textContent ?? '' }));
-    say(`?nl=live: ${/The live model is not published yet[^.]*\./.exec(unpublished.about)?.[0] ?? '?'} The recordings stand in: ${check(unpublished.s.live.status === 'unpublished' && unpublished.s.source === 'recorded' && unpublished.s.samples.length > 0, '?nl=live says the model is not published')}`);
+    const pinned = await other.evaluate(() => ({ s: /** @type {any} */ (window).ex03.ask.state(), about: document.querySelector('#ask .note')?.textContent ?? '' }));
+    say(`?nl=live, which is what a page without ?test=1 chooses (ADR-0025), in this browser (no WebGPU with 16-bit shaders: L3): the block says it cannot run the model here, and the recordings stand in: ${check(pinned.s.live.status === 'unavailable' && /This browser cannot run it: /.test(pinned.about) && pinned.s.source === 'recorded' && pinned.s.samples.length > 0, '?nl=live degrades without WebGPU')}`);
     await other.goto(`${base}?scenario=team&test=1&nl=live&nl-model=models%2Fnone%2F`);
     await ready(other);
     await other.evaluate(() => /** @type {any} */ (window).ex03.ask.ready);
     const nogpu = await other.evaluate(() => ({ s: /** @type {any} */ (window).ex03.ask.state(), about: document.querySelector('#ask .note')?.textContent ?? '' }));
-    say(`?nl=live with weights named, in this browser (no WebGPU with 16-bit shaders: L3): the block says it cannot run the model here, and the recordings stand in: ${check(nogpu.s.live.status === 'unavailable' && /This browser cannot run it: /.test(nogpu.about) && nogpu.s.source === 'recorded', '?nl=live degrades without WebGPU')}`);
+    say(`?nl=live with other weights named, in this browser: the same: ${check(nogpu.s.live.status === 'unavailable' && /This browser cannot run it: /.test(nogpu.about) && nogpu.s.source === 'recorded', '?nl=live with weights named degrades without WebGPU')}`);
     await other.goto(`${base}?scenario=team&test=1&nl=live&nl-model=${encodeURIComponent('https://example.com/weights/')}`);
     await ready(other);
     await other.evaluate(() => /** @type {any} */ (window).ex03.ask.ready);
@@ -691,6 +691,27 @@ try {
       say(`?${q.slice(1)} (not a URL): the page starts, and answers from the recordings: ${check(booted === '1' && st?.source === 'recorded' && st.samples.length > 0 && (st.mode === 'canned' || st.live.status === 'unpublished'), 'a ?nl-model= that is no URL does not stop the page')}`);
     }
     await other.close();
+    // where the model can run it is offered, and until the visitor loads it the recordings answer
+    // (ADR-0025): the page is told it has an adapter with 16-bit shaders, and nothing is loaded
+    const offer = await ctx.newPage();
+    offer.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
+    offer.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    await offer.addInitScript(() => {
+      Object.defineProperty(navigator, 'gpu', { configurable: true, value: { requestAdapter: async () => ({ features: new Set(['shader-f16']), info: { vendor: 'a stand-in adapter', architecture: '', description: '' } }) } });
+    });
+    await offer.goto(`${base}?scenario=team&test=1&nl=live`);
+    await ready(offer);
+    await offer.evaluate(async () => { const ex = /** @type {any} */ (window).ex03; await ex.ask.ready; await ex.playAll(); });
+    await offer.waitForFunction(() => document.body.dataset.busy === '0');
+    await offer.click('[data-testid="tab-hood"]');
+    const offered = await offer.evaluate(() => ({ s: /** @type {any} */ (window).ex03.ask.state(), about: document.querySelector('#ask .note')?.textContent ?? '' }));
+    const button = (await offer.isVisible('[data-testid="ask-load"]')) ? ((await offer.textContent('[data-testid="ask-load"]')) ?? '') : '';
+    say(`?nl=live where the model can run (the page is given an adapter with 16-bit shaders): it is offered and not loaded: ${check(offered.s.live.status === 'idle' && offered.s.source === 'recorded' && /^Load the model \(about \d+ MB, once\)$/.test(button) && /Until it is loaded, the sample requests below are answered from its recorded replies/.test(offered.about), 'the model is offered, and nothing is loaded')} (${button})`);
+    const firstRead = (await offer.evaluate(() => /** @type {any} */ (window).ex03.ask.state().samples)).find((/** @type {any} */ x) => x.kind === 'read');
+    const fromRecording = await offer.evaluate(async (text) => { const r = await /** @type {any} */ (window).ex03.ask.ask(text); return { outcome: r?.outcome, from: r?.source?.from }; }, firstRead.text);
+    const noSample = await offer.evaluate(async () => { const r = await /** @type {any} */ (window).ex03.ask.ask('Who has the most memories about them?'); return { outcome: r?.outcome, said: document.querySelector('[data-testid="ask-status"]')?.textContent ?? '' }; });
+    say(`  until it is loaded a sample request is answered from its recording: ${check(fromRecording.outcome === 'read-ran' && fromRecording.from === 'recorded', 'a sample is answered from its recording while the model is only offered')}; a request that is no sample: ${check(noSample.outcome === 'unknown' && /Load it above to ask anything/.test(noSample.said), 'a request that is no sample points to the Load button')}`);
+    await offer.close();
     say(`none of this asked the site for WebLLM, which only loading the model does: ${check(!runtimes.has('web-llm'), 'the recorded replies need no WebLLM')}`);
   }
   if (!liveModel) say('', `requests to other origins: ${check(elsewhere.size === 0, 'the page fetches nothing from elsewhere') === 'yes' ? 'none' : [...elsewhere].join(', ')}`);

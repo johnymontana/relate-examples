@@ -74,13 +74,13 @@ model, so these are pinned by a check run by hand, online: `node harness/drive.m
 
 The model that writes Cypher from English (`web/nl-model.js`, D12), in `?nl=live`. `run.sh` never
 loads it, so L1, L2 and L4 are pinned by a check run by hand, on a machine with a GPU:
-`node harness/nl-record.mjs --model <dir>`, which prints one line for each before it records.
+`node harness/nl-record.mjs --published` (or `--model <dir>`), which prints one line for each before it records.
 Example 02 found the first three for its own models (its W1, W3, W4); they are re-verified here.
 
 | id | behaviour | minimal repro | how the example copes | pinned by |
 |---|---|---|---|---|
 | L1 | WebLLM keeps what it fetches in the Cache API under fixed names, `webllm/config`, `webllm/model` and `webllm/wasm`, keyed by URL. Its `AppConfig` has no option to rename them. | load the model, then `await caches.keys()` | The one exception to this example's `ex03` prefix (ADR-0003; `site/README.md` lists it). The caches are keyed by URL, so another example on the origin that pinned the same file would share the download, which is harmless. The page's own names keep the prefix. | `harness/nl-record.mjs` (prints the names after loading) |
-| L2 | WebLLM checks a `ModelRecord`'s `integrity` (SRI hashes of the model library, the chat config and the tokenizer files) before it uses each file. A file that does not match stops the load with `IntegrityError: Integrity verification failed for <url>`. A file with no hash given is not checked. | `CreateMLCEngine` with `integrity.model_lib` set to another hash | `web/nl-model.js` `MODEL_LIB` pins the model library's URL at a commit and its sha256, checked on every load. `PUBLISHED_MODEL` is where the weights' URL and the hashes of their chat config and tokenizer go once they are published; weights named by `?nl-model=`, for development, have none, and can only come from the page's own origin. | `harness/nl-record.mjs` (a wrong hash is refused) |
+| L2 | WebLLM checks a `ModelRecord`'s `integrity` (SRI hashes of the model library, the chat config and the tokenizer files) before it uses each file. A file that does not match stops the load with `IntegrityError: Integrity verification failed for <url>`. A file with no hash given is not checked. | `CreateMLCEngine` with `integrity.model_lib` set to another hash | `web/nl-model.js` `MODEL_LIB` pins the model library's URL at a commit and its sha256, checked on every load. `PUBLISHED_MODEL` pins the weights' URL at a commit of their repository, with the hashes of their chat config and tokenizer, checked on every load; weights named by `?nl-model=`, for development, have none, and can only come from the page's own origin. | `harness/nl-record.mjs` (a wrong hash is refused) |
 | L3 | The weights are 4-bit with 16-bit floats (`q4f16_1`), so they need a WebGPU adapter with `shader-f16`. Playwright's headless Chromium offers none: on macOS `navigator.gpu.requestAdapter()` resolves to null there, and example 02 met a software adapter without the feature (its W4). The system Chrome reaches the real GPU even headless (`channel: 'chrome'`). | `?nl=live&nl-model=models/x/` in Playwright's Chromium: the block says the browser cannot run the model | The page asks for an adapter with `shader-f16` before it offers to load anything, and without one says why and answers from the recordings. The regression run uses the recordings (`?test=1`); `harness/nl-record.mjs` uses the system Chrome, with a throwaway profile, so no earlier model's weights are served from a cache. | browser.txt (the fallback); `harness/nl-record.mjs` |
 | L4 | A WebLLM model is weights and a WebGPU library compiled for one architecture and one quantisation. Fine-tuning changes the weights only, so fine-tuned weights run with the prebuilt library of their base model. WebLLM adds `resolve/main/` to a model URL that has no `/resolve/` in it, and inside a worker resolves a relative one against the origin, not the page. | load the fine-tuned weights with `Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm` | Nothing is compiled here: `MODEL_LIB` is the library of Qwen2.5-Coder-0.5B-Instruct at `q4f16_1`, from the commit example 02 pins. The page makes the weights' URL absolute before handing it over. Requests are greedy (`temperature: 0`, `seed: 0`), so a prompt gets the reply it got when it was recorded. | `harness/nl-record.mjs` (it loads, and every prompt's hash is the Node section's) |
 
@@ -203,10 +203,11 @@ The ids that carry a larger decision point to its ADR in [`docs/adr/`](../../doc
   this one graph model (`web/nl-model.js`: Qwen2.5-Coder-0.5B-Instruct, 494M parameters, as 4-bit
   weights, about 290 MB) is given a card of what the store holds and the visitor's words, and
   replies with one Cypher statement or with `UNSUPPORTED` and a reason (`web/nl.js`). `?nl=`
-  says where the reply comes from: `canned` (the default while the weights are unpublished, and
-  what `?test=1` means) replays the model's recorded replies to the sample requests and knows
-  nothing else; `live` loads the model through WebLLM on WebGPU (L1 to L4) once the visitor asks,
-  and falls back to the recordings where it cannot; `off` removes the block. Two switches,
+  says where the reply comes from: `live` (the default, ADR-0025) offers the model, which loads
+  from its published weights through WebLLM on WebGPU (L1 to L4) once the visitor asks, and
+  answers the sample requests from the model's recorded replies until then and where it cannot
+  run; `canned` (what `?test=1` means) replays the recordings and knows nothing else; `off`
+  removes the block. Two switches,
   "Allow changes" and "Allow deleting", are what the model is told the visitor allows: the card's
   last line is `mode: read`, `read-write` or `read-write-delete`. `web/nl.js` is the file the
   model was trained and scored with, copied byte for byte (`out/nl.txt` prints its sha256): it is

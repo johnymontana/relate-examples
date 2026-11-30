@@ -34,6 +34,7 @@ import { DIMS, createEmbedder, precomputed } from '../web/embed.js';
 import * as M from '../web/memory.js';
 import * as NL from '../web/nl.js';
 import { CHECKS, SET_VECTOR, canon, createGuard, mayWrite, readsEngineIds, replaysDifferently, snapshotOf, view } from '../web/nl-check.js';
+import { askMode } from '../web/ask.js';
 import { MODEL_LIB, PUBLISHED_MODEL, appConfig, isChange, modeOf, promptOf, recorded, request, samplesOf } from '../web/nl-model.js';
 import { SAMPLES } from './nl-samples.mjs';
 
@@ -432,7 +433,11 @@ export async function nlSection(mod, replay, { pin }) {
   // ---- the model, as the page would load it
   say.push('', '## The model (web/nl-model.js)');
   const cfg = appConfig('https://example.invalid/weights/').model_list[0];
-  say.push(`published weights: ${PUBLISHED_MODEL.url || 'none yet (PUBLISHED_MODEL is empty): the page answers from the recordings unless ?nl=live&nl-model= names weights on its own origin'}`);
+  const pub = PUBLISHED_MODEL.url ? appConfig(PUBLISHED_MODEL.url).model_list[0] : null;
+  say.push(`published weights: ${PUBLISHED_MODEL.url || 'none (PUBLISHED_MODEL is empty): the page answers from the recordings unless ?nl=live&nl-model= names weights on its own origin'}`);
+  if (pub) say.push(`  ${PUBLISHED_MODEL.bytes} bytes, at a commit of their repository: ${yes(/\/resolve\/[0-9a-f]{40}\/$/.test(PUBLISHED_MODEL.url), 'the published weights are pinned at a commit')}; WebLLM is asked to check ${Object.keys(pub.integrity).join(', ')} (${Object.keys(pub.integrity.tokenizer ?? {}).join(', ')})`);
+  const modes = [askMode(null), askMode(null, { test: true }), askMode('canned'), askMode('off'), askMode(null, { published: false })];
+  say.push(`the mode a page starts in (web/ask.js askMode, ADR-0025): with no ?nl= ${modes[0]}; under ?test=1 ${modes[1]}; ?nl=canned ${modes[2]}; ?nl=off ${modes[3]}; were nothing published ${modes[4]}: ${yes(modes.join() === (pub ? 'live' : 'canned') + ',canned,canned,off,canned', 'the mode a page starts in')}`);
   say.push(`the WebGPU library: ${MODEL_LIB.url.split('/').pop()} at ${/binary-mlc-llm-libs\/([0-9a-f]{7})/.exec(MODEL_LIB.url)?.[1]}, ${MODEL_LIB.bytes} bytes, ${MODEL_LIB.integrity}`);
   say.push(`what WebLLM is asked to check before it uses a file: ${Object.keys(cfg.integrity).join(', ')} (a development URL has no hash for the weights); needs ${cfg.required_features.join(', ')}; context ${cfg.overrides.context_window_size}`);
   const req = request([]);

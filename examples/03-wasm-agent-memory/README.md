@@ -34,8 +34,9 @@ own brand: its colours, typefaces, logo and mascot.
 - **The console can be asked in English.** A small language model, fine-tuned for this one graph,
   turns a request into one Cypher statement. Relate checks the statement on a copy of the store
   before it runs, and a change is shown as a preview and waits for you to apply it. The model's
-  weights are not published yet, so the page replays its recorded replies to a set of sample
-  requests: its own words, right or wrong, never edited.
+  weights are on the Hugging Face Hub, and the page loads them only when you ask it to. Until
+  then it replays the model's recorded replies to a set of sample requests: its own words, right
+  or wrong, never edited.
 
 Live: <https://johnymontana.github.io/relate-examples/03-wasm-agent-memory/> (deployed by the first
 push to `main` that contains this example and passes CI).
@@ -58,9 +59,9 @@ example pins, and `D1`… its design decisions. The larger decisions are ADRs in
 node harness/embed.mjs                  # after changing a scripted text: recompute data/embeddings.json (--check compares)
 node harness/run.mjs --only ontology    # after changing the schema or the ontology: out/ontology.txt alone (after source ../../scripts/env.sh)
 node harness/drive.mjs --smoke --live   # by hand, online: the embedding model in the tab (fetches 23 MB from the Hugging Face Hub)
-node harness/nl-record.mjs --model <dir>   # by hand, system Chrome and a GPU: record the model's replies again (data/nl-canned.json)
-node harness/nl-record.mjs --model <dir> --smoke   # the same, recording nothing: load the model, ask a question no sample has, apply a change and undo it
-node harness/nl-record.mjs --model <dir> --serve   # serve the page with the weights beside it, to try ?nl=live
+node harness/nl-record.mjs --published   # by hand, online, system Chrome and a GPU: record the published model's replies again (data/nl-canned.json); --check compares and writes nothing
+node harness/nl-record.mjs --published --smoke   # the same, recording nothing: load the model, ask a question no sample has, apply a change and undo it
+node harness/nl-record.mjs --model <dir> --serve   # for a model not yet published: serve the page with its weights beside it, to try ?nl=live&nl-model=
 ```
 
 ## Using the page
@@ -85,8 +86,9 @@ Pick one of three conversations, each two sessions and nine or ten turns:
 URL parameters: `?scenario=team|trip|code`, `?autoplay=1`, `?test=1` (no animation, no pacing and
 no model in the tab: the browser section's mode), `?embed=off|live` (the embedding model in the
 tab off or on, whatever `?test` says), `?nl=off|canned|live` (Ask in English: off, the recorded
-replies, or the model in the tab; `canned` unless it says otherwise) and, for development,
-`?nl-model=<URL on the page's own origin>` (the weights `live` loads).
+replies alone, or the model offered in the tab; `live` unless it says otherwise, and `canned`
+under `?test=1`) and, for development, `?nl-model=<URL on the page's own origin>` (other weights
+for `live` to load).
 
 ## Ask in English
 
@@ -101,13 +103,14 @@ your words. It replies with one statement, or with `UNSUPPORTED` and a reason: t
 allow the change (`write`), the change would touch something a generated statement may not
 (`protected`), or the request is not about this memory (`out_of_scope`).
 
-**Where the reply comes from.** The weights are not published yet. So by default (`?nl=canned`)
-the page replays what the model replied when each sample request was recorded, and says so; it
-knows nothing but the samples. `?nl=live` loads the model in the tab through WebLLM on WebGPU,
-once you press the button that states the size. Today that needs weights served beside the page
-(`node harness/nl-record.mjs --model <dir> --serve`); where there are none, or no WebGPU with
-16-bit shaders, the page says why and uses the recordings. Everything after the reply is live in
-either mode.
+**Where the reply comes from.** The weights are published on the Hugging Face Hub
+([`johnymontana/agent-memory-text2cypher-q4f16_1-MLC`](https://huggingface.co/johnymontana/agent-memory-text2cypher-q4f16_1-MLC)), and the page pins them at a commit. It offers the
+model and fetches nothing until you press the button that states the size, about 295 MB once; the
+model then runs in the tab through WebLLM on WebGPU (`?nl=live`, the default: ADR-0025). Until it
+is loaded, and where there is no WebGPU with 16-bit shaders, the page says so and replays what
+the model replied when each sample request was recorded; it then knows nothing but the samples.
+`?nl=canned` replays the recordings and offers nothing else, which is what `?test=1` means.
+Everything after the reply is live either way.
 
 **A question** is checked on a scratch copy of the store (one statement, nothing that writes,
 names the model has, a run that changes nothing). One that passes is put in the Cypher box and
@@ -319,11 +322,13 @@ npx playwright install chromium    # Playwright 1.63.0's Chromium, for the brows
   once, then works offline.
 - **Nor is the model that writes Cypher.** WebLLM is pinned like the other packages and shipped
   as example 02 ships it. Its WebGPU model library is pinned in `web/nl-model.js` `MODEL_LIB`
-  (a commit and an SRI hash), and `PUBLISHED_MODEL` in the same file is where the weights' URL and
-  hashes go once they are published; it is empty today. `harness/nl-record.mjs` needs the
-  weights, the system's Chrome and a GPU, by hand, when a sample request or the model changes:
-  it serves the weights from a directory you name, records every sample through the page
-  itself, and rewrites `data/nl-canned.json`. Then `./run.sh` shows what moved.
+  (a commit and an SRI hash), and `PUBLISHED_MODEL` in the same file pins the weights: their repository on
+  the Hugging Face Hub at a commit, their size, and the hashes of their chat config and
+  tokenizer. `harness/nl-record.mjs` needs the system's Chrome and a GPU, by hand, when a sample
+  request or the model changes: with `--published` it loads the pinned weights from the Hub as
+  a visitor's browser does (with `--model <dir>`, weights from a directory, for a model not yet
+  published), records every sample through the page itself, and rewrites
+  `data/nl-canned.json`. Then `./run.sh` shows what moved.
 - **A new Relate release** moves with the repository's other pins (ADR-0005; AGENTS.md, "Engine
   pins move together"): here `package.json` and its lockfile, `ver` in `run.sh`, and `RELATE` in
   `web/memory.js` and `build.mjs`. Re-run `./run.sh` and re-check every NOTES.md row.
@@ -359,7 +364,7 @@ The native section needs the project env's `relate-db` 1.3.0 (`uv sync`); anothe
 | `typed.txt` | `harness/run.mjs` | Twelve turns nobody scripted: questions, one that shares no word with the note it finds, one that asks for a source, two entities to connect, notes that name known entities; then a note and a question that have no vector, stored and found by their words. |
 | `probes.txt` | `harness/run.mjs` | M1–M7, each a minimal repro on Relate 1.3.0 WASM, with vectors made for the probe so every similarity is known exactly. Then what the model's vectors say about eight pairs of the scripts' texts: five that share no word and are found by meaning, one found both ways, two unrelated. |
 | `nl.txt` | `harness/nl.mjs` | Ask in English, without the model. The prompt: each conversation's card in each mode, and the sha256 of `web/nl.js`. The screens against 26 statements, good and bad, and what the clock, engine-id and may-write tests make of a statement's text. M9–M15, each a minimal repro. 37 statements the checks stop, each by the check that is there for it: a vector written behind backticks, a bulk edit, every link removed and two memories deleted at once among them. Then the 78 recorded replies: that each prompt is the one the page builds today, the reply, each check's result, a read's rows, a change's additions, changes and removals with its counters and its second run, and whether it is right, judged against a reference statement that is itself held to the checks. Last, a change applied, held against what its copy became, given its vector and undone; the same after a console statement the engine refused and after one that moved no counter, both of which spend engine ids; the two cases where a clock in the log withholds Undo or stops changes; and what happens if a store is ever not what its copy became. A recorded prompt the page would no longer send, or a verdict that no longer holds, fails the run. |
-| `browser.txt` | `harness/drive.mjs` | The page in headless Chromium against `dist/` at the Pages sub-path, with its production CSP: boot; the logo and both typefaces loaded; every scripted turn (equal to the Node section's, with what NVL holds equal to the store, what NVL has selected equal to the returned paths, and the rest disabled); the buttons; typed turns, found by meaning with the vectors that come with the page, and two without a vector, found by words; the list; the console, with two refused writes and a result whose paths get highlighted; the toggles, a theme change among them; the whole graph inside the panel once the layout rests (N3); the Ontology tab, equal to the Node section's findings throughout (the picture NVL holds, with each label opened and every circle inside the panel; the search, typed into its box; a part's detail; the way from the model to the store and back; the rules, on the store and on the two broken ones; every question, with its parameters and rows; a theme change); Ask in English from the recorded replies (all 78, equal to the Node section's in outcome, problems, changes and rows; a read the checks stop shown read-only and kept out of the console's box; then a question, a request that is no sample, the two switches, a note previewed, applied, given its vector and undone, a change the checks stop, the console's own refused sample run between a preview and Apply, a preview gone stale and made again, a delete, Undo withheld after a console write; then `?nl=off`, `?nl=live` with nothing to load and with no WebGPU, and a `?nl-model=` that is no URL); nothing requested from any other origin; no console errors or CSP violations. NVL draws to a canvas, so these read NVL's own state, not pixels (N4, N5). |
+| `browser.txt` | `harness/drive.mjs` | The page in headless Chromium against `dist/` at the Pages sub-path, with its production CSP: boot; the logo and both typefaces loaded; every scripted turn (equal to the Node section's, with what NVL holds equal to the store, what NVL has selected equal to the returned paths, and the rest disabled); the buttons; typed turns, found by meaning with the vectors that come with the page, and two without a vector, found by words; the list; the console, with two refused writes and a result whose paths get highlighted; the toggles, a theme change among them; the whole graph inside the panel once the layout rests (N3); the Ontology tab, equal to the Node section's findings throughout (the picture NVL holds, with each label opened and every circle inside the panel; the search, typed into its box; a part's detail; the way from the model to the store and back; the rules, on the store and on the two broken ones; every question, with its parameters and rows; a theme change); Ask in English from the recorded replies (all 78, equal to the Node section's in outcome, problems, changes and rows; a read the checks stop shown read-only and kept out of the console's box; then a question, a request that is no sample, the two switches, a note previewed, applied, given its vector and undone, a change the checks stop, the console's own refused sample run between a preview and Apply, a preview gone stale and made again, a delete, Undo withheld after a console write; then `?nl=off`, `?nl=live` with no WebGPU, a `?nl-model=` that is no URL, and `?nl=live` given a stand-in adapter: the model offered, nothing loaded, and the recordings answering); nothing requested from any other origin; no console errors or CSP violations. NVL draws to a canvas, so these read NVL's own state, not pixels (N4, N5). |
 | `native.txt` | `harness/native.py` | Every statement the conversations ran (55), and every read among the recorded replies that the checks pass (14), replayed on native Relate 1.3.0 with the same parameters: the same rows, ids, scores and paths included. The graph type refuses the same writes natively. |
 
 ## The GitHub Pages site
@@ -369,8 +374,9 @@ The native section needs the project env's `relate-db` 1.3.0 (`uv sync`); anothe
   `connect-src 'self' https://huggingface.co https://*.hf.co https://raw.githubusercontent.com`.
   The scripted conversations and the recorded replies fetch nothing from any other origin. The
   embedding model's four files come from the Hugging Face Hub the first time the visitor types
-  something the page has no vector for. `raw.githubusercontent.com` is for the WebGPU model
-  library, which only loading the model with `?nl=live` asks for (`site.json` `connect`).
+  something the page has no vector for. The model that writes Cypher comes from the Hub too, and its
+  WebGPU library from `raw.githubusercontent.com`, both only when the visitor presses Load
+  (`site.json` `connect`).
 - Relative URLs only.
 - Every dependency in a versioned `assets/<name>-<version>/` directory, with its licence:
   - `relate-1.3.0`, 6.7 MB, of which the WASM is 2.5 MB compressed;
@@ -395,14 +401,14 @@ asset the build did not write, or if a sample request lacks a recorded reply in 
 The page writes one storage key, `ex03.theme` in `localStorage` (ADR-0003). The origin is shared
 with every other Pages site of the account (example 01's NOTES.md, "Changes the port made"): keep
 nothing private in it. A typed note stays in the tab's memory and is gone when the tab closes.
-The embedding model's files are kept in the Cache API as `ex03-models`. With `?nl=live`, WebLLM
-keeps the model's files under its own names, `webllm/config`, `webllm/model` and `webllm/wasm`,
+The embedding model's files are kept in the Cache API as `ex03-models`. Once the model is loaded, WebLLM
+keeps its files under its own names, `webllm/config`, `webllm/model` and `webllm/wasm`,
 which it gives no way to change (L1): the one exception to the `ex03` prefix.
 
 ## Browser support
 
 A current browser with module workers and WebAssembly; the browser section runs it in Chromium.
-Nothing needs WebGPU or OPFS, and the scripted conversations need no download beyond the page. Typing your own text fetches the embedding model once (23 MB, and the 15 MB runtime from this site); it runs on WebAssembly, one thread. Asking the console in English replays recorded replies, which needs nothing more. Running the model itself (`?nl=live`) needs WebGPU with 16-bit shaders: Chrome or Edge on desktop, Safari 26, Firefox on Windows or macOS. The graph needs a canvas. On a narrow screen the conversation sits
+Nothing needs WebGPU or OPFS, and the scripted conversations need no download beyond the page. Typing your own text fetches the embedding model once (23 MB, and the 15 MB runtime from this site); it runs on WebAssembly, one thread. Asking the console in English replays recorded replies, which needs nothing more. Running the model itself fetches about 295 MB once, when you press Load, and needs WebGPU with 16-bit shaders: Chrome or Edge on desktop, Safari 26, Firefox on Windows or macOS. The graph needs a canvas. On a narrow screen the conversation sits
 above the memory.
 
 ## Credits and licences
@@ -415,8 +421,9 @@ above the memory.
 - WebLLM 0.2.89 (Apache-2.0), shipped. Its WebGPU model library comes from
   `mlc-ai/binary-mlc-llm-libs` at a pinned commit, checked against an SRI hash and never shipped.
 - The model that writes Cypher: a fine-tune of Qwen2.5-Coder-0.5B-Instruct (Qwen team,
-  Apache-2.0) made by the repository owner for this graph model. Its weights are not published
-  yet; its recorded replies ship as data.
+  Apache-2.0) made by the repository owner for this graph model. Its weights (Apache-2.0) are
+  fetched from the Hugging Face Hub at a pinned commit when the visitor loads the model, and
+  never shipped; its recorded replies ship as data.
 - Public Sans and IBM Plex Mono (SIL Open Font License 1.1).
 - The Relate logo, favicon and mascot, from the Relate brand kit v1.0: Relate's trademarks,
   supplied by the repository owner and used as the kit's rules say (NOTES.md D9).

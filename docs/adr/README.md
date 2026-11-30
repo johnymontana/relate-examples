@@ -37,6 +37,7 @@ the code cites goes there too, as a design id.
 | [0022](0022-ex02-store-from-the-document-behind-a-write-guard.md) | Example 02's data store is built in memory from the ontology document, behind a write guard | example 02 |
 | [0023](0023-ex02-page-in-relate-brand.md) | Example 02's page follows Relate's brand (extends ADR-0015) | example 02 |
 | [0024](0024-ex03-ask-in-english-checked-writes.md) | Example 03's console takes requests in English: a small model writes one statement, and a change runs only after a dry run and a confirmation | example 03 |
+| [0025](0025-ex03-published-model-offered-by-default.md) | Example 03 offers its published model by default, and the recordings answer until the visitor loads it (amends ADR-0024) | example 03 |
 
 ## Writing one
 

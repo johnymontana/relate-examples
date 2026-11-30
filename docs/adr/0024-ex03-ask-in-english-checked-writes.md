@@ -1,6 +1,6 @@
 # Example 03's console takes requests in English: a small model writes one statement, and a change runs only after a dry run and a confirmation
 
-Status: accepted · Decided: 2026-11-27 (03's D12 to D14) · Scope: example 03
+Status: accepted · Decided: 2026-11-27 (03's D12 to D14) · Scope: example 03 · Amended by ADR-0025 (the default once the weights are published)
 
 ADR-0017 keeps example 03's agent scripted, and rejects a language model in the tab for three
 reasons: a gigabyte before the first reply, WebGPU only, and nothing to diff. The repository owner
@@ -22,7 +22,7 @@ three modes:
   (`data/nl-canned.json`) and says plainly that it knows nothing else. The weights are not
   published yet, so this is what a visitor gets. `?test=1` means `canned`.
 - `live` loads the model in the tab through WebLLM 0.2.89 on WebGPU, as example 02 does
-  (ADR-0012), with the WebGPU library its base model already has (L4). Nothing is fetched until
+  (ADR-0020), with the WebGPU library its base model already has (L4). Nothing is fetched until
   the visitor asks, and the page states the size first. Without WebGPU, or with no weights to
   load, it says why and falls back to the recordings.
 - `off` removes the block, and the engine worker then keeps no log.

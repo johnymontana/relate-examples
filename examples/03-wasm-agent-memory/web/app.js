@@ -1013,7 +1013,7 @@ async function boot() {
  * @param {any} ontology  the document, for the rules a generated change must leave standing
  */
 async function bootAsk(ontology) {
-  const mode = askMode(params.get('nl'));
+  const mode = askMode(params.get('nl'), { test: TEST });
   if (mode === 'off') { $('ask').hidden = true; return; }
   await rpc('nlSetup', { doc: ontology });
   const recorded = await fetch(new URL('data/nl-canned.json', location.href));

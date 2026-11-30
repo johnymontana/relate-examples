@@ -203,13 +203,15 @@ after a write from the console, Undo last change is withheld: yes (not possible:
   the memory, its message and the entity nothing else mentioned are gone: yes (8 memories, 5 messages, 8 entities stored)
 under the hood, since the conversation was replayed: 8 dry run, 4 apply, 2 vector, 2 undo
 
-### ?nl=off, and ?nl=live where the model cannot run
+### ?nl=off, and ?nl=live where the model cannot run and where it is offered
 ?nl=off: no block, and the console as before: yes
-?nl=live: The live model is not published yet: there are no weights for this page to load. The recordings stand in: yes
-?nl=live with weights named, in this browser (no WebGPU with 16-bit shaders: L3): the block says it cannot run the model here, and the recordings stand in: yes
+?nl=live, which is what a page without ?test=1 chooses (ADR-0025), in this browser (no WebGPU with 16-bit shaders: L3): the block says it cannot run the model here, and the recordings stand in: yes
+?nl=live with other weights named, in this browser: the same: yes
 ?nl=live with weights named on another site: they are not loaded: yes
 ?nl-model=http%3A%2F%2F%5B (not a URL): the page starts, and answers from the recordings: yes
 ?nl=live&nl-model=http%3A%2F%2F%5B (not a URL): the page starts, and answers from the recordings: yes
+?nl=live where the model can run (the page is given an adapter with 16-bit shaders): it is offered and not loaded: yes (Load the model (about 295 MB, once))
+  until it is loaded a sample request is answered from its recording: yes; a request that is no sample: yes
 none of this asked the site for WebLLM, which only loading the model does: yes
 
 requests to other origins: none
