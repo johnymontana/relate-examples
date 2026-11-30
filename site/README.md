@@ -79,8 +79,9 @@ An example joins the site by adding `examples/<name>/site.json`; no site code ch
 - **Every per-origin storage name is prefixed** (ADR-0003) with the example's own prefix, because all examples
   share the `johnymontana.github.io` origin (OPFS, Cache Storage, `localStorage`, IndexedDB,
   `BroadcastChannel`); example 01 uses `ex01`, example 02 `ex02`, example 03 `ex03`. One exception: a library that
-  names its own storage and offers no way to rename it. WebLLM (example 02) caches models under
-  `webllm/model`, `webllm/config` and `webllm/wasm` (its NOTES.md W1). Such names are content-keyed
+  names its own storage and offers no way to rename it. WebLLM (example 02, and example 03 when its
+  visitor loads the model that writes Cypher) caches models under `webllm/model`, `webllm/config`
+  and `webllm/wasm` (02's NOTES.md W1, 03's L1). Such names are content-keyed
   caches shared by design, and the example's NOTES.md must record them.
 - **Third-party code** (ADR-0009). Everything shipped under `assets/` carries its licence text next
   to it. Anything that may not be redistributed, or that is too large to ship, is fetched at run

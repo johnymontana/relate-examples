@@ -32,7 +32,13 @@
  *   - the Ontology tab, against what the Node section found (out/replay.json `ontology`): the
  *     picture NVL holds, a label opened, the search, a part's detail, the way from the model to
  *     the store and back, every rule checked on the store and on two stores a console write broke,
- *     and every question the document lists, with its parameters and rows.
+ *     and every question the document lists, with its parameters and rows;
+ *   - Ask in English (web/ask.js), which ?test=1 answers from the model's recorded replies: every
+ *     sample request of every conversation in each mode, against what the Node section found
+ *     (out/replay.json `nl`); then the block as a visitor uses it: a question, a request that is no
+ *     sample, the two switches, a change previewed, applied, given its vector and undone, a change the
+ *     checks stop, a preview gone stale, and where Undo is withheld; then ?nl=off, and ?nl=live
+ *     where the model cannot run.
  * A check that fails prints `drive.mjs: FAIL: …` on stderr and exits 1, after writing the report.
  */
 import fs from 'node:fs';
@@ -104,6 +110,8 @@ try {
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   /** Hosts other than the site's own that anything in the context asked for. @type {Set<string>} */ const elsewhere = new Set();
   ctx.on('request', (r) => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && u.origin !== new URL(base).origin) elsewhere.add(u.host); });
+  /** The site's own files that only a model in the tab needs: WebLLM, and the embedding runtime. @type {Set<string>} */ const runtimes = new Set();
+  ctx.on('request', (r) => { const m = /\/assets\/(web-llm|transformers)-[^/]+\//.exec(new URL(r.url()).pathname); if (m) runtimes.add(m[1]); });
   const ready = async (/** @type {import('playwright').Page} */ p) => {
     await p.waitForFunction(() => ['1', 'failed'].includes(document.body.dataset.ready ?? ''), null, { timeout: 120000 });
     return p.evaluate(() => document.body.dataset.ready);
@@ -485,6 +493,205 @@ try {
     await page.waitForFunction(() => { const d = /** @type {any} */ (window).ex03.ontology.state().drawn; return d.properties === 11 && d.outside === 0; }, null, { timeout: 5000 }).catch(() => {});
     o = await onto();
     say(`NVL redraws the picture in the other theme and keeps it: ${check(o.drawn.labels === want.picture.nodes && o.drawn.types === want.picture.rels && o.drawn.outside === 0, 'the picture survives a theme change')} (${o.drawn.labels} labels, ${o.drawn.properties} properties, ${o.drawn.types} relationship types)`);
+
+    // ---- Ask in English: the model's recorded replies, against what the Node section found ----
+    say('', '## Ask in English (web/ask.js; ?test=1 answers from the recorded replies, data/nl-canned.json)');
+    const nl = node.nl;
+    const masked = (/** @type {any} */ v) => JSON.stringify(v).replace(/`constraint_[0-9a-f]+`/g, '`constraint_<generated>`');
+    const asking = () => page.evaluate(() => /** @type {any} */ (window).ex03.ask.state());
+    const outcome = () => page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector('#ask')).dataset.outcome);
+    const status = async () => ((await page.textContent('[data-testid="ask-status"]')) ?? '').replace(/\s+/g, ' ').trim();
+    /** Wait for the block to settle on one of these outcomes. @param {...string} outcomes */
+    const settled = (...outcomes) => page.waitForFunction((want) => document.body.dataset.busy === '0' && want.includes(/** @type {HTMLElement} */ (document.querySelector('#ask')).dataset.outcome ?? ''), outcomes, { timeout: 30000 });
+    /** In the page: one request in one mode, through the code the chips call. */
+    const ASK = async (/** @type {{text: string, mode: string}} */ { text, mode }) => {
+      const a = /** @type {any} */ (window).ex03.ask;
+      a.setAllow({ changes: mode !== 'read', deleting: mode === 'read-write-delete' });
+      const r = await a.ask(text);
+      return r && { outcome: r.outcome, exact: r.source?.exact, verdict: r.source?.verdict, rows: r.rows ?? null, problems: r.check?.problems ?? [], changes: r.check?.changes ?? null, stored: r.check?.stored ?? null,
+        reply: r.reply ?? '', shown: a.state().shown, box: /** @type {HTMLTextAreaElement} */ (document.querySelector('[data-testid="cypher"]')).value };
+    };
+    const flat = (/** @type {string} */ t) => String(t ?? '').replace(/\s+/g, ' ').trim();
+    /** Reads the checks stopped, and how many of them the block showed read-only while the console's box kept what it had. */
+    const stoppedReads = { seen: 0, shownOnly: 0 };
+    const outcomeOf = (/** @type {any} */ w) => (w.path === 'declined' ? 'declined' : w.path === 'read' ? (w.verdict === 'refused' ? 'read-refused' : 'read-ran') : w.verdict === 'refused' ? 'preview-refused' : 'preview');
+    await page.click('[data-testid="tab-hood"]');
+    let a = await asking();
+    say(`the block is there, answering from the recordings, with both switches off: ${check(a.mode === 'canned' && a.source === 'recorded' && a.told === 'read' && !a.allow.changes && !a.allow.deleting && await page.isVisible('[data-testid="ask"]'), 'the Ask block in canned mode')} (${await page.textContent('[data-testid="ask-told"]')})`);
+    for (const id of SCENARIOS) {
+      // each conversation played to its end, and nothing else written: the store the recordings were made on
+      await page.click(`[data-testid="scenarios"] button[data-id="${id}"]`);
+      await page.waitForFunction((want) => document.body.dataset.scenario === want && document.body.dataset.cursor === '0' && document.body.dataset.busy === '0', id);
+      await page.evaluate(() => /** @type {any} */ (window).ex03.playAll());
+      await page.waitForFunction((n) => document.body.dataset.cursor === String(n) && document.body.dataset.busy === '0', node.turns[id].length, { timeout: 60000 });
+      const want = nl.scenarios[id];
+      let sameAsNode = 0;
+      /** @type {Record<string, number>} */ const by = {};
+      for (const w of want) {
+        const got = await page.evaluate(ASK, { text: w.text, mode: w.mode });
+        const ok = !!got && got.outcome === outcomeOf(w) && got.exact === true && got.verdict === w.verdict && masked(got.problems) === masked(w.problems)
+          && masked(got.changes) === masked(w.changes) && (w.rows === null || got.rows === w.rows) && masked(got.stored) === masked(w.stored);
+        if (ok) sameAsNode++; else process.stderr.write(`drive.mjs: ${w.id} (${w.mode}) differs from the Node section: ${JSON.stringify(got).slice(0, 300)}\n`);
+        if (got?.outcome === 'read-refused') {
+          stoppedReads.seen++;
+          if (got.shown?.ok === 'false' && flat(got.shown.statement) === flat(got.reply) && flat(got.box) !== flat(got.reply)) stoppedReads.shownOnly++;
+        }
+        by[got?.outcome ?? 'nothing'] = (by[got?.outcome ?? 'nothing'] ?? 0) + 1;
+      }
+      a = await asking();
+      const chips = await page.$$eval('[data-testid="ask-chips"] button', (bs) => bs.length);
+      say(`${id}: ${chips} sample requests as chips; each in three modes, the reply's prompt is the page's own, and what the page makes of it is what the Node section made: ${check(sameAsNode === want.length && chips === a.samples.length && chips * 3 === want.length, `${id}: the page's handling of the recorded replies equals Node's`)} (${sameAsNode} of ${want.length}: ${Object.keys(by).sort().map((k) => `${by[k]} ${k}`).join(', ')})`);
+    }
+    say(`a read the checks stop is shown in the block, read-only, with what stopped it, and never put in the console's box, which runs what it holds unchecked: ${check(stoppedReads.seen > 0 && stoppedReads.shownOnly === stoppedReads.seen, 'a refused statement stays out of the console\'s box')} (${stoppedReads.shownOnly} of ${stoppedReads.seen})`);
+
+    // the block as a visitor uses it, on the team store after its scripted turns
+    say('', '### as a visitor uses it (the team store after its scripted turns)');
+    await page.click('[data-testid="scenarios"] button[data-id="team"]');
+    await page.waitForFunction(() => document.body.dataset.scenario === 'team' && document.body.dataset.cursor === '0' && document.body.dataset.busy === '0');
+    await replay();
+    await page.click('[data-testid="tab-hood"]');
+    const pristine = await state();
+    for (const [kind, label] of [['read', 'questions'], ['write', 'changes'], ['refusal', 'to be declined']]) {
+      say(`${label}: ${(await asking()).samples.filter((/** @type {any} */ x) => x.kind === kind).map((/** @type {any} */ x) => x.text).join(' | ')}`);
+    }
+    const chip = (/** @type {string} */ id) => page.click(`[data-testid="ask-chips"] button[data-sample="${id}"]`);
+    await chip('team-q1');
+    await settled('read-ran');
+    say(`a question's chip: ${await status()}`);
+    say(`  the statement is in the box and ran there: ${JSON.stringify((await page.inputValue('[data-testid="cypher"]')).replace(/\s+/g, ' '))}; ${await page.textContent('[data-testid="result"] .result-meta')}: ${check((await page.$$eval('[data-testid="result"] table.rows tr', (trs) => trs.length - 1)) === 1, 'a recorded read runs in the console')}`);
+    await page.fill('[data-testid="ask-input"]', 'Who is on call this week?');
+    await page.click('[data-testid="ask-send"]');
+    await settled('unknown');
+    say(`a request that is no sample: ${await status()}`);
+    await chip(nl.apply.sample);
+    await settled('declined');
+    say(`a change's chip, with "Allow changes" off: ${await status()}`);
+    await page.check('[data-testid="ask-changes"]');
+    say(`"Allow changes" on: ${await page.textContent('[data-testid="ask-told"]')}; "Allow deleting" can now be ticked: ${check(await page.isEnabled('[data-testid="ask-deleting"]'), 'the second switch follows the first')}`);
+    await chip(nl.apply.sample);
+    await settled('preview');
+    /** The preview as the page shows it. */
+    const preview = () => page.$eval('[data-testid="ask-preview"]', (el) => ({
+      head: el.querySelector('.ask-preview-head')?.textContent,
+      lists: Object.fromEntries([...el.querySelectorAll('.ask-list')].map((b) => [/** @type {HTMLElement} */ (b).dataset.list, [...b.querySelectorAll('li:not(.dim)')].map((li) => li.textContent)])),
+      checks: [...el.querySelectorAll('.ask-checks > li')].map((li) => `${/** @type {HTMLElement} */ (li).dataset.check} ${li.querySelector('.ask-mark')?.textContent}`).join(' '),
+      apply: { text: el.querySelector('[data-testid="ask-apply"]')?.textContent, disabled: /** @type {HTMLButtonElement} */ (el.querySelector('[data-testid="ask-apply"]')).disabled },
+    }));
+    let pv = await preview();
+    say(`then its chip shows a preview: ${pv.head}`);
+    say(`  it would add ${pv.lists.added.length}, change ${pv.lists.changed.length}, remove ${pv.lists.removed.length}, as the Node section's dry run said: ${check(same(pv.lists, nl.apply.changes), 'the preview lists the dry run\'s changes')}; the store is as it was: ${check(same((await state()).store, pristine.store), 'a preview changes nothing')}`);
+    for (const l of pv.lists.added) say(`    + ${l}`);
+    say(`  the checks: ${pv.checks}; Apply is offered: ${check(!pv.apply.disabled && pv.apply.text === 'Apply', 'Apply is offered for a change that passes')}`);
+    await page.click('[data-testid="ask-apply"]');
+    await settled('applied', 'not-applied');
+    const applied = await state();
+    say(`Apply: ${await status()}`);
+    say(`  the store holds what the Node section's did after the same change: ${check(applied.store.nodes === nl.apply.nodes && applied.store.rels === nl.apply.rels, 'the applied change is the dry run\'s')} (${applied.store.nodes} nodes, ${applied.store.rels} relationships; ${applied.drawn.memories} memories drawn)`);
+    a = await asking();
+    say(`  Undo last change is offered: ${check(a.log.undo.can && await page.isEnabled('[data-testid="ask-undo"]'), 'Undo is offered after an applied change')} (${await page.textContent('[data-testid="ask-undo-note"]')})`);
+    const refusedId = nl.scenarios.team.find((/** @type {any} */ w) => w.path === 'change' && w.verdict === 'refused').id;
+    const correction = nl.scenarios.team.find((/** @type {any} */ w) => w.path === 'change' && w.verdict === 'right' && w.stored?.replaces.length);
+    await chip(refusedId);
+    await settled('preview-refused');
+    pv = await preview();
+    say(`a change the checks stop (${refusedId}): ${pv.head}`);
+    say(`  the checks: ${pv.checks}; Apply is withheld: ${check(pv.apply.disabled, 'Apply is withheld for a change that does not pass')}`);
+    for (const l of await page.$$eval('[data-testid="ask-preview"] .ask-checks .ask-problems li', (ls) => ls.map((li) => li.textContent))) say(`    ${l}`);
+    say(`  ${await status()}`);
+    await page.click('[data-testid="ask-undo"]');
+    await settled('undone', 'not-undone');
+    const undone = await state();
+    say(`Undo last change: ${await status()}`);
+    say(`  the store is the one before the change: ${check(same(undone.store, pristine.store) && same(undone.stored, pristine.stored) && undone.drawn.memories === pristine.drawn.memories, 'Undo restores the store')} (${undone.store.nodes} nodes, ${undone.store.rels} relationships)`);
+    // a statement the engine refuses changes nothing and still spends engine ids (M10): it is in the log, so the copy stays the store
+    await chip(nl.apply.sample);
+    await settled('preview');
+    await page.click('#samples button:has-text("A malformed memory (refused)")');
+    await page.click('[data-testid="run"]');
+    await page.waitForFunction(() => /** @type {HTMLElement} */ (document.querySelector('[data-testid="result"]')).dataset.state === 'error' && document.body.dataset.busy === '0');
+    pv = await preview();
+    say(`the same note previewed, then the console's own sample "A malformed memory (refused)": the store did not change, and the preview is no longer offered as it stands (${JSON.stringify(pv.apply.text)}): ${check(pv.apply.text === 'Check again' && same((await state()).store, pristine.store), 'a refused console statement makes a preview stale')}`);
+    await page.click('[data-testid="ask-apply"]');
+    await settled('preview', 'preview-refused');
+    await page.click('[data-testid="ask-apply"]');
+    await settled('applied', 'applied-differently', 'not-applied');
+    a = await asking();
+    say(`  checked again and applied: ${await outcome()}; the store holds what the Node section's did: ${check((await outcome()) === 'applied' && (await state()).store.nodes === nl.apply.nodes && (await state()).store.rels === nl.apply.rels, 'a change applied after a refused console statement')}; Undo is offered: ${check(a.log.undo.can, 'Undo is offered after a refused console statement')}`);
+    await chip(correction.id);
+    await settled('preview', 'preview-refused');
+    say(`  another change can still be tried on a copy (${correction.id}): ${check((await outcome()) === 'preview', 'the copy is still the store after a refused console statement')}`);
+    await page.click('[data-testid="ask-discard"]');
+    await page.click('[data-testid="ask-undo"]');
+    await settled('undone', 'not-undone');
+    const undoneAgain = await state();
+    say(`  Undo last change: ${await status()}`);
+    say(`  the store is again the one before the change: ${check((await outcome()) === 'undone' && same(undoneAgain.store, pristine.store) && same(undoneAgain.stored, pristine.stored), 'Undo works after a refused console statement')}`);
+    // a preview goes stale when something else writes to the store before it is applied
+    await chip(correction.id);
+    await settled('preview');
+    await page.evaluate(() => /** @type {any} */ (window).ex03.send('The office moves in spring'));
+    pv = await preview();
+    say(`a correction previewed (${correction.id}), then a note typed in the chat before it is applied: the button now says ${JSON.stringify(pv.apply.text)}: ${check(pv.apply.text === 'Check again' && (await asking()).pending.stale === true, 'a preview goes stale')}`);
+    await page.click('[data-testid="ask-apply"]');
+    await settled('preview', 'preview-refused');
+    pv = await preview();
+    say(`  checked again, it takes the conversation's next number: ${pv.lists.added.find((/** @type {string} */ l) => l.startsWith('Memory '))?.split(':')[0]}; ${pv.lists.changed.length} changes to the memory it replaces: ${check(pv.apply.text === 'Apply' && !pv.apply.disabled && pv.lists.changed.length === 2, 'a stale preview is made again')}`);
+    await page.click('[data-testid="ask-apply"]');
+    await settled('applied', 'not-applied');
+    say(`  Apply: ${await status()}`);
+    // undo is for the last change, when that change came from here
+    await page.evaluate(() => /** @type {any} */ (window).ex03.query("MATCH (e:Entity {key: 'lisbon'}) SET e.kind = 'city'"));
+    a = await asking();
+    say(`after a write from the console, Undo last change is withheld: ${check(!a.log.undo.can && await page.isDisabled('[data-testid="ask-undo"]'), 'Undo is withheld after a console write')} (${await page.textContent('[data-testid="ask-undo-note"]')})`);
+    await page.check('[data-testid="ask-deleting"]');
+    const removal = nl.scenarios.team.find((/** @type {any} */ w) => w.mode === 'read-write-delete' && w.changes?.removed.length);
+    await chip(removal.id);
+    await settled('preview', 'preview-refused');
+    pv = await preview();
+    say(`"Allow deleting" on (${await page.textContent('[data-testid="ask-told"]')}), a delete's chip (${removal.id}): it would remove ${pv.lists.removed.length}; ${pv.checks}`);
+    await page.click('[data-testid="ask-apply"]');
+    await settled('applied', 'not-applied');
+    const afterDelete = await state();
+    say(`  Apply: ${await status()}`);
+    say(`  the memory, its message and the entity nothing else mentioned are gone: ${check(afterDelete.stored.memories === 8 && afterDelete.stored.messages === 5 && afterDelete.stored.entities === 8, 'a delete is applied')} (${afterDelete.stored.memories} memories, ${afterDelete.stored.messages} messages, ${afterDelete.stored.entities} entities stored)`);
+    const askLogged = await page.$$eval('[data-testid="calls"] li .t', (ts) => ['dry run', 'apply', 'vector', 'undo'].map((t) => `${ts.filter((x) => x.textContent === t).length} ${t}`).join(', '));
+    say(`under the hood, since the conversation was replayed: ${askLogged}`);
+
+    // the other two modes, each in a page of its own
+    say('', '### ?nl=off, and ?nl=live where the model cannot run');
+    const other = await ctx.newPage();
+    other.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
+    other.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    await other.goto(`${base}?scenario=team&test=1&nl=off`);
+    await ready(other);
+    await other.click('[data-testid="tab-hood"]');
+    const nlOff = await other.evaluate(async () => { const ex = /** @type {any} */ (window).ex03; const r = await ex.query('RETURN 1 AS one'); return { ask: ex.ask, visible: !(/** @type {HTMLElement} */ (document.querySelector('#ask')).hidden), rows: r.rows.length }; });
+    say(`?nl=off: no block, and the console as before: ${check(nlOff.ask === null && !nlOff.visible && nlOff.rows === 1, '?nl=off removes the block')}`);
+    await other.goto(`${base}?scenario=team&test=1&nl=live`);
+    await ready(other);
+    await other.evaluate(() => /** @type {any} */ (window).ex03.ask.ready);
+    const unpublished = await other.evaluate(() => ({ s: /** @type {any} */ (window).ex03.ask.state(), about: document.querySelector('#ask .note')?.textContent ?? '' }));
+    say(`?nl=live: ${/The live model is not published yet[^.]*\./.exec(unpublished.about)?.[0] ?? '?'} The recordings stand in: ${check(unpublished.s.live.status === 'unpublished' && unpublished.s.source === 'recorded' && unpublished.s.samples.length > 0, '?nl=live says the model is not published')}`);
+    await other.goto(`${base}?scenario=team&test=1&nl=live&nl-model=models%2Fnone%2F`);
+    await ready(other);
+    await other.evaluate(() => /** @type {any} */ (window).ex03.ask.ready);
+    const nogpu = await other.evaluate(() => ({ s: /** @type {any} */ (window).ex03.ask.state(), about: document.querySelector('#ask .note')?.textContent ?? '' }));
+    say(`?nl=live with weights named, in this browser (no WebGPU with 16-bit shaders: L3): the block says it cannot run the model here, and the recordings stand in: ${check(nogpu.s.live.status === 'unavailable' && /This browser cannot run it: /.test(nogpu.about) && nogpu.s.source === 'recorded', '?nl=live degrades without WebGPU')}`);
+    await other.goto(`${base}?scenario=team&test=1&nl=live&nl-model=${encodeURIComponent('https://example.com/weights/')}`);
+    await ready(other);
+    await other.evaluate(() => /** @type {any} */ (window).ex03.ask.ready);
+    const foreign = await other.evaluate(() => /** @type {any} */ (window).ex03.ask.state().live.status);
+    say(`?nl=live with weights named on another site: they are not loaded: ${check(foreign === 'unpublished', 'development weights come from the page\'s own origin only')}`);
+    // a value that is no URL at all must cost nothing but the model
+    for (const q of ['&nl-model=http%3A%2F%2F%5B', '&nl=live&nl-model=http%3A%2F%2F%5B']) {
+      await other.goto(`${base}?scenario=team&test=1${q}`);
+      const booted = await ready(other);
+      await other.evaluate(() => /** @type {any} */ (window).ex03.ask?.ready);
+      const st = await other.evaluate(() => /** @type {any} */ (window).ex03.ask?.state());
+      say(`?${q.slice(1)} (not a URL): the page starts, and answers from the recordings: ${check(booted === '1' && st?.source === 'recorded' && st.samples.length > 0 && (st.mode === 'canned' || st.live.status === 'unpublished'), 'a ?nl-model= that is no URL does not stop the page')}`);
+    }
+    await other.close();
+    say(`none of this asked the site for WebLLM, which only loading the model does: ${check(!runtimes.has('web-llm'), 'the recorded replies need no WebLLM')}`);
   }
   if (!liveModel) say('', `requests to other origins: ${check(elsewhere.size === 0, 'the page fetches nothing from elsewhere') === 'yes' ? 'none' : [...elsewhere].join(', ')}`);
   const csp = problems.filter((p) => /Content Security Policy|Refused to/.test(p));

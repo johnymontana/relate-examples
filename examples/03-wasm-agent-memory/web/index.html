@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
@@ -147,6 +147,7 @@
         </details>
         <h2>Statements run <span class="dim" id="calls-sub"></span></h2>
         <ol class="calls" id="calls" data-testid="calls"></ol>
+        <div class="ask" id="ask" data-testid="ask"></div>
         <h2>Run your own</h2>
         <p class="note">The same store the agent uses. Writes are allowed, and the graph type still applies. Nodes and paths in a result are highlighted in the Memory tab.</p>
         <div class="samples" id="samples"></div>

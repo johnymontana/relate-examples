@@ -3,7 +3,7 @@
 /**
  * harness/run.mjs: example 03's Node sections. From the example's directory:
  *
- *   node harness/run.mjs [--out out] [--only statements,scenarios,typed,probes,ontology]
+ *   node harness/run.mjs [--out out] [--only statements,scenarios,typed,probes,ontology,nl]
  *
  * Each section writes one deterministic report into --out (no timestamps, paths, timings or engine
  * ids), which run.sh diffs against expected/:
@@ -26,6 +26,10 @@
  *                      engine holds, that every store the conversations build keeps the rules the
  *                      engine does not enforce, what its questions return, and what the Ontology
  *                      tab searches and draws (NOTES.md D10, D11, S1 to S3)
+ *   nl.txt             statements written from a request in English (harness/nl.mjs has the
+ *                      section): the prompt, the screens, the Relate behaviours the checks depend
+ *                      on, what the checks stop, and every recorded reply of the model with what
+ *                      the page does to it (NOTES.md D12 to D14, M9 to M15)
  *
  * It also writes out/replay.json (not diffed): the schema and every statement the scenarios ran,
  * with its parameters and rows, for harness/native.py (the same statements on native Relate), and
@@ -46,11 +50,12 @@ import { freeTurn, mergePaths, plan, scriptedTurn } from '../web/agent.js';
 import { DIMS, MODEL, contentWords, createEmbedder, precomputed, terms } from '../web/embed.js';
 import * as M from '../web/memory.js';
 import * as O from '../web/ontology.js';
+import { nlSection } from './nl.mjs';
 import { TYPED, TYPED_WITHOUT_VECTOR } from './typed.mjs';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RELATE = M.RELATE;
-const SECTIONS = ['statements', 'scenarios', 'typed', 'probes', 'ontology'];
+const SECTIONS = ['statements', 'scenarios', 'typed', 'probes', 'ontology', 'nl'];
 const SCENARIOS = ['team', 'trip', 'code'];
 
 let failed = false;
@@ -706,12 +711,13 @@ const opts = args(process.argv.slice(2));
 fs.mkdirSync(opts.out, { recursive: true });
 const mod = await rw.loadNode(RELATE);
 const write = (/** @type {string} */ name, /** @type {string} */ text) => fs.writeFileSync(path.join(opts.out, name), text);
-/** @type {{relate: string, schema: string[], queries: any[], turns: Record<string, any[]>, ontology?: any}} */
+/** @type {{relate: string, schema: string[], queries: any[], turns: Record<string, any[]>, ontology?: any, nl?: any}} */
 const replay = { relate: RELATE, schema: M.SCHEMA, queries: [], turns: {} };
 if (opts.only.includes('statements')) write('statements.cypher', statementsSection());
 if (opts.only.includes('scenarios')) write('scenarios.txt', await scenariosSection(mod, replay));
 if (opts.only.includes('typed')) write('typed.txt', await typedSection(mod));
 if (opts.only.includes('probes')) write('probes.txt', probesSection(mod));
 if (opts.only.includes('ontology')) write('ontology.txt', await ontologySection(mod, replay));
+if (opts.only.includes('nl')) write('nl.txt', await nlSection(mod, replay, { pin }));
 if (opts.only.includes('scenarios')) write('replay.json', `${JSON.stringify(replay)}\n`);
 process.exitCode = failed ? 1 : 0;

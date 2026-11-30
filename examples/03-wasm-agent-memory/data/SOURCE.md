@@ -25,8 +25,9 @@ the graph). No text, data or statement is copied from them; NOTES.md D2 lists wh
 does differently.
 
 `embeddings.json` holds the vector of every text the scripts use: each memory's `text`, each
-recalled question, each `try` message and the typed turns of the regression run
-(`harness/typed.mjs`). Its `model` names the embedding model (`web/embed.js` `MODEL`:
+recalled question, each `try` message, the typed turns of the regression run
+(`harness/typed.mjs`), and the one note the run stores from a request in English
+(`harness/nl-samples.mjs`, the sample marked `apply`). Its `model` names the embedding model (`web/embed.js` `MODEL`:
 all-MiniLM-L6-v2, 8-bit quantised, at a pinned Hub revision) and `vectors` maps a text to its 384
 numbers, mean-pooled, normalised and rounded to five places, one text per line. It is generated,
 never edited: `node harness/embed.mjs` rewrites it with the page's own worker (NOTES.md T5) and
@@ -88,3 +89,20 @@ The rest of the kit (the PNG and PDF renditions, the icon alone, the social imag
 lockup and the 3D mascots) is not used and not copied. The logo, favicon and mascot are Relate's
 trademarks: they ship with the page under the kit's rules, not under this repository's licence.
 NOTES.md D9 says how the page follows the rules.
+
+`nl-canned.json` holds the replies of the model that writes Cypher from English
+(`web/nl-model.js`; NOTES.md D12, D14) to the sample requests of `harness/nl-samples.mjs`. It is
+generated, never edited: `node harness/nl-record.mjs --model <dir>` rewrites it from the real
+model, run in the page in the system Chrome. A reply is the model's own text, kept whether it is
+right or not.
+
+| Field | What it is |
+|---|---|
+| `model` | what was recorded: the weights' directory name, the base model, the quantisation, the sha256 of the weights' `mlc-chat-config.json` and `tensor-cache.json` (which lists every shard), the WebGPU library's URL, and the WebLLM and Chrome versions |
+| `samples.<conversation>[]` | `id`, `kind` (`read`, `write` or `refusal`) and `text`, as in `harness/nl-samples.mjs`, and `replies` |
+| `replies.<mode>` | one per mode (`read`, `read-write`, `read-write-delete`: what the two switches tell the model). `prompt` is the sha256 of the JSON of the messages the model was given, built by `web/nl.js` on the conversation's store after its scripted turns; `reply` is what it said; `verdict` is `right`, `wrong` or `refused` (the page's checks stop the statement), as `harness/nl.mjs` judges the reply against the sample's reference |
+
+Every run of `run.sh` builds each prompt again and fails with `PIN: ask in English: …` when its
+hash is no longer the recorded one (a scenario, the card or the system message changed: record
+again), and when a verdict is no longer what the checks and the reference say. `build.mjs`
+refuses a file that lacks a reply for some sample in some mode.

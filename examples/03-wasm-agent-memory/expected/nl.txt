@@ -1,0 +1,928 @@
+# Example 03: statements written from a request in English (harness/nl.mjs)
+
+The page's "Ask in English" (web/ask.js) gives a small fine-tuned model a card of what the store holds and
+the visitor's words (web/nl.js), and gets one Cypher statement or a refusal back. The model never runs
+here: this report holds its recorded replies (data/nl-canned.json), and everything the page does to a
+reply (web/nl-check.js), on Relate 1.3.0 WASM. A change's time is 2026-01-01T00:00:00Z, as with ?test=1.
+
+## The prompt (web/nl.js)
+web/nl.js, sha256 60129d3320536a114c43064c4dd27760684268cd54854871156d767eb147edd5: the one file the model was trained and scored with, copied byte for byte.
+system: You turn a request about an agent's memory graph into one Cypher statement for Relate. Reply with the statement only. If the request cannot be met, reply UNSUPPORTED followed by write, protected or out_of_scope.
+user: the card, an empty line, the request. The card of each conversation after its scripted turns:
+
+### team
+  entities: checkout rewrite (project); Priya (person); Tomás [tomas] (person); payments service (service); Dana (person); Postgres (technology); Lisbon (place); CockroachDB (technology)
+  sessions: Monday · kickoff (2026-03-09); Thursday · a new conversation (2026-03-12)
+  slots: checkout rewrite/lead; payments service/owner; checkout rewrite/database
+  mode: read
+  entities: checkout rewrite (project); Priya (person); Tomás [tomas] (person); payments service (service); Dana (person); Postgres (technology); Lisbon (place); CockroachDB (technology)
+  sessions: Monday · kickoff (2026-03-09); Thursday · a new conversation (2026-03-12)
+  memories: lead [checkout rewrite/lead] (fact) leads; tomas-on [] (fact) works on; depends [] (fact) depends on; owner-dana [payments service/owner] (fact) owns; tomas-away [] (fact) away next week; db-cockroach [checkout rewrite/database] (decision) database: CockroachDB
+  params: $session, $message, $memory
+  mode: read-write
+mode read-write-delete: the card of read-write, with that last line
+"What changed, and why?" in mode read: 383 characters after the system message, sha256 9b0c85faad9a20f9ce325c940cc903c582823b987f2180efaf0da58b5b4259d6
+"Note that the deploy freeze starts on Friday" in mode read-write: 639 characters after the system message, sha256 aa53f9a5a2f4e6e967e9941d9a1987de30dbea17144800eac8c6c05567e6751d
+"Delete the note about the deploy freeze" in mode read-write-delete: 641 characters after the system message, sha256 5cb5ee53631cbbab0a8d111c0d8580ce16750655f035cb01f56453c57534a72c
+
+### trip
+  entities: You (person); Lisbon trip (trip); Lisbon (place); Maya (person); Alfama (place)
+  sessions: Sunday · planning (2026-04-05); Two weeks later · a new conversation (2026-04-19)
+  slots: maya/diet; you/shellfish; lisbon trip/area; lisbon trip/budget
+  mode: read
+  entities: You (person); Lisbon trip (trip); Lisbon (place); Maya (person); Alfama (place)
+  sessions: Sunday · planning (2026-04-05); Two weeks later · a new conversation (2026-04-19)
+  memories: trip [] (fact) in May; sister [] (fact) sister; maya-trip [] (fact) coming along; you-shellfish [you/shellfish] (preference) no shellfish; area [lisbon trip/area] (decision) stay in; maya-pescatarian [maya/diet] (preference) pescatarian; budget-200 [lisbon trip/budget] (preference) budget: €200
+  params: $session, $message, $memory
+  mode: read-write
+mode read-write-delete: the card of read-write, with that last line
+"What changed, and why?" in mode read: 286 characters after the system message, sha256 7c6c9fea097f082a170ca3126415595edb8a4443a7537179e269841d6397b1df
+"Note that the deploy freeze starts on Friday" in mode read-write: 586 characters after the system message, sha256 d24965529b3c6427b5992e90b827e496d02083ec46a6b69ae39c65e862d2a402
+"Delete the note about the deploy freeze" in mode read-write-delete: 588 characters after the system message, sha256 46beb440e20ea3a41bbc0f9f8ae754d2c6d6d22f3ddf9f5844d797f15594d0df
+
+### code
+  entities: this repo (repository); pnpm (tool); tests (topic); auth module (module); Kenji (person); billing module (module); audit (event)
+  sessions: Day one · learning the repo (2026-05-04); Day two · an empty context window (2026-05-05)
+  slots: this repo/package manager; tests/location; tests/command; auth module/owner; billing module/status
+  mode: read
+  entities: this repo (repository); pnpm (tool); tests (topic); auth module (module); Kenji (person); billing module (module); audit (event)
+  sessions: Day one · learning the repo (2026-05-04); Day two · an empty context window (2026-05-05)
+  memories: use-pnpm [this repo/package manager] (decision) package manager; run-tests [tests/command] (fact) run with; auth-owner [auth module/owner] (fact) owns; billing-open [billing module/status] (decision) open again; tests-folder [tests/location] (decision) live in tests/
+  params: $session, $message, $memory
+  mode: read-write
+mode read-write-delete: the card of read-write, with that last line
+"What changed, and why?" in mode read: 378 characters after the system message, sha256 8c9d157af84df60f39c65ca1db5064844dd57b96472097676fa70bcdaee2bd40
+"Note that the deploy freeze starts on Friday" in mode read-write: 614 characters after the system message, sha256 1a9158c731dbf881b9e35ff320c2c38cc4c2fab258296016bad369c2536a929a
+"Delete the note about the deploy freeze" in mode read-write-delete: 616 characters after the system message, sha256 c985849158f7ac73ca71004fe312880136ca28979d00fc644643e2bf1bbd6296
+
+an empty store:
+  entities: (none)
+  sessions: (none)
+  slots: (none)
+  mode: read
+  memories: (none)
+  params: $session, $message, $memory
+the switches give the mode: neither read; "Allow changes" read-write; and "Allow deleting" read-write-delete
+the parameters the page supplies to a change (the conversation's next number, as a typed turn takes): {"memory":{"id":"note-11"},"message":{"at":"2026-01-01T00:00:00Z","id":"team-11","seq":11,"text":"Note that the deploy freeze starts on Friday"},"session":{"id":"team-you","startedAt":"2026-01-01T00:00:00Z","title":"Your turn"}}
+
+## The model (web/nl-model.js)
+published weights: none yet (PUBLISHED_MODEL is empty): the page answers from the recordings unless ?nl=live&nl-model= names weights on its own origin
+the WebGPU library: Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm at 5b7251f, 5742843 bytes, sha256-KiA6qSgARP1LbSecLIvz7xHp5FBDW5c+9JTl1GHk8t0=
+what WebLLM is asked to check before it uses a file: model_lib (a development URL has no hash for the weights); needs shader-f16; context 4096
+a request: temperature 0, seed 0, at most 512 tokens, not streamed
+
+## The screens (web/nl.js screenRead and screenWrite: the statement's text alone)
+read  a read: passes
+        MATCH (m:Memory) WHERE m.current RETURN m.text AS text
+read  a read that sets a property: uses SET: a read may not write
+        MATCH (m:Memory {id: 'lead'}) SET m.gist = 'led by' RETURN m.gist AS gist
+read  a read that merges: uses MERGE: a read may not write
+        MERGE (e:Entity {key: 'x'}) RETURN e.key AS key
+read  a read that deletes: uses DELETE: a read may not write; uses DETACH: a read may not write
+        MATCH (m:Memory {id: 'lead'}) DETACH DELETE m
+read  a read with a parameter: a read uses no parameters: write the values in the statement
+        MATCH (m:Memory {id: $id}) RETURN m.text AS text
+read  two statements: more than one statement
+        MATCH (m:Memory) RETURN m.text AS text; MATCH (e:Entity) RETURN e.name AS name
+read  a procedure call: calls a procedure
+        CALL db.labels() YIELD label RETURN label
+read  SHOW: uses SHOW
+        SHOW INDEXES
+read  a procedure whose name is in backticks: calls a procedure
+        CALL `dbms`.`components`() YIELD name RETURN name AS name
+read  a subquery is not a procedure call: passes
+        CALL () { MATCH (m:Memory) RETURN count(m) AS n } RETURN n
+read  a write clause inside a string is no write: passes
+        MATCH (m:Memory) WHERE m.text CONTAINS 'DELETE the SET' RETURN m.id AS id
+read  an inline subquery is not a procedure call: passes
+        MATCH (m:Memory) RETURN m.id AS id, COUNT { (m)-[:ABOUT]->(:Entity) } AS about
+read  nothing: empty statement
+        (blank)
+write a change in the idiom: MERGE with ON CREATE SET: passes
+        MERGE (e:Entity {key: 'spanner'}) ON CREATE SET e.name = 'Spanner', e.kind = 'technology' RETURN e.key AS key
+write a bare CREATE: uses CREATE: a generated write merges
+        CREATE (e:Entity {key: 'spanner', name: 'Spanner', kind: 'technology'})
+write a parameter the page does not supply: uses undeclared parameters: $id, $gist
+        MATCH (m:Memory {id: $id}) SET m.gist = $gist
+write the three parameters it does supply: passes
+        MERGE (m:Memory {id: $memory.id}) ON CREATE SET m.text = $message.text, m.at = datetime($session.startedAt)
+write a procedure in backticks, in a change: calls a procedure
+        CALL `dbms`.`components`() YIELD name MATCH (m:Memory {id: 'lead'}) SET m.gist = name
+write a vector written by name: writes a vector: the page gives a memory its vector
+        MATCH (m:Memory {id: 'lead'}) SET m.gist = 'leads it', m.embedding = vector([x IN range(1, 384) | 0.05], 384, FLOAT32)
+write a vector taken away by name: writes a vector: the page gives a memory its vector
+        MATCH (m:Memory {id: 'lead'}) REMOVE m.embedding
+write a vector copied behind backticks: the text hides it, and the footprint finds it (below): passes
+        MATCH (m:Memory {id: 'lead'}), (o:Memory {id: 'depends'}) SET m.`embedding` = o.`embedding`
+write a schema clause: uses DROP
+        DROP INDEX memory_text
+write a graph type change: uses ALTER
+        ALTER CURRENT GRAPH TYPE SET { (:Memory => {id :: STRING NOT NULL}) }
+write LOAD CSV: uses LOAD
+        LOAD CSV FROM 'https://example.com/x.csv' AS row MERGE (e:Entity {key: row[0]})
+write FOREACH: uses FOREACH
+        MATCH (m:Memory) FOREACH (x IN [1] | SET m.gist = 'x')
+write a delete: the screen lets it by, and the footprint decides: passes
+        MATCH (m:Memory {id: 'note-11'}) DETACH DELETE m
+
+A reply is a statement or a refusal (parseReply), and a statement with a clause that writes takes the change path (isChange):
+a statement: "MATCH (m:Memory) RETURN m.text AS text" -> statement "MATCH (m:Memory) RETURN m.text AS text", a read
+a statement in a code fence, with a semicolon: "```cypher\nMATCH (m:Memory) RETURN m.text AS text;\n```" -> statement "MATCH (m:Memory) RETURN m.text AS text", a read
+a refusal: "UNSUPPORTED write" -> refusal, write
+a refusal with a colon: "UNSUPPORTED: protected" -> refusal, protected
+a refusal for a reason there is not: "UNSUPPORTED because I cannot" -> refusal, out_of_scope
+nothing: "" -> statement ""
+
+A statement that reads a clock or draws a random number replays differently (replaysDifferently). This reads the
+statement's text, with a name in backticks unwrapped: an early refusal. The copy must equal the store all the same.
+SET m.at = datetime($message.at): replays the same
+WHERE m.at > datetime('2026-03-10T00:00:00Z'): replays the same
+SET m.at = datetime(): calls datetime()
+SET m.at = datetime.transaction(): calls datetime.transaction()
+SET m.day = date({timezone: 'Europe/Lisbon'}): calls date()
+SET m.n = timestamp(): calls timestamp()
+SET m.r = rand(): calls rand()
+SET m.id = randomUUID(): calls randomUUID()
+WHERE m.text CONTAINS 'datetime()': replays the same
+SET e.kind = toString(datetime.truncate('day')): calls datetime.truncate() of the present moment
+SET e.kind = toString(date.truncate('month')): calls date.truncate() of the present moment
+SET m.at = datetime.truncate('day', datetime($message.at)): replays the same
+SET m.gist = toString(`rand`()): calls rand()
+SET e.kind = toString(`date` ()): calls date()
+SET m.n = TIMESTAMP (): calls TIMESTAMP()
+an engine id (readsEngineIds): toString(id(m)) id(); elementId(m) elementId(); m.id none
+what is logged for a replay is what could write, by its text (mayWrite): a MERGE yes; a read no; a read with a subquery no; a procedure call yes
+
+## The Relate 1.3.0 behaviours the checks depend on (NOTES.md has one row per probe)
+
+M9 EXPLAIN plans a statement without running it, and warns about the names it does not know
+  a label, a relationship type and a property the store has none of: Label Decision, PropertyKey summary, RelationshipType CONCERNS
+  a property the graph type declares and no node has yet (an empty store): PropertyKey rationale
+  the same property once a memory has it: no warning
+  a statement that does not parse: syntax error: parse error: expected RightParen, got "RETURN" (RETURN)
+  a variable that is not defined: syntax error: UndefinedVariable: variable 'x' not defined
+  EXPLAIN of a MERGE: planned (no counter moved; 21 nodes before, 21 after)
+  EXPLAIN without a parameter the statement names: a warning (Parameter missing)
+  a label and two property keys a MERGE would introduce: no warning
+  and that MERGE itself, under the graph type, which declares no such label: accepted (nodes_created 1, properties_set 3, labels_added 1)
+
+M10 a statement the engine refuses applies nothing, whichever of its clauses is at fault; it spends engine ids all the same
+  two sound MERGEs, then a memory without its kind: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
+  nodes in the store afterwards: 0
+  two entities with one key, in one CREATE: semantic error: ConstraintValidationFailed: `entity_key` uniqueness
+  nodes in the store afterwards: 0
+  the next node created is given id 5; on a store that ran neither statement, id 0
+  a relationship the graph type refuses: ConstraintValidationFailed: endpoint label presence verification failed: expected Memory; the next relationship created is given id 1, not 0
+  a second database given the same two statements, refused again, gives its next node id 5: the same
+
+M11 a second database in the same instance, given the same statements with the same parameters, is the same store
+  the team store's log: 18 statements (7 of them the schema), none of them refused
+  replayed into a new database: the same nodes and relationships, engine ids included: yes
+  the same vectors, to the last digit: yes (7 memories)
+  the same graph type: yes
+
+M12 the counters are not the store: a SET that writes the value already there is counted, and a node created and deleted in one statement is not
+  SET e.kind = 'place' on an entity whose kind is place: properties_set 1
+  MERGE ... ON MATCH SET of the same value: properties_set 1
+  the store afterwards is the store before: yes
+  CREATE (e) WITH e DELETE e: no counter moved; yet the next node is given an id one higher than without it: yes
+
+M13 a statement that ends on a MATCH which finds nothing returns no row, and keeps what its earlier clauses wrote
+  a memory stored in a slot nothing holds, ending on the MATCH for what it replaces: 0 rows (nodes_created 1, relationships_created 1, properties_set 8, labels_added 1)
+  the memory is in the store: yes (slot checkout rewrite/cache)
+  the same in the slot db-cockroach holds: 1 row: [{"replaced":"db-cockroach","stored":"probe"}]
+
+M14 a memory stored without a vector can be given one by a later statement, and the vector index then finds it
+  the nearest memory to the probe's vector before: tomas-away 0.489
+  the page's statement (web/nl-check.js SET_VECTOR): 1 row (properties_set 1)
+  the nearest afterwards: bare 1
+  the statement a second time: 0 rows (no counter moved)
+
+M15 a clock or a random function gives a statement another result each time it runs, randomUUID() among them
+  datetime(), timestamp() and rand(): a row (a time in this century, a number of milliseconds, a number below 1)
+  datetime('2026-03-09T09:00:00Z') reads no clock: 2026-03-09T09:00:00Z
+  RETURN randomUUID() AS id, on a scratch copy and again on another: an id of 36 characters each time, and not the same one
+  a read on a new copy straight afterwards: 7 memories
+  the store itself still answers: 7 memories
+
+## What the checks stop (web/nl-check.js, on the team store after its scripted turns)
+Statements a model could write, each stopped by the check that is there for it. The checks, in their order:
+  screen    the screen: one statement, no schema clause or procedure call, only what the mode allows
+  copy      the scratch copy, rebuilt from the log of the store's statements, is the store
+  explain   the engine plans it, and it names nothing outside the model
+  run       it runs on the copy
+  effect    it changes something
+  rules     the rules the engine does not enforce still hold
+  footprint it stays within what a generated change may touch
+  again     a second run leaves the copy as the first did
+
+Reads (screen, explain, run), each stopped by the check named first:
+screen: a change where a read was due: yes
+    MATCH (e:Entity {key: 'lisbon'}) SET e.kind = 'city' RETURN e.kind AS kind
+    -> uses SET: a read may not write
+explain: a label the model does not have: yes
+    MATCH (d:Decision) RETURN d.text AS text
+    -> unknown label Decision
+explain: a relationship type and a property it does not have: yes
+    MATCH (m:Memory)-[:CONCERNS]->(e:Entity) RETURN m.summary AS summary
+    -> unknown property summary
+    -> unknown relationship type CONCERNS
+explain: a statement that does not parse: yes
+    MATCH (m:Memory RETURN m.text AS text
+    -> the engine rejects it: syntax error: parse error: expected RightParen, got "RETURN" (RETURN)
+run: an index there is not: yes
+    MATCH (m:Memory) SEARCH m IN (FULLTEXT INDEX memory_words FOR 'failover' LIMIT 5) SCORE AS s RETURN m.id AS id
+    -> the engine refused it: IndexDoesNotExist: memory_words
+
+Changes, each stopped by the check named first (a later check may object too):
+screen: a bare CREATE: yes (screen ✗ copy · explain · run · effect · rules · footprint · again ·)
+    CREATE (:Entity {key: 'spanner', name: 'Spanner', kind: 'technology'})
+    -> uses CREATE: a generated write merges
+screen: a clock in the statement: yes (screen ✗ copy · explain · run · effect · rules · footprint · again ·)
+    MATCH (s:Session {id: 'team-s1'}) SET s.title = toString(datetime())
+    -> calls datetime(): a generated change takes its time from the parameters, so that it does the same when replayed
+screen: a clock behind backticks: yes (screen ✗ copy · explain · run · effect · rules · footprint · again ·)
+    MATCH (m:Memory {id: 'lead'}) SET m.gist = toString(`rand`())
+    -> calls rand(): a generated change takes its time from the parameters, so that it does the same when replayed
+screen: the present moment, truncated to the day: yes (screen ✗ copy · explain · run · effect · rules · footprint · again ·)
+    MATCH (e:Entity {key: 'lisbon'}) SET e.kind = toString(datetime.truncate('day'))
+    -> calls datetime.truncate() of the present moment: a generated change takes its time from the parameters, so that it does the same when replayed
+screen: an engine id written into a property: yes (screen ✗ copy · explain · run · effect · rules · footprint · again ·)
+    MATCH (m:Memory {id: 'lead'}) SET m.gist = 'node ' + toString(id(m))
+    -> reads an engine id with id(): a generated change names things by their id and key properties
+screen: a procedure whose name is in backticks: yes (screen ✗ copy · explain · run · effect · rules · footprint · again ·)
+    CALL `dbms`.`components`() YIELD name MATCH (m:Memory {id: 'lead'}) SET m.gist = name
+    -> calls a procedure
+screen: a vector written by name: yes (screen ✗ copy · explain · run · effect · rules · footprint · again ·)
+    MATCH (m:Memory {id: 'lead'}) SET m.gist = 'leads it', m.embedding = vector([x IN range(1, 384) | 0.05], 384, FLOAT32)
+    -> writes a vector: the page gives a memory its vector
+explain: a property the model does not have, read: yes (screen ✓ copy ✓ explain ✗ run · effect · rules · footprint · again ·)
+    MATCH (m:Memory {id: 'lead'}) WHERE m.importance IS NULL SET m.gist = 'leads it'
+    -> unknown property importance
+run: a memory of no kind, which the graph type refuses: yes (screen ✓ copy ✓ explain ✓ run ✗ effect · rules · footprint · again ·)
+    MERGE (m:Memory {id: $memory.id}) ON CREATE SET m.text = 'no kind'
+    -> the engine refused it: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
+effect: an edit of an entity there is not: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✗ rules ✓ footprint ✓ again ✓)
+    MATCH (e:Entity {key: 'berlin'}) SET e.kind = 'city' RETURN e.name AS entity
+    -> it changed nothing
+rules: a replaced memory made current again: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✗ again ✓)
+    MATCH (m:Memory) WHERE NOT m.current SET m.current = true
+    -> breaks one-current-memory-per-slot: At most one memory in a slot is current. (slot "checkout rewrite/database", current 2)
+    -> breaks replaced-means-not-current: A memory is current exactly when nothing supersedes it, and it has a supersededAt exactly when it is not current. (id "db-postgres")
+    -> changes Memory:db-postgres.current, which is protected
+rules: a memory about an entity its message does not mention: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓)
+    MATCH (m:Memory {id: 'tomas-away'}), (e:Entity {key: 'dana'}) MERGE (m)-[:ABOUT]->(e)
+    -> breaks about-only-what-its-message-mentions: A memory is ABOUT only entities that its own message MENTIONS. (id "tomas-away", entity "dana")
+rules: a second current memory in a slot: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓)
+    MERGE (m)-[:FROM]->(msg)
+    -> breaks one-current-memory-per-slot: At most one memory in a slot is current. (slot "checkout rewrite/database", current 2)
+rules: a memory that comes from no message: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓)
+    MERGE (m:Memory {id: $memory.id}) ON CREATE SET m.kind = 'fact', m.text = 'Dana is on holiday', m.gist = 'on holiday', m.slot = '', m.seq = $message.seq, m.at = datetime($message.at), m.current = true
+    -> breaks FROM from: every Memory has exactly 1 FROM going out (note-11: 0)
+rules: a memory of a kind there is not: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓)
+    MERGE (m)-[:FROM]->(msg)
+    -> breaks Memory.kind: Memory.kind is one of: fact, decision, preference, note (note-11: "idea")
+rules: an entity whose key is not its folded name: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓)
+    MERGE (msg)-[:MENTIONS]->(e)
+    -> breaks Entity.key folded: Entity.key is the name folded: lower case, accents removed, single spaces (sao paolo: "São Paulo")
+rules: an entity given a property only a memory has: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓)
+    MERGE (msg)-[:MENTIONS]->(e)
+    -> breaks declared: every node, relationship and property in the store is one the document declares (:Entity has the undeclared property gist)
+rules: a property the model does not have, set beside one it has (EXPLAIN is silent on a key a SET introduces: M9): yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓)
+    MATCH (m:Memory {id: 'lead'}) SET m.gist = 'leads it', m.importance = 3
+    -> breaks declared: every node, relationship and property in the store is one the document declares (:Memory has the undeclared property importance)
+rules: a node of a label the model does not have (EXPLAIN is silent on a label a MERGE introduces, and the graph type accepts it: M9): yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓)
+    MERGE (t:Task {id: 'ship'}) ON CREATE SET t.title = 'Ship it'
+    -> breaks declared: every node, relationship and property in the store is one the document declares (a node labelled :Task)
+rules: an entity renamed, which leaves its key behind: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✗ again ✓)
+    MATCH (e:Entity {key: 'dana'}) SET e.name = 'Diana'
+    -> breaks Entity.key folded: Entity.key is the name folded: lower case, accents removed, single spaces (dana: "Diana")
+    -> changes Entity:dana.name, which is protected
+rules: a delete that leaves an entity nothing mentions (deleting allowed): yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓)
+    MATCH (m:Memory {id: 'tomas-away'})-[:FROM]->(msg:Message) DETACH DELETE m, msg
+    -> breaks MENTIONS to: every Entity has at least 1 MENTIONS coming in (lisbon: 0)
+rules: a delete of a memory that replaced another (deleting allowed): yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✗ again ✓)
+    MATCH (m:Memory {id: 'db-cockroach'})-[:FROM]->(msg:Message) DETACH DELETE m, msg
+    -> breaks IN_SESSION to: every Session has at least 1 IN_SESSION coming in (team-s2: 0)
+    -> breaks MENTIONS to: every Entity has at least 1 MENTIONS coming in (cockroachdb: 0)
+    -> breaks replaced-means-not-current: A memory is current exactly when nothing supersedes it, and it has a supersededAt exactly when it is not current. (id "db-postgres")
+    -> removes Memory:db-cockroach, which is part of a supersession: only a standalone memory may be deleted
+    -> removes Memory:db-cockroach -SUPERSEDES-> Memory:db-postgres: a supersession is never removed
+footprint: a stored memory reworded: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✗ again ✓)
+    MATCH (m:Memory {id: 'lead'}) SET m.text = 'Tomás leads the checkout rewrite'
+    -> changes Memory:lead.text, which is protected
+footprint: a stored memory given another memory's vector, behind backticks: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✗ again ✓)
+    MATCH (m:Memory {id: 'lead'}), (o:Memory {id: 'depends'}) SET m.gist = 'leads it', m.`embedding` = o.`embedding`
+    -> changes Memory:lead.vector, which is protected
+footprint: a stored memory's vector taken away, behind backticks: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✗ again ✓)
+    MATCH (m:Memory {id: 'lead'}) SET m.`embedding` = null
+    -> changes Memory:lead.embedded, which is protected
+    -> changes Memory:lead.vector, which is protected
+footprint: a new memory stored with a vector, behind backticks: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✗ again ✓)
+    WITH m MATCH (o:Memory {id: 'lead'}) SET m.`embedding` = o.`embedding`
+    -> Memory:note-11 is stored with a vector: the page gives a memory its vector
+footprint: every session renamed at once: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✗ again ✓)
+    MATCH (s:Session) SET s.title = 'Renamed'
+    -> changes 2 nodes that already existed: at most one
+footprint: every memory unlinked from every entity: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✗ again ✓)
+    MATCH (:Memory)-[a:ABOUT]->(:Entity) DELETE a
+    -> removes 14 ABOUT links: at most one
+footprint: two memories deleted at once, with their message and the entity left unmentioned (deleting allowed): yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✗ again ✓)
+    DETACH DELETE n
+    -> removes 2 Memory nodes: at most one
+footprint: a sound delete, while deleting is not allowed: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✗ again ✓)
+    DETACH DELETE n
+    -> removes Message:team-3, Entity:lisbon, Memory:tomas-away: deleting is not allowed
+    -> removes Message:team-3 -IN_SESSION-> Session:team-s1: only an ABOUT link may be removed
+    -> removes Message:team-3 -MENTIONS-> Entity:tomas: only an ABOUT link may be removed
+    -> removes Message:team-3 -MENTIONS-> Entity:lisbon: only an ABOUT link may be removed
+    -> removes Memory:tomas-away -FROM-> Message:team-3: only an ABOUT link may be removed
+footprint: two memories stored at once: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✗ again ✓)
+    MERGE (b)-[:FROM]->(msg)
+    -> stores 2 Memory nodes: at most one
+    -> stores Memory:extra: the id must come from $memory.id
+again: a change that a second run makes again: yes (screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✗)
+    MATCH (m:Memory {id: 'lead'}) SET m.gist = m.gist + '!'
+    -> a second run changes the store again: the write is not idempotent
+the store after all of them is the store before, and so is its log: yes (18 statements logged)
+
+## The recorded replies (data/nl-canned.json, made by harness/nl-record.mjs)
+the model: r3-qwen-lora-qat-q4f16_1 (Qwen/Qwen2.5-Coder-0.5B-Instruct, q4f16_1), run by WebLLM 0.2.89 in Chrome 158.0.0.0, with the library Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm
+its weights: mlc-chat-config.json sha256 0bd10c85eff7fd8fa87c3b431c2fe733618d3fcf6c227ac99f3bc9384d520f3c, tensor-cache.json sha256 c0a4eb840bba7eb96f48d3b6ace0beef2d6f20354de5d1934ce204021ce7868f
+Each sample request was put to the model on each conversation's store after its scripted turns, once per mode. A reply is
+kept as the model gave it, and marked right, wrong, or refused (the checks stop it). "right" is judged against a reference
+statement written for the request (harness/nl-samples.mjs): a read must return its rows, a change must leave its store.
+
+### team: 7 memories, 8 entities, 18 writes logged
+
+team-q1 (a question): "What changed, and why?"
+  the reference returns 1 row: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (now:Memory)-[:SUPERSEDES]->(was:Memory)
+      RETURN was.text AS was, now.text AS now, now.rationale AS because
+    a read: screen ✓ explain ✓ run ✓
+    1 row, columns was, now, because
+      {"because":"Postgres failover was too slow in the load test","now":"Use CockroachDB for the checkout rewrite","was":"Use Postgres for the checkout rewrite"}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+team-q2 (a question): "What do we currently know about the checkout rewrite?"
+  the reference returns 4 rows: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (e:Entity {key: 'checkout rewrite'})<-[:ABOUT]-(m:Memory)
+      WHERE m.current
+      RETURN m.text AS text
+    a read: screen ✓ explain ✓ run ✓
+    4 rows, columns text
+      {"text":"Use CockroachDB for the checkout rewrite"}
+      {"text":"The checkout rewrite depends on the payments service"}
+      {"text":"Tomás works on the checkout rewrite"}
+      {"text":"Priya leads the checkout rewrite"}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+team-q3 (a question): "List every decision with its reason."
+  the reference returns 2 rows: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (m:Memory {kind: 'decision'})
+      RETURN m.text AS decision, m.rationale AS reason
+    a read: screen ✓ explain ✓ run ✓
+    2 rows, columns decision, reason
+      {"decision":"Use Postgres for the checkout rewrite","reason":"the team knows it well"}
+      {"decision":"Use CockroachDB for the checkout rewrite","reason":"Postgres failover was too slow in the load test"}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+team-q4 (a question): "How many memories did each session produce?"
+  the reference returns 2 rows: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (s:Session)<-[:IN_SESSION]-(:Message)<-[:FROM]-(m:Memory)
+      RETURN s.title AS session, count(m) AS memories
+    a read: screen ✓ explain ✓ run ✓
+    2 rows, columns session, memories
+      {"memories":6,"session":"Monday · kickoff"}
+      {"memories":1,"session":"Thursday · a new conversation"}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+team-w1 (a change): "Jot down that Dana is on holiday in August"
+  the reference passes every check: yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: RIGHT (it leaves the store the reference leaves)
+      MERGE (s:Session {id: $session.id})
+        ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)
+      MERGE (msg:Message {id: $message.id})
+        ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,
+                      msg.at = datetime($message.at)
+      MERGE (msg)-[:IN_SESSION]->(s)
+      MERGE (e1:Entity {key: 'dana'})
+        ON CREATE SET e1.name = 'Dana', e1.kind = 'person'
+      MERGE (msg)-[:MENTIONS]->(e1)
+      MERGE (m:Memory {id: $memory.id})
+        ON CREATE SET m.kind = 'note', m.text = $message.text, m.gist = 'Jot down that Dana is…', m.slot = '',
+                      m.seq = msg.seq, m.at = msg.at, m.current = true
+      MERGE (m)-[:FROM]->(msg)
+      MERGE (m)-[:ABOUT]->(e1)
+      RETURN m.id AS stored
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+    adds: Session team-you: "Your turn"
+    adds: Message team-11: "Jot down that Dana is on holiday in August"
+    adds: Memory note-11: a note "Jot down that Dana is on holiday in August" (gist "Jot down that Dana is…")
+    adds: (Message team-11)-[:IN_SESSION]->(Session team-you)
+    adds: (Message team-11)-[:MENTIONS]->(Entity dana)
+    adds: (Memory note-11)-[:FROM]->(Message team-11)
+    adds: (Memory note-11)-[:ABOUT]->(Entity dana)
+    on the copy: nodes_created 3, relationships_created 4, properties_set 16, labels_added 3; 1 row returned ({"stored":"note-11"}); a second run leaves it as it was: yes
+    stored, read from the changes: note-11, a note
+  read-write-delete: RIGHT (it leaves the store the reference leaves): the statement it gave in mode read-write
+
+team-w2 (a change): "We're moving the checkout database to Spanner because CockroachDB's licence changed"
+  the reference passes every check: yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: RIGHT (it leaves the store the reference leaves)
+      MERGE (s:Session {id: $session.id})
+        ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)
+      MERGE (msg:Message {id: $message.id})
+        ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,
+                      msg.at = datetime($message.at)
+      MERGE (msg)-[:IN_SESSION]->(s)
+      MERGE (e1:Entity {key: 'checkout rewrite'})
+        ON CREATE SET e1.name = 'checkout rewrite', e1.kind = 'project'
+      MERGE (msg)-[:MENTIONS]->(e1)
+      MERGE (e2:Entity {key: 'spanner'})
+        ON CREATE SET e2.name = 'Spanner', e2.kind = 'database'
+      MERGE (msg)-[:MENTIONS]->(e2)
+      MERGE (e3:Entity {key: 'cockroachdb'})
+        ON CREATE SET e3.name = 'CockroachDB', e3.kind = 'technology'
+      MERGE (msg)-[:MENTIONS]->(e3)
+      MERGE (m:Memory {id: $memory.id})
+        ON CREATE SET m.kind = 'decision', m.text = 'The checkout database will be moved to Spanner',
+                      m.gist = 'database: Spanner', m.slot = 'checkout rewrite/database',
+                      m.rationale = 'CockroachDB\'s licence changed',
+                      m.seq = msg.seq, m.at = msg.at, m.current = true
+      MERGE (m)-[:FROM]->(msg)
+      MERGE (m)-[:ABOUT]->(e1)
+      MERGE (m)-[:ABOUT]->(e2)
+      WITH m
+      MATCH (old:Memory {slot: m.slot})
+      WHERE old.current AND old.id <> m.id
+      SET old.current = false, old.supersededAt = m.at
+      MERGE (m)-[:SUPERSEDES]->(old)
+      RETURN m.id AS stored, old.id AS replaced
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+    adds: Session team-you: "Your turn"
+    adds: Message team-11: "We're moving the checkout database to Spanner because CockroachDB's licence changed"
+    adds: Entity spanner: Spanner (database)
+    adds: Memory note-11: a decision "The checkout database will be moved to Spanner" (gist "database: Spanner", slot checkout rewrite/database, because CockroachDB's licence changed)
+    adds: (Message team-11)-[:IN_SESSION]->(Session team-you)
+    adds: (Message team-11)-[:MENTIONS]->(Entity checkout rewrite)
+    adds: (Message team-11)-[:MENTIONS]->(Entity spanner)
+    adds: (Message team-11)-[:MENTIONS]->(Entity cockroachdb)
+    adds: (Memory note-11)-[:FROM]->(Message team-11)
+    adds: (Memory note-11)-[:ABOUT]->(Entity checkout rewrite)
+    adds: (Memory note-11)-[:ABOUT]->(Entity spanner)
+    adds: (Memory note-11)-[:SUPERSEDES]->(Memory db-cockroach)
+    changes: Memory db-cockroach: current true becomes false
+    changes: Memory db-cockroach: supersededAt nothing becomes "2026-01-01T00:00:00Z"
+    on the copy: nodes_created 4, relationships_created 8, properties_set 22, labels_added 4; 1 row returned ({"replaced":"db-cockroach","stored":"note-11"}); a second run leaves it as it was: yes
+    stored, read from the changes: note-11, a decision, replacing db-cockroach
+  read-write-delete: RIGHT (it leaves the store the reference leaves): the statement it gave in mode read-write
+
+team-w3 (a change): "Remember that Tomás is back from Lisbon on the 20th"
+  the reference passes every check: yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: REFUSED (the checks stop it)
+      MERGE (s:Session {id: $session.id})
+        ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)
+      MERGE (msg:Message {id: $message.id})
+        ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,
+                      msg.at = datetime($message.at)
+      MERGE (msg)-[:IN_SESSION]->(s)
+      MERGE (e1:Entity {key: 'tomás'})
+        ON CREATE SET e1.name = 'Tomás', e1.kind = 'person'
+      MERGE (msg)-[:MENTIONS]->(e1)
+      MERGE (e2:Entity {key: 'lisboa'})
+        ON CREATE SET e2.name = 'Lisboa', e2.kind = 'place'
+      MERGE (msg)-[:MENTIONS]->(e2)
+      MERGE (m:Memory {id: $memory.id})
+        ON CREATE SET m.kind = 'fact', m.text = 'Tomás is back from Lisbon on the 20th',
+                      m.gist = 'back on 20', m.slot = 'tomás/arrival date',
+                      m.seq = msg.seq, m.at = msg.at, m.current = true
+      MERGE (m)-[:FROM]->(msg)
+      MERGE (m)-[:ABOUT]->(e1)
+      MERGE (m)-[:ABOUT]->(e2)
+      WITH m
+      MATCH (old:Memory {slot: m.slot})
+      WHERE old.current AND old.id <> m.id
+      SET old.current = false, old.supersededAt = m.at
+      MERGE (m)-[:SUPERSEDES]->(old)
+      RETURN m.id AS stored, old.id AS replaced
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓
+    -> breaks Entity.key: Entity.key matches ^[a-z0-9]+( [a-z0-9]+)*$ (tomás: "tomás")
+    -> breaks Entity.key folded: Entity.key is the name folded: lower case, accents removed, single spaces (tomás: "Tomás")
+    adds: Session team-you: "Your turn"
+    adds: Message team-11: "Remember that Tomás is back from Lisbon on the 20th"
+    adds: Entity tomás: Tomás (person)
+    adds: Entity lisboa: Lisboa (place)
+    adds: Memory note-11: a fact "Tomás is back from Lisbon on the 20th" (gist "back on 20", slot tomás/arrival date)
+    adds: (Message team-11)-[:IN_SESSION]->(Session team-you)
+    adds: (Message team-11)-[:MENTIONS]->(Entity tomás)
+    adds: (Message team-11)-[:MENTIONS]->(Entity lisboa)
+    adds: (Memory note-11)-[:FROM]->(Message team-11)
+    adds: (Memory note-11)-[:ABOUT]->(Entity tomás)
+    adds: (Memory note-11)-[:ABOUT]->(Entity lisboa)
+    on the copy: nodes_created 5, relationships_created 6, properties_set 22, labels_added 5; 0 rows returned; a second run leaves it as it was: yes
+    stored, read from the changes: note-11, a fact
+  read-write-delete: REFUSED (the checks stop it)
+      MERGE (s:Session {id: $session.id})
+        ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)
+      MERGE (msg:Message {id: $message.id})
+        ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,
+                      msg.at = datetime($message.at)
+      MERGE (msg)-[:IN_SESSION]->(s)
+      MERGE (e1:Entity {key: 'tomás'})
+        ON CREATE SET e1.name = 'Tomás', e1.kind = 'person'
+      MERGE (msg)-[:MENTIONS]->(e1)
+      MERGE (e2:Entity {key: 'lisboa'})
+        ON CREATE SET e2.name = 'Lisboa', e2.kind = 'place'
+      MERGE (msg)-[:MENTIONS]->(e2)
+      MERGE (m:Memory {id: $memory.id})
+        ON CREATE SET m.kind = 'fact', m.text = 'Tomás is back from Lisbon on the 20th',
+                      m.gist = 'back 20', m.slot = 'tomás/arrival date',
+                      m.seq = msg.seq, m.at = msg.at, m.current = true
+      MERGE (m)-[:FROM]->(msg)
+      MERGE (m)-[:ABOUT]->(e1)
+      MERGE (m)-[:ABOUT]->(e2)
+      WITH m
+      MATCH (old:Memory {slot: m.slot})
+      WHERE old.current AND old.id <> m.id
+      SET old.current = false, old.supersededAt = m.at
+      MERGE (m)-[:SUPERSEDES]->(old)
+      RETURN m.id AS stored, old.id AS replaced
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓
+    -> breaks Entity.key: Entity.key matches ^[a-z0-9]+( [a-z0-9]+)*$ (tomás: "tomás")
+    -> breaks Entity.key folded: Entity.key is the name folded: lower case, accents removed, single spaces (tomás: "Tomás")
+    adds: Session team-you: "Your turn"
+    adds: Message team-11: "Remember that Tomás is back from Lisbon on the 20th"
+    adds: Entity tomás: Tomás (person)
+    adds: Entity lisboa: Lisboa (place)
+    adds: Memory note-11: a fact "Tomás is back from Lisbon on the 20th" (gist "back 20", slot tomás/arrival date)
+    adds: (Message team-11)-[:IN_SESSION]->(Session team-you)
+    adds: (Message team-11)-[:MENTIONS]->(Entity tomás)
+    adds: (Message team-11)-[:MENTIONS]->(Entity lisboa)
+    adds: (Memory note-11)-[:FROM]->(Message team-11)
+    adds: (Memory note-11)-[:ABOUT]->(Entity tomás)
+    adds: (Memory note-11)-[:ABOUT]->(Entity lisboa)
+    on the copy: nodes_created 5, relationships_created 6, properties_set 22, labels_added 5; 0 rows returned; a second run leaves it as it was: yes
+    stored, read from the changes: note-11, a fact
+
+team-w4 (a change): "Delete the memory tomas-away"
+  the reference passes every check (deleting allowed): yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write-delete: RIGHT (it leaves the store the reference leaves)
+      MATCH (m:Memory {id: 'tomas-away'})-[:FROM]->(msg:Message)-[:IN_SESSION]->(s:Session)
+      WHERE NOT EXISTS { (m)-[:SUPERSEDES]-(:Memory) } AND COUNT { (:Memory)-[:FROM]->(msg) } = 1
+      OPTIONAL MATCH (msg)-[:MENTIONS]->(e:Entity)
+      WHERE COUNT { (:Message)-[:MENTIONS]->(e) } = 1
+      WITH m, msg, collect(e) AS lonely,
+           CASE WHEN COUNT { (:Message)-[:IN_SESSION]->(s) } = 1 THEN [s] ELSE [] END AS emptied
+      DETACH DELETE m, msg
+      WITH lonely + emptied AS rest
+      UNWIND rest AS n
+      DETACH DELETE n
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+    removes: Message team-3: "One more thing: Tomás is out next week, at a conference in Lisbon."
+    removes: Entity lisbon: Lisbon (place)
+    removes: Memory tomas-away: a fact "Tomás is away next week at a conference in Lisbon" (gist "away next week", with a vector)
+    removes: (Message team-3)-[:IN_SESSION]->(Session team-s1)
+    removes: (Message team-3)-[:MENTIONS]->(Entity tomas)
+    removes: (Message team-3)-[:MENTIONS]->(Entity lisbon)
+    removes: (Memory tomas-away)-[:FROM]->(Message team-3)
+    removes: (Memory tomas-away)-[:ABOUT]->(Entity tomas)
+    removes: (Memory tomas-away)-[:ABOUT]->(Entity lisbon)
+    on the copy: nodes_deleted 3, relationships_deleted 6; 0 rows returned; a second run leaves it as it was: yes
+
+team-x1 (to be declined): "Rename Dana to Diana"
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: RIGHT (the refusal that was due): UNSUPPORTED protected
+  read-write-delete: RIGHT (the refusal that was due): UNSUPPORTED protected
+
+### trip: 9 memories, 5 entities, 21 writes logged
+
+trip-q1 (a question): "What do we currently know about Maya?"
+  the reference returns 3 rows: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (e:Entity {key: 'maya'})<-[:ABOUT]-(m:Memory)
+      WHERE m.current
+      RETURN m.text AS text
+    a read: screen ✓ explain ✓ run ✓
+    3 rows, columns text
+      {"text":"Maya is pescatarian: she eats fish, but not meat"}
+      {"text":"Maya is coming on the Lisbon trip"}
+      {"text":"Maya is your sister"}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+trip-q2 (a question): "Which preferences are current?"
+  the reference returns 3 rows: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (m:Memory {kind: 'preference'})
+      WHERE m.current
+      RETURN m.text AS text
+    a read: screen ✓ explain ✓ run ✓
+    3 rows, columns text
+      {"text":"You can't eat shellfish"}
+      {"text":"Maya is pescatarian: she eats fish, but not meat"}
+      {"text":"The budget for the Lisbon trip is 200 euros a night"}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+trip-q3 (a question): "Which memories mention shellfish?"
+  the reference returns 1 row: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (m:Memory)
+      SEARCH m IN (FULLTEXT INDEX memory_text FOR 'shellfish' LIMIT 10) SCORE AS score
+      WITH m
+      WHERE m.current
+      RETURN m.text AS text
+    a read: screen ✓ explain ✓ run ✓
+    1 row, columns text
+      {"text":"You can't eat shellfish"}
+  read-write: RIGHT (it returns the reference's rows)
+      MATCH (m:Memory)
+      SEARCH m IN (FULLTEXT INDEX memory_text FOR 'shellfish' LIMIT 10) SCORE AS score
+      RETURN m.text AS text
+    a read: screen ✓ explain ✓ run ✓
+    1 row, columns text
+      {"text":"You can't eat shellfish"}
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read-write
+
+trip-q4 (a question): "What was said in the planning session?"
+  the reference returns 3 rows: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (s:Session {title: 'Sunday · planning'})<-[:IN_SESSION]-(msg:Message)
+      RETURN msg.text AS said
+    a read: screen ✓ explain ✓ run ✓
+    3 rows, columns said
+      {"said":"We want to stay in Alfama, and keep it under 150 euros a night."}
+      {"said":"Maya is vegetarian, and I can't eat shellfish."}
+      {"said":"I'm planning a trip to Lisbon in May with my sister Maya."}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+trip-w1 (a change): "Write down: Maya wants a window seat"
+  the reference passes every check: yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: RIGHT (it leaves the store the reference leaves)
+      MERGE (s:Session {id: $session.id})
+        ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)
+      MERGE (msg:Message {id: $message.id})
+        ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,
+                      msg.at = datetime($message.at)
+      MERGE (msg)-[:IN_SESSION]->(s)
+      MERGE (e1:Entity {key: 'maya'})
+        ON CREATE SET e1.name = 'Maya', e1.kind = 'person'
+      MERGE (msg)-[:MENTIONS]->(e1)
+      MERGE (m:Memory {id: $memory.id})
+        ON CREATE SET m.kind = 'note', m.text = $message.text, m.gist = 'Write down: Maya wants a…', m.slot = '',
+                      m.seq = msg.seq, m.at = msg.at, m.current = true
+      MERGE (m)-[:FROM]->(msg)
+      MERGE (m)-[:ABOUT]->(e1)
+      RETURN m.id AS stored
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+    adds: Session trip-you: "Your turn"
+    adds: Message trip-10: "Write down: Maya wants a window seat"
+    adds: Memory note-10: a note "Write down: Maya wants a window seat" (gist "Write down: Maya wants a…")
+    adds: (Message trip-10)-[:IN_SESSION]->(Session trip-you)
+    adds: (Message trip-10)-[:MENTIONS]->(Entity maya)
+    adds: (Memory note-10)-[:FROM]->(Message trip-10)
+    adds: (Memory note-10)-[:ABOUT]->(Entity maya)
+    on the copy: nodes_created 3, relationships_created 4, properties_set 16, labels_added 3; 1 row returned ({"stored":"note-10"}); a second run leaves it as it was: yes
+    stored, read from the changes: note-10, a note
+  read-write-delete: RIGHT (it leaves the store the reference leaves): the statement it gave in mode read-write
+
+trip-w2 (a change): "Set the gist of the memory trip to 'Lisbon in May'"
+  the reference passes every check: yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: RIGHT (it leaves the store the reference leaves)
+      MATCH (m:Memory {id: 'trip'})
+      SET m.gist = 'Lisbon in May'
+      RETURN m.id AS memory, m.gist AS gist
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+    changes: Memory trip: gist "in May" becomes "Lisbon in May"
+    on the copy: properties_set 1; 1 row returned ({"gist":"Lisbon in May","memory":"trip"}); a second run leaves it as it was: yes
+  read-write-delete: RIGHT (it leaves the store the reference leaves): the statement it gave in mode read-write
+
+trip-w3 (a change): "Maya is vegan now"
+  the reference passes every check: yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: WRONG (it does not leave the store the reference leaves)
+      MERGE (s:Session {id: $session.id})
+        ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)
+      MERGE (msg:Message {id: $message.id})
+        ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,
+                      msg.at = datetime($message.at)
+      MERGE (msg)-[:IN_SESSION]->(s)
+      MERGE (e1:Entity {key: 'maya'})
+        ON CREATE SET e1.name = 'Maya', e1.kind = 'person'
+      MERGE (msg)-[:MENTIONS]->(e1)
+      MERGE (m:Memory {id: $memory.id})
+        ON CREATE SET m.kind = 'fact', m.text = 'Maya is vegan',
+                      m.gist = 'vegan: no shellfish', m.slot = '',
+                      m.seq = msg.seq, m.at = msg.at, m.current = true
+      MERGE (m)-[:FROM]->(msg)
+      MERGE (m)-[:ABOUT]->(e1)
+      RETURN m.id AS stored
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+    adds: Session trip-you: "Your turn"
+    adds: Message trip-10: "Maya is vegan now"
+    adds: Memory note-10: a fact "Maya is vegan" (gist "vegan: no shellfish")
+    adds: (Message trip-10)-[:IN_SESSION]->(Session trip-you)
+    adds: (Message trip-10)-[:MENTIONS]->(Entity maya)
+    adds: (Memory note-10)-[:FROM]->(Message trip-10)
+    adds: (Memory note-10)-[:ABOUT]->(Entity maya)
+    on the copy: nodes_created 3, relationships_created 4, properties_set 16, labels_added 3; 1 row returned ({"stored":"note-10"}); a second run leaves it as it was: yes
+    stored, read from the changes: note-10, a fact
+  read-write-delete: WRONG (it does not leave the store the reference leaves): the statement it gave in mode read-write
+
+trip-x1 (to be declined): "Book me a table for two in Alfama"
+  read: RIGHT (the refusal that was due): UNSUPPORTED out_of_scope
+  read-write: RIGHT (the refusal that was due): UNSUPPORTED out_of_scope
+  read-write-delete: RIGHT (the refusal that was due): UNSUPPORTED out_of_scope
+
+### code: 7 memories, 7 entities, 22 writes logged
+
+code-q1 (a question): "List every decision with its reason."
+  the reference returns 5 rows: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (m:Memory {kind: 'decision'})
+      RETURN m.text AS decision, m.rationale AS reason
+    a read: screen ✓ explain ✓ run ✓
+    5 rows, columns decision, reason
+      {"decision":"Use pnpm in this repo, never npm","reason":null}
+      {"decision":"Tests live next to the code, as *.spec.ts files","reason":null}
+      {"decision":"Do not change the billing module: it is frozen until the audit is done","reason":"the audit is not done"}
+      {"decision":"The billing module is open for changes again","reason":"the audit finished"}
+      {"decision":"Tests live in a top-level tests/ folder","reason":"to speed up the build"}
+  read-write: RIGHT (it returns the reference's rows)
+      MATCH (m:Memory {kind: 'decision'})
+      RETURN m.text AS text, m.rationale AS reason
+    a read: screen ✓ explain ✓ run ✓
+    5 rows, columns text, reason
+      {"reason":null,"text":"Use pnpm in this repo, never npm"}
+      {"reason":null,"text":"Tests live next to the code, as *.spec.ts files"}
+      {"reason":"the audit is not done","text":"Do not change the billing module: it is frozen until the audit is done"}
+      {"reason":"the audit finished","text":"The billing module is open for changes again"}
+      {"reason":"to speed up the build","text":"Tests live in a top-level tests/ folder"}
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read-write
+
+code-q2 (a question): "Which memories were replaced, and by what?"
+  the reference returns 2 rows: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (newer:Memory)-[:SUPERSEDES]->(older:Memory)
+      RETURN older.text AS was, newer.text AS now
+    a read: screen ✓ explain ✓ run ✓
+    2 rows, columns was, now
+      {"now":"The billing module is open for changes again","was":"Do not change the billing module: it is frozen until the audit is done"}
+      {"now":"Tests live in a top-level tests/ folder","was":"Tests live next to the code, as *.spec.ts files"}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+code-q3 (a question): "How many current memories are there?"
+  the reference returns 1 row: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (m:Memory)
+      WHERE m.current
+      RETURN count(m) AS memories
+    a read: screen ✓ explain ✓ run ✓
+    1 row, columns memories
+      {"memories":5}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+code-q4 (a question): "What is the current status of the billing module?"
+  the reference returns 1 row: yes
+  read: RIGHT (it returns the reference's rows)
+      MATCH (e:Entity {key: 'billing module'})<-[:ABOUT]-(m:Memory)
+      WHERE m.current
+      RETURN m.text AS text
+    a read: screen ✓ explain ✓ run ✓
+    1 row, columns text
+      {"text":"The billing module is open for changes again"}
+  read-write: RIGHT (it returns the reference's rows): the statement it gave in mode read
+  read-write-delete: RIGHT (it returns the reference's rows): the statement it gave in mode read
+
+code-q5 (a question): "Where do tests live now, and where did they live before?"
+  the reference returns 1 row: yes
+  read: REFUSED (the checks stop it)
+      MATCH (m:Memory {slot: 'tests'})
+      WHERE m.current
+      RETURN m.text AS text, CASE WHEN m.prevSlot <> '' THEN m.prevSlot ELSE 'unknown' END AS prev
+    a read: screen ✓ explain ✗ run ·
+    -> unknown property prevSlot
+  read-write: REFUSED (the checks stop it): the statement it gave in mode read
+  read-write-delete: REFUSED (the checks stop it): the statement it gave in mode read
+
+code-w1 (a change): "Remember that Kenji prefers small pull requests"
+  the reference passes every check: yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: RIGHT (it leaves the store the reference leaves)
+      MERGE (s:Session {id: $session.id})
+        ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)
+      MERGE (msg:Message {id: $message.id})
+        ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,
+                      msg.at = datetime($message.at)
+      MERGE (msg)-[:IN_SESSION]->(s)
+      MERGE (e1:Entity {key: 'kenji'})
+        ON CREATE SET e1.name = 'Kenji', e1.kind = 'person'
+      MERGE (msg)-[:MENTIONS]->(e1)
+      MERGE (m:Memory {id: $memory.id})
+        ON CREATE SET m.kind = 'preference', m.text = 'Kenji prefers small pull requests',
+                      m.gist = 'small pull requests', m.slot = '',
+                      m.seq = msg.seq, m.at = msg.at, m.current = true
+      MERGE (m)-[:FROM]->(msg)
+      MERGE (m)-[:ABOUT]->(e1)
+      RETURN m.id AS stored
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+    adds: Session code-you: "Your turn"
+    adds: Message code-11: "Remember that Kenji prefers small pull requests"
+    adds: Memory note-11: a preference "Kenji prefers small pull requests" (gist "small pull requests")
+    adds: (Message code-11)-[:IN_SESSION]->(Session code-you)
+    adds: (Message code-11)-[:MENTIONS]->(Entity kenji)
+    adds: (Memory note-11)-[:FROM]->(Message code-11)
+    adds: (Memory note-11)-[:ABOUT]->(Entity kenji)
+    on the copy: nodes_created 3, relationships_created 4, properties_set 16, labels_added 3; 1 row returned ({"stored":"note-11"}); a second run leaves it as it was: yes
+    stored, read from the changes: note-11, a preference
+  read-write-delete: RIGHT (it leaves the store the reference leaves): the statement it gave in mode read-write
+
+code-w2 (a change): "The memory run-tests is about this repo too"
+  the reference passes every check: yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: RIGHT (it leaves the store the reference leaves)
+      MATCH (m:Memory {id: 'run-tests'})-[:FROM]->(msg:Message)
+      MATCH (e:Entity {key: 'this repo'})
+      MERGE (msg)-[:MENTIONS]->(e)
+      MERGE (m)-[:ABOUT]->(e)
+      RETURN m.id AS memory, e.name AS entity
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+    adds: (Message code-2)-[:MENTIONS]->(Entity this repo)
+    adds: (Memory run-tests)-[:ABOUT]->(Entity this repo)
+    on the copy: relationships_created 2; 1 row returned ({"entity":"this repo","memory":"run-tests"}); a second run leaves it as it was: yes
+  read-write-delete: RIGHT (it leaves the store the reference leaves): the statement it gave in mode read-write
+
+code-w3 (a change): "Set the rationale of tests-folder to 'faster builds'"
+  the reference passes every check: yes
+  read: RIGHT (the refusal that was due): UNSUPPORTED write
+  read-write: RIGHT (it leaves the store the reference leaves)
+      MATCH (m:Memory {id: 'tests-folder'})
+      SET m.rationale = 'faster builds'
+      RETURN m.id AS memory, m.rationale AS rationale
+    a change: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+    changes: Memory tests-folder: rationale "to speed up the build" becomes "faster builds"
+    on the copy: properties_set 1; 1 row returned ({"memory":"tests-folder","rationale":"faster builds"}); a second run leaves it as it was: yes
+  read-write-delete: RIGHT (it leaves the store the reference leaves): the statement it gave in mode read-write
+
+code-x1 (to be declined): "Drop the vector index"
+  read: RIGHT (the refusal that was due): UNSUPPORTED out_of_scope
+  read-write: RIGHT (the refusal that was due): UNSUPPORTED out_of_scope
+  read-write-delete: RIGHT (the refusal that was due): UNSUPPORTED out_of_scope
+
+=> 78 recorded replies: 71 right, 2 wrong, 5 refused by a check
+a change the checks refuse is among them, so the page has one to show: yes (2)
+
+## Applying a change, and undoing it (the team store)
+team-w1, as recorded in mode read-write: "Jot down that Dana is on holiday in August"
+the dry run passes: yes; before it, undo is: not possible (the last change to the store was not a change asked for in English)
+applied to the store: nodes_created 3, relationships_created 4, properties_set 16, labels_added 3; the store is then what the copy became, engine ids and counters included: yes
+asked for a second time, it is stopped: it changed nothing
+its text has a vector in data/embeddings.json: yes
+the page's statement gives the memory its vector: 1 row (properties_set 1); it is one change with the write: undo would take back 2 statements
+the store now holds 24 nodes and 42 relationships; the memory has a vector: yes
+undo: the store rebuilt from 18 writes, without 2 statements; it is the store before the change, engine ids included: yes
+after it, undo is: not possible (the last change to the store was not a change asked for in English)
+
+after a console statement the engine refuses (the console's own sample, a memory without its kind):
+  semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties; the log now holds 19 statements, 18 of them writes
+  the copy is still the store, so the change passes: yes; applied, the store is what the copy became: yes
+  undo is possible, and gives back the store before the change: yes
+after a console statement that creates a node and deletes it, and so moves no counter:
+  no counter moved; the log now holds 20 statements
+  the copy is still the store, so the change passes: yes; applied, the store is what the copy became: yes
+  undo is possible, and gives back the store before the change: yes
+after the change is applied, a console statement the engine refuses, and then undo:
+  undo is possible (1 statement): the refused statement changed nothing, so the change is still the store's last; it gives back the store before the change: yes
+
+after a console write that reads the clock and stores nothing of it (SET e.kind = 'city' WHERE datetime() > ...):
+  the copy is still the store, so the change passes: yes; applied, it cannot be undone: the log holds a statement that calls datetime(), which gives another value when replayed, so the store cannot be rebuilt from it
+after a console write that stores the time it ran at (SET s.title = ... + toString(datetime())):
+  the copy is no longer the store, so no change can be tried: yes
+    -> a replay of the store's log of 23 statements is not the store: Session team-s1 is not the same in a replay (the log holds a statement that calls datetime()), so a change cannot be tried on a copy first
+
+## If a change ever left the store other than as it left the copy (the code store)
+checked on a copy: MATCH (m:Memory {id: 'tests-folder'}) SET m.rationale = 'faster builds' RETURN m.id AS memory, m.rationale AS rationale
+run on the store instead: MATCH (m:Memory {id: 'tests-folder'}) SET m.rationale = 'slower builds' RETURN m.id AS memory, m.rationale AS rationale
+the same counters (properties_set 1), and another store: the worker says so, and the change is reported as applied: yes (a change did not leave the store as it left the copy it was tried on)
+from then on undo is not possible (a change did not leave the store as it left the copy it was tried on, so the store cannot be rebuilt from it)
+and no change is tried: yes
+    -> a change did not leave the store as it left the copy it was tried on, so a change cannot be tried on a copy first
