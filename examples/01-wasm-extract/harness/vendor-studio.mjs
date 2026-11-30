@@ -2,7 +2,7 @@
 // @ts-check
 /**
  * harness/vendor-studio.mjs: Neo4j's solution packages (github.com/neo4j/studio-agent-use-cases),
- * vendored verbatim into data/ontologies/studio/<package>/ at one pinned commit (D21, ADR-0020).
+ * vendored verbatim into data/ontologies/studio/<package>/ at one pinned commit (D21, ADR-0025).
  *
  *   node harness/vendor-studio.mjs --commit <sha>     online, by hand: fetch through `gh api`, write the files
  *                                                    and data/ontologies/studio/manifest.json
@@ -19,7 +19,7 @@
  * in which a run of letters and digits, lower-cased, holds a window whose sha256 is NAME_DIGEST.
  *
  * The licence: the repository has no licence file; these files are used with Neo4j's permission
- * (THIRD_PARTY.md, ADR-0020).
+ * (THIRD_PARTY.md, ADR-0025).
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';

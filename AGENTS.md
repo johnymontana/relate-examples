@@ -17,10 +17,10 @@ lists every behaviour it depends on or pins (each row with a minimal repro) plus
 code cites. Read both before changing an example.
 - `examples/01-wasm-extract/`: markdown to a knowledge graph in a browser tab. GLiNER2.5 through
   gliner-rs WASM, Relate's WASM build in OPFS, NVL, and a read-only Cypher console. It bundles 27
-  curated domain ontologies (`data/ontologies/domains/`, ADR-0019) and 13 of Neo4j's solution packages,
-  vendored verbatim with an overlay each (`data/ontologies/studio/`, ADR-0020), with 49 synthetic
+  curated domain ontologies (`data/ontologies/domains/`, ADR-0024) and 13 of Neo4j's solution packages,
+  vendored verbatim with an overlay each (`data/ontologies/studio/`, ADR-0025), with 49 synthetic
   documents and 12 held-out ones (`data/samples/`), and reads entities, relations and property values
-  (ADR-0021). Rows `R1`…`R24`; design ids D, E, G, O, V, X, Y.
+  (ADR-0026). Rows `R1`…`R24`; design ids D, E, G, O, V, X, Y.
 - `examples/02-wasm-text2cypher/`: ontology-grounded Text2Cypher in a browser tab. WebLLM (Qwen3.5)
   on WebGPU, or canned reference queries; Relate's WASM build in memory under a graph type derived
   from the ontology. Rows `P1`…`P9`; ids Y, W, D.

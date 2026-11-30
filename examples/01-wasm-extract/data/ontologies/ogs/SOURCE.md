@@ -19,4 +19,4 @@ bindings and descriptions) and prerequisites (gds, apoc, a write, or an index th
 creates).
 
 create-context-graph's domain files (`../ccg/`) are no longer bundled as documents: the editor still
-reads a pasted or uploaded one, converting it on load with `../ccg/_base.yaml` (ADR-0019).
+reads a pasted or uploaded one, converting it on load with `../ccg/_base.yaml` (ADR-0024).

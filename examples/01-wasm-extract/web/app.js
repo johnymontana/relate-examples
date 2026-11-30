@@ -838,7 +838,7 @@ function applyStore(r) {
   // re-applied as the picker applies it (one re-gate; verdicts and the cutoffs you moved stay).
   state.staleBundled = bundled && bundled.sha !== o.sha ? bundled : null;
   // A store an earlier build made under create-context-graph's version of a domain this build curates (D20,
-  // ADR-0019): the kinds changed (no POLE+O), so its facts cannot carry over. The page offers to empty the
+  // ADR-0024): the kinds changed (no POLE+O), so its facts cannot carry over. The page offers to empty the
   // store and use the curated version, or to keep the old one; never a rebuild from candidates of other kinds.
   // A create-context-graph document: the conversion earlier builds bundled (format create-context-graph, read as a
   // document, so convertedFrom null), or a create-context-graph file converted on load.

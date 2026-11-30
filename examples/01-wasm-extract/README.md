@@ -5,9 +5,9 @@ The model, the database and the page all live in one browser tab.
 
 - An **ontology** decides which kinds of entity and which links are legal, and which property
   values are read from the text: one of 40 bundled ones, or one you write. 27 are curated domains
-  written for this example (ADR-0019) and 13 are Neo4j's
+  written for this example (ADR-0024) and 13 are Neo4j's
   [solution packages](https://github.com/neo4j/studio-agent-use-cases), vendored with an overlay each
-  (ADR-0020). Each comes with one or more realistic synthetic documents (49 in all; the page opens on
+  (ADR-0025). Each comes with one or more realistic synthetic documents (49 in all; the page opens on
   Financial Services). Every ontology is a
   [Neo4j Ontology Graph Specification 1.1](https://neo4j.com/docs/ontology-graph-spec/) document.
 - **GLiNER2.5** scores every candidate entity and relation, through
@@ -336,7 +336,7 @@ tab shows it). The 40 bundled ontologies all fit with their asks whole.
 ## Values read from the text
 
 An ontology can mark node properties to be read from text (`relate-examples` `extract: true` on the
-property, D27, ADR-0021): a claim's amount and incident date, a trade's amount, date and side, an
+property, D27, ADR-0026): a claim's amount and incident date, a trade's amount, date and side, an
 account's type. For each kind with such properties, the model is asked a second time, with
 structures alone (one per kind: an anchor field named for the kind, then a field per property, a
 choice field for a vocabulary), and only for sentences that could hold a value: a digit when a
@@ -426,11 +426,11 @@ decodes the JSON of the result: the SDK's own YAML decoder misreads plain YAML (
 
   edgextract's own ontology YAML is refused, with a note on how to write it as a document.
 - **The bundled 40**, in the picker by industry:
-  - **27 curated domains** ([`data/ontologies/domains/`](data/ontologies/domains/), ADR-0019),
+  - **27 curated domains** ([`data/ontologies/domains/`](data/ontologies/domains/), ADR-0024),
     written for this example: kinds named by the role their domain gives them (no POLE+O base),
     descriptions, aliases, references to public vocabularies, realistic properties, and 13 to 15
     tools each.
-  - **13 of Neo4j's solution packages** (neo4j/studio-agent-use-cases at `b76f767`, ADR-0020),
+  - **13 of Neo4j's solution packages** (neo4j/studio-agent-use-cases at `b76f767`, ADR-0025),
     vendored verbatim in [`data/ontologies/studio/`](data/ontologies/studio/), each with this
     example's overlay beside it. `node harness/convert.mjs` (or `--only <package>`) writes the page's
     document to `data/ontologies/ogs/studio/`; every run fails on a stale one, and on an overlay
@@ -742,12 +742,12 @@ the site ships it too, linked from the page's footer, with each licence beside w
 
 - Relate 1.3.0's WASM build (Apache-2.0), npm `@relate/relate-wasm`, served as a pinned copy.
 - Neo4j's 13 solution packages (neo4j/studio-agent-use-cases at `b76f767`, verbatim in
-  `data/ontologies/studio/`), used with Neo4j's permission (ADR-0020); their FIBO-derived parts are
+  `data/ontologies/studio/`), used with Neo4j's permission (ADR-0025); their FIBO-derived parts are
   MIT, from the EDM Council, with each `NOTICE.md`. The overlays beside them are this repository's.
 - create-context-graph's 27 domain files and `_base.yaml` (Apache-2.0, commit `707b168`, verbatim,
   with their licence in `data/ontologies/ccg/`): the converter's corpus, and the base a pasted
   create-context-graph file inherits. The curated domains were written for this example from their
-  subject areas (ADR-0019), as were the 49 documents and the 12 held-out ones.
+  subject areas (ADR-0024), as were the 49 documents and the 12 held-out ones.
 - edgextract's approach and the rules this example ports (Apache-2.0, `data/LICENSE-edgextract.txt`;
   none of its data is bundled).
 - The GLiNER2.5 weights (Apache-2.0, Fastino), fetched from the Hub, never redistributed; gliner-rs
@@ -768,8 +768,8 @@ the site ships it too, linked from the page's footer, with each licence beside w
 | `build.mjs`, `site.json` | `npm run build` → `dist/`; the site contract |
 | `harness/` | `probes.mjs`, `model.mjs`, `ontology.mjs`, `run.mjs` (the Node sections), `infer.mjs` (the model pool), `fixtures.mjs` (edge-case documents and the generic document; `fixtures/`: two draft-format documents of the last draft build); `convert.mjs` (writes `data/ontologies/ogs/studio/`, `--check`, `--only <package>`); `vendor-studio.mjs` (vendors the solution packages, `--check`); `corpus.mjs` (the corpus: gold v2, lint, scoring, the bar; `--merge`); `domain.mjs` (one ontology end to end: `--lint`, `--show`); `drive.mjs` (Chromium, `--smoke`; with `--screenshot screenshot.png` against a local `./run.sh --site` it retakes the picture on the Pages index); `native.py`; `serve.mjs` (`--dev`; `--site` is lib/serve.mjs); `reference.py` (`--reference`) |
 | `queries/` | `01`-`08` reference queries on a store (the browser section types `01` and `05` into the console; `native.txt` runs them all on WASM and natively); `audit-1`…`audit-6` the 0-row audits; `report-keys-displays` a report for `audit.txt`. Each documents its parameters as `// @param name TYPE <json example> description`. |
-| `data/ontologies/domains/` | the 27 curated domains, Ontology Graph Spec 1.1 documents written for this example (ADR-0019) |
-| `data/ontologies/studio/` | Neo4j's 13 solution packages, verbatim, each with this example's overlay, `manifest.json` and `SOURCE.md` (ADR-0020) |
+| `data/ontologies/domains/` | the 27 curated domains, Ontology Graph Spec 1.1 documents written for this example (ADR-0024) |
+| `data/ontologies/studio/` | Neo4j's 13 solution packages, verbatim, each with this example's overlay, `manifest.json` and `SOURCE.md` (ADR-0025) |
 | `data/ontologies/ogs/studio/` | each package with its overlay applied, as the page loads it (generated by `harness/convert.mjs`) |
 | `data/ontologies/ccg/` | create-context-graph's originals and `_base.yaml`, verbatim, with `SOURCE.md` and the licence |
 | `data/ontology-spec/` | the spec's JSON Schema, verbatim, with its licence |

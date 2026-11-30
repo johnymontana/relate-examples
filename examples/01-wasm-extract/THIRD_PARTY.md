@@ -17,7 +17,7 @@ Shipped in `dist/` (what the GitHub Pages site serves for this example):
 | `data/ontologies/ccg/_base.yaml`, `data/ontologies/ccg/LICENSE-create-context-graph.txt`, `data/ontologies/ccg/SOURCE.md` | create-context-graph's POLE+O base, verbatim, for a create-context-graph file pasted or loaded into the page | Apache-2.0 |
 | `data/ontology-spec/`: `ontology-graph-spec.schema.json`, `LICENSE-graph-spec.txt`, `SOURCE.md` | the Neo4j Ontology Graph Specification 1.1.0's JSON Schema, verbatim (also carried in `ogs.js`) | Apache-2.0 |
 | `data/ontologies/ogs/studio/*.ontology.yaml`, `data/ontologies/ogs/SOURCE.md`, `data/ontologies/studio/<package>/human_description.md` and `NOTICE.md`, `data/ontologies/studio/SOURCE.md`, `data/ontologies/studio/manifest.json` | Neo4j's solution packages from studio-agent-use-cases at `b76f767`, each with this repository's overlay applied (below) | used with Neo4j's permission (confirmed by the repository owner on 2026-11-26); the parts drawn from FIBO MIT (EDM Council), with their notices in `NOTICE.md`; the overlays this repository's licence |
-| `data/ontologies/domains/*.ontology.yaml`, `data/ontologies/domains/SOURCE.md` | the curated domain ontologies, written for this example (ADR-0019) | this repository's licence |
+| `data/ontologies/domains/*.ontology.yaml`, `data/ontologies/domains/SOURCE.md` | the curated domain ontologies, written for this example (ADR-0024) | this repository's licence |
 | `data/samples/domains/**/*.md`, `data/samples/studio/**/*.md` | synthetic documents written for this example; the studio ones narrate their package's synthetic sample data, with its names and identifiers | this repository's licence |
 | `data/ontologies/index.json`, `data/samples/samples.json` | the picker's lists (`build.mjs`, this repository) | this repository's licence |
 | the page's modules (`app.js`, `worker.js`, …), `assets/lib-<sha8>/` (`lib/replay.mjs`, `lib/relate_wasm.mjs`, `lib/ogs.mjs`), `queries/` | this repository; `split.js`, `names.js` and parts of `pipeline.js` port edgextract's rules; `ogs.js` carries the spec's schema | this repository's licence; the ports keep edgextract's attribution |
@@ -63,7 +63,7 @@ Not shipped:
   create-context-graph's `ontology.py` `_merge_base` does (a reimplementation, not a copy), and
   converts each file to an Ontology Graph Spec 1.1 document that carries all of it: properties,
   agent tools, document templates, decision traces, demo scenarios, the system prompt and the
-  visualization settings. The page no longer bundles them (ADR-0019): `dist/` ships only
+  visualization settings. The page no longer bundles them (ADR-0024): `dist/` ships only
   `_base.yaml` (for a create-context-graph file pasted or loaded into the page), and the harness
   converts the 27 in memory for its fixtures and the format checks.
 - **Source:** [neo4j-labs/create-context-graph](https://github.com/neo4j-labs/create-context-graph),
@@ -197,7 +197,7 @@ Not shipped:
   (`data/ontology-spec/ontology-graph-spec-1.0.0.schema.json`, in the repository only) the harness
   pins against 1.1.0's.
 - **Licence:** the repository has no licence file; the packages are used with Neo4j's permission,
-  confirmed by the repository owner on 2026-11-26 (ADR-0020). The FIBO-derived parts are MIT, from
+  confirmed by the repository owner on 2026-11-26 (ADR-0025). The FIBO-derived parts are MIT, from
   the EDM Council, and their `NOTICE.md` lists the FIBO files and their copyright notices. The
   overlays (`*.overlay.yaml`) are this repository's.
 

@@ -8,7 +8,7 @@ package has one, `NOTICE.md`. Nothing else from the repository is kept, and noth
 folders with it, and refuses a file that holds the engine's earlier product name.
 
 **Licence.** The upstream repository has no licence file. The packages are used with Neo4j's
-permission, confirmed by the repository owner on 2026-11-26 (ADR-0020), as NVL is. The four packages
+permission, confirmed by the repository owner on 2026-11-26 (ADR-0025), as NVL is. The four packages
 that draw on the EDM Council's FIBO (business-entities, loans-and-mortgages, retail-banking,
 securities-reference-data) carry FIBO's MIT notices in their `NOTICE.md`, which ships with them.
 

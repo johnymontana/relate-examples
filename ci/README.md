@@ -23,7 +23,7 @@ dependency fails the run instead of printing `SKIP`.
 The 19 minutes was measured, before the curated corpus; the last two are estimates from the steps
 that remain, until such a pull request has run.
 
-Example 01's curated corpus (ADR-0019, ADR-0020: 40 ontologies, 61 documents) made its run much
+Example 01's curated corpus (ADR-0024, ADR-0025: 40 ontologies, 61 documents) made its run much
 longer. On a laptop (6 worker threads), with every one of its 6,903 model answers taken from the
 inference cache (step 5), `harness/run.mjs` takes about 51 minutes, most of it the scores and their
 per-setting grids, and the browser section about 13. A cold cache asks the model for each answer on

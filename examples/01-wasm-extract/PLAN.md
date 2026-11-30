@@ -5,7 +5,7 @@
 on `main` yet. It lives on `companies2-example01` with example 02's in-flight companies work, so
 this branch lands after the upgrade reaches `main` (or carries it). Most of it is built: the
 **Status** section below tracks what is done and what remains. It is a plan, not a record: the
-decisions that met AGENTS.md's bar are ADR-0019 to ADR-0021, and no code or doc cites this file.
+decisions that met AGENTS.md's bar are ADR-0024 to ADR-0026, and no code or doc cites this file.
 
 **Goal.** The page should feel like a real knowledge-extraction tool, not a toy:
 1. **Forty domains in two families.** The 27 create-context-graph domains, rewritten as curated
@@ -46,7 +46,7 @@ curated corpus, the screenshot).
 
 | Phase | State | Notes |
 |---|---|---|
-| 0 Gates and spikes | done | Licence: vendored with Neo4j's permission (ADR-0020). |
+| 0 Gates and spikes | done | Licence: vendored with Neo4j's permission (ADR-0025). |
 | 1 The reader | done | Spec 1.0.0 read as 1.1; cues, phrases and the schema budget (D22); key-from-name (D25); proposed identifiers (D26). |
 | 2 The 13 packages | done | `b76f767`, verbatim with overlays; `convert.mjs --check` clean; the SDK and ajv agree on all 40 bundled documents. |
 | 3 The 27 curated ontologies | done | The bar holds for 40 of 40 (`ontology.txt`). |
@@ -56,9 +56,9 @@ curated corpus, the screenshot).
 | 7 The page | done | The full browser run passes end to end on the curated corpus (2026-11-27). The first one found five problems, all fixed: curated stores shown as "own document" (compare by sha, not YAML text); the sample's size question never answered by the test; `refreshNames` ignoring the `proper` rule on reopen (now `store.nameOfMention`, with a Node check that reopening changes nothing); the side panel showing a tool's example while asking for a value; the migration offer requiring `convertedFrom` (earlier builds' stores carry `format`). |
 | 8 Harness and CI | done, over budget | Inference cache (D24), engine pool, CI cache. A full `./run.sh` takes about an hour (target was 25 minutes): subset the grids or the ablations. |
 | 9a Reconcile with records | not started | Waits on 02's loader in `lib/`. |
-| 9b Properties from text | done | D27, ADR-0021: values P 0.918 R 0.642. |
+| 9b Properties from text | done | D27, ADR-0026: values P 0.918 R 0.642. |
 | 9c Aliases into one entity | not started | |
-| 10 Records | mostly | ADR-0019 to 0021, NOTES D20-D27 and G12, README, THIRD_PARTY, `site.json`, AGENTS.md, CI, the screenshot (the curated Financial Services graph). |
+| 10 Records | mostly | ADR-0024 to 0026, NOTES D20-D27 and G12, README, THIRD_PARTY, `site.json`, AGENTS.md, CI, the screenshot (the curated Financial Services graph). |
 
 **Scores at the defaults** (dev, 49 documents): entities P 0.903 R 0.800; relations P 0.917
 R 0.221 (lists 53 of 531, tables 7 of 441); values P 0.918 R 0.642; 3 of 246 distractors kept.
@@ -711,13 +711,13 @@ held-out precision holds.
 
 - **ADRs.** The next free number on this base is 0019; re-check it against `main` and 02's branch
   when landing.
-  - **ADR-0019**, "Example 01's bundled ontologies are curated documents; POLE+O is gone". It
+  - **ADR-0024**, "Example 01's bundled ontologies are curated documents; POLE+O is gone". It
     records decisions B, C, D and E and the migration. It is hard to reverse (stores, corpus and
     gold rest on it), surprising (a reader of today's README expects lossless conversions of
     create-context-graph, POLE+O base included), and the result of a trade-off (fidelity to the
     upstream against real-world modelling). It leaves ADR-0007 in force: every document is still
     read through the SDK and checked against the published schema.
-  - **ADR-0020**, "Neo4j's solution packages as a second source": the licence route, the vendoring
+  - **ADR-0025**, "Neo4j's solution packages as a second source": the licence route, the vendoring
     and the name guard.
   - Each is added to `docs/adr/README.md`.
 - **NOTES.md.**
@@ -763,7 +763,7 @@ held-out precision holds.
   the breakdowns above, and no default was tuned on held-out.
 - `./run.sh` passes offline and byte-stable, within the budget. `browser.txt` covers the new page
   flows and the migration. `native.txt` runs the new saved queries identically.
-- ADR-0019 and ADR-0020 are accepted, the NOTES rows are re-verified on 1.3.0, and THIRD_PARTY.md
+- ADR-0024 and ADR-0025 are accepted, the NOTES rows are re-verified on 1.3.0, and THIRD_PARTY.md
   and site credits are complete.
 
 ## Not in scope
