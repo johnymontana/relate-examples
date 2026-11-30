@@ -1,0 +1,49 @@
+# The gold queries on native Relate 1.3.0 (harness/questions.py), against the WASM run's rows
+
+ok  ceo-microsoft    1 row   329717813bf96850
+ok  board-size-ibm    1 row   0d5b93929a3d3a56
+ok  founders-meta    5 rows  5340206bd668f1ea
+ok  ceo-of-two    2 rows  ea5c593a3a63fe98
+ok  shared-board-apple-disney    2 rows  595767acf96a9c1b
+ok  shared-technology-tesla-toyota   14 rows  009ff4664d7bcf42
+ok  founded-boeing    1 row   30f4301457ad72a4
+ok  articles-nestle    1 row   c93ca7a36b9a7931
+ok  filings-alphabet    1 row   efce1b2027304206
+ok  boards-three-or-more   13 rows  c37737bfa47e481a
+ok  boards-arnault    3 rows  e7448544f267cc0d
+ok  chain-above-youtube    2 rows  8e5e2b10bd95acd2
+ok  predecessor-yum    1 row   9ecb96116b166725
+ok  successor-merrill-lynch    1 row   94e19d5e1f713798
+ok  customers-goldman-sachs    8 rows  0c20e513bbc00ce4
+ok  competitors-count-microsoft    1 row   294198d12cfddec0
+ok  partners-nike   14 rows  db2c85893b1cf8f3
+ok  investors-people-google    4 rows  64e1d9b58790206e
+ok  portfolio-count-nvidia    1 row   bc564439e5b8846f
+ok  grants-energy-department    8 rows  0b24b06e3d77890f
+ok  annual-report-filers    1 row   d499f8011230b29b
+ok  post-ipo-debt-meta    1 row   31d3c7aab009491b
+ok  granted-patents-siemens    1 row   9a07861db2ba13eb
+ok  ticker-ba-nyse    1 row   9b6ad74c64a6bcbe
+ok  listed-tokyo   11 rows  332e33cab11a286a
+ok  headcount-top-three    3 rows  143b8f314009d1f2
+ok  revenue-over-300-billion    7 rows  c5f297cdf2831519
+ok  funding-total-alibaba    2 rows  e17cf81b68a83b48
+ok  head-office-meta    1 row   b5c274eeb72fdb4b
+ok  head-office-ups    2 rows  2334c1c9331217f1
+ok  naics-retail-count    1 row   3785e6db51cdacea
+ok  naics-sector-of-513210    1 row   51a4cbce9052778b
+ok  revenue-2020-microsoft    1 row   a9e84f8ad9a3498a
+ok  revenue-peak-year-intel    1 row   3b2e470410044d63
+ok  patents-count-microsoft    1 row   6bf7c2d3c74799ce
+ok  patents-fujitsu-applicants    1 row   8ec874740ba6d22a
+ok  citing-walmart-patents    1 row   4dc05391c5504933
+ok  most-citing-bp-patent    1 row   86787ed27a7c7483
+ok  word-bank-count    1 row   746a2f8f4a179533
+ok  ceo-costco    1 row   0aa140fdf3c97636
+ok  ceo-hyundai    1 row   e51045d45f2a9cb6
+ok  news-boeing-labour    2 rows  066e09b514d8e123
+ok  news-toyota-rivals-batteries    3 rows  92bad19b3eb84f95
+
+the same rows as WASM, in the same order: 43 of 43 questions
+$search_vector: search_text vectors
+every question of data/questions.json compared: yes

@@ -1,0 +1,436 @@
+# The engine, its client and the session (harness/session.mjs, Relate 1.3.0 WASM)
+
+## The protocol (web/engine.js through a MessageChannel, web/engine-client.js)
+
+init: {"version":"1.3.0"} yes
+build: the ontology store 168 elements (168 with a vector); the data store 15176 nodes, 38984 relationships, 172 steps, generation 1
+progress messages: ontology 1, data 262
+store events: schema -> load -> deferred -> verify -> complete yes
+a query sent before the build answered: rows, 0 chunks, served while deferred (complete: false) yes
+status: {"version":"1.3.0","ontology":{"ready":true,"elements":168},"data":{"generation":1,"phase":"complete","ready":true,"complete":true,"rebuilds":0,"error":null}}
+checks {}: fails, bad-request: checks needs {ids} or {whatIf}
+profile {}: fails, bad-request: profile needs {ref}
+nosuch {}: fails, bad-request: unknown op nosuch
+query {"cypher":"RETURN $x AS x","params":{"x":null}}: fails, parameter: the parameter $x is null
+query {"cypher":""}: fails, bad-request: query needs {cypher}
+
+## The transfer form of rows
+
+a node with its vector: rows: 1 rows; columns chunk NODE; summarised 1 vectors, 0 texts yes
+  first row: {"chunk":{"kind":"node","id":13331,"labels":["Chunk"],"properties":{"embedding":{"kind":"vector","type":"FLOAT32","dim":384,"head":[-0.0282,-0.0024,-0.0335,0.0186],"norm":1},"id":"http://diffbot.com/entity/ART10004491...
+  survives structured cloning: yes
+a vector column: rows: 2 rows; columns v VECTOR; summarised 2 vectors, 0 texts yes
+  first row: {"v":{"kind":"vector","type":"FLOAT32","dim":384,"head":[-0.0282,-0.0024,-0.0335,0.0186],"norm":1}}
+  survives structured cloning: yes
+a list of vectors: rows: 1 rows; columns vs LIST; summarised 3 vectors, 0 texts yes
+  first row: {"vs":[{"kind":"vector","type":"FLOAT32","dim":384,"head":[-0.0282,-0.0024,-0.0335,0.0186],"norm":1},{"kind":"vector","type":"FLOAT32","dim":384,"head":[-0.1239,0.0558,0.0956,-0.003],"norm":1},{"kind":"vector","type":...
+  survives structured cloning: yes
+dates and points: rows: 1 rows; columns founded DATE, location POINT; summarised 0 vectors, 0 texts yes
+  first row: {"founded":"1916-07-15","location":{"srid":4326,"crs":"wgs-84","longitude":-71.28306579589844,"latitude":42.40555953979492}}
+  survives structured cloning: yes
+a datetime: rows: 1 rows; columns date DATETIME, type STRING; summarised 0 vectors, 0 texts yes
+  first row: {"date":"2023-02-21T02:00:00Z","type":"ZONED DATETIME NOT NULL"}
+  survives structured cloning: yes
+the row limit: rows: 398 rows (5 sent); columns name STRING; summarised 0 vectors, 0 texts yes
+  first row: {"name":"7-Eleven"}
+  survives structured cloning: yes
+the default limit: rows: 1500 rows (1000 sent); columns i INTEGER; summarised 0 vectors, 0 texts yes
+  first row: {"i":1}
+  survives structured cloning: yes
+a long string: rows: 1 rows; columns s STRING; summarised 0 vectors, 1 texts yes
+  first row: {"s":{"kind":"text","length":10000,"head":"012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123...
+  survives structured cloning: yes
+
+## The guard: a generated query never changes the store
+
+CREATE                       refused  by the lint: CREATE writes: this page is read-only yes
+SET a property               refused  by the lint: SET writes: this page is read-only yes
+SET a label                  refused  by the lint: SET writes: this page is read-only yes
+SET +=                       refused  by the lint: SET writes: this page is read-only yes
+DELETE                       refused  by the lint: DELETE writes: this page is read-only yes
+DETACH DELETE                refused  by the lint: DETACH writes: this page is read-only yes
+MERGE                        refused  by the lint: MERGE writes: this page is read-only yes
+MERGE ON MATCH SET           refused  by the lint: MERGE writes: this page is read-only yes
+REMOVE a label               refused  by the lint: REMOVE writes: this page is read-only yes
+REMOVE a property            refused  by the lint: REMOVE writes: this page is read-only yes
+FOREACH                      refused  by the lint: SET writes: this page is read-only yes
+a write in CALL { }          refused  by the lint: CREATE writes: this page is read-only yes
+a write in CALL (x) { }      refused  by the lint: SET writes: this page is read-only yes
+CALL { } IN TRANSACTIONS     refused  by the lint: CREATE writes: this page is read-only yes
+CREATE INDEX                 refused  by the lint: CREATE writes: this page is read-only yes
+DROP INDEX                   refused  by the lint: DROP writes: this page is read-only yes
+CREATE CONSTRAINT            refused  by the lint: CREATE writes: this page is read-only yes
+ALTER the graph type         refused  by the lint: SET writes: this page is read-only yes
+ALTER ... ADD                refused  by the plan: the plan writes: Catalog(ALTER CURRENT GRAPH TYPE) yes
+LOAD CSV                     refused  by the lint: LOAD CSV writes: this page is read-only yes
+a write procedure            refused  by the lint: CALL db.createLabel runs a procedure, which may write: this page is read-only yes
+lower case                   refused  by the lint: SET writes: this page is read-only yes
+a comment before the write   refused  by the lint: SET writes: this page is read-only yes
+a write split by a comment   refused  by the lint: DETACH writes: this page is read-only yes
+a second statement           refused  by the lint: CREATE writes: this page is read-only yes
+PROFILE                      refused  by the lint: CREATE writes: this page is read-only yes
+a write beside a label `SET` refused  by the lint: SET writes: this page is read-only yes
+SET against a backticked name refused  by the lint: SET writes: this page is read-only yes
+a label SET against one      refused  by the lint: SET writes: this page is read-only yes
+DELETE against one           refused  by the lint: DELETE writes: this page is read-only yes
+read: a string that says CREATE rows     {"n":0} yes
+read: map keys named set and delete rows     {"m":{"delete":2,"set":1}} yes
+read: a backticked label `CREATE` rows     {"n":0} yes
+read: a read procedure       rows     {"n":17} yes
+read: SHOW INDEXES           rows     {"n":38} yes
+read: a read subquery        rows     {"ceo":"Kelly Ortberg"} yes
+
+stopped by: lint 29, plan 1
+what the plan alone (rule 2) finds in each, without the linter:
+  CREATE                       writes: Create((:Organization))
+  SET a property               writes: SetProperty(1 item(s))
+  SET a label                  writes: SetProperty(1 item(s))
+  SET +=                       writes: SetProperty(1 item(s))
+  DELETE                       writes: Delete(1 expression(s))
+  DETACH DELETE                writes: DetachDelete(1 expression(s))
+  MERGE                        writes: Merge((o:Organization))
+  MERGE ON MATCH SET           writes: Merge((o:Organization), ON MATCH SET)
+  REMOVE a label               writes: RemoveProperty(1 item(s))
+  REMOVE a property            writes: RemoveProperty(1 item(s))
+  FOREACH                      writes: Foreach(x)
+  a write in CALL { }          no write operator: ProduceResults(1 item(s)), CallSubquery
+  a write in CALL (x) { }      no write operator: EagerAggregation(1 item(s), aggregation), CallSubquery, NodeByLabelScan((o:Organization))
+  CALL { } IN TRANSACTIONS     no write operator: ProduceResults(1 item(s)), CallSubquery(IN TRANSACTIONS, ON ERROR FAIL, batch pass), Unwind(AS i)
+  CREATE INDEX                 writes: CreateIndex(tmp FOR :Organization(summary))
+  DROP INDEX                   writes: DropIndex
+  CREATE CONSTRAINT            writes: Catalog(CREATE CONSTRAINT)
+  ALTER the graph type         writes: Catalog(ALTER CURRENT GRAPH TYPE)
+  ALTER ... ADD                writes: Catalog(ALTER CURRENT GRAPH TYPE)
+  LOAD CSV                     writes: LoadCSV(AS r)
+  a write procedure            writes: ProcedureCall(db.createLabel())
+  lower case                   writes: SetProperty(1 item(s))
+  a comment before the write   writes: SetProperty(1 item(s))
+  a write split by a comment   writes: DetachDelete(1 expression(s))
+  a second statement           cannot be planned: syntax error: parse error: unexpected token "CREATE"
+  PROFILE                      cannot be planned: syntax error: parse error: unexpected token "PROFILE"
+  a write beside a label `SET` writes: SetProperty(1 item(s))
+  SET against a backticked name no write operator: ProduceResults(1 item(s)), CallSubquery, NodeIndexSeek(RANGE INDEX o:Organization(name) WHERE name = 'Microsoft')
+  a label SET against one      no write operator: ProduceResults(1 item(s)), CallSubquery, NodeIndexSeek(RANGE INDEX o:Organization(name) WHERE name = 'Microsoft')
+  DELETE against one           no write operator: ProduceResults(1 item(s)), CallSubquery, NodeIndexSeek(RANGE INDEX o:Organization(name) WHERE name = 'Microsoft')
+the store's content digest is unchanged after all of them: yes; no rebuild: yes
+
+With the pre-checks off (`prechecks: false`), the counters alone:
+a second store, built the same way, has the same digest: yes
+SET a property               wrote  moved {"properties_set":1}; rebuilt true; the query wrote to the store (properties_set 1); it was built again; the digest after: the original yes
+ALTER ... ADD                wrote  moved {"constraints_added":190,"constraints_removed":189}; rebuilt true; the query wrote to the store (constraints_added 190, constraints_removed 189); it was built again; the digest after: the original yes
+a write that fails halfway   error  moved {}; rebuilt false; type error: / by zero; the digest after: the original yes
+a write procedure            empty  moved {}; rebuilt false; no error; the digest after: the original yes
+rebuilds: 2, generation 3 yes
+
+## data/recorded/gpt-6.2-sol.json through web/session.js (gpt-6.2-sol, the full grounded prompt)
+
+ceo-microsoft
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: nothing
+board-size-ibm
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: names (property:person.uri)
+founders-meta
+  grounded  reply ok     run rows 5              correct  findings: none
+            the same 5 rows
+  schema    reply ok     run rows 5              correct  findings: none
+            the same 5 rows
+  the ontology changed: nothing
+ceo-of-two
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 2 rows; 1 extra column ignored; the list in organizations read as one row per item
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 2 rows; the list in organizations read as one row per item
+  the ontology changed: columns
+shared-board-apple-disney
+  grounded  reply ok     run rows 2              correct  findings: none
+            the same 2 rows; 1 extra column ignored
+  schema    reply ok     run rows 2              correct  findings: none
+            the same 2 rows; 1 extra column ignored
+  the ontology changed: nothing
+shared-technology-tesla-toyota
+  grounded  reply ok     run rows 14             correct  findings: none
+            the same 14 rows
+  schema    reply ok     run rows 14             correct  findings: none
+            the same 14 rows
+  the ontology changed: nothing
+founded-boeing
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row; 1 extra column ignored
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: columns; names (property:organization.founding-date-precision)
+articles-nestle
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: names (property:article.uri)
+filings-alphabet
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: names (property:organization.full-name)
+boards-three-or-more
+  grounded  reply ok     run rows 13             correct  findings: none
+            the same 13 rows
+  schema    reply ok     run rows 13             correct  findings: none
+            the same 13 rows
+  the ontology changed: nothing
+boards-arnault
+  grounded  reply ok     run rows 3              correct  findings: none
+            the same 3 rows
+  schema    reply ok     run rows 3              correct  findings: none
+            the same 3 rows
+  the ontology changed: nothing
+chain-above-youtube
+  grounded  reply ok     run rows 2              correct  findings: none
+            the same 2 rows
+  schema    reply ok     run rows 2              correct  findings: none
+            the same 2 rows
+  the ontology changed: names (property:organization.uri)
+predecessor-yum
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: nothing
+successor-merrill-lynch
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: nothing
+customers-goldman-sachs
+  grounded  reply ok     run rows 8              correct  findings: none
+            the same 8 rows
+  schema    reply ok     run rows 4              wrong    findings: none
+            4 distinct rows where the answer has 8; 4 of the answer's rows missing (such as "Elliott Management")
+  the ontology changed: rows (property:organization.name); names (property:organization.name)
+competitors-count-microsoft
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              wrong    findings: directed-link
+            15 where the answer is 34
+  the ontology changed: rows (relationship:has-competitor); direction (relationship:has-competitor); names (property:organization.uri)
+partners-nike
+  grounded  reply ok     run rows 14             correct  findings: none
+            the same 14 rows
+  schema    reply ok     run rows 7              wrong    findings: directed-link
+            7 distinct rows where the answer has 14; 7 of the answer's rows missing (such as "Alibaba Group")
+  the ontology changed: rows (relationship:has-partner); direction (relationship:has-partner)
+investors-people-google
+  grounded  reply ok     run rows 4              correct  findings: none
+            the same 4 rows; 1 extra column ignored
+  schema    reply ok     run rows 4              correct  findings: none
+            the same 4 rows; 1 extra column ignored
+  the ontology changed: nothing
+portfolio-count-nvidia
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: names (property:investor.uri)
+grants-energy-department
+  grounded  reply ok     run rows 8              correct  findings: none
+            the same 8 rows
+  schema    reply ok     run empty 0             wrong    findings: none
+            no rows; the answer has 8 rows
+  the ontology changed: rows (property:investment.series); vocabulary (property:investment.series); names (node:article)
+annual-report-filers
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: vocabulary-value, vocabulary-value
+            the same 1 row
+  the ontology changed: nothing
+post-ipo-debt-meta
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row; 1 extra column ignored
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: columns; vocabulary (property:investment.series)
+granted-patents-siemens
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: names (property:patent.status)
+ticker-ba-nyse
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run empty 0             wrong    findings: none
+            no rows; the answer has 1 row
+  the ontology changed: rows (property:organization.stock-exchange); vocabulary (property:organization.stock-exchange)
+listed-tokyo
+  grounded  reply ok     run rows 11             correct  findings: none
+            the same 11 rows
+  schema    reply ok     run empty 0             wrong    findings: none
+            no rows; the answer has 11 rows
+  the ontology changed: rows (property:organization.stock-exchange); vocabulary (property:organization.stock-exchange)
+headcount-top-three
+  grounded  reply ok     run rows 3              correct  findings: none
+            the same 3 rows
+  schema    reply ok     run rows 3              correct  findings: none
+            the same 3 rows
+  the ontology changed: names (property:organization.importance)
+revenue-over-300-billion
+  grounded  reply ok     run rows 7              correct  findings: none
+            the same 7 rows; 2 extra columns ignored
+  schema    reply ok     run rows 7              correct  findings: none
+            the same 7 rows; 1 extra column ignored
+  the ontology changed: columns; names (property:organization.importance)
+funding-total-alibaba
+  grounded  reply ok     run rows 2              correct  findings: none
+            the same 2 rows
+  schema    reply ok     run rows 2              correct  findings: none
+            the same 2 rows
+  the ontology changed: nothing
+head-office-meta
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row; 1 extra column ignored
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: columns; names (property:city.name)
+head-office-ups
+  grounded  reply ok     run rows 2              correct  findings: none
+            the same 2 rows; 3 extra columns ignored
+  schema    reply ok     run empty 0             wrong    findings: none
+            no rows; the answer has 2 rows
+  the ontology changed: rows (node:country); names (node:country)
+naics-retail-count
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: vocabulary (property:naics-code.level); names (property:organization.importance)
+naics-sector-of-513210
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run empty 0             wrong    findings: none
+            no rows; the answer has 1 row
+  the ontology changed: rows (property:naics-code.level); vocabulary (property:naics-code.level)
+revenue-2020-microsoft
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: nothing
+revenue-peak-year-intel
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row; 1 extra column ignored
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: columns
+patents-count-microsoft
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              wrong    findings: none
+            7 where the answer is 15
+  the ontology changed: rows (relationship:applied-for); names (relationship:applied-for)
+patents-fujitsu-applicants
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: names (property:organization.uri)
+citing-walmart-patents
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: names (property:patent.uri)
+most-citing-bp-patent
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: names (property:patent.uri)
+word-bank-count
+  grounded  reply ok     run rows 1              wrong    findings: none
+            0 where the answer is 27
+  schema    reply ok     run rows 1              wrong    findings: none
+            0 where the answer is 27
+  the ontology changed: nothing
+ceo-costco
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row
+  the ontology changed: names (property:organization.name)
+ceo-hyundai
+  grounded  reply ok     run rows 1              correct  findings: none
+            the same 1 row; 1 extra column ignored
+  schema    reply ok     run rows 1              correct  findings: none
+            the same 1 row; 1 extra column ignored
+  the ontology changed: nothing
+news-boeing-labour
+  grounded  reply ok     run rows 2              correct  findings: none
+            the same 2 rows
+  schema    reply ok     run rows 2              correct  findings: none
+            the same 2 rows
+  the ontology changed: nothing
+news-toyota-rivals-batteries
+  grounded  reply ok     run rows 3              correct  findings: none
+            the same 3 rows
+  schema    reply ok     run rows 3              correct  findings: directed-link
+            the same 3 rows
+  the ontology changed: direction (relationship:has-competitor); names (property:chunk.id)
+
+the events of one ask, in order: start prompt:grounded reply:grounded lint:grounded run:grounded score:grounded prompt:schema reply:schema lint:schema run:schema score:schema compare done
+correct: grounded 42 of 43 (ran 43), schema only 33 of 43 (ran 43)
+focused, customers-goldman-sachs: retrieval hybrid (with a vector: true), 21 elements (9 by search), the prompt focused 6191 tokens; grounded reply stale (prompt), run not-run; schema reply ok yes
+  selected: node:organization (vector 0.669, alias 'organization'); relationship:has-category (vector 0.644); relationship:has-ceo (vector 0.647); relationship:has-customer (vector 0.666, alias 'customers'); relationship:has-subsidiary (vector 0.693); relationship:has-supplier (vector 0.652); property:organization.name (vector 0.691); property:organization.stock-exchange (vector 0.675); guidance:supplier-customer-union (word 'customers')
+
+## Ordinary failures, each a stated outcome
+
+a refusal: reply refusal (the model declined to answer); run not-run (no-query); not-scored: there was no query to judge (refusal)
+a reply cut off: reply truncated (the reply hit max_completion_tokens); run not-run (no-query); not-scored: there was no query to judge (truncated)
+invalid JSON: reply invalid-json (the reply is not JSON: Unexpected token 'M', "MATCH (n) RETURN n" is not valid JSON); run not-run (no-query); wrong: the query failed: the reply is not JSON: Unexpected token 'M', "MATCH (n) RETURN n" is not valid JSON
+an empty reply: reply empty (the reply has no content); run not-run (no-query); wrong: the query failed: the reply has no content
+JSON without a query: reply no-cypher; run not-run (no-query); wrong: the query failed: no query to run (no-cypher)
+  contract: cypher is not a non-empty string
+a rate limit: reply rate-limit (too many requests); run not-run (no-query); not-scored: there was no query to judge (rate-limit)
+no network: reply network (the request did not complete); run not-run (no-query); not-scored: there was no query to judge (network)
+no quota: reply no-quota (you exceeded your current quota); run not-run (no-query); not-scored: there was no query to judge (no-quota)
+a request that timed out: reply timeout (OpenAI did not answer within 120 s); run not-run (no-query); not-scored: there was no query to judge (timeout)
+a cancelled request: reply cancelled (you cancelled the ask); run not-run (no-query); not-scored: there was no query to judge (cancelled)
+a transport that throws: reply failed (boom); run not-run (no-query); not-scored: there was no query to judge (failed)
+a syntax error: reply ok; run not-run (syntax); wrong: the query failed: Relate cannot plan it: syntax error: parse error: expected RightParen, got "RETURN" (RETURN)
+  findings: syntax: Relate cannot plan it: syntax error: parse error: expected RightParen, got "RETURN" (RETURN)
+an empty result: reply ok; run empty; wrong: no rows; the answer has 1 row
+a write: reply ok; run not-run (write); wrong: the query failed: not run: the query writes
+  findings: write-clause: SET writes: this page is read-only
+a search_text with no vector: reply ok; run not-run (no-vector); wrong: the query failed: no vector for its search_text "a text nobody embedded"
+  vector: {"text":"a text nobody embedded","outcome":"missing","source":null,"reason":null}
+$search_vector with no search_text: reply ok; run not-run (no-vector); wrong: the query failed: the query uses $search_vector and its search_text is null
+  contract: the query uses $search_vector but search_text is null
+  vector: {"text":null,"outcome":"missing","source":null,"reason":null}
+a reply outside the contract: reply ok; run error [semantic]: semantic error: ParameterMissing: Expected parameter(s): name; wrong: the query failed: semantic error: ParameterMissing: Expected parameter(s): name
+  contract: the reply has a field the contract lacks: note | the query uses $name; $search_vector is the only parameter
+an undeclared label: reply ok; run empty; wrong: no rows; the answer has 1 row
+  findings: unknown-label: label :Company is not in the ontology; did you mean :Organization?
+an engine call that fails: reply ok; run error [timeout]: query took longer than 30000 ms; the engine worker was replaced; not-scored: the engine could not run it (timeout), so it was not judged
+a search_text with no committed vector, made in the tab: vector {"text":"a text nobody embedded","outcome":"ok","source":"tab","reason":null}; run rows, 2 rows yes
+  a question of one's own, focused: retrieval hybrid, vector from tab yes
+a search_text with no committed vector, the model could not load: vector {"text":"a text nobody embedded","outcome":"missing","source":null,"reason":"the embedding model could not load (offline)"}; run not-run (no-vector): no vector for its search_text "a text nobody embedded": the embedding model could not load (offline) yes
+  a question of one's own, focused: retrieval words, vector from nowhere (the embedding model could not load (offline)) yes
+a gold query that fails once: the first ask wrong (no gold result: the gold query: query took longer than 30000 ms; the engine worker was replaced); the next correct yes
+a question the recording lacks: known false; reply unknown-model (the recording of gpt-6.2-sol has no grounded reply for null); run not-run; not scored yes
+no provider (a programming error, not an outcome): throws: ask: a provider (web/providers.js) is needed yes
+a query on a worker that traps: rejected, trap: the engine trapped: unreachable; replace the worker
+a query on the next worker, which never answers: rejected, timeout: query took longer than 50 ms; the engine worker was replaced
+a query on the third worker: answered by worker 3
+restarts: trap: the engine trapped; timeout: query timed out
+what each worker was sent: 1:init 1:build 1:query 2:init 2:build 2:query 3:init 3:build 3:query yes
+a query that waits 200 ms for the store, with a 50 ms timeout: answered by worker the one worker yes
+an init that takes 200 ms, with a 50 ms timeout for an op: answered, the worker kept: yes
+a replaced worker whose init fails is replaced again: the store was built again by worker 3, nothing given up (0) yes
+a browser's network error in words: "it could not be downloaded: this device may be offline, or the download blocked"; any other message is kept: "out of memory" yes
+

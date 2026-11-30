@@ -23,14 +23,19 @@ the code cites goes there too, as a design id.
 | [0008](0008-shared-lib-examples-own-pins.md) | Shared code lives in a plain `lib/`, and each example owns its dependency pins | repository |
 | [0009](0009-what-third-party-code-ships.md) | Ship only what may be redistributed, with its notices; fetch the rest at run time | repository |
 | [0010](0010-ex01-extraction-in-one-worker-on-opfs.md) | Example 01 extracts with GLiNER2.5 in WASM, in one worker that owns an OPFS store | example 01 |
-| [0011](0011-ex02-a-port-held-to-the-source.md) | Example 02 is a port, held byte for byte to the source app's outputs | example 02 |
-| [0012](0012-ex02-webllm-qwen-canned-fallback.md) | Example 02 writes queries with WebLLM on WebGPU, and uses canned queries without it | example 02 |
-| [0013](0013-ex02-in-memory-store-under-ontology-graph-type.md) | Example 02's store lives in memory, under a graph type derived from the ontology | example 02 |
+| [0011](0011-ex02-a-port-held-to-the-source.md) | Example 02 is a port, held byte for byte to the source app's outputs (superseded by ADR-0019) | example 02 |
+| [0012](0012-ex02-webllm-qwen-canned-fallback.md) | Example 02 writes queries with WebLLM on WebGPU, and uses canned queries without it (superseded by ADR-0020) | example 02 |
+| [0013](0013-ex02-in-memory-store-under-ontology-graph-type.md) | Example 02's store lives in memory, under a graph type derived from the ontology (superseded by ADR-0022) | example 02 |
 | [0014](0014-ex03-scripted-agent-real-memory.md) | Example 03's agent is scripted, and its memory is real (superseded by ADR-0017) | example 03 |
 | [0015](0015-ex03-nvl-in-relate-brand.md) | Example 03 draws the memory with NVL, in Relate's brand | example 03 |
 | [0016](0016-ex03-one-typed-memory-label-in-memory.md) | Example 03's memory is one typed label, in a store that lives in memory | example 03 |
 | [0017](0017-ex03-real-embeddings-scripted-agent.md) | Example 03's agent is scripted; its memory and its vectors are real | example 03 |
 | [0018](0018-ci-runs-what-a-pull-request-changed.md) | On a pull request, CI runs the examples whose inputs changed; on `main`, all of them | repository |
+| [0019](0019-ex02-companies2-slice-not-a-port.md) | Example 02 runs on a slice of the companies2 demo database, and is no longer a port | example 02 |
+| [0020](0020-ex02-recorded-webllm-and-openai-key.md) | Example 02's models: recorded answers by default, WebLLM with a focused prompt, OpenAI with the visitor's key | example 02 |
+| [0021](0021-ex02-ontology-searched-as-a-graph.md) | Example 02 holds the ontology as a graph, searches it for a focused prompt, and commits its vectors | example 02 |
+| [0022](0022-ex02-store-from-the-document-behind-a-write-guard.md) | Example 02's data store is built in memory from the ontology document, behind a write guard | example 02 |
+| [0023](0023-ex02-page-in-relate-brand.md) | Example 02's page follows Relate's brand (extends ADR-0015) | example 02 |
 | [0024](0024-ex01-curated-ontologies-without-pole-o.md) | Example 01's bundled ontologies are curated, without the POLE+O base | example 01 |
 | [0025](0025-ex01-studio-packages-vendored-with-overlays.md) | Example 01 ships Neo4j's solution packages verbatim, each with an overlay of its own | example 01 |
 | [0026](0026-ex01-property-values-in-a-second-model-call.md) | Example 01 reads property values in a second model call, and joins them by the mentions | example 01 |

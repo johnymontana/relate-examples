@@ -1,0 +1,1316 @@
+{
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
+  "version": "1.0.0",
+  "id": "companies-schema",
+  "name": "Companies schema",
+  "nodes": {
+    "annual-revenue": {
+      "labels": {
+        "identifier": "AnnualRevenue"
+      },
+      "properties": {
+        "currency": {
+          "type": "STRING",
+          "name": "currency"
+        },
+        "id": {
+          "type": "STRING",
+          "name": "id"
+        },
+        "value": {
+          "type": "FLOAT",
+          "name": "value"
+        },
+        "year": {
+          "type": "INTEGER",
+          "name": "year"
+        }
+      },
+      "constraints": {
+        "annual-revenue-id-key": {
+          "type": "KEY",
+          "properties": [
+            "id"
+          ],
+          "name": "annual_revenue_id_key"
+        },
+        "annual-revenue-currency-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "currency"
+          ]
+        },
+        "annual-revenue-value-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "value"
+          ]
+        },
+        "annual-revenue-year-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "year"
+          ]
+        }
+      },
+      "extensions": {
+        "indexes": {
+          "annual-revenue-value-range": {
+            "type": "RANGE",
+            "labels": [
+              "AnnualRevenue"
+            ],
+            "properties": [
+              "value"
+            ],
+            "name": "annual_revenue_value_range"
+          },
+          "annual-revenue-year-range": {
+            "type": "RANGE",
+            "labels": [
+              "AnnualRevenue"
+            ],
+            "properties": [
+              "year"
+            ],
+            "name": "annual_revenue_year_range"
+          }
+        }
+      }
+    },
+    "article": {
+      "labels": {
+        "identifier": "Article"
+      },
+      "properties": {
+        "date": {
+          "type": "ZONED DATETIME",
+          "name": "date"
+        },
+        "page-url": {
+          "type": "STRING",
+          "name": "pageUrl"
+        },
+        "sentiment": {
+          "type": "FLOAT",
+          "name": "sentiment"
+        },
+        "site-name": {
+          "type": "STRING",
+          "name": "siteName"
+        },
+        "title": {
+          "type": "STRING",
+          "name": "title"
+        },
+        "uri": {
+          "type": "STRING",
+          "name": "uri"
+        }
+      },
+      "constraints": {
+        "article-uri-key": {
+          "type": "KEY",
+          "properties": [
+            "uri"
+          ],
+          "name": "article_uri_key"
+        },
+        "article-date-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "date"
+          ]
+        },
+        "article-sentiment-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "sentiment"
+          ]
+        },
+        "article-site-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "site-name"
+          ]
+        },
+        "article-title-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "title"
+          ]
+        }
+      },
+      "extensions": {
+        "indexes": {
+          "article-date-range": {
+            "type": "RANGE",
+            "labels": [
+              "Article"
+            ],
+            "properties": [
+              "date"
+            ],
+            "name": "article_date_range"
+          }
+        }
+      }
+    },
+    "cpc-class": {
+      "labels": {
+        "identifier": "CPCClass"
+      },
+      "properties": {
+        "code": {
+          "type": "STRING",
+          "name": "code"
+        },
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        }
+      },
+      "constraints": {
+        "cpc-class-code-key": {
+          "type": "KEY",
+          "properties": [
+            "code"
+          ],
+          "name": "cpc_class_code_key"
+        },
+        "cpc-class-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "name"
+          ]
+        }
+      }
+    },
+    "chunk": {
+      "labels": {
+        "identifier": "Chunk"
+      },
+      "properties": {
+        "embedding": {
+          "type": "VECTOR<FLOAT32>",
+          "dimension": 384,
+          "name": "embedding"
+        },
+        "id": {
+          "type": "STRING",
+          "name": "id"
+        },
+        "index": {
+          "type": "INTEGER",
+          "name": "index"
+        },
+        "sentiment": {
+          "type": "FLOAT",
+          "name": "sentiment"
+        },
+        "text": {
+          "type": "STRING",
+          "name": "text"
+        }
+      },
+      "constraints": {
+        "chunk-id-key": {
+          "type": "KEY",
+          "properties": [
+            "id"
+          ],
+          "name": "chunk_id_key"
+        },
+        "chunk-embedding-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "embedding"
+          ]
+        },
+        "chunk-index-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "index"
+          ]
+        },
+        "chunk-sentiment-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "sentiment"
+          ]
+        },
+        "chunk-text-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "text"
+          ]
+        }
+      },
+      "extensions": {
+        "indexes": {
+          "chunk-embedding-vector": {
+            "type": "VECTOR",
+            "labels": [
+              "Chunk"
+            ],
+            "properties": [
+              "embedding"
+            ],
+            "options": {
+              "type": "VECTOR",
+              "vector.dimensions": 384,
+              "vector.similarity_function": "COSINE",
+              "vector.default_search_expansion_factor": 3,
+              "vector.quantization.type": "BINARY"
+            },
+            "name": "chunk_embedding_vector"
+          }
+        }
+      }
+    },
+    "city": {
+      "labels": {
+        "identifier": "City"
+      },
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "name": "id"
+        },
+        "location": {
+          "type": "POINT",
+          "name": "location"
+        },
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        }
+      },
+      "constraints": {
+        "city-id-key": {
+          "type": "KEY",
+          "properties": [
+            "id"
+          ],
+          "name": "city_id_key"
+        },
+        "city-location-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "location"
+          ]
+        },
+        "city-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "name"
+          ]
+        }
+      },
+      "extensions": {
+        "indexes": {
+          "city-location-point": {
+            "type": "POINT",
+            "labels": [
+              "City"
+            ],
+            "properties": [
+              "location"
+            ],
+            "options": {
+              "type": "POINT"
+            },
+            "name": "city_location_point"
+          }
+        }
+      }
+    },
+    "country": {
+      "labels": {
+        "identifier": "Country"
+      },
+      "properties": {
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        },
+        "uri": {
+          "type": "STRING",
+          "name": "uri"
+        }
+      },
+      "constraints": {
+        "country-uri-key": {
+          "type": "KEY",
+          "properties": [
+            "uri"
+          ],
+          "name": "country_uri_key"
+        },
+        "country-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "name"
+          ]
+        }
+      }
+    },
+    "industry-category": {
+      "labels": {
+        "identifier": "IndustryCategory"
+      },
+      "properties": {
+        "level": {
+          "type": "INTEGER",
+          "name": "level"
+        },
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        },
+        "uri": {
+          "type": "STRING",
+          "name": "uri"
+        }
+      },
+      "constraints": {
+        "industry-category-uri-key": {
+          "type": "KEY",
+          "properties": [
+            "uri"
+          ],
+          "name": "industry_category_uri_key"
+        },
+        "industry-category-level-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "level"
+          ]
+        },
+        "industry-category-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "name"
+          ]
+        }
+      }
+    },
+    "investment": {
+      "labels": {
+        "identifier": "Investment"
+      },
+      "properties": {
+        "amount": {
+          "type": "FLOAT",
+          "name": "amount"
+        },
+        "currency": {
+          "type": "STRING",
+          "name": "currency"
+        },
+        "date": {
+          "type": "DATE",
+          "name": "date"
+        },
+        "id": {
+          "type": "STRING",
+          "name": "id"
+        },
+        "series": {
+          "type": "STRING",
+          "name": "series"
+        }
+      },
+      "constraints": {
+        "investment-id-key": {
+          "type": "KEY",
+          "properties": [
+            "id"
+          ],
+          "name": "investment_id_key"
+        },
+        "investment-series-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "series"
+          ]
+        }
+      },
+      "extensions": {
+        "indexes": {
+          "investment-amount-range": {
+            "type": "RANGE",
+            "labels": [
+              "Investment"
+            ],
+            "properties": [
+              "amount"
+            ],
+            "name": "investment_amount_range"
+          },
+          "investment-date-range": {
+            "type": "RANGE",
+            "labels": [
+              "Investment"
+            ],
+            "properties": [
+              "date"
+            ],
+            "name": "investment_date_range"
+          }
+        }
+      }
+    },
+    "investor": {
+      "labels": {
+        "identifier": "Investor"
+      },
+      "properties": {
+        "uri": {
+          "type": "STRING",
+          "name": "uri"
+        }
+      },
+      "constraints": {
+        "investor-uri-key": {
+          "type": "KEY",
+          "properties": [
+            "uri"
+          ],
+          "name": "investor_uri_key"
+        }
+      }
+    },
+    "naics-code": {
+      "labels": {
+        "identifier": "NAICSCode"
+      },
+      "properties": {
+        "code": {
+          "type": "STRING",
+          "name": "code"
+        },
+        "level": {
+          "type": "INTEGER",
+          "name": "level"
+        },
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        }
+      },
+      "constraints": {
+        "naics-code-code-key": {
+          "type": "KEY",
+          "properties": [
+            "code"
+          ],
+          "name": "naics_code_code_key"
+        },
+        "naics-code-level-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "level"
+          ]
+        },
+        "naics-code-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "name"
+          ]
+        }
+      }
+    },
+    "organization": {
+      "labels": {
+        "identifier": "Organization"
+      },
+      "properties": {
+        "capitalization-currency": {
+          "type": "STRING",
+          "name": "capitalizationCurrency"
+        },
+        "capitalization-value": {
+          "type": "FLOAT",
+          "name": "capitalizationValue"
+        },
+        "description": {
+          "type": "STRING",
+          "name": "description"
+        },
+        "founding-date": {
+          "type": "DATE",
+          "name": "foundingDate"
+        },
+        "founding-date-precision": {
+          "type": "INTEGER",
+          "name": "foundingDatePrecision"
+        },
+        "full-name": {
+          "type": "STRING",
+          "name": "fullName"
+        },
+        "homepage-uri": {
+          "type": "STRING",
+          "name": "homepageUri"
+        },
+        "importance": {
+          "type": "FLOAT",
+          "name": "importance"
+        },
+        "ipo-date": {
+          "type": "DATE",
+          "name": "ipoDate"
+        },
+        "is-acquired": {
+          "type": "BOOLEAN",
+          "name": "isAcquired"
+        },
+        "is-dissolved": {
+          "type": "BOOLEAN",
+          "name": "isDissolved"
+        },
+        "is-non-profit": {
+          "type": "BOOLEAN",
+          "name": "isNonProfit"
+        },
+        "is-public": {
+          "type": "BOOLEAN",
+          "name": "isPublic"
+        },
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        },
+        "nb-employees": {
+          "type": "INTEGER",
+          "name": "nbEmployees"
+        },
+        "revenue-currency": {
+          "type": "STRING",
+          "name": "revenueCurrency"
+        },
+        "revenue-value": {
+          "type": "FLOAT",
+          "name": "revenueValue"
+        },
+        "stock-exchange": {
+          "type": "STRING",
+          "name": "stockExchange"
+        },
+        "stock-symbol": {
+          "type": "STRING",
+          "name": "stockSymbol"
+        },
+        "summary": {
+          "type": "STRING",
+          "name": "summary"
+        },
+        "total-investment-currency": {
+          "type": "STRING",
+          "name": "totalInvestmentCurrency"
+        },
+        "total-investment-value": {
+          "type": "FLOAT",
+          "name": "totalInvestmentValue"
+        },
+        "uri": {
+          "type": "STRING",
+          "name": "uri"
+        }
+      },
+      "constraints": {
+        "organization-name-unique": {
+          "type": "UNIQUE",
+          "properties": [
+            "name"
+          ],
+          "name": "organization_name_unique"
+        },
+        "organization-uri-key": {
+          "type": "KEY",
+          "properties": [
+            "uri"
+          ],
+          "name": "organization_uri_key"
+        },
+        "organization-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "name"
+          ]
+        },
+        "organization-summary-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "summary"
+          ]
+        }
+      },
+      "extensions": {
+        "indexes": {
+          "organization-capitalization-value-range": {
+            "type": "RANGE",
+            "labels": [
+              "Organization"
+            ],
+            "properties": [
+              "capitalization-value"
+            ],
+            "name": "organization_capitalization_value_range"
+          },
+          "organization-founding-date-range": {
+            "type": "RANGE",
+            "labels": [
+              "Organization"
+            ],
+            "properties": [
+              "founding-date"
+            ],
+            "name": "organization_founding_date_range"
+          },
+          "organization-importance-range": {
+            "type": "RANGE",
+            "labels": [
+              "Organization"
+            ],
+            "properties": [
+              "importance"
+            ],
+            "name": "organization_importance_range"
+          },
+          "organization-ipo-date-range": {
+            "type": "RANGE",
+            "labels": [
+              "Organization"
+            ],
+            "properties": [
+              "ipo-date"
+            ],
+            "name": "organization_ipo_date_range"
+          },
+          "organization-name-fulltext": {
+            "type": "FULLTEXT",
+            "labels": [
+              "Organization"
+            ],
+            "properties": [
+              "name"
+            ],
+            "options": {
+              "type": "FULLTEXT",
+              "fulltext.analyzer": "standard-no-stop-words"
+            },
+            "name": "organization_name_fulltext"
+          },
+          "organization-nb-employees-range": {
+            "type": "RANGE",
+            "labels": [
+              "Organization"
+            ],
+            "properties": [
+              "nb-employees"
+            ],
+            "name": "organization_nb_employees_range"
+          },
+          "organization-revenue-value-range": {
+            "type": "RANGE",
+            "labels": [
+              "Organization"
+            ],
+            "properties": [
+              "revenue-value"
+            ],
+            "name": "organization_revenue_value_range"
+          }
+        }
+      }
+    },
+    "patent": {
+      "labels": {
+        "identifier": "Patent"
+      },
+      "properties": {
+        "abstract": {
+          "type": "STRING",
+          "name": "abstract"
+        },
+        "application-date": {
+          "type": "DATE",
+          "name": "applicationDate"
+        },
+        "application-number": {
+          "type": "STRING",
+          "name": "applicationNumber"
+        },
+        "granted-date": {
+          "type": "DATE",
+          "name": "grantedDate"
+        },
+        "importance": {
+          "type": "FLOAT",
+          "name": "importance"
+        },
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        },
+        "patent-number": {
+          "type": "STRING",
+          "name": "patentNumber"
+        },
+        "status": {
+          "type": "STRING",
+          "name": "status"
+        },
+        "uri": {
+          "type": "STRING",
+          "name": "uri"
+        }
+      },
+      "constraints": {
+        "patent-uri-key": {
+          "type": "KEY",
+          "properties": [
+            "uri"
+          ],
+          "name": "patent_uri_key"
+        },
+        "patent-application-date-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "application-date"
+          ]
+        },
+        "patent-application-number-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "application-number"
+          ]
+        },
+        "patent-importance-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "importance"
+          ]
+        },
+        "patent-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "name"
+          ]
+        },
+        "patent-patent-number-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "patent-number"
+          ]
+        },
+        "patent-status-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "status"
+          ]
+        }
+      },
+      "extensions": {
+        "indexes": {
+          "patent-application-date-range": {
+            "type": "RANGE",
+            "labels": [
+              "Patent"
+            ],
+            "properties": [
+              "application-date"
+            ],
+            "name": "patent_application_date_range"
+          },
+          "patent-granted-date-range": {
+            "type": "RANGE",
+            "labels": [
+              "Patent"
+            ],
+            "properties": [
+              "granted-date"
+            ],
+            "name": "patent_granted_date_range"
+          }
+        }
+      }
+    },
+    "person": {
+      "labels": {
+        "identifier": "Person"
+      },
+      "properties": {
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        },
+        "summary": {
+          "type": "STRING",
+          "name": "summary"
+        },
+        "uri": {
+          "type": "STRING",
+          "name": "uri"
+        }
+      },
+      "constraints": {
+        "person-uri-key": {
+          "type": "KEY",
+          "properties": [
+            "uri"
+          ],
+          "name": "person_uri_key"
+        },
+        "person-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "name"
+          ]
+        }
+      },
+      "extensions": {
+        "indexes": {
+          "person-name-fulltext": {
+            "type": "FULLTEXT",
+            "labels": [
+              "Person"
+            ],
+            "properties": [
+              "name"
+            ],
+            "options": {
+              "type": "FULLTEXT",
+              "fulltext.analyzer": "standard-no-stop-words"
+            },
+            "name": "person_name_fulltext"
+          }
+        }
+      }
+    },
+    "place": {
+      "labels": {
+        "identifier": "Place"
+      },
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "name": "id"
+        }
+      },
+      "constraints": {
+        "place-id-key": {
+          "type": "KEY",
+          "properties": [
+            "id"
+          ],
+          "name": "place_id_key"
+        }
+      }
+    },
+    "region": {
+      "labels": {
+        "identifier": "Region"
+      },
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "name": "id"
+        },
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        }
+      },
+      "constraints": {
+        "region-id-key": {
+          "type": "KEY",
+          "properties": [
+            "id"
+          ],
+          "name": "region_id_key"
+        },
+        "region-name-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "name"
+          ]
+        }
+      }
+    },
+    "sec-filing": {
+      "labels": {
+        "identifier": "SECFiling"
+      },
+      "properties": {
+        "document-url": {
+          "type": "STRING",
+          "name": "documentUrl"
+        },
+        "filing-date": {
+          "type": "DATE",
+          "name": "filingDate"
+        },
+        "form-type": {
+          "type": "STRING",
+          "name": "formType"
+        },
+        "id": {
+          "type": "STRING",
+          "name": "id"
+        },
+        "period-of-report": {
+          "type": "DATE",
+          "name": "periodOfReport"
+        }
+      },
+      "constraints": {
+        "sec-filing-id-key": {
+          "type": "KEY",
+          "properties": [
+            "id"
+          ],
+          "name": "sec_filing_id_key"
+        },
+        "sec-filing-document-url-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "document-url"
+          ]
+        },
+        "sec-filing-filing-date-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "filing-date"
+          ]
+        },
+        "sec-filing-form-type-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "form-type"
+          ]
+        }
+      },
+      "extensions": {
+        "indexes": {
+          "sec-filing-filing-date-range": {
+            "type": "RANGE",
+            "labels": [
+              "SECFiling"
+            ],
+            "properties": [
+              "filing-date"
+            ],
+            "name": "sec_filing_filing_date_range"
+          }
+        }
+      }
+    },
+    "technology": {
+      "labels": {
+        "identifier": "Technology"
+      },
+      "properties": {
+        "categories": {
+          "type": "LIST<STRING>",
+          "name": "categories"
+        },
+        "name": {
+          "type": "STRING",
+          "name": "name"
+        }
+      },
+      "constraints": {
+        "technology-name-key": {
+          "type": "KEY",
+          "properties": [
+            "name"
+          ],
+          "name": "technology_name_key"
+        },
+        "technology-categories-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "categories"
+          ]
+        }
+      }
+    }
+  },
+  "relationships": {
+    "applied-for": {
+      "type": "APPLIED_FOR",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "patent"
+      }
+    },
+    "assigned": {
+      "type": "ASSIGNED",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "patent"
+      }
+    },
+    "broader": {
+      "type": "BROADER",
+      "from": {
+        "node": "naics-code"
+      },
+      "to": {
+        "node": "naics-code"
+      }
+    },
+    "cites": {
+      "type": "CITES",
+      "from": {
+        "node": "patent"
+      },
+      "to": {
+        "node": "patent"
+      }
+    },
+    "classified-as": {
+      "type": "CLASSIFIED_AS",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "naics-code"
+      }
+    },
+    "filed": {
+      "type": "FILED",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "sec-filing"
+      }
+    },
+    "founded-by": {
+      "type": "FOUNDED_BY",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "person"
+      }
+    },
+    "has-board-member": {
+      "type": "HAS_BOARD_MEMBER",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "person"
+      }
+    },
+    "has-category": {
+      "type": "HAS_CATEGORY",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "industry-category"
+      }
+    },
+    "has-ceo": {
+      "type": "HAS_CEO",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "person"
+      }
+    },
+    "has-chunk": {
+      "type": "HAS_CHUNK",
+      "from": {
+        "node": "article"
+      },
+      "to": {
+        "node": "chunk"
+      }
+    },
+    "has-competitor": {
+      "type": "HAS_COMPETITOR",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "organization"
+      }
+    },
+    "has-cpc-class": {
+      "type": "HAS_CPC_CLASS",
+      "from": {
+        "node": "patent"
+      },
+      "to": {
+        "node": "cpc-class"
+      }
+    },
+    "has-customer": {
+      "type": "HAS_CUSTOMER",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "organization"
+      }
+    },
+    "has-investment": {
+      "type": "HAS_INVESTMENT",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "investment"
+      }
+    },
+    "has-partner": {
+      "type": "HAS_PARTNER",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "organization"
+      }
+    },
+    "has-subsidiary": {
+      "type": "HAS_SUBSIDIARY",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "organization"
+      }
+    },
+    "has-supplier": {
+      "type": "HAS_SUPPLIER",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "organization"
+      }
+    },
+    "invested-in": {
+      "type": "INVESTED_IN",
+      "from": {
+        "node": "investor"
+      },
+      "to": {
+        "node": "investment"
+      }
+    },
+    "in-city": {
+      "type": "IN_CITY",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "city"
+      },
+      "properties": {
+        "address": {
+          "type": "STRING",
+          "name": "address"
+        },
+        "is-current": {
+          "type": "BOOLEAN",
+          "name": "isCurrent"
+        },
+        "is-head-office": {
+          "type": "BOOLEAN",
+          "name": "isHeadOffice"
+        },
+        "is-primary": {
+          "type": "BOOLEAN",
+          "name": "isPrimary"
+        }
+      },
+      "constraints": {
+        "in-city-address-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "address"
+          ]
+        },
+        "in-city-is-current-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "is-current"
+          ]
+        },
+        "in-city-is-primary-exists": {
+          "type": "EXISTS",
+          "properties": [
+            "is-primary"
+          ]
+        }
+      }
+    },
+    "in-country": {
+      "type": "IN_COUNTRY",
+      "from": {
+        "node": "place"
+      },
+      "to": {
+        "node": "country"
+      }
+    },
+    "in-region": {
+      "type": "IN_REGION",
+      "from": {
+        "node": "city"
+      },
+      "to": {
+        "node": "region"
+      }
+    },
+    "mentions": {
+      "type": "MENTIONS",
+      "from": {
+        "node": "article"
+      },
+      "to": {
+        "node": "organization"
+      }
+    },
+    "predecessor": {
+      "type": "PREDECESSOR",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "organization"
+      }
+    },
+    "reported": {
+      "type": "REPORTED",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "annual-revenue"
+      }
+    },
+    "uses-technology": {
+      "type": "USES_TECHNOLOGY",
+      "from": {
+        "node": "organization"
+      },
+      "to": {
+        "node": "technology"
+      }
+    }
+  }
+}

@@ -21,6 +21,8 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false   # never cut a deployment short
+env:
+  RELATE_TELEMETRY: "off"   # the build runs the relate-db binding (example 02's database download); nothing phones home
 defaults:
   run:
     shell: bash
@@ -77,15 +79,30 @@ jobs:
           path: .cache/wasm-tools
           key: ${{ steps.wasm-tools.outputs.cache-primary-key }}
 
+      # The relate-db binding, as the examples workflow installs it: example 02's build makes its database download
+      # (companies.rl, from data/tables/) with native Relate, and the site must ship it (EXAMPLES_REQUIRE=native below).
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.29"        # the uv that wrote uv.lock; bump both together
+          python-version: "3.12"
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked
+      - name: The binding is the pinned Relate release
+        run: test "$(uv run python -c 'import relate; print(relate.__version__)')" = "1.3.0"
+
       # 01's npm packages (@relate/relate-wasm among them, pinned with its integrity) and the NVL
       # vendor bundle. The site never ships the GLiNER weights: the page fetches them from the Hub.
       - name: Example 01's npm packages and the NVL vendor bundle
         run: |
           npm ci --omit=peer --prefix examples/01-wasm-extract
           npm run --prefix examples/01-wasm-extract vendor
-      # 02's npm packages (@relate/relate-wasm, WebLLM, the Ontology Graph Spec SDK, NVL), each pinned with its
-      # integrity; its build bundles them itself. The site never ships the models: the page fetches them.
+      # 02's npm packages (@relate/relate-wasm, WebLLM, the Ontology Graph Spec SDK, NVL, Transformers.js), each
+      # pinned with its integrity; its build bundles them itself. The site never ships the models: the page
+      # fetches them. onnxruntime-node's install script (CUDA libraries on linux, for a package nothing here
+      # loads) is skipped.
       - name: Example 02's npm packages
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
         run: npm ci --omit=peer --prefix examples/02-wasm-text2cypher
       # 03's npm packages: @relate/relate-wasm, NVL, Transformers.js and the brand's typefaces (each pinned with
       # its integrity); its build bundles them itself. onnxruntime-node's install script (CUDA libraries on
@@ -95,8 +112,12 @@ jobs:
           ONNXRUNTIME_NODE_INSTALL: skip
         run: npm ci --omit=peer --prefix examples/03-wasm-agent-memory
       # Runs each example's own build (01, 02 and 03: npm run build), checks every page's CSP <meta> and
-      # relative URLs, and writes site/dist/ with the index page and .nojekyll.
+      # relative URLs, and writes site/dist/ with the index page and .nojekyll, every file readable by all.
+      # EXAMPLES_REQUIRE=native: example 02's build fails rather than ship a page without its database file
+      # (examples/02-wasm-text2cypher/NOTES.md D58).
       - name: Build site/dist
+        env:
+          EXAMPLES_REQUIRE: native
         run: node site/build.mjs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:

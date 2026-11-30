@@ -1,0 +1,393 @@
+# The Text2Cypher prompts (web/prompts.js)
+
+Tokens are estimates (web/prompts.js estimateTokens, conservative); chars/4 is the usual rule of thumb, for comparison.
+Sources: data/companies.schema.json (schema only), data/companies.ontology.yaml (grounded, focused).
+
+## Variants
+
+variant                         layers                                                                segments  chars  tokens  chars/4
+schema-only                     structure                                                                  153   8816    3055     2204
+grounded                        structure descriptions aliases vocabularies labels guidance cookbook       514  68344   21082    17086
+grounded, only +descriptions    structure descriptions                                                     280  38012   11527     9503
+grounded, only +aliases         structure aliases                                                          270  15788    4840     3947
+grounded, only +vocabularies    structure vocabularies                                                     212  18404    6514     4601
+grounded, only +labels          structure labels                                                           167   9669    3299     2418
+grounded, only +guidance        structure guidance                                                         180  15000    4964     3750
+grounded, only +cookbook        structure cookbook                                                         170  15551    5213     3888
+grounded, all but descriptions  structure aliases vocabularies labels guidance cookbook                    387  39148   12610     9787
+grounded, all but aliases       structure descriptions vocabularies labels guidance cookbook               397  61372   19297    15343
+grounded, all but vocabularies  structure descriptions aliases labels guidance cookbook                    455  58756   17623    14689
+grounded, all but labels        structure descriptions aliases vocabularies guidance cookbook              500  67491   20838    16873
+grounded, all but guidance      structure descriptions aliases vocabularies labels cookbook                487  62160   19173    15540
+grounded, all but cookbook      structure descriptions aliases vocabularies labels guidance                497  61609   18924    15403
+grounded, focused layers        structure descriptions vocabularies labels guidance cookbook               397  61372   19297    15343
+
+## The grounded prompt by layer
+
+layer         segments  chars  tokens   share  chars/4
+instructions         5   4051    1171    5.6%     1013
+structure          148   4765    1884    8.9%     1192
+descriptions       127  29196    8472   40.2%     7299
+aliases            117   6972    1785    8.5%     1743
+vocabularies        59   9588    3459   16.4%     2397
+labels              14    853     244    1.2%      214
+guidance            27   6184    1909    9.1%     1546
+cookbook            17   6735    2158   10.2%     1684
+total              514  68344   21082  100.0%    17086
+
+The instructions are 1171 tokens in every variant; the schema-only prompt's graph is 1884.
+
+## An 8192-token context
+
+A reply gets 512 tokens and a question 128, so a system prompt may use 7552.
+
+variant                                    tokens  in 8k
+schema-only                                  3055  fits, 4497 to spare
+grounded                                    21082  does not fit, 13530 over
+grounded without descriptions and aliases   10825  does not fit, 3273 over
+
+## Switching a layer off
+
+layer off     segments removed  tokens saved  exactly that layer's
+descriptions               127          8472  yes
+aliases                    117          1785  yes
+vocabularies                59          3459  yes
+labels                      14           244  yes
+guidance                    27          1909  yes
+cookbook                    17          2158  yes
+
+## Invariants
+
+yes  every variant starts with the same instructions
+yes  the grounded prompt with only its structure is the schema-only prompt, byte for byte
+yes  every variant has the schema-only prompt's structure segments
+yes  the segments join to the text, in every variant
+yes  the segments' token estimates add up to the prompt's
+yes  every segment is whole lines
+yes  the focused prompt with every element selected is the grounded prompt with the focused layers
+yes  the focused prompt with nothing selected adds only segments that name no element
+yes  no prompt names a cookbook or guidance id outside a segment's refs
+
+144 element references (17 node, 26 relationship, 83 property, 18 index).
+
+## The focused prompt
+
+Always the whole structure and the document's description, plus the layers descriptions, vocabularies, labels, guidance, cookbook for the selected elements.
+The structure with the instructions and the description costs 3277 tokens.
+
+selection                 elements  rules  examples  tokens  in 8k
+cookbook order, first 5          5      5         3    4650  fits, 2902 to spare
+heaviest 5                       5      2         0    5516  fits, 2036 to spare
+cookbook order, first 10        10      7         3    5937  fits, 1615 to spare
+heaviest 10                     10      9         1    6977  fits, 575 to spare
+cookbook order, first 20        20     11         7    7904  does not fit, 352 over
+heaviest 20                     20     16         1    9026  does not fit, 1474 over
+every element (144)            144     26        16   19297  does not fit, 11745 over
+
+The selections (prompt-focused.txt is "cookbook order, first 10"):
+- cookbook order, first 5: relationship:has-subsidiary property:organization.name relationship:has-competitor relationship:has-supplier relationship:has-customer
+- heaviest 5: property:organization.stock-exchange property:investment.series property:country.name property:sec-filing.form-type property:organization.revenue-currency
+- cookbook order, first 10: relationship:has-subsidiary property:organization.name relationship:has-competitor relationship:has-supplier relationship:has-customer relationship:has-investment relationship:invested-in node:investment node:investor property:investment.series
+- heaviest 10: property:organization.stock-exchange property:investment.series property:country.name property:sec-filing.form-type property:organization.revenue-currency property:cpc-class.code node:investment node:organization node:sec-filing property:organization.revenue-value
+- cookbook order, first 20: relationship:has-subsidiary property:organization.name relationship:has-competitor relationship:has-supplier relationship:has-customer relationship:has-investment relationship:invested-in node:investment node:investor property:investment.series property:investment.amount property:investment.currency node:person relationship:in-city property:in-city.is-head-office property:in-city.is-primary property:in-city.is-current property:in-city.address property:organization.revenue-value property:organization.revenue-currency
+- heaviest 20: property:organization.stock-exchange property:investment.series property:country.name property:sec-filing.form-type property:organization.revenue-currency property:cpc-class.code node:investment node:organization node:sec-filing property:organization.revenue-value node:investor property:in-city.is-head-office relationship:has-supplier relationship:invested-in property:naics-code.level node:annual-revenue property:article.date node:cpc-class node:person relationship:has-subsidiary
+
+Each example's own elements as the selection (what a perfect retrieval for that question gives):
+
+example                       elements  rules  examples  tokens  in 8k
+parent-company                       2      2         1    3812  fits, 3740 to spare
+competitors-undirected               2      3         1    3792  fits, 3760 to spare
+suppliers-both-edges                 3      3         1    4042  fits, 3510 to spare
+funding-rounds-and-investors         7      5         1    5347  fits, 2205 to spare
+investor-portfolio                   5      3         1    4489  fits, 3063 to spare
+where-headquartered                  5      2         1    4002  fits, 3550 to spare
+revenue-ranking-one-currency         2      3         1    4008  fits, 3544 to spare
+revenue-over-time                    5      2         1    4139  fits, 3413 to spare
+naics-subsectors                     5      3         1    4127  fits, 3425 to spare
+patents-applicant-not-owner          4      1         1    3876  fits, 3676 to spare
+most-cited-patents                   3      2         1    3884  fits, 3668 to spare
+patents-by-cpc-prefix                4      2         1    3970  fits, 3582 to spare
+annual-reports                       5      2         1    4211  fits, 3341 to spare
+name-full-text-search                3      3         1    3984  fits, 3568 to spare
+news-by-meaning                      6      2         1    4171  fits, 3381 to spare
+offices-in-a-country                 4      3         1    4351  fits, 3201 to spare
+
+## What each element adds
+
+Tokens of the segments under each element in the grounded prompt, by layer (a rule, an example, or a vocabulary shared by several elements is counted where it is written, not here).
+
+element                                                     descriptions  aliases  vocabularies  labels  total
+node:annual-revenue                                                  141       24             0       0    165
+property:annual-revenue.id                                            21        0            54       0     75
+property:annual-revenue.currency                                      11        7            14       0     32
+property:annual-revenue.value                                         69       12            34       0    115
+property:annual-revenue.year                                          32       12            23       0     67
+node:article                                                         116       20             0       0    136
+property:article.uri                                                  18        0            24       0     42
+property:article.date                                                 88       12            52       0    152
+property:article.sentiment                                            58       18            33       0    109
+property:article.site-name                                            46       18             0       0     64
+property:article.title                                                37        8             0       0     45
+property:article.page-url                                             27       10            13       0     50
+node:cpc-class                                                       140       19             0       0    159
+property:cpc-class.code                                               53       12           176       0    241
+property:cpc-class.name                                               24        7             0       0     31
+node:chunk                                                           104       17             0       0    121
+property:chunk.id                                                     15        0            32       0     47
+property:chunk.embedding                                             105       13             0       0    118
+property:chunk.index                                                  46       11            18       0     75
+property:chunk.sentiment                                              32       12            18       0     62
+property:chunk.text                                                   56       10             0       0     66
+node:city                                                            106       13             0      14    133
+property:city.id                                                      45        0            25       0     70
+property:city.location                                                70       21             0       0     91
+property:city.name                                                    25        6             0       0     31
+node:country                                                         125       10             0       0    135
+property:country.uri                                                  12        0            34       0     46
+property:country.name                                                 60        6           397       0    463
+node:industry-category                                               107       23             0       0    130
+property:industry-category.uri                                        13        0            34       0     47
+property:industry-category.level                                      57        7            15       0     79
+property:industry-category.name                                       64       11             0       0     75
+node:investment                                                      173       24             0       0    197
+property:investment.id                                                27        6            44       0     77
+property:investment.series                                            98       18           401       0    517
+property:investment.amount                                            40       16            44       0    100
+property:investment.currency                                          35        7            14       0     56
+property:investment.date                                              52       13            29       0     94
+node:investor                                                        163       21             0       0    184
+property:investor.uri                                                 20        5             0       0     25
+node:naics-code                                                      111       22             0       0    133
+property:naics-code.code                                             104        9            14       0    127
+property:naics-code.level                                             33        7           113       0    153
+property:naics-code.name                                              88       12             0       0    100
+node:organization                                                    156       22             0      17    195
+property:organization.uri                                             35       11            34       0     80
+property:organization.name                                            92       12             0       0    104
+property:organization.summary                                         57       11             0       0     68
+property:organization.capitalization-currency                         21        8            14       0     43
+property:organization.capitalization-value                            43       18            39       0    100
+property:organization.description                                     23       13             0       0     36
+property:organization.founding-date                                   96       23            29       0    148
+property:organization.founding-date-precision                         40       12            56       0    108
+property:organization.full-name                                       34       14             0       0     48
+property:organization.homepage-uri                                    58       15            34       0    107
+property:organization.importance                                      72       21            35       0    128
+property:organization.ipo-date                                        40       17            29       0     86
+property:organization.is-acquired                                     78       11             0       0     89
+property:organization.is-dissolved                                    51       18             0       0     69
+property:organization.is-non-profit                                   50       19             0       0     69
+property:organization.is-public                                       48       19             0       0     67
+property:organization.nb-employees                                    42       22            18       0     82
+property:organization.revenue-currency                                38       12           234       0    284
+property:organization.revenue-value                                  114       18            50       0    182
+property:organization.stock-exchange                                 103       16           401       0    520
+property:organization.stock-symbol                                    94       16            31       0    141
+property:organization.total-investment-currency                       23        7            14       0     44
+property:organization.total-investment-value                          69       19            33       0    121
+node:patent                                                          132       21             0       0    153
+property:patent.uri                                                   12        0            34       0     46
+property:patent.application-date                                      20       11            29       0     60
+property:patent.application-number                                    18       10            14       0     42
+property:patent.importance                                            38       11            23       0     72
+property:patent.name                                                  31        9             0       0     40
+property:patent.patent-number                                         75       13            31       0    119
+property:patent.status                                                42        9            55       0    106
+property:patent.abstract                                              14        9             0       0     23
+property:patent.granted-date                                          25       11            29       0     65
+node:person                                                          123       17             0      16    156
+property:person.uri                                                   28        8             0       0     36
+property:person.name                                                  32        9             0       0     41
+property:person.summary                                               66       13             0       0     79
+node:place                                                            86       14             0       0    100
+property:place.id                                                     19        5             0       0     24
+node:region                                                           68       20             0      14    102
+property:region.id                                                    12        0            34       0     46
+property:region.name                                                  18        9             0       0     27
+node:sec-filing                                                      166       21             0       0    187
+property:sec-filing.id                                                23        0            67       0     90
+property:sec-filing.document-url                                      49       10            20       0     79
+property:sec-filing.filing-date                                       24       14            29       0     67
+property:sec-filing.form-type                                         90       15           256       0    361
+property:sec-filing.period-of-report                                 102       19            29       0    150
+node:technology                                                      108       21             0       0    129
+property:technology.name                                              22       10             0       0     32
+property:technology.categories                                        73       13            15       0    101
+relationship:applied-for                                              94       18             0       0    112
+relationship:assigned                                                 58       19             0       0     77
+relationship:broader                                                  85       22             0      18    125
+relationship:cites                                                   119       17             0       0    136
+relationship:classified-as                                            74       19             0       0     93
+relationship:filed                                                    46       20             0      15     81
+relationship:founded-by                                               47       22             0       0     69
+relationship:has-board-member                                         79       28             0       0    107
+relationship:has-category                                             58       22             0       0     80
+relationship:has-ceo                                                 100       25             0      17    142
+relationship:has-chunk                                                66       15             0      29    110
+relationship:has-competitor                                          114       20             0       0    134
+relationship:has-cpc-class                                            47       16             0       0     63
+relationship:has-customer                                            135       18             0       0    153
+relationship:has-investment                                           73       21             0      19    113
+relationship:has-partner                                              82       21             0       0    103
+relationship:has-subsidiary                                          138       26             0       0    164
+relationship:has-supplier                                            149       21             0       0    170
+relationship:invested-in                                             130       24             0      19    173
+relationship:in-city                                                 120       23             0       0    143
+property:in-city.address                                              46       12             0       0     58
+property:in-city.is-current                                           24       11             0       0     35
+property:in-city.is-primary                                           75       17             0       0     92
+property:in-city.is-head-office                                       98       21            54       0    173
+relationship:in-country                                               86       15             0      18    119
+relationship:in-region                                                38       16             0      16     70
+relationship:mentions                                                 64       20             0      16    100
+relationship:predecessor                                              61       23             0       0     84
+relationship:reported                                                 48       19             0      16     83
+relationship:uses-technology                                          36       19             0       0     55
+index:organization.organization-name-fulltext                          0        0             0       0      0
+index:person.person-name-fulltext                                      0        0             0       0      0
+index:chunk.chunk-embedding-vector                                     0        0            34       0     34
+index:city.city-location-point                                         0        0             0       0      0
+index:annual-revenue.annual-revenue-value-range                        0        0             0       0      0
+index:annual-revenue.annual-revenue-year-range                         0        0             0       0      0
+index:article.article-date-range                                       0        0             0       0      0
+index:investment.investment-amount-range                               0        0             0       0      0
+index:investment.investment-date-range                                 0        0             0       0      0
+index:organization.organization-capitalization-value-range             0        0             0       0      0
+index:organization.organization-founding-date-range                    0        0             0       0      0
+index:organization.organization-importance-range                       0        0             0       0      0
+index:organization.organization-ipo-date-range                         0        0             0       0      0
+index:organization.organization-nb-employees-range                     0        0             0       0      0
+index:organization.organization-revenue-value-range                    0        0             0       0      0
+index:patent.patent-application-date-range                             0        0             0       0      0
+index:patent.patent-granted-date-range                                 0        0             0       0      0
+index:sec-filing.sec-filing-filing-date-range                          0        0             0       0      0
+
+## The reply
+
+REPLY_SCHEMA:
+{
+  "type": "object",
+  "properties": {
+    "cypher": {
+      "type": "string",
+      "description": "One read-only Cypher query for Relate 1.3.0 that answers the question."
+    },
+    "search_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The text to embed and bind as $search_vector when the query searches a VECTOR index by meaning; otherwise null."
+    }
+  },
+  "required": [
+    "cypher",
+    "search_text"
+  ],
+  "additionalProperties": false
+}
+
+OpenAI strict Structured Outputs rules: all met
+openaiResponseFormat(): type json_schema, name cypher_reply, strict true, schema equal: yes
+webllmResponseFormat(): type json_object, schema as a string, equal: yes
+
+Sample replies (schema: ajv against REPLY_SCHEMA; issues: replyIssues):
+- a query, no search: schema accepts; no issues
+- a search by meaning: schema accepts; no issues
+- a $ inside a string literal is no parameter: schema accepts; no issues
+- search_text without $search_vector: schema accepts; search_text is given but the query does not use $search_vector
+- $search_vector without search_text: schema accepts; the query uses $search_vector but search_text is null
+- another parameter: schema accepts; the query uses $name; $search_vector is the only parameter
+- an empty search_text: schema accepts; search_text is neither null nor a non-empty string
+- no search_text field: schema refuses; the reply has no search_text (null when the query does not search by meaning)
+- an extra field: schema refuses; the reply has a field the contract lacks: explanation
+- cypher not a string: schema refuses; cypher is not a non-empty string
+- not an object: schema refuses; the reply is not a JSON object
+
+## The dialect the instructions state, run on Relate 1.3.0 WASM
+
+holds   a RETURN column without AS is named by its text
+        MATCH (n:A) WHERE n.x = 1 RETURN n.x
+        -> 1 rows: [{"n.x":1}]
+holds   after an aggregating RETURN, ORDER BY refuses what it does not project
+        MATCH (n:A) RETURN n.name AS name, count(*) AS total ORDER BY n.x
+        -> refused (syntax)
+holds   ... and orders by the projected names
+        MATCH (n:A) RETURN n.name AS name, count(*) AS total ORDER BY total DESC, name
+        -> 3 rows: [{"name":"Alpha motor","total":1},{"name":"Beta Motors","total":1},{"name":"gamma","total":1}]
+holds   ORDER BY x DESC puts nulls first
+        MATCH (n:A) RETURN n.name AS name ORDER BY n.x DESC
+        -> 3 rows: [{"name":"gamma"},{"name":"Beta Motors"},{"name":"Alpha motor"}]
+holds   there is no NULLS LAST
+        MATCH (n:A) RETURN n.name AS name ORDER BY n.x DESC NULLS LAST
+        -> refused (syntax)
+holds   string comparison is case-sensitive
+        RETURN 'alpha motor' = 'Alpha motor' AS same
+        -> 1 rows: [{"same":false}]
+holds   =~ matches the whole string
+        RETURN 'Alpha motor' =~ 'motor' AS part, 'Alpha motor' =~ '.*motor' AS whole
+        -> 1 rows: [{"part":false,"whole":true}]
+holds   a DATE does not compare with a string
+        RETURN date('2020-05-01') > '2020-01-01' AS later, date('2020-05-01') > date('2020-01-01') AS dated
+        -> 1 rows: [{"later":null,"dated":true}]
+holds   there is no APOC
+        RETURN apoc.text.join(['a'], ',') AS joined
+        -> refused (syntax)
+holds   CALL { ... }, EXISTS { ... }, COUNT { ... } and UNION run
+        MATCH (n:A) WHERE EXISTS { (n)-[:R]->() } CALL (n) { MATCH (n)-[:R]->(m) RETURN m } RETURN n.name AS name, COUNT { (n)-[:R]->() } AS out UNION MATCH (n:B) RETURN n.name AS name, 0 AS out
+        -> 2 rows: [{"name":"Alpha motor","out":1},{"name":"b","out":0}]
+holds   SEARCH needs its LIMIT
+        MATCH (n:A) SEARCH n IN (VECTOR INDEX vi FOR $search_vector) SCORE AS score RETURN n.name AS name
+        -> refused (syntax)
+holds   a vector score is (1 + cosine) / 2, and LIMIT k gives k rows however poor ($search_vector a plain list)
+        MATCH (n:A) SEARCH n IN (VECTOR INDEX vi FOR $search_vector LIMIT 3) SCORE AS score RETURN n.name AS name, score
+        -> 3 rows: [{"name":"Alpha motor","score":1},{"name":"Beta Motors","score":0.5},{"name":"gamma","score":0}]
+holds   SEARCH ranks only what its MATCH and WHERE leave, before its LIMIT
+        MATCH (n:A) WHERE n.x > 2 SEARCH n IN (VECTOR INDEX vi FOR $search_vector LIMIT 1) SCORE AS score RETURN n.name AS name
+        -> 1 rows: [{"name":"Beta Motors"}]
+holds   WHERE score >= ... after SCORE AS score filters
+        MATCH (n:A) SEARCH n IN (VECTOR INDEX vi FOR $search_vector LIMIT 3) SCORE AS score WHERE score >= 0.9 RETURN n.name AS name
+        -> 1 rows: [{"name":"Alpha motor"}]
+holds   ... but not in a MATCH that has a WHERE before SEARCH (P25)
+        MATCH (n:A) WHERE n.x > 0 SEARCH n IN (VECTOR INDEX vi FOR $search_vector LIMIT 3) SCORE AS score WHERE score >= 0.9 RETURN n.name AS name
+        -> refused (syntax)
+holds   ... where WITH ..., score WHERE score >= ... filters
+        MATCH (n:A) WHERE n.x > 0 SEARCH n IN (VECTOR INDEX vi FOR $search_vector LIMIT 3) SCORE AS score WITH n, score WHERE score >= 0.9 RETURN n.name AS name
+        -> 1 rows: [{"name":"Alpha motor"}]
+holds   a SEARCH whose MATCH follows another clause runs once per row, LIMIT k per row (P23)
+        MATCH (m:A) WHERE m.x IS NOT NULL WITH m MATCH (n:A) SEARCH n IN (VECTOR INDEX vi FOR $search_vector LIMIT 1) SCORE AS score RETURN m.name AS m, n.name AS name ORDER BY m
+        -> 2 rows: [{"m":"Alpha motor","name":"Alpha motor"},{"m":"Beta Motors","name":"Alpha motor"}]
+holds   LIMIT k keeps k nodes, each once per path that reaches it (P24)
+        MATCH (m:A), (n:A) WHERE m.x IS NOT NULL SEARCH n IN (VECTOR INDEX vi FOR $search_vector LIMIT 2) SCORE AS score RETURN n.name AS name ORDER BY name
+        -> 4 rows: [{"name":"Alpha motor"},{"name":"Alpha motor"},{"name":"Beta Motors"},{"name":"Beta Motors"}]
+holds   ... and WITH DISTINCT keeps each once
+        MATCH (m:A), (n:A) WHERE m.x IS NOT NULL SEARCH n IN (VECTOR INDEX vi FOR $search_vector LIMIT 2) SCORE AS score WITH DISTINCT n, score RETURN n.name AS name ORDER BY name
+        -> 2 rows: [{"name":"Alpha motor"},{"name":"Beta Motors"}]
+holds   full-text words match whole words, case-insensitively, without stemming
+        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR 'MOTOR' LIMIT 10) SCORE AS score RETURN n.name AS name
+        -> 1 rows: [{"name":"Alpha motor"}]
+holds   full-text words are ORed
+        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR 'motor motors' LIMIT 10) SCORE AS score RETURN n.name AS name ORDER BY name
+        -> 2 rows: [{"name":"Alpha motor"},{"name":"Beta Motors"}]
+holds   an empty full-text text is refused
+        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '' LIMIT 10) SCORE AS score RETURN n.name AS name
+        -> refused (syntax)
+holds   the - modifier is refused
+        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '-motor' LIMIT 10) SCORE AS score RETURN n.name AS name
+        -> refused (syntax)
+holds   the + modifier is refused
+        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '+motor' LIMIT 10) SCORE AS score RETURN n.name AS name
+        -> refused (syntax)
+holds   the ! modifier is refused
+        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '!motor' LIMIT 10) SCORE AS score RETURN n.name AS name
+        -> refused (syntax)
+holds   parentheses are refused
+        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '(motor)' LIMIT 10) SCORE AS score RETURN n.name AS name
+        -> refused (syntax)
+holds   * matches everything
+        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '*' LIMIT 10) SCORE AS score RETURN n.name AS name
+        -> 3 rows: [{"name":"Alpha motor"},{"name":"Beta Motors"},{"name":"gamma"}]

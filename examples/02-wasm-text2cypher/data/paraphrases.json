@@ -1,0 +1,15 @@
+{
+  "description": "Ten questions of data/questions.json reworded in words the ontology document does not use for the element that matters (no label, type, property name or alias of it), so that an alias match misses what a vector search may find. Each names the question it rewords (`of`); its gold elements are that question's. Not scored and never asked of a model: harness/retrieval.mjs measures retrieval on them (NOTES D19). Their vectors are in data/embeddings.json (harness/embed.mjs).",
+  "paraphrases": [
+    { "id": "p-ceo-microsoft", "of": "ceo-microsoft", "question": "Who is in charge of running Microsoft?" },
+    { "id": "p-board-size-ibm", "of": "board-size-ibm", "question": "How many trustees oversee IBM?" },
+    { "id": "p-founders-meta", "of": "founders-meta", "question": "Who created Meta Platforms in the first place?" },
+    { "id": "p-customers-goldman-sachs", "of": "customers-goldman-sachs", "question": "Which organizations purchase services from Goldman Sachs?" },
+    { "id": "p-competitors-count-microsoft", "of": "competitors-count-microsoft", "question": "How many other organizations go up against Microsoft for the same market?" },
+    { "id": "p-head-office-meta", "of": "head-office-meta", "question": "Which city is home to the main campus of Meta Platforms?" },
+    { "id": "p-headcount-top-three", "of": "headcount-top-three", "question": "Which three organizations have the most people on their payroll, and how many does each have?" },
+    { "id": "p-articles-nestle", "of": "articles-nestle", "question": "How many write-ups by journalists refer to Nestlé?" },
+    { "id": "p-revenue-2020-microsoft", "of": "revenue-2020-microsoft", "question": "How much money did Microsoft take in during its 2020 accounting year, and in what money unit?" },
+    { "id": "p-investors-people-google", "of": "investors-people-google", "question": "Which human beings put their own cash into Google?" }
+  ]
+}

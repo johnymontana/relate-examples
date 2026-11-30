@@ -1,0 +1,1792 @@
+{
+  "anchorRule": "the top 150 Organization nodes with importance, by importance descending, then uri ascending",
+  "csv": {
+    "bom": false,
+    "cells": {
+      "BOOLEAN": "true or false",
+      "DATE": "YYYY-MM-DD",
+      "FLOAT": "shortest round-trip (Python repr)",
+      "INTEGER": "decimal",
+      "LIST<STRING>": "items joined with ';'; no item contains it",
+      "POINT": "{latitude: <float>, longitude: <float>}, WGS-84 (SRID 4326)",
+      "STRING": "as is",
+      "ZONED DATETIME": "ISO 8601 in UTC, ending in Z"
+    },
+    "encoding": "utf-8",
+    "header": true,
+    "lineEnd": "\n",
+    "listDelimiter": ";",
+    "missing": "empty cell",
+    "quoting": "RFC 4180, minimal",
+    "rowOrder": "key columns, UTF-8 bytes ascending"
+  },
+  "format": 1,
+  "redactions": {
+    "columns": [
+      "Article.title",
+      "Chunk.text",
+      "IN_CITY.address",
+      "Organization.description",
+      "Organization.summary",
+      "Patent.abstract",
+      "Person.summary"
+    ],
+    "email": {
+      "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}",
+      "replacement": "[e-mail removed]"
+    },
+    "imageLink": {
+      "pattern": "(?i)\\b(?:https?://|www\\.)\\S+?\\.(?:png|jpe?g|gif|svg|webp|bmp|ico|tiff?)(?=$|[\\s?#\\\"'),;\\]])",
+      "replacement": "[image link removed]"
+    }
+  },
+  "rules": {
+    "Articles": "per anchor, the latest 8 English, dated articles that mention it; MENTIONS to any kept organization",
+    "Chunks": "the first 4 chunks (lowest index) of each kept article, with the source's 384-d all-MiniLM-L6-v2 vector; chunks under 80 characters, without prose, in another language, with broken encoding or repeating another's text are left out",
+    "Company links": "HAS_SUBSIDIARY, HAS_COMPETITOR, HAS_SUPPLIER, HAS_CUSTOMER, HAS_PARTNER and PREDECESSOR between kept organizations, as the source records them (direction kept, no reverse edges added); self-loops left out",
+    "Filings": "per anchor, every 10-K, 20-F, 40-F, DEF 14A and S-1, and the latest 8 other filings",
+    "Funding rounds": "every Investment an anchor received (HAS_INVESTMENT), with every investor (INVESTED_IN)",
+    "Industry": "every IndustryCategory and NAICS code of a kept organization, plus the NAICS codes above them (BROADER)",
+    "Organizations": "the anchors, plus every organization that invested in an anchor's funding round; an organization with no profile that shares its name with another kept organization is merged into it (the profiled one, else the lowest uri)",
+    "Patents": "per anchor, the 15 patents with details (patentNumber) of highest importance among those it applied for or was assigned; every APPLIED_FOR and ASSIGNED edge from an anchor to them (the fetch read patent edges of its anchors only); CITES among them; their CPC classes held by at least two kept patents",
+    "People": "every CEO, board member and founder of an anchor, and every person who invested in a kept round; a person whose summary is a scraped profile or a role outside business (student, intern, staff and the like) is left out",
+    "Places": "at most one IN_CITY edge per organization and city. An anchor keeps up to 10 with isPrimary (current first, then the city with the most organizations in the staging database, then city id) and up to 5 other current offices (same order); any other kept organization keeps the 10 offices the fetch read for it, primary first. isHeadOffice marks one city per organization where the data says which: the only current primary city, else the only current primary city the organization's own summary or description names; elsewhere it is empty. The regions of those cities, and the countries of those cities and regions",
+    "Revenue": "one AnnualRevenue per year and currency in a kept organization's yearlyRevenues",
+    "Technology": "per anchor, from the 60 technologies the fetch kept for it (the ones most anchors use): up to 30 that have a category other than the generic \"Software\" and are used by at least 3 anchors, those fewest anchors use first, then name"
+  },
+  "sharedLabels": {
+    "Investor": {
+      "key": "uri",
+      "members": [
+        "Organization",
+        "Person"
+      ]
+    },
+    "Place": {
+      "key": "id",
+      "members": [
+        "City",
+        "Region"
+      ]
+    }
+  },
+  "slice": {
+    "anchors": 150,
+    "articles_per_anchor": 8,
+    "chunk_min_characters": 80,
+    "chunks_per_article": 4,
+    "company_links": [
+      "HAS_SUBSIDIARY",
+      "HAS_COMPETITOR",
+      "HAS_SUPPLIER",
+      "HAS_CUSTOMER",
+      "HAS_PARTNER",
+      "PREDECESSOR"
+    ],
+    "cpc_min_patents": 2,
+    "filings_all_forms": [
+      "10-K",
+      "20-F",
+      "40-F",
+      "DEF 14A",
+      "S-1"
+    ],
+    "filings_other_per_anchor": 8,
+    "investment_earliest_year": 1960,
+    "other_offices_per_org": 5,
+    "patents_per_anchor": 15,
+    "people": [
+      "HAS_CEO",
+      "HAS_BOARD_MEMBER",
+      "FOUNDED_BY"
+    ],
+    "primary_offices_per_org": 10,
+    "revenue_floor": 1000000,
+    "technologies_per_anchor": 30,
+    "technology_generic_categories": [
+      "Software"
+    ],
+    "technology_min_anchors": 3
+  },
+  "source": {
+    "database": "companies2",
+    "description": "Neo4j's public companies2 demo database: Diffbot knowledge-graph entities joined with SEC filings, patents and news",
+    "fetch": {
+      "anchors": 500,
+      "articles_per_anchor": 16,
+      "batch": 25,
+      "chunks_per_article": 6,
+      "examiners_per_patent": 2,
+      "filings_all_forms": [
+        "10-K",
+        "20-F",
+        "40-F",
+        "DEF 14A",
+        "S-1"
+      ],
+      "filings_other_per_anchor": 30,
+      "in_city_per_anchor": 40,
+      "in_city_per_other_kept_org": 10,
+      "inventors_per_patent": 5,
+      "investors_per_round": 30,
+      "patents_per_anchor": 40,
+      "stub_links_per_anchor_type_direction": 25,
+      "technologies_per_anchor": 60,
+      "write_batch": 1000
+    },
+    "fetchedAt": "2026-11-26T20:00:24Z",
+    "name": "companies2",
+    "neo4jEdition": "enterprise",
+    "neo4jVersion": "2026.05.0",
+    "sourceNodes": 568315,
+    "sourceRelationships": 2530106
+  },
+  "tables": {
+    "annual-revenue.csv": {
+      "bytes": 218075,
+      "columns": [
+        {
+          "name": "id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "name": "year",
+          "property": "year",
+          "type": "INTEGER"
+        },
+        {
+          "name": "value",
+          "property": "value",
+          "type": "FLOAT"
+        },
+        {
+          "name": "currency",
+          "property": "currency",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "kind": "node",
+      "label": "AnnualRevenue",
+      "rows": 2412,
+      "sha256": "48b42af429ddf47747fa9f6282c631fe66afccdd911d048de5fb406592fab3b2"
+    },
+    "article-has-chunk-chunk.csv": {
+      "bytes": 159841,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:id",
+          "property": "id",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Article"
+      },
+      "key": [
+        "from:uri",
+        "to:id"
+      ],
+      "kind": "relationship",
+      "rows": 1845,
+      "sha256": "8b6cad587de1fea8a294bd36231cf96a62ea61dc8e1db3885c75bd24f92c73ca",
+      "to": {
+        "key": "id",
+        "label": "Chunk"
+      },
+      "type": "HAS_CHUNK"
+    },
+    "article-mentions-organization.csv": {
+      "bytes": 90690,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Article"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 1015,
+      "sha256": "5c8cccc49c70d9d53ef9d5ac39a4712977cdb5b8a1dd72d0763c94bc22519206",
+      "to": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "type": "MENTIONS"
+    },
+    "article.csv": {
+      "bytes": 253892,
+      "columns": [
+        {
+          "name": "uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "name": "title",
+          "property": "title",
+          "type": "STRING"
+        },
+        {
+          "name": "date",
+          "property": "date",
+          "type": "ZONED DATETIME"
+        },
+        {
+          "name": "siteName",
+          "property": "siteName",
+          "type": "STRING"
+        },
+        {
+          "name": "sentiment",
+          "property": "sentiment",
+          "type": "FLOAT"
+        },
+        {
+          "name": "pageUrl",
+          "property": "pageUrl",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "uri"
+      ],
+      "kind": "node",
+      "label": "Article",
+      "rows": 1012,
+      "sha256": "84db71134534748ddfa43e3189d054540fdf383f6d2e95221d01dc205542fa58"
+    },
+    "chunk-embeddings.f32": {
+      "bytes": 2833920,
+      "dimension": 384,
+      "encoding": "float32-le",
+      "kind": "vectors",
+      "label": "Chunk",
+      "property": "embedding",
+      "rows": 1845,
+      "rowsOf": "chunk.csv",
+      "sha256": "0142c29c397d34093c20cd8a0522a57ebe47e597240e724e61b23ae40e88bda2",
+      "sourceProperty": "embedding_sbert",
+      "type": "VECTOR<FLOAT32>(384)"
+    },
+    "chunk.csv": {
+      "bytes": 3503402,
+      "columns": [
+        {
+          "name": "id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "name": "index",
+          "property": "index",
+          "type": "INTEGER"
+        },
+        {
+          "name": "text",
+          "property": "text",
+          "type": "STRING"
+        },
+        {
+          "name": "sentiment",
+          "property": "sentiment",
+          "type": "FLOAT"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "kind": "node",
+      "label": "Chunk",
+      "rows": 1845,
+      "sha256": "60021f9226580db0754eea9b8474902e0ff5287c9ad7435875f667ba2da746f2",
+      "vectors": "chunk-embeddings.f32"
+    },
+    "city-in-country-country.csv": {
+      "bytes": 54258,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "id",
+        "label": "City",
+        "sharedLabel": "Place"
+      },
+      "key": [
+        "from:id",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 649,
+      "sha256": "cb09bb0c991125bcb37eba5fb20639cebf56abbab7332f577a033ae4bb9c29c1",
+      "to": {
+        "key": "uri",
+        "label": "Country"
+      },
+      "type": "IN_COUNTRY"
+    },
+    "city-in-region-region.csv": {
+      "bytes": 54339,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:id",
+          "property": "id",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "id",
+        "label": "City"
+      },
+      "key": [
+        "from:id",
+        "to:id"
+      ],
+      "kind": "relationship",
+      "rows": 650,
+      "sha256": "2811dbfabd04f1795a19717c1c4944a454c06a18738d0b1210c2e30500729d7b",
+      "to": {
+        "key": "id",
+        "label": "Region"
+      },
+      "type": "IN_REGION"
+    },
+    "city.csv": {
+      "bytes": 69517,
+      "columns": [
+        {
+          "name": "id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        },
+        {
+          "name": "location",
+          "property": "location",
+          "type": "POINT"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "kind": "node",
+      "label": "City",
+      "rows": 650,
+      "sha256": "f176af2a5244cf4bd01f39d220f2ce733c9096ee2baa15ad47ce2e10290226e5"
+    },
+    "country.csv": {
+      "bytes": 3522,
+      "columns": [
+        {
+          "name": "uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "uri"
+      ],
+      "kind": "node",
+      "label": "Country",
+      "rows": 59,
+      "sha256": "37223032af3a7e407b68a3d83646272b9f6b87f76e122263993278cec2b4b5e1"
+    },
+    "cpc-class.csv": {
+      "bytes": 124394,
+      "columns": [
+        {
+          "name": "code",
+          "property": "code",
+          "type": "STRING"
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "code"
+      ],
+      "kind": "node",
+      "label": "CPCClass",
+      "rows": 1530,
+      "sha256": "e6ec67a4459900c6b7895e0dfc6af040498434c4c924a349034589c8d2a0f1f2"
+    },
+    "industry-category.csv": {
+      "bytes": 15360,
+      "columns": [
+        {
+          "name": "uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        },
+        {
+          "name": "level",
+          "property": "level",
+          "type": "INTEGER"
+        }
+      ],
+      "key": [
+        "uri"
+      ],
+      "kind": "node",
+      "label": "IndustryCategory",
+      "rows": 203,
+      "sha256": "c1fe7cf5b98239844bf00cbd3668d949ea94290cf070671605b3c5746b4abb66"
+    },
+    "investment.csv": {
+      "bytes": 43239,
+      "columns": [
+        {
+          "name": "id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "name": "series",
+          "property": "series",
+          "type": "STRING"
+        },
+        {
+          "name": "amount",
+          "property": "amount",
+          "type": "FLOAT"
+        },
+        {
+          "name": "currency",
+          "property": "currency",
+          "type": "STRING"
+        },
+        {
+          "name": "date",
+          "property": "date",
+          "type": "DATE"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "kind": "node",
+      "label": "Investment",
+      "rows": 456,
+      "sha256": "f60dfbeef92ecf7098599e8ad14709f4a999e2841026b26b526aaf0c5f59e8c9"
+    },
+    "investor-organization.csv": {
+      "bytes": 13404,
+      "columns": [
+        {
+          "name": "uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "uri"
+      ],
+      "kind": "label",
+      "label": "Investor",
+      "member": "Organization",
+      "rows": 268,
+      "sha256": "b6a7fe95292d5d0f84bae4fb21c109d65b967876a09e79eaf00ab84e753ebc2f"
+    },
+    "investor-person.csv": {
+      "bytes": 1586,
+      "columns": [
+        {
+          "name": "uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "uri"
+      ],
+      "kind": "label",
+      "label": "Investor",
+      "member": "Person",
+      "rows": 33,
+      "sha256": "cc945bea054988cfc35d3259c0d7cf747ca35ffbb0790e649baf92a63b1b07c4"
+    },
+    "naics-code-broader-naics-code.csv": {
+      "bytes": 9664,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:code",
+          "property": "code",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:code",
+          "property": "code",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "code",
+        "label": "NAICSCode"
+      },
+      "key": [
+        "from:code",
+        "to:code"
+      ],
+      "kind": "relationship",
+      "rows": 689,
+      "sha256": "6364c3aa125ad372886028ef71a26d9b3a871ad0b1b2ee75a83bc08d1d2b5ef1",
+      "to": {
+        "key": "code",
+        "label": "NAICSCode"
+      },
+      "type": "BROADER"
+    },
+    "naics-code.csv": {
+      "bytes": 34040,
+      "columns": [
+        {
+          "name": "code",
+          "property": "code",
+          "type": "STRING"
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        },
+        {
+          "name": "level",
+          "property": "level",
+          "type": "INTEGER"
+        }
+      ],
+      "key": [
+        "code"
+      ],
+      "kind": "node",
+      "label": "NAICSCode",
+      "rows": 713,
+      "sha256": "9b7c4356d5688ae581827ba6382bd8d61a4283a84cac7af17c302b540d85b2c4"
+    },
+    "organization-applied-for-patent.csv": {
+      "bytes": 147216,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 1472,
+      "sha256": "6332d7beb7d8d6cbe126d8c8839ef8599615acb8290f20f2f1f4addbbb944760",
+      "to": {
+        "key": "uri",
+        "label": "Patent"
+      },
+      "type": "APPLIED_FOR"
+    },
+    "organization-assigned-patent.csv": {
+      "bytes": 119616,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 1196,
+      "sha256": "099167c2332427bef34aaaed8620f96f395163e382b79eb1e896d4d70a57259a",
+      "to": {
+        "key": "uri",
+        "label": "Patent"
+      },
+      "type": "ASSIGNED"
+    },
+    "organization-classified-as-naics-code.csv": {
+      "bytes": 230183,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:code",
+          "property": "code",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:code"
+      ],
+      "kind": "relationship",
+      "rows": 4038,
+      "sha256": "e869c6b22fea308935a0049e5cd4ea27ea7a4f276a95f4fde7beee75170de46c",
+      "to": {
+        "key": "code",
+        "label": "NAICSCode"
+      },
+      "type": "CLASSIFIED_AS"
+    },
+    "organization-filed-sec-filing.csv": {
+      "bytes": 128792,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:id",
+          "property": "id",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:id"
+      ],
+      "kind": "relationship",
+      "rows": 1065,
+      "sha256": "f32402584931649ecb2c49f2817ff4de1ca6e187391637d7a2d3896c3f550969",
+      "to": {
+        "key": "id",
+        "label": "SECFiling"
+      },
+      "type": "FILED"
+    },
+    "organization-founded-by-person.csv": {
+      "bytes": 24870,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 252,
+      "sha256": "35093ea3d794284adc452c6e2e6ef3ff11e85a001f3caa0ea5457ba9db472571",
+      "to": {
+        "key": "uri",
+        "label": "Person"
+      },
+      "type": "FOUNDED_BY"
+    },
+    "organization-has-board-member-person.csv": {
+      "bytes": 273644,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 2760,
+      "sha256": "b583fb448187b1abee183d22a70ae0dce8b9db93c3ffa5636b4fc3c33dea7042",
+      "to": {
+        "key": "uri",
+        "label": "Person"
+      },
+      "type": "HAS_BOARD_MEMBER"
+    },
+    "organization-has-category-industry-category.csv": {
+      "bytes": 128916,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 1289,
+      "sha256": "42b69c09348efb2c4ba92f0f6828e442ff33f85646509d86bdc1a80ce89897a7",
+      "to": {
+        "key": "uri",
+        "label": "IndustryCategory"
+      },
+      "type": "HAS_CATEGORY"
+    },
+    "organization-has-ceo-person.csv": {
+      "bytes": 13532,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 137,
+      "sha256": "5e7052f8ceb2d290853808f383ed667b337c6d92f044e86750d2b704857aa9f1",
+      "to": {
+        "key": "uri",
+        "label": "Person"
+      },
+      "type": "HAS_CEO"
+    },
+    "organization-has-competitor-organization.csv": {
+      "bytes": 165816,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 1658,
+      "sha256": "9c26301950abfb21b186b9ab54e828280c75606fa9530323558bd64a3a6f7131",
+      "to": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "type": "HAS_COMPETITOR"
+    },
+    "organization-has-customer-organization.csv": {
+      "bytes": 121416,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 1214,
+      "sha256": "bc0bdaf0d346bee720b5cc0bdfaa7fcb01da2c4ebab2aa6b6a486c7123fa3973",
+      "to": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "type": "HAS_CUSTOMER"
+    },
+    "organization-has-investment-investment.csv": {
+      "bytes": 48867,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:id",
+          "property": "id",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:id"
+      ],
+      "kind": "relationship",
+      "rows": 456,
+      "sha256": "22580f34b5a3801d0d08f62489df5a3189824366519f3eef5427b221019212aa",
+      "to": {
+        "key": "id",
+        "label": "Investment"
+      },
+      "type": "HAS_INVESTMENT"
+    },
+    "organization-has-partner-organization.csv": {
+      "bytes": 199516,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 1995,
+      "sha256": "340e778032994a2952da2fd18f29800d842ade20b34d5d4171ad7064598bac3f",
+      "to": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "type": "HAS_PARTNER"
+    },
+    "organization-has-subsidiary-organization.csv": {
+      "bytes": 4316,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 43,
+      "sha256": "c1d3ac270f4adb8eb001acfef6e5aabe5813f96d65773f2d53ade69989b3b5b9",
+      "to": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "type": "HAS_SUBSIDIARY"
+    },
+    "organization-has-supplier-organization.csv": {
+      "bytes": 124216,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 1242,
+      "sha256": "911cd2924310048c9783a90719023eb08771cc671f410f0b75f74c4ea1bae1fe",
+      "to": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "type": "HAS_SUPPLIER"
+    },
+    "organization-in-city-city.csv": {
+      "bytes": 245644,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "name": "isPrimary",
+          "property": "isPrimary",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "isCurrent",
+          "property": "isCurrent",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "isHeadOffice",
+          "property": "isHeadOffice",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "address",
+          "property": "address",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:id"
+      ],
+      "kind": "relationship",
+      "rows": 1621,
+      "sha256": "b2cc94021a0bcc2e0151eedebd591f6763034b9566902f9bce79a40c6aa7838d",
+      "to": {
+        "key": "id",
+        "label": "City"
+      },
+      "type": "IN_CITY"
+    },
+    "organization-invested-in-investment.csv": {
+      "bytes": 47783,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:id",
+          "property": "id",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization",
+        "sharedLabel": "Investor"
+      },
+      "key": [
+        "from:uri",
+        "to:id"
+      ],
+      "kind": "relationship",
+      "rows": 446,
+      "sha256": "a60507faf44cc1fd04a1083526c4bc9e9ed07085d228ce7c1b2c7bfc7f99f043",
+      "to": {
+        "key": "id",
+        "label": "Investment"
+      },
+      "type": "INVESTED_IN"
+    },
+    "organization-predecessor-organization.csv": {
+      "bytes": 316,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 3,
+      "sha256": "65f9fd682c0f6cb3e1d77f53f08dca3fbc577e433af1cc9195ac259956320e21",
+      "to": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "type": "PREDECESSOR"
+    },
+    "organization-reported-annual-revenue.csv": {
+      "bytes": 282219,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:id",
+          "property": "id",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:id"
+      ],
+      "kind": "relationship",
+      "rows": 2412,
+      "sha256": "6bf05dd314253ea54bcf8b56ed20cdeeac6c214e0d36aa8a3ebf2b1f67fa8b26",
+      "to": {
+        "key": "id",
+        "label": "AnnualRevenue"
+      },
+      "type": "REPORTED"
+    },
+    "organization-uses-technology-technology.csv": {
+      "bytes": 266761,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:name",
+          "property": "name",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Organization"
+      },
+      "key": [
+        "from:uri",
+        "to:name"
+      ],
+      "kind": "relationship",
+      "rows": 4270,
+      "sha256": "d83384e60833e8cb70bbca1ae604c2e186affbdb1786e5d0fd55bd58f8db167a",
+      "to": {
+        "key": "name",
+        "label": "Technology"
+      },
+      "type": "USES_TECHNOLOGY"
+    },
+    "organization.csv": {
+      "bytes": 155696,
+      "columns": [
+        {
+          "name": "uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        },
+        {
+          "name": "fullName",
+          "property": "fullName",
+          "type": "STRING"
+        },
+        {
+          "name": "summary",
+          "property": "summary",
+          "type": "STRING"
+        },
+        {
+          "name": "description",
+          "property": "description",
+          "type": "STRING"
+        },
+        {
+          "name": "homepageUri",
+          "property": "homepageUri",
+          "type": "STRING"
+        },
+        {
+          "name": "importance",
+          "property": "importance",
+          "type": "FLOAT"
+        },
+        {
+          "name": "nbEmployees",
+          "property": "nbEmployees",
+          "type": "INTEGER"
+        },
+        {
+          "name": "foundingDate",
+          "property": "foundingDate",
+          "type": "DATE"
+        },
+        {
+          "name": "foundingDatePrecision",
+          "property": "foundingDatePrecision",
+          "type": "INTEGER"
+        },
+        {
+          "name": "isPublic",
+          "property": "isPublic",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "isAcquired",
+          "property": "isAcquired",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "isDissolved",
+          "property": "isDissolved",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "isNonProfit",
+          "property": "isNonProfit",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "stockExchange",
+          "property": "stockExchange",
+          "type": "STRING"
+        },
+        {
+          "name": "stockSymbol",
+          "property": "stockSymbol",
+          "type": "STRING"
+        },
+        {
+          "name": "ipoDate",
+          "property": "ipoDate",
+          "type": "DATE"
+        },
+        {
+          "name": "revenueValue",
+          "property": "revenueValue",
+          "type": "FLOAT"
+        },
+        {
+          "name": "revenueCurrency",
+          "property": "revenueCurrency",
+          "type": "STRING"
+        },
+        {
+          "name": "capitalizationValue",
+          "property": "capitalizationValue",
+          "type": "FLOAT"
+        },
+        {
+          "name": "capitalizationCurrency",
+          "property": "capitalizationCurrency",
+          "type": "STRING"
+        },
+        {
+          "name": "totalInvestmentValue",
+          "property": "totalInvestmentValue",
+          "type": "FLOAT"
+        },
+        {
+          "name": "totalInvestmentCurrency",
+          "property": "totalInvestmentCurrency",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "uri"
+      ],
+      "kind": "node",
+      "label": "Organization",
+      "rows": 398,
+      "sha256": "ec1306f92b66777d8cff422cef3c3278565264c8b1e82f5b5163f47b16641d0b"
+    },
+    "patent-cites-patent.csv": {
+      "bytes": 102516,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Patent"
+      },
+      "key": [
+        "from:uri",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 1025,
+      "sha256": "3681e648be524f2ad81cf4be4605581742d8459e60631a3165464cd047e93ca3",
+      "to": {
+        "key": "uri",
+        "label": "Patent"
+      },
+      "type": "CITES"
+    },
+    "patent-has-cpc-class-cpc-class.csv": {
+      "bytes": 319793,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:code",
+          "property": "code",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Patent"
+      },
+      "key": [
+        "from:uri",
+        "to:code"
+      ],
+      "kind": "relationship",
+      "rows": 5245,
+      "sha256": "5f57680fbf8f84d09d5fb8b2e113559f1e5d873d1cae0790f8dad5c4c7240cc7",
+      "to": {
+        "key": "code",
+        "label": "CPCClass"
+      },
+      "type": "HAS_CPC_CLASS"
+    },
+    "patent.csv": {
+      "bytes": 1280664,
+      "columns": [
+        {
+          "name": "uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "name": "patentNumber",
+          "property": "patentNumber",
+          "type": "STRING"
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "STRING"
+        },
+        {
+          "name": "applicationNumber",
+          "property": "applicationNumber",
+          "type": "STRING"
+        },
+        {
+          "name": "applicationDate",
+          "property": "applicationDate",
+          "type": "DATE"
+        },
+        {
+          "name": "grantedDate",
+          "property": "grantedDate",
+          "type": "DATE"
+        },
+        {
+          "name": "importance",
+          "property": "importance",
+          "type": "FLOAT"
+        },
+        {
+          "name": "abstract",
+          "property": "abstract",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "uri"
+      ],
+      "kind": "node",
+      "label": "Patent",
+      "rows": 1464,
+      "sha256": "b2aa17972416e5235ea67620c6dbdc8fc553f48917364c18ada612a2e351749d"
+    },
+    "person-invested-in-investment.csv": {
+      "bytes": 4016,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:id",
+          "property": "id",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "uri",
+        "label": "Person",
+        "sharedLabel": "Investor"
+      },
+      "key": [
+        "from:uri",
+        "to:id"
+      ],
+      "kind": "relationship",
+      "rows": 38,
+      "sha256": "17ffac17bb155c4b989056e9fd2f555164cb51fecdf5aff5ec99b04b2d0ffad4",
+      "to": {
+        "key": "id",
+        "label": "Investment"
+      },
+      "type": "INVESTED_IN"
+    },
+    "person.csv": {
+      "bytes": 271157,
+      "columns": [
+        {
+          "name": "uri",
+          "property": "uri",
+          "type": "STRING"
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        },
+        {
+          "name": "summary",
+          "property": "summary",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "uri"
+      ],
+      "kind": "node",
+      "label": "Person",
+      "rows": 2905,
+      "sha256": "890e08a824e8f06e4def0f35b03e6a12fac245818a55bfde7573a6f9dc7b502c"
+    },
+    "place-city.csv": {
+      "bytes": 21828,
+      "columns": [
+        {
+          "name": "id",
+          "property": "id",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "kind": "label",
+      "label": "Place",
+      "member": "City",
+      "rows": 650,
+      "sha256": "7a93ff123bf84209fe37e5d562570e96cc22cceac58822319f33099ab54d7b77"
+    },
+    "place-region.csv": {
+      "bytes": 13003,
+      "columns": [
+        {
+          "name": "id",
+          "property": "id",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "kind": "label",
+      "label": "Place",
+      "member": "Region",
+      "rows": 260,
+      "sha256": "58216c2da9157717f790c8d885eb4ea07fae073563505b58677575df1c2dc3b3"
+    },
+    "region-in-country-country.csv": {
+      "bytes": 25915,
+      "columns": [
+        {
+          "end": "from",
+          "name": "from:id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "end": "to",
+          "name": "to:uri",
+          "property": "uri",
+          "type": "STRING"
+        }
+      ],
+      "from": {
+        "key": "id",
+        "label": "Region",
+        "sharedLabel": "Place"
+      },
+      "key": [
+        "from:id",
+        "to:uri"
+      ],
+      "kind": "relationship",
+      "rows": 259,
+      "sha256": "8e7d1e6da37716302307b7926c7f3aca0acabef6025fa37891d703a7f2e05ea0",
+      "to": {
+        "key": "uri",
+        "label": "Country"
+      },
+      "type": "IN_COUNTRY"
+    },
+    "region.csv": {
+      "bytes": 16289,
+      "columns": [
+        {
+          "name": "id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "kind": "node",
+      "label": "Region",
+      "rows": 260,
+      "sha256": "d3acd8983919809ec455b2e24fc7719c317901fd1d29b1e077d0968ce6bcbb7a"
+    },
+    "sec-filing.csv": {
+      "bytes": 190060,
+      "columns": [
+        {
+          "name": "id",
+          "property": "id",
+          "type": "STRING"
+        },
+        {
+          "name": "formType",
+          "property": "formType",
+          "type": "STRING"
+        },
+        {
+          "name": "filingDate",
+          "property": "filingDate",
+          "type": "DATE"
+        },
+        {
+          "name": "periodOfReport",
+          "property": "periodOfReport",
+          "type": "DATE"
+        },
+        {
+          "name": "documentUrl",
+          "property": "documentUrl",
+          "type": "STRING"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "kind": "node",
+      "label": "SECFiling",
+      "rows": 1065,
+      "sha256": "d2e76caf31269d567a970914bd873f68579a0b6b2cdd91ca91d62f62d286f051"
+    },
+    "technology.csv": {
+      "bytes": 12546,
+      "columns": [
+        {
+          "name": "name",
+          "property": "name",
+          "type": "STRING"
+        },
+        {
+          "name": "categories",
+          "property": "categories",
+          "type": "LIST<STRING>"
+        }
+      ],
+      "key": [
+        "name"
+      ],
+      "kind": "node",
+      "label": "Technology",
+      "rows": 204,
+      "sha256": "872139ee3e90801740d1d0bfdc103a323eb61b48543d1bd46c54e2542106e2fe"
+    }
+  },
+  "totals": {
+    "bytes": 12470265,
+    "bytesWithoutVectors": 9636345,
+    "files": 49,
+    "nodeCount": 15176,
+    "nodes": {
+      "AnnualRevenue": 2412,
+      "Article": 1012,
+      "CPCClass": 1530,
+      "Chunk": 1845,
+      "City": 650,
+      "Country": 59,
+      "IndustryCategory": 203,
+      "Investment": 456,
+      "NAICSCode": 713,
+      "Organization": 398,
+      "Patent": 1464,
+      "Person": 2905,
+      "Region": 260,
+      "SECFiling": 1065,
+      "Technology": 204
+    },
+    "relationshipCount": 38984,
+    "relationships": {
+      "APPLIED_FOR": 1472,
+      "ASSIGNED": 1196,
+      "BROADER": 689,
+      "CITES": 1025,
+      "CLASSIFIED_AS": 4038,
+      "FILED": 1065,
+      "FOUNDED_BY": 252,
+      "HAS_BOARD_MEMBER": 2760,
+      "HAS_CATEGORY": 1289,
+      "HAS_CEO": 137,
+      "HAS_CHUNK": 1845,
+      "HAS_COMPETITOR": 1658,
+      "HAS_CPC_CLASS": 5245,
+      "HAS_CUSTOMER": 1214,
+      "HAS_INVESTMENT": 456,
+      "HAS_PARTNER": 1995,
+      "HAS_SUBSIDIARY": 43,
+      "HAS_SUPPLIER": 1242,
+      "INVESTED_IN": 484,
+      "IN_CITY": 1621,
+      "IN_COUNTRY": 908,
+      "IN_REGION": 650,
+      "MENTIONS": 1015,
+      "PREDECESSOR": 3,
+      "REPORTED": 2412,
+      "USES_TECHNOLOGY": 4270
+    }
+  }
+}

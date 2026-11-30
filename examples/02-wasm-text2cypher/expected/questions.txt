@@ -1,0 +1,230 @@
+# The scored questions, data/questions.json (harness/questions.mjs, Relate 1.3.0 WASM)
+
+## The file
+
+43 questions, each with every field it needs and nothing else: yes
+
+tag                questions  suggested  meaning
+control                   15          2  the schema and the instructions both variants get are enough: labels, relationship ends, property names and types
+dialect                    4          0  a control that rests on a rule of Relate's Cypher which the shared instructions state (a descending sort puts nulls first, a vector SEARCH is written inside the pattern that restricts it, a full-text text is whole words); the ontology adds nothing, so it is not a trap
+direction                  6          1  a relationship between two nodes of one label, whose direction only the ontology states
+one-way                    3          3  a symmetric link stored from one side only, or a pair of inverse links each partly recorded
+funding-round              4          1  the funding round is a node between the recipient and its investors, who are organizations or people
+vocabulary                 6          3  a coded value whose spelling only the ontology lists (form types, round series, patent status, exchanges)
+alias                      3          3  the question's word is not the property's name (ticker, HQ)
+money                      4          0  an amount in plain currency units, in the currency stored beside it
+head-office                2          1  the headquarters flag, missing on most organizations, and the fallback to current primary offices
+naics                      2          0  the NAICS tree: sectors spanning several codes, classification at every level, BROADER from narrow to broad
+yearly-revenue             2          0  revenue of a given year, or over time, is an AnnualRevenue node, not the headline figure
+applicant-owner            3          1  a patent's applicant (APPLIED_FOR) and owner (ASSIGNED) are separate and can differ
+citations                  2          0  CITES runs from the citing patent to the cited one
+full-text                  2          0  names compare exactly; a word in a name is found through the full-text index
+
+controls: 15 of 43, 4 of them resting on a rule of Relate's Cypher the shared instructions state; traps, questions that test something the schema and the instructions cannot say: 28
+suggested (10): ceo-microsoft [control]; founded-boeing [control]; customers-goldman-sachs [direction, one-way]; competitors-count-microsoft [one-way]; partners-nike [one-way]; grants-energy-department [funding-round, vocabulary]; ticker-ba-nyse [alias, vocabulary]; listed-tokyo [alias, vocabulary]; head-office-ups [head-office, alias]; patents-count-microsoft [applicant-owner]
+no question or gold query is one of the cookbook's 16 entries: yes
+
+## The elements each gold query uses, against the document
+
+222 element references to 65 elements (12 node, 22 relationship, 29 property, 2 index); all resolve: yes
+each gold query uses exactly the elements it lists (an index counts for the properties it covers): yes
+
+## Every gold query on the store
+
+the store: 15176 nodes, 38984 relationships, built from the document by web/load.js
+$search_vector: the search_text vectors in embeddings.json
+
+ok  ceo-microsoft    1 row   329717813bf96850  ceo
+    Who is the chief executive of Microsoft?
+    first: ["Satya Nadella"]
+ok  board-size-ibm    1 row   0d5b93929a3d3a56  boardMembers
+    How many people sit on IBM's board of directors?
+    first: [41]
+ok  founders-meta    5 rows  5340206bd668f1ea  founder
+    List the names of the people who founded Meta Platforms.
+    first: ["Andrew McCollum"]
+ok  ceo-of-two    2 rows  ea5c593a3a63fe98  ceo, organization
+    Which person is the chief executive of more than one organization, and which organizations does that person lead?
+    first: ["Sundar Pichai","Alphabet"]
+ok  shared-board-apple-disney    2 rows  595767acf96a9c1b  director
+    Which people sit on the boards of both Apple Inc. and Disney?
+    first: ["Monica Lozano"]
+ok  shared-technology-tesla-toyota   14 rows  009ff4664d7bcf42  technology
+    Which technologies do both Tesla and Toyota Motor use?
+    first: ["Cacti"]
+ok  founded-boeing    1 row   30f4301457ad72a4  founded
+    On what date was Boeing founded?
+    first: ["1916-07-15"]
+ok  articles-nestle    1 row   c93ca7a36b9a7931  articles
+    How many news articles mention Nestlé?
+    first: [5]
+ok  filings-alphabet    1 row   efce1b2027304206  filings
+    How many SEC filings has Alphabet made?
+    first: [17]
+ok  boards-three-or-more   13 rows  c37737bfa47e481a  director
+    Which people sit on the boards of at least three organizations? List their names.
+    first: ["Alex Gorsky"]
+ok  boards-arnault    3 rows  e7448544f267cc0d  organization
+    On which organizations' boards does Bernard Arnault sit?
+    first: ["Carrefour"]
+ok  chain-above-youtube    2 rows  8e5e2b10bd95acd2  owner
+    Which organizations sit above YouTube in an ownership chain, at any distance?
+    first: ["Alphabet"]
+ok  predecessor-yum    1 row   9ecb96116b166725  predecessor
+    Which organization does the data name as the predecessor of Yum! Brands?
+    first: ["PepsiCo"]
+ok  successor-merrill-lynch    1 row   94e19d5e1f713798  successor
+    Which organization succeeded Merrill Lynch?
+    first: ["Bank of America"]
+ok  customers-goldman-sachs    8 rows  0c20e513bbc00ce4  customer
+    Which organizations are customers of Goldman Sachs?
+    first: ["Apple Inc."]
+ok  competitors-count-microsoft    1 row   294198d12cfddec0  competitors
+    How many different competitors does Microsoft have?
+    first: [34]
+ok  partners-nike   14 rows  db2c85893b1cf8f3  partner
+    Which organizations are Nike's partners?
+    first: ["Alibaba Group"]
+ok  investors-people-google    4 rows  64e1d9b58790206e  investor
+    Which people invested in Google's funding rounds?
+    first: ["Andy Bechtolsheim"]
+ok  portfolio-count-nvidia    1 row   bc564439e5b8846f  companies
+    How many different companies has Nvidia invested in?
+    first: [3]
+ok  grants-energy-department    8 rows  0b24b06e3d77890f  company
+    Which companies received grants from the US Department of Energy?
+    first: ["Caterpillar"]
+ok  annual-report-filers    1 row   d499f8011230b29b  organizations
+    How many organizations have filed an annual report with the SEC?
+    first: [74]
+ok  post-ipo-debt-meta    1 row   31d3c7aab009491b  raised
+    How much did Meta Platforms raise through post-IPO debt rounds, in US dollars?
+    first: [36000000000]
+ok  granted-patents-siemens    1 row   9a07861db2ba13eb  granted
+    How many of Siemens' patents have been granted?
+    first: [12]
+ok  ticker-ba-nyse    1 row   9b6ad74c64a6bcbe  company
+    Which company trades under the ticker BA on the New York Stock Exchange?
+    first: ["Boeing"]
+ok  listed-tokyo   11 rows  332e33cab11a286a  company, ticker
+    Which companies are listed on the Tokyo Stock Exchange? Give each company's name and ticker.
+    first: ["AB Volvo","VOLV-B"]
+ok  headcount-top-three    3 rows  143b8f314009d1f2  organization, employees
+    Which three organizations have the largest headcount, and how many employees does each have?
+    first: ["US Defense Department",2870000]
+ok  revenue-over-300-billion    7 rows  c5f297cdf2831519  company
+    Which companies, with their revenue stated in US dollars, report more than 300 billion?
+    first: ["Alphabet"]
+ok  funding-total-alibaba    2 rows  e17cf81b68a83b48  currency, raised
+    How much money has Alibaba Group raised in its funding rounds? Give the total for each currency in which an amount is recorded.
+    first: ["HKD",12023000000]
+ok  head-office-meta    1 row   b5c274eeb72fdb4b  city
+    In which city is Meta Platforms headquartered?
+    first: ["Menlo Park"]
+ok  head-office-ups    2 rows  2334c1c9331217f1  city
+    Where is UPS's HQ? List every city the data could mean.
+    first: ["Atlanta"]
+ok  naics-retail-count    1 row   3785e6db51cdacea  organizations
+    How many organizations are classified under the NAICS Retail Trade sector?
+    first: [43]
+ok  naics-sector-of-513210    1 row   51a4cbce9052778b  code, sector
+    Which NAICS sector does the code 513210 roll up to? Give the sector's code and name.
+    first: ["510000","Information"]
+ok  revenue-2020-microsoft    1 row   a9e84f8ad9a3498a  revenue, currency
+    What was Microsoft's revenue in fiscal year 2020, and in which currency?
+    first: [143015000000,"USD"]
+ok  revenue-peak-year-intel    1 row   3b2e470410044d63  year, revenue
+    In which year did Intel report its highest revenue in US dollars, and how much was it?
+    first: [2021,79024000000]
+ok  patents-count-microsoft    1 row   6bf7c2d3c74799ce  patents
+    How many patents does Microsoft have?
+    first: [15]
+ok  patents-fujitsu-applicants    1 row   8ec874740ba6d22a  applicant
+    Which organizations other than Fujitsu applied for patents that Fujitsu owns?
+    first: ["Toyota Motor"]
+ok  citing-walmart-patents    1 row   4dc05391c5504933  citingPatents
+    How many different patents cite at least one of Walmart's patents?
+    first: [18]
+ok  most-citing-bp-patent    1 row   86787ed27a7c7483  patent, title, cited
+    Which of BP's patents cites the most other patents? Give its number, its title and how many other patents it cites.
+    first: ["10697336","Fluid system",13]
+ok  word-bank-count    1 row   746a2f8f4a179533  organizations
+    How many organizations have the word 'Bank' in their name?
+    first: [27]
+ok  ceo-costco    1 row   0aa140fdf3c97636  ceo
+    Who is the chief executive of Costco?
+    first: ["Ron Vachris"]
+ok  ceo-hyundai    1 row   e51045d45f2a9cb6  ceo
+    Who is the chief executive of Hyundai?
+    first: ["Chung Eui-sun"]
+ok  news-boeing-labour    2 rows  066e09b514d8e123  article, passage
+    What does the news say about strikes and union talks at Boeing? Give the two most relevant passages with their article titles.
+    first: ["Boeing defence workers set to strike in US: union","Thousands of members of a union representing Boeing defen..."]
+    $search_vector: the vector of "workers strike and union contract talks"; the first passage is that chunk: yes
+ok  news-toyota-rivals-batteries    3 rows  92bad19b3eb84f95  competitor, article, passage
+    In the news about Toyota Motor's competitors, which three passages best match 'rising battery costs for electric vehicles'? Give the competitor, the article title and the passage.
+    first: ["Tesla","Rising Battery Costs Pressure EV Manufacturers: Is Tesla ...","Zinger Key Points\nIf EV demand continues to be strong, th..."]
+    $search_vector: the vector of "rising battery costs for electric vehicles"; the first passage is that chunk: yes
+
+final LIMITs checked for a tie at the cut on their first sort key: 3
+
+## web/score.js
+
+Edge cases (want / got: reason):
+ok  other column names, other column order: correct / correct: the same 2 rows
+ok  an extra column, not accepted: wrong / wrong: 2 columns where the answer has 1 (city); extra columns are not accepted for this question
+ok  an extra column, accepted: correct / correct: the same 2 rows; 1 extra column ignored
+ok  a column missing: wrong / wrong: 1 column where the answer needs 2 (revenue, currency)
+ok  rows in another order, no order asked: correct / correct: the same 3 rows
+ok  rows in another order, order asked: wrong / wrong: the right rows in another order; the question asks for them ordered by k
+ok  rows that tie on the asked order, swapped: correct / correct: the same 4 rows; in the asked order (k)
+ok  a repeated row, repeats count: wrong / wrong: 3 rows where the answer has 2; 1 row not in the answer (such as "Ford")
+ok  a repeated row, repeats ignored: correct / correct: the same 2 rows; repeated rows ignored
+ok  repeats ignored, but a row missing: wrong / wrong: 1 distinct row where the answer has 2; 1 of the answer's rows missing (such as "GM")
+ok  an extra column that repeats rows, repeats count: wrong / wrong: 3 rows where the answer has 2; 1 row not in the answer (such as "Nokia")
+ok  an extra column that repeats rows, repeats ignored: correct / correct: the same 2 rows; 1 extra column ignored; repeated rows ignored
+ok  a number within the tolerance: correct / correct: the same 1 row
+ok  a number outside the tolerance: wrong / wrong: 0.1235 where the answer is 0.123456789
+ok  an INTEGER against the same FLOAT: correct / correct: the same 1 row
+ok  a count that differs: wrong / wrong: 48 where the answer is 34
+ok  a string differing in case: wrong / wrong: "tesla" where the answer is "Tesla"
+ok  null against a missing key: correct / correct: the same 1 row
+ok  a list in another order: correct / correct: the same 1 row
+ok  a list with another element: wrong / wrong: ["Blue Owl","PayPal"] where the answer is ["PIMCO","Blue Owl"]
+ok  two gold columns with the same values: correct / correct: the same 2 rows
+ok  columns right one by one, rows paired wrongly: wrong / wrong: 2 of the answer's rows missing (such as ["Boeing","BA"]); 2 rows not in the answer (such as ["Boeing","BA.L"])
+ok  more rows than the answer: wrong / wrong: 3 distinct rows where the answer has 2; 1 row not in the answer (such as "c")
+ok  a whole node where a value is asked: wrong / wrong: column o holds whole nodes or relationships; the question asks for values
+ok  a failed query: wrong / wrong: the query failed: syntax error: parse error: Invalid input
+ok  no rows where the answer has rows: wrong / wrong: no rows; the answer has 1 row
+ok  no rows where the answer has none: correct / correct: no rows, as in the answer
+ok  order asked and repeats ignored, repeats in order: correct / correct: the same 2 rows; in the asked order (k); repeated rows ignored
+ok  a list for the rows of one column: correct / correct: the same 2 rows; the list in orgs read as one row per item
+ok  a list for the rows, one item wrong: wrong / wrong: 1 row where the answer has 2; 2 of the answer's rows missing (such as ["Sundar Pichai","Alphabet"]); 1 row not in the answer (such as ["Sundar Pichai",["Google","YouTube"]])
+ok  a list for the rows, an item more: wrong / wrong: 1 distinct row where the answer has 2; 2 of the answer's rows missing (such as "Intel"); 1 row not in the answer (such as ["Intel","Nokia","Yandex HQ"])
+ok  a list for the rows where an order is asked: wrong / wrong: 2 of the answer's rows missing (such as ["a",2]); 2 rows not in the answer (such as [["a"],2])
+
+Every gold result (43) against itself, with its columns renamed and reordered, its rows reversed (wrong only when an order is asked), with no rows, one row short, and with an extra column (wrong unless extra columns are accepted): as expected: yes
+
+Real queries on the store against the gold result (want / got: reason):
+ok  chain-above-youtube, HAS_SUBSIDIARY followed out of YouTube: wrong / wrong: no rows; the answer has 2 rows
+ok  chain-above-youtube, HAS_SUBSIDIARY followed in both directions: wrong / wrong: 3 distinct rows where the answer has 2; 1 row not in the answer (such as "YouTube")
+ok  chain-above-youtube, the same chain written from the other end: correct / correct: the same 2 rows
+ok  competitors-count-microsoft, HAS_COMPETITOR out of Microsoft only: wrong / wrong: 15 where the answer is 34
+ok  competitors-count-microsoft, undirected, without DISTINCT: wrong / wrong: 48 where the answer is 34
+ok  partners-nike, undirected without DISTINCT (repeats ignored for this question): correct / correct: the same 14 rows; repeated rows ignored
+ok  headcount-top-three, no IS NOT NULL before the descending sort: wrong / wrong: 3 of the answer's rows missing (such as ["US Defense Department",2870000]); 3 rows not in the answer (such as ["Artis Ventures",null])
+ok  revenue-over-300-billion, no currency filter: wrong / wrong: 42 distinct rows where the answer has 7; 35 rows not in the answer (such as "Panasonic")
+ok  annual-report-filers, formType '10-K' only: wrong / wrong: 55 where the answer is 74
+ok  granted-patents-siemens, grantedDate IS NOT NULL instead of the status: correct / correct: the same 1 row
+ok  ticker-ba-nyse, CONTAINS '(NYSE)' on the exchange: correct / correct: the same 1 row
+ok  naics-retail-count, the one code 440000: wrong / wrong: 41 where the answer is 43
+ok  revenue-2020-microsoft, the headline revenueValue: wrong / wrong: 1 of the answer's rows missing (such as [143015000000,"USD"]); 1 row not in the answer (such as [245122000000,"USD"])
+ok  revenue-peak-year-intel, the columns the other way round: correct / correct: the same 1 row
+ok  patents-count-microsoft, both relationships without DISTINCT: wrong / wrong: 21 where the answer is 15
+ok  word-bank-count, CONTAINS 'Bank': wrong / wrong: 30 where the answer is 27
+ok  word-bank-count, a whole-word regular expression: correct / correct: the same 1 row
+ok  ceo-costco, an exact name 'Costco': wrong / wrong: no rows; the answer has 1 row
+ok  ceo-costco, CONTAINS 'Costco' on the name: correct / correct: the same 1 row
+ok  news-boeing-labour, the gold search with the score and date as extra columns: correct / correct: the same 2 rows; 2 extra columns ignored
+ok  head-office-meta, isPrimary for the headquarters: wrong / wrong: 2 distinct rows where the answer has 1; 1 row not in the answer (such as "Toronto")

@@ -1,0 +1,406 @@
+# The Ontology view's Explore section (harness/explore.mjs)
+
+## The entries (web/ontology.js entry)
+
+95 entries: 17 node, 26 relationship, 10 vocabulary, 26 guidance, 16 cookbook; every element an entry names opens an entry: yes
+every node property opens its holder with itself marked: 79 of 79 yes
+direction: 24 relationship types are written in their direction, 2 matched without it (:HAS_COMPETITOR, :HAS_PARTNER)
+  :HAS_COMPETITOR: Match it without direction, (a)-[:HAS_COMPETITOR]-(b): the document says it is recorded from one side only, so a direction would miss the links stored the other way.
+end counts the document declares (11):
+  :HAS_CEO: each :Organization has at most 1 going out
+  :HAS_INVESTMENT: each :Investment has exactly 1 coming in
+  :INVESTED_IN: each :Investor has at least 1 going out
+  :REPORTED: each :AnnualRevenue has exactly 1 coming in
+  :FILED: each :SECFiling has exactly 1 coming in
+  :IN_REGION: each :City has exactly 1 going out
+  :IN_COUNTRY: each :Place has at most 1 going out
+  :BROADER: each :NAICSCode has at most 1 going out
+  :MENTIONS: each :Article has at least 1 going out
+  :HAS_CHUNK: each :Article has at most 4 going out
+  :HAS_CHUNK: each :Chunk has exactly 1 coming in
+
+## The store beside the document (web/profile.js, the engine's `profile`)
+
+a profile asked while the store was loading waited for it: :Chunk 1,845 (the manifest: 1,845) yes
+profile {}: fails, bad-request yes
+profile {"ref":"node:nosuch"}: none yes
+a property's profile is its holder's: node:organization yes
+
+:Organization 398 (manifest 398), 39 statements
+  uri (STRING): all 398, 398 distinct, always 49 characters
+  name (STRING): all 398, 398 distinct, 2 to 70 characters
+  fullName (STRING): 214 of 398 (54%), 214 distinct, 4 to 77 characters
+  summary (STRING): all 398, 351 distinct, 10 to 86 characters
+  description (STRING): 214 of 398 (54%), 214 distinct, 58 to 1,704 characters
+  homepageUri (STRING): 214 of 398 (54%), 214 distinct, 6 to 54 characters
+  importance (FLOAT): 214 of 398 (54%), 212 distinct, 78.348 to 100 (declared 0 to 100: within)
+  nbEmployees (INTEGER): 213 of 398 (54%), 209 distinct, 37 to 2,870,000 (declared 37 to 2870000: within)
+  foundingDate (DATE): 214 of 398 (54%), 195 distinct, 1477-01-01 to 2022-09-06 (declared 1477-01-01 to 2022-09-06: within)
+  foundingDatePrecision (INTEGER): 214 of 398 (54%), 3 distinct, 1 to 3; values "3" 195, "1" 18, "2" 1; outside the allowed values: 0
+  isPublic (BOOLEAN): 214 of 398 (54%), 2 distinct; values "true" 159, "false" 55
+  isAcquired (BOOLEAN): 214 of 398 (54%), 2 distinct; values "false" 191, "true" 23
+  isDissolved (BOOLEAN): 214 of 398 (54%), 2 distinct; values "false" 200, "true" 14
+  isNonProfit (BOOLEAN): 202 of 398 (51%), 2 distinct; values "false" 192, "true" 10
+  stockExchange (STRING): 160 of 398 (40%), 23 distinct, 4 to 43 characters; values "New York Stock Exchange (NYSE)" 65, "Nasdaq (NASDAQ)" 25, "Tokyo Stock Exchange (JPX)" 11, "Euronext Paris" 7, …; outside the allowed values: 0
+  stockSymbol (STRING): 160 of 398 (40%), 159 distinct, 1 to 9 characters; values "BA" 2, "0008" 1, "005380" 1, "1211" 1, …
+  ipoDate (DATE): 153 of 398 (38%), 136 distinct, 1897-01-01 to 2025-12-19 (declared 1897-01-01 to 2025-12-19: within)
+  revenueValue (FLOAT): 187 of 398 (47%), 187 distinct, 2,000,000 to 300,870,903,000,000 (declared 2000000 to 300870903000000: within)
+  revenueCurrency (STRING): 187 of 398 (47%), 16 distinct, always 3 characters; values "USD" 104, "EUR" 35, "CNY" 13, "JPY" 13, …; outside the vocabulary: 0
+  capitalizationValue (FLOAT): 146 of 398 (37%), 146 distinct, 697,936,000 to 1,018,290,000,000,000 (declared 697936000 to 1018290000000000: within)
+  capitalizationCurrency (STRING): 146 of 398 (37%), 14 distinct, always 3 characters; values "USD" 78, "EUR" 26, "JPY" 12, "CNY" 10, …; outside the vocabulary: 0
+  totalInvestmentValue (FLOAT): 90 of 398 (23%), 85 distinct, 20,000 to 1,060,000,000,000 (declared 20000 to 1060000000000: within)
+  totalInvestmentCurrency (STRING): 90 of 398 (23%), 10 distinct, always 3 characters; values "USD" 71, "EUR" 10, "INR" 2, "AED" 1, …; outside the vocabulary: 0
+:Person 2,905 (manifest 2,905), 5 statements
+  uri (STRING): all 2,905, 2,905 distinct, 3 to 49 characters
+  name (STRING): all 2,905, 2,882 distinct, 3 to 57 characters; values "Brian Gilvary" 2, "Cesar Conde" 2, "Christiane Benner" 2, "Florent Menegaux" 2, …
+  summary (STRING): 2,803 of 2,905 (96%), 2,061 distinct, 3 to 113 characters
+:Investor 301 (manifest 301), 2 statements
+  uri (STRING): all 301, 301 distinct, 13 to 49 characters
+:Investment 456 (manifest 456), 10 statements
+  id (STRING): all 456, 456 distinct, 56 to 57 characters
+  series (STRING): all 456, 20 distinct, 4 to 21 characters; values "Post Ipo Debt" 182, "Post Ipo Equity" 93, "Grant" 82, "Series Unknown" 15, …; outside the allowed values: 0
+  amount (FLOAT): 394 of 456 (86%), 231 distinct, 18,000 to 860,000,000,000 (declared 18000 to 860000000000: within)
+  currency (STRING): 394 of 456 (86%), 15 distinct, always 3 characters; values "USD" 308, "EUR" 47, "INR" 10, "AUD" 4, …; outside the vocabulary: 0
+  date (DATE): 455 of 456 (99%), 411 distinct, 1968-07-31 to 2026-01-27 (declared 1968-07-31 to 2026-01-27: within)
+:AnnualRevenue 2,412 (manifest 2,412), 7 statements
+  id (STRING): all 2,412, 2,412 distinct, always 66 characters
+  year (INTEGER): all 2,412, 28 distinct, 1994 to 2025 (declared 1994 to 2025: within)
+  value (FLOAT): all 2,412, 2,316 distinct, 2,000,000 to 302,231,360,000,000 (declared 2000000 to 302231360000000: within)
+  currency (STRING): all 2,412, 16 distinct, always 3 characters; values "USD" 1,578, "EUR" 435, "JPY" 159, "CNY" 94, …; outside the vocabulary: 0
+:SECFiling 1,065 (manifest 1,065), 8 statements
+  id (STRING): all 1,065, 1,065 distinct, 69 to 73 characters
+  formType (STRING): all 1,065, 10 distinct, 3 to 7 characters; values "10-K" 340, "8-K" 340, "20-F" 113, "DEF 14A" 100, …; outside the allowed values: 0
+  filingDate (DATE): all 1,065, 521 distinct, 2020-01-24 to 2026-02-06 (declared 2020-01-24 to 2026-02-06: within)
+  periodOfReport (DATE): 672 of 1,065 (63%), 55 distinct, 2018-03-31 to 2025-11-30 (declared 2018-03-31 to 2025-11-30: within)
+  documentUrl (STRING): all 1,065, 1,065 distinct, 77 to 97 characters
+:Place 910 (manifest 910), 2 statements
+  id (STRING): all 910, 910 distinct, 15 to 64 characters
+:City 650 (manifest 650), 5 statements
+  id (STRING): all 650, 650 distinct, 15 to 64 characters
+  name (STRING): all 650, 633 distinct, 1 to 31 characters; values "Arlington" 2, "Bedminster" 2, "Bella Vista" 2, "Birmingham" 2, …
+  location (POINT): all 650
+:Region 260 (manifest 260), 4 statements
+  id (STRING): all 260, 260 distinct, always 49 characters
+  name (STRING): all 260, 259 distinct, 4 to 35 characters; values "Washington" 2, "A Coruña Province" 1, "Alabama" 1, "Alba County" 1, …
+:Country 59 (manifest 59), 5 statements
+  uri (STRING): all 59, 59 distinct, always 49 characters
+  name (STRING): all 59, 59 distinct, 5 to 27 characters; values "Argentina" 1, "Australia" 1, "Austria" 1, "Belarus" 1, …; outside the allowed values: 0
+:IndustryCategory 203 (manifest 203), 4 statements
+  uri (STRING): all 203, 203 distinct, always 49 characters
+  name (STRING): all 203, 203 distinct, 5 to 41 characters
+  level (INTEGER): all 203, 5 distinct, 1 to 5 (declared 1 to 5: within)
+:NAICSCode 713 (manifest 713), 6 statements
+  code (STRING): all 713, 713 distinct, always 6 characters
+  name (STRING): all 713, 596 distinct, 8 to 114 characters
+  level (INTEGER): all 713, 5 distinct, 1 to 5 (declared 1 to 5: within); values "4" 266, "3" 191, "5" 140, "2" 92, …; outside the vocabulary: 0
+:Patent 1,464 (manifest 1,464), 12 statements
+  uri (STRING): all 1,464, 1,464 distinct, always 49 characters
+  patentNumber (STRING): all 1,464, 1,464 distinct, 7 to 11 characters
+  name (STRING): all 1,464, 1,378 distinct, 4 to 291 characters
+  status (STRING): all 1,464, 2 distinct, 6 to 7 characters; values "Active" 1,230, "Pending" 234; outside the allowed values: 0
+  applicationNumber (STRING): all 1,464, 1,464 distinct, always 8 characters
+  applicationDate (DATE): all 1,464, 906 distinct, 2004-09-10 to 2025-05-22 (declared 2004-09-10 to 2025-05-22: within)
+  grantedDate (DATE): 1,230 of 1,464 (84%), 489 distinct, 2013-01-29 to 2026-01-13 (declared 2013-01-29 to 2026-01-13: within)
+  importance (FLOAT): all 1,464, 1,323 distinct, 2.844 to 92.693 (declared 0 to 100: within)
+  abstract (STRING): 1,411 of 1,464 (96%), 1,364 distinct, 83 to 2,175 characters
+:CPCClass 1,530 (manifest 1,530), 5 statements
+  code (STRING): all 1,530, 1,530 distinct, 8 to 15 characters; values "G" 535, "H" 299, "B" 297, "A" 155, …; outside the vocabulary: 0
+  name (STRING): all 1,530, 1,512 distinct, 3 to 565 characters
+:Technology 204 (manifest 204), 5 statements
+  name (STRING): all 204, 204 distinct, 3 to 41 characters
+  categories (LIST<STRING>): all 204, 277 distinct, 1 to 26 items a list (declared 1 to 26: within); values "Energy" 7, "Human Resources Software" 5, "Application Performance Management Software" 4, "Cloud Security Software" 4, …
+:Article 1,012 (manifest 1,012), 7 statements
+  uri (STRING): all 1,012, 1,012 distinct, 35 to 40 characters
+  title (STRING): all 1,012, 1,012 distinct, 12 to 218 characters
+  date (ZONED DATETIME): all 1,012, 984 distinct, 2000-02-25 05:20 to 2026-02-20 10:51 (declared 2000-02-25T05:20:00Z to 2026-02-20T10:51:00Z: within)
+  siteName (STRING): all 1,012, 756 distinct, 2 to 165 characters
+  sentiment (FLOAT): all 1,012, 632 distinct, -0.975 to 0.998 (declared -1 to 1: within)
+  pageUrl (STRING): 1,011 of 1,012 (99%), 1,011 distinct, 27 to 423 characters
+:Chunk 1,845 (manifest 1,845), 6 statements
+  id (STRING): all 1,845, 1,845 distinct, 43 to 48 characters
+  index (INTEGER): all 1,845, 4 distinct, 0 to 3 (declared 0 to 3: within)
+  text (STRING): all 1,845, 1,845 distinct, 80 to 3,096 characters
+  sentiment (FLOAT): all 1,845, 626 distinct, -0.975 to 0.998 (declared -1 to 1: within)
+  embedding (VECTOR<FLOAT32>): all 1,845
+:HAS_SUBSIDIARY 43 (manifest 43), 3 statements
+  per :Organization going out: least 0, typical 0, most 3, 367 of 398 with none
+  per :Organization coming in: least 0, typical 0, most 3, 360 of 398 with none
+:PREDECESSOR 3 (manifest 3), 3 statements
+  per :Organization going out: least 0, typical 0, most 1, 395 of 398 with none
+  per :Organization coming in: least 0, typical 0, most 1, 395 of 398 with none
+:HAS_COMPETITOR 1,658 (manifest 1,658), 3 statements
+  per :Organization going out: least 0, typical 0, most 22, 199 of 398 with none
+  per :Organization coming in: least 0, typical 1, most 60, 192 of 398 with none
+:HAS_PARTNER 1,995 (manifest 1,995), 3 statements
+  per :Organization going out: least 0, typical 3, most 25, 186 of 398 with none
+  per :Organization coming in: least 0, typical 1, most 110, 165 of 398 with none
+:HAS_SUPPLIER 1,242 (manifest 1,242), 3 statements
+  per :Organization going out: least 0, typical 0, most 75, 232 of 398 with none
+  per :Organization coming in: least 0, typical 0, most 39, 223 of 398 with none
+:HAS_CUSTOMER 1,214 (manifest 1,214), 3 statements
+  per :Organization going out: least 0, typical 0, most 38, 227 of 398 with none
+  per :Organization coming in: least 0, typical 0, most 94, 237 of 398 with none
+:HAS_CEO 137 (manifest 137), 3 statements
+  per :Organization going out: least 0, typical 0, most 1, 261 of 398 with none; declared at most 1: holds
+  per :Person coming in: least 0, typical 0, most 2, 2,769 of 2,905 with none
+:HAS_BOARD_MEMBER 2,760 (manifest 2,760), 3 statements
+  per :Organization going out: least 0, typical 0, most 57, 250 of 398 with none
+  per :Person coming in: least 0, typical 1, most 3, 304 of 2,905 with none
+:FOUNDED_BY 252 (manifest 252), 3 statements
+  per :Organization going out: least 0, typical 0, most 15, 270 of 398 with none
+  per :Person coming in: least 0, typical 0, most 2, 2,655 of 2,905 with none
+:HAS_INVESTMENT 456 (manifest 456), 3 statements
+  per :Organization going out: least 0, typical 0, most 38, 284 of 398 with none
+  per :Investment coming in: least 1, typical 1, most 1, 0 of 456 with none; declared exactly 1: holds
+:INVESTED_IN 484 (manifest 484), 3 statements
+  per :Investor going out: least 1, typical 1, most 14, 0 of 301 with none; declared at least 1: holds
+  per :Investment coming in: least 0, typical 1, most 20, 184 of 456 with none
+:REPORTED 2,412 (manifest 2,412), 3 statements
+  per :Organization going out: least 0, typical 0, most 27, 227 of 398 with none
+  per :AnnualRevenue coming in: least 1, typical 1, most 1, 0 of 2,412 with none; declared exactly 1: holds
+:FILED 1,065 (manifest 1,065), 3 statements
+  per :Organization going out: least 0, typical 0, most 18, 324 of 398 with none
+  per :SECFiling coming in: least 1, typical 1, most 1, 0 of 1,065 with none; declared exactly 1: holds
+:IN_CITY 1,621 (manifest 1,621), 11 statements
+  isPrimary (BOOLEAN): all 1,621, 2 distinct; values "true" 855, "false" 766
+  isCurrent (BOOLEAN): all 1,621, 2 distinct; values "true" 1,611, "false" 10
+  isHeadOffice (BOOLEAN): 426 of 1,621 (26%), 2 distinct; values "false" 360, "true" 66; outside the vocabulary: 0
+  address (STRING): all 1,621, 1,609 distinct, 5 to 240 characters
+  per :Organization going out: least 0, typical 2, most 15, 184 of 398 with none
+  per :City coming in: least 1, typical 1, most 97, 0 of 650 with none
+:IN_REGION 650 (manifest 650), 3 statements
+  per :City going out: least 1, typical 1, most 1, 0 of 650 with none; declared exactly 1: holds
+  per :Region coming in: least 1, typical 1, most 46, 0 of 260 with none
+:IN_COUNTRY 908 (manifest 908), 3 statements
+  per :Place going out: least 0, typical 1, most 1, 2 of 910 with none; declared at most 1: holds
+  per :Country coming in: least 2, typical 4, most 372, 0 of 59 with none
+:HAS_CATEGORY 1,289 (manifest 1,289), 3 statements
+  per :Organization going out: least 0, typical 3, most 22, 186 of 398 with none
+  per :IndustryCategory coming in: least 1, typical 3, most 62, 0 of 203 with none
+:CLASSIFIED_AS 4,038 (manifest 4,038), 3 statements
+  per :Organization going out: least 0, typical 5, most 121, 184 of 398 with none
+  per :NAICSCode coming in: least 1, typical 3, most 75, 0 of 713 with none
+:BROADER 689 (manifest 689), 3 statements
+  per :NAICSCode going out: least 0, typical 1, most 1, 24 of 713 with none; declared at most 1: holds
+  per :NAICSCode coming in: least 0, typical 1, most 9, 335 of 713 with none
+:APPLIED_FOR 1,472 (manifest 1,472), 3 statements
+  per :Organization going out: least 0, typical 0, most 17, 277 of 398 with none
+  per :Patent coming in: least 0, typical 1, most 2, 3 of 1,464 with none
+:ASSIGNED 1,196 (manifest 1,196), 3 statements
+  per :Organization going out: least 0, typical 0, most 16, 289 of 398 with none
+  per :Patent coming in: least 0, typical 1, most 2, 276 of 1,464 with none
+:CITES 1,025 (manifest 1,025), 3 statements
+  per :Patent going out: least 0, typical 0, most 16, 1,177 of 1,464 with none
+  per :Patent coming in: least 0, typical 0, most 18, 1,147 of 1,464 with none
+:HAS_CPC_CLASS 5,245 (manifest 5,245), 3 statements
+  per :Patent going out: least 0, typical 2, most 56, 334 of 1,464 with none
+  per :CPCClass coming in: least 2, typical 2, most 27, 0 of 1,530 with none
+:USES_TECHNOLOGY 4,270 (manifest 4,270), 3 statements
+  per :Organization going out: least 0, typical 0, most 30, 248 of 398 with none
+  per :Technology coming in: least 1, typical 7, most 72, 0 of 204 with none
+:MENTIONS 1,015 (manifest 1,015), 3 statements
+  per :Article going out: least 1, typical 1, most 2, 0 of 1,012 with none; declared at least 1: holds
+  per :Organization coming in: least 0, typical 0, most 8, 249 of 398 with none
+:HAS_CHUNK 1,845 (manifest 1,845), 3 statements
+  per :Article going out: least 0, typical 2, most 4, 20 of 1,012 with none; declared at most 4: holds
+  per :Chunk coming in: least 1, typical 1, most 1, 0 of 1,845 with none; declared exactly 1: holds
+values of Investment.series: 20 values counted, 20 in the one_of, 0 nodes outside it; values "Post Ipo Debt" 182, "Post Ipo Equity" 93, "Grant" 82, "Series Unknown" 15, …
+  each value counted again by its own statement: 20 values, 0 differ yes
+values of SECFiling.formType: 10 values counted, 10 in the one_of, 0 nodes outside it; values "10-K" 340, "8-K" 340, "20-F" 113, "DEF 14A" 100, …
+  each value counted again by its own statement: 10 values, 0 differ yes
+values of Patent.status: 2 values counted, 2 in the one_of, 0 nodes outside it; values "Active" 1,230, "Pending" 234
+  each value counted again by its own statement: 2 values, 0 differ yes
+values of Organization.foundingDatePrecision: 3 values counted, 3 in the one_of, 0 nodes outside it; values "3" 195, "1" 18, "2" 1
+  each value counted again by its own statement: 3 values, 0 differ yes
+values of IN_CITY.isHeadOffice: 2 values counted, 3 in the vocabulary, 0 nodes outside it; values "false" 360, "true" 66
+  each value counted again by its own statement: 3 values, 0 differ yes
+values of NAICSCode.level: 5 values counted, 5 in the vocabulary, 0 nodes outside it; values "4" 266, "3" 191, "5" 140, "2" 92, …
+  each value counted again by its own statement: 5 values, 0 differ yes
+values of CPCClass.code: 9 values counted, 9 in the vocabulary, 0 nodes outside it; values "G" 535, "H" 299, "B" 297, "A" 155, …
+  each value counted again by its own statement: 9 values, 0 differ yes
+values of Country.name: 59 values counted, 59 in the one_of, 0 nodes outside it; values "Argentina" 1, "Australia" 1, "Austria" 1, "Belarus" 1, …
+  each value counted again by its own statement: 6 values, 0 differ yes
+values of Organization.stockExchange: 23 values counted, 23 in the one_of, 0 nodes outside it; values "New York Stock Exchange (NYSE)" 65, "Nasdaq (NASDAQ)" 25, "Tokyo Stock Exchange (JPX)" 11, "Euronext Paris" 7, …
+  each value counted again by its own statement: 23 values, 0 differ yes
+values of Organization.revenueCurrency: 16 values counted, 20 in the vocabulary, 0 nodes outside it; values "USD" 104, "EUR" 35, "CNY" 13, "JPY" 13, …
+  each value counted again by its own statement: 20 values, 0 differ yes
+
+218 statements in 43 profiles, each run through the guard as a generated query is
+counts equal the manifest's, required properties on every node, no value outside a one_of, every declared range and end count holds: yes
+
+## What each query uses (web/uses.js), against the gold queries' own element lists
+
+gold queries whose elements uses.js reads exactly as data/questions.json lists them: 43 of 43 yes; used against the rules: 0 yes
+the recording (gpt-6.2-sol), per question: elements each side's query uses, and those used against the rules:
+  ceo-microsoft                      schema 5 | grounded 5
+  board-size-ibm                     schema 5 | grounded 4
+  founders-meta                      schema 5 | grounded 5
+  ceo-of-two                         schema 6 | grounded 6
+  shared-board-apple-disney          schema 6 | grounded 7
+  shared-technology-tesla-toyota     schema 5 | grounded 5
+  founded-boeing                     schema 3 | grounded 4
+  articles-nestle                    schema 5 | grounded 4
+  filings-alphabet                   schema 6 | grounded 4
+  boards-three-or-more               schema 4 | grounded 4
+  boards-arnault                     schema 5 | grounded 5
+  chain-above-youtube                schema 4 | grounded 3
+  predecessor-yum                    schema 3 | grounded 3
+  successor-merrill-lynch            schema 3 | grounded 3
+  customers-goldman-sachs            schema 3 | grounded 5
+  competitors-count-microsoft        schema 4 (directed-link :HAS_COMPETITOR) | grounded 3
+  partners-nike                      schema 3 (directed-link :HAS_PARTNER) | grounded 4
+  investors-people-google            schema 10 | grounded 10
+  portfolio-count-nvidia             schema 8 | grounded 6
+  grants-energy-department           schema 10 | grounded 7
+  annual-report-filers               schema 4 (vocabulary-value SECFiling.formType; vocabulary-value SECFiling.formType) | grounded 4
+  post-ipo-debt-meta                 schema 7 | grounded 7
+  granted-patents-siemens            schema 8 | grounded 6
+  ticker-ba-nyse                     schema 4 | grounded 4
+  listed-tokyo                       schema 4 | grounded 4
+  headcount-top-three                schema 3 | grounded 4
+  revenue-over-300-billion           schema 4 | grounded 5
+  funding-total-alibaba              schema 6 | grounded 7
+  head-office-meta                   schema 7 | grounded 8
+  head-office-ups                    schema 11 | grounded 14
+  naics-retail-count                 schema 5 | grounded 6
+  naics-sector-of-513210             schema 4 | grounded 5
+  revenue-2020-microsoft             schema 7 | grounded 7
+  revenue-peak-year-intel            schema 7 | grounded 7
+  patents-count-microsoft            schema 4 | grounded 5
+  patents-fujitsu-applicants         schema 6 | grounded 5
+  citing-walmart-patents             schema 7 | grounded 6
+  most-citing-bp-patent              schema 9 | grounded 8
+  word-bank-count                    schema 2 | grounded 2
+  ceo-costco                         schema 5 | grounded 5
+  ceo-hyundai                        schema 5 | grounded 6
+  news-boeing-labour                 schema 9 | grounded 9
+  news-toyota-rivals-batteries       schema 10 (directed-link :HAS_COMPETITOR) | grounded 11
+schema: 43 queries, 241 element uses, 5 against the rules in 4 queries (directed-link 3, vocabulary-value 2)
+grounded: 43 queries, 242 element uses, 0 against the rules in 0 queries
+
+## The example searches (web/explore.js SEARCH_EXAMPLES, the engine's `retrieve`)
+
+### "funding": hybrid, 20 elements, 5 types lit; by its words alone 19 yes
+  Found by a word it is called by:
+    :Investment                                close in meaning (0.70) · called “funding” · an end of :HAS_INVESTMENT · an end of :INVESTED_IN · holds Investment.series · named by Who invested in Tesla's funding rounds, and how much did each round raise? · named by funding round is a node
+    :HAS_INVESTMENT                            close in meaning (0.73) · called “funding” · named by Who invested in Tesla's funding rounds, and how much did each round raise? · named by funding round is a node
+    Investment.series                          close in meaning (0.67) · shares the word “funding” · named by Who invested in Tesla's funding rounds, and how much did each round raise?
+    Organization.totalInvestmentCurrency       close in meaning (0.70) · shares the word “funding”
+    Organization.totalInvestmentValue          close in meaning (0.69) · shares the word “funding”
+    funding round is a node                    shares the word “funding”
+    Who invested in Tesla's funding rounds, and how much did each round raise? shares the word “funding”
+  Found by closeness in meaning:
+    :INVESTED_IN                               close in meaning (0.72) · named by Who invested in Tesla's funding rounds, and how much did each round raise? · named by funding round is a node
+    :Investor                                  close in meaning (0.68) · an end of :INVESTED_IN · named by Who invested in Tesla's funding rounds, and how much did each round raise? · named by funding round is a node
+    Organization.isNonProfit                   close in meaning (0.66)
+  Reached from a hit:
+    :Organization                              an end of :HAS_INVESTMENT · holds Organization.isNonProfit · holds Organization.totalInvestmentCurrency · holds Organization.totalInvestmentValue
+    Investment.amount                          named by Who invested in Tesla's funding rounds, and how much did each round raise?
+    Investment.currency                        named by Who invested in Tesla's funding rounds, and how much did each round raise?
+    Investment.id                              how :Investment is found
+    Investor.uri                               how :Investor is found
+    Organization.name                          how :Organization is found
+    Organization.uri                           how :Organization is found
+    direction carries meaning                  names :HAS_INVESTMENT
+    money has a currency                       names Organization.totalInvestmentValue
+    Which companies has George Soros invested in? names :Investment · names :Investor · names :HAS_INVESTMENT · names :INVESTED_IN
+### "who owns a company": hybrid, 23 elements, 8 types lit; by its words alone 18 yes
+  Found by a word it is called by:
+    :Organization                              called “company” · an end of :ASSIGNED · an end of :HAS_SUBSIDIARY · holds Organization.fullName · holds Organization.importance · holds Organization.isPublic · holds Organization.name · holds Organization.nbEmployees · holds Organization.stockExchange · holds Organization.summary · named by stubs are not companies with data
+    :ASSIGNED                                  close in meaning (0.76) · shares the word “owns”
+    :HAS_SUBSIDIARY                            close in meaning (0.73) · called “owns” · named by Which organization owns Pizza Hut?
+    Organization.importance                    shares the word “company” · named by stubs are not companies with data
+    Organization.isPublic                      close in meaning (0.69) · shares the word “company”
+    Organization.name                          close in meaning (0.75) · shares the word “company” · how :Organization is found · named by Which organization owns Pizza Hut?
+    Organization.nbEmployees                   shares the word “company”
+    stubs are not companies with data          shares the word “company”
+    undirected company links                   shares the word “company”
+    Which organization owns Pizza Hut?         shares the word “company”
+  Found by closeness in meaning:
+    Organization.fullName                      close in meaning (0.70)
+    Organization.stockExchange                 close in meaning (0.70)
+    Organization.summary                       close in meaning (0.69)
+    Investor.uri                               close in meaning (0.69) · how :Investor is found
+  Reached from a hit:
+    :Investor                                  holds Investor.uri
+    :Patent                                    an end of :ASSIGNED
+    :APPLIED_FOR                               links :Organization to another type found
+    :HAS_COMPETITOR                            named by undirected company links
+    :HAS_PARTNER                               named by undirected company links
+    Organization.uri                           how :Organization is found
+    Patent.uri                                 how :Patent is found
+    names are exact                            names :Organization · names Organization.name
+    Which organizations have 'Motor' or 'Motors' in their name, and who leads them? names :Organization · names Organization.name
+### "where is it based": hybrid, 25 elements, 8 types lit; by its words alone 14 yes
+  Found by a word it is called by:
+    :IN_CITY                                   close in meaning (0.64) · shares the word “based” · holds IN_CITY.isHeadOffice
+  Found by closeness in meaning:
+    IN_CITY.isHeadOffice                       close in meaning (0.67) · a property of :IN_CITY
+    :Country                                   close in meaning (0.65) · holds Country.name
+    Country.name                               close in meaning (0.65)
+    Organization.stockExchange                 close in meaning (0.64)
+    City.id                                    close in meaning (0.64) · how :City is found
+    :FOUNDED_BY                                close in meaning (0.63)
+    Organization.name                          close in meaning (0.63) · how :Organization is found
+  Reached from a hit:
+    :City                                      an end of :IN_CITY · holds City.id
+    :Organization                              an end of :FOUNDED_BY · an end of :IN_CITY · holds Organization.name · holds Organization.stockExchange
+    :Person                                    an end of :FOUNDED_BY
+    :HAS_BOARD_MEMBER                          links :Organization to another type found
+    :HAS_CEO                                   links :Organization to another type found
+    Country.uri                                how :Country is found
+    IN_CITY.address                            a property of :IN_CITY
+    IN_CITY.isCurrent                          a property of :IN_CITY
+    IN_CITY.isPrimary                          a property of :IN_CITY
+    Organization.uri                           how :Organization is found
+    Person.name                                how :Person is found
+    Person.uri                                 how :Person is found
+    direction carries meaning                  names :FOUNDED_BY
+    head office                                names IN_CITY.isHeadOffice · names :IN_CITY
+    noisy links                                names :IN_CITY
+    How many organizations have a current office in India? names Country.name · names :IN_CITY
+    Where is Apple headquartered?              names IN_CITY.isHeadOffice · names :IN_CITY
+### "patents and inventions": hybrid, 21 elements, 7 types lit; by its words alone 18 yes
+  Found by a word it is called by:
+    :CPCClass                                  shares the word “patents” · an end of :HAS_CPC_CLASS
+    :Patent                                    close in meaning (0.72) · called “invention” · an end of :APPLIED_FOR · an end of :ASSIGNED · an end of :HAS_CPC_CLASS · holds Patent.abstract · holds Patent.grantedDate · holds Patent.importance · holds Patent.name · holds Patent.patentNumber · holds Patent.uri · named by Which patents are cited most often, and who owns them? · named by Which patents did Volkswagen apply for that another organization owns? · named by patents applicant and owner
+    :APPLIED_FOR                               called “patents” · named by Which patents did Volkswagen apply for that another organization owns? · named by Which organizations hold the most machine-learning patents? · named by patents applicant and owner
+    :ASSIGNED                                  close in meaning (0.71) · called “patents” · named by Which patents are cited most often, and who owns them? · named by Which patents did Volkswagen apply for that another organization owns? · named by Which organizations hold the most machine-learning patents? · named by patents applicant and owner
+    :HAS_CPC_CLASS                             shares the word “patents” · named by Which organizations hold the most machine-learning patents?
+    Patent.name                                close in meaning (0.72) · shares the word “inventions”
+    Patent.patentNumber                        close in meaning (0.71) · shares the word “patents” · named by Which patents did Volkswagen apply for that another organization owns?
+    patent citations                           shares the word “patents”
+    patents applicant and owner                shares the word “patents”
+    Which patents are cited most often, and who owns them? shares the word “patents”
+    Which patents did Volkswagen apply for that another organization owns? shares the word “patents”
+    Which organizations hold the most machine-learning patents? shares the word “patents”
+  Found by closeness in meaning:
+    Patent.abstract                            close in meaning (0.74)
+    Patent.uri                                 close in meaning (0.71) · how :Patent is found
+    Patent.importance                          close in meaning (0.70)
+    Patent.grantedDate                         close in meaning (0.69)
+  Reached from a hit:
+    :Organization                              an end of :APPLIED_FOR · an end of :ASSIGNED
+    :CITES                                     named by Which patents are cited most often, and who owns them? · named by patent citations
+    CPCClass.code                              how :CPCClass is found · named by Which organizations hold the most machine-learning patents?
+    Organization.name                          how :Organization is found
+    Organization.uri                           how :Organization is found
+### "news about electric car batteries": hybrid, 14 elements, 5 types lit; by its words alone 14 yes
+  Found by a word it is called by:
+    :Article                                   called “news” · an end of :MENTIONS
+    :Chunk                                     shares the word “news” · named by What does the news say about Tesla's robotaxi plans?
+    :MENTIONS                                  called “news about” · named by What does the news say about Tesla's robotaxi plans?
+    What does the news say about Tesla's robotaxi plans? shares the word “news”
+  Reached from a hit:
+    :Organization                              an end of :MENTIONS
+    :HAS_CHUNK                                 named by What does the news say about Tesla's robotaxi plans?
+    Article.title                              named by What does the news say about Tesla's robotaxi plans?
+    Article.uri                                how :Article is found
+    Chunk.embedding                            how :Chunk is found · named by What does the news say about Tesla's robotaxi plans?
+    Chunk.id                                   how :Chunk is found
+    Organization.name                          how :Organization is found
+    Organization.uri                           how :Organization is found
+    direction carries meaning                  names :MENTIONS
+    vector search in the pattern               names :Chunk · names :MENTIONS
+### "Which carmakers worry about what batteries cost?", typed, by its words alone (no vector): 0 elements (none of its words names an element; with its vector, retrieval keeps the nearest by meaning: D19)
+

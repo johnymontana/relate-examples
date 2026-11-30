@@ -1,0 +1,481 @@
+# The query checks against data/companies.ontology.yaml (harness/lint.mjs, Relate 1.3.0 WASM)
+
+## Rules
+
+rule                   flagged  clean  checks
+unknown-label                3      5  a label the document does not declare
+unknown-type                 3      2  a relationship type the document does not declare
+unknown-property             3      3  a property the document does not declare on the label or type that carries it
+property-not-on-label        3      3  a property declared elsewhere, used on a label or type that does not carry it
+wrong-direction              3      4  a relationship written against its declared direction
+wrong-endpoints              7      8  a relationship between labels that are not its ends
+directed-link                3      2  a relationship the document says to match without direction, written with one
+vocabulary-value             7      5  a literal that is not in the property's vocabulary
+currency-filter              5      6  an amount compared or ordered with no filter on its currency
+write-clause                 5      6  a write clause (the page is read-only)
+syntax                       3      2  Relate's EXPLAIN cannot plan the query
+
+cookbook queries: 16, flagged: none
+
+## Fixtures
+
+### label-company (unknown-label; flagged: unknown-label) ok
+    | MATCH (c:Company {name: 'Tesla'}) RETURN c.name
+    unknown-label at 1:10 `Company`: label :Company is not in the ontology; did you mean :Organization? [node:organization]
+
+### label-case (unknown-label; flagged: unknown-label) ok
+    | MATCH (o:organization) RETURN count(o) AS n
+    unknown-label at 1:10 `organization`: label :organization is not in the ontology; did you mean :Organization? [node:organization]
+
+### label-in-test (unknown-label; flagged: unknown-label) ok
+    | MATCH (o:Organization)-[:HAS_CEO]->(p:Person) WHERE p:Executive RETURN o.name AS org
+    unknown-label at 1:55 `Executive`: label :Executive is not in the ontology; did you mean :Person? [node:person]
+
+### label-shared-ok (unknown-label; clean) ok
+    | MATCH (c:City:Place)-[:IN_COUNTRY]->(k:Country) RETURN k.name AS country
+
+### label-backticks-ok (unknown-label; clean) ok
+    | MATCH (o:`Organization`) RETURN o.name AS org LIMIT 3
+
+### label-in-string-or-comment-ok (unknown-label; clean) ok
+    | MATCH (o:Organization) // (x:Bogus)
+    | /* MATCH (y:Nothing) */
+    | WHERE o.summary = 'a (z:Missing) company'
+    | RETURN o.name AS org
+
+### type-owns (unknown-type; flagged: unknown-type) ok
+    | MATCH (a:Organization)-[:OWNS]->(b:Organization) RETURN b.name AS owned
+    unknown-type at 1:26 `OWNS`: relationship type :OWNS is not in the ontology; did you mean :HAS_SUBSIDIARY? [relationship:has-subsidiary]
+
+### type-competes (unknown-type; flagged: unknown-type) ok
+    | MATCH (a:Organization)-[:COMPETES_WITH]-(b:Organization) RETURN DISTINCT b.name AS rival
+    unknown-type at 1:26 `COMPETES_WITH`: relationship type :COMPETES_WITH is not in the ontology; did you mean :HAS_COMPETITOR? [relationship:has-competitor]
+
+### type-plural (unknown-type; flagged: unknown-type) ok
+    | MATCH (a:Organization)-[:HAS_COMPETITORS]-(b) RETURN b.name AS rival
+    unknown-type at 1:26 `HAS_COMPETITORS`: relationship type :HAS_COMPETITORS is not in the ontology; did you mean :HAS_COMPETITOR? [relationship:has-competitor]
+
+### type-alternatives-ok (unknown-type; clean) ok
+    | MATCH (o:Organization)-[:APPLIED_FOR|ASSIGNED]->(p:Patent) RETURN DISTINCT p.name AS patent
+
+### type-variable-length-ok (unknown-type; clean) ok
+    | MATCH (n:NAICSCode {name: 'Software Publishers'})-[:BROADER*1..4]->(s:NAICSCode) RETURN s.name AS broader
+
+### property-employees (unknown-property; flagged: unknown-property, unknown-property) ok
+    | MATCH (o:Organization) WHERE o.employees IS NOT NULL RETURN o.name AS org, o.employees AS staff
+    unknown-property at 1:32 `employees`: o.employees: Organization has no property employees; did you mean nbEmployees? [property:organization.nb-employees]
+    unknown-property at 1:78 `employees`: o.employees: Organization has no property employees; did you mean nbEmployees? [property:organization.nb-employees]
+
+### property-map-key (unknown-property; flagged: unknown-property) ok
+    | MATCH (o:Organization {headline: 'Tesla'}) RETURN o.name AS org
+    unknown-property at 1:24 `headline`: {headline: ...}: Organization has no property headline
+
+### property-on-relationship (unknown-property; flagged: unknown-property) ok
+    | MATCH (o:Organization)-[e:IN_CITY]->(c:City) WHERE e.headquarters RETURN c.name AS city
+    unknown-property at 1:54 `headquarters`: e.headquarters: IN_CITY has no property headquarters; did you mean isHeadOffice? [property:in-city.is-head-office]
+
+### property-declared-ok (unknown-property; clean) ok
+    | MATCH (o:Organization)-[e:IN_CITY]->(c:City) WHERE o.nbEmployees > 100000 AND e.isHeadOffice = true RETURN c.name AS city, o.foundingDate.year AS founded
+
+### property-function-namespace-ok (unknown-property; clean) ok
+    | MATCH (o:Organization) WHERE o.name STARTS WITH 'A' RETURN date.truncate('year', o.foundingDate) AS y
+
+### currency-on-organization (property-not-on-label; flagged: property-not-on-label) ok
+    | MATCH (o:Organization) RETURN o.name AS org, o.currency AS currency
+    property-not-on-label at 1:48 `currency`: o.currency: Organization has no property currency; it is declared on Investment, AnnualRevenue [property:investment.currency]
+
+### name-on-chunk (property-not-on-label; flagged: property-not-on-label) ok
+    | MATCH (a:Article)-[:HAS_CHUNK]->(c:Chunk) RETURN c.name AS passage
+    property-not-on-label at 1:52 `name`: c.name: Chunk has no property name; it is declared on Organization, Person, City, ... [property:organization.name]
+
+### amount-in-organization-map (property-not-on-label; flagged: property-not-on-label) ok
+    | MATCH (o:Organization {amount: 5000000}) RETURN o.name AS org
+    property-not-on-label at 1:24 `amount`: {amount: ...}: Organization has no property amount; it is declared on Investment [property:investment.amount]
+
+### investor-role-name-ok (property-not-on-label; clean) ok
+    | MATCH (i:Investor)-[:INVESTED_IN]->(r:Investment) RETURN i.name AS investor, r.series AS series LIMIT 5
+
+### place-role-name-ok (property-not-on-label; clean) ok
+    | MATCH (p:Place)-[:IN_COUNTRY]->(k:Country) RETURN p.name AS place, k.name AS country LIMIT 5
+
+### organization-carries-investor-ok (property-not-on-label; clean) ok
+    | MATCH (o:Organization:Investor)-[:INVESTED_IN]->(r:Investment) RETURN o.name AS investor, o.summary AS kind, r.date AS date LIMIT 5
+
+### direction-recipient (wrong-direction; flagged: wrong-direction) ok
+    | MATCH (r:Investment)-[:HAS_INVESTMENT]->(o:Organization) RETURN o.name AS org
+    wrong-direction at 1:7: :HAS_INVESTMENT runs (:Organization)-[:HAS_INVESTMENT]->(:Investment), not the other way; written (:Investment)-[:HAS_INVESTMENT]->(:Organization) [relationship:has-investment]
+
+### endpoints-person-ceo (wrong-endpoints; flagged: wrong-endpoints) ok
+    | MATCH (p:Person {name: 'Tim Cook'})<-[:HAS_CEO]-(p2:Person) RETURN p2.name AS x
+    wrong-endpoints at 1:7: :HAS_CEO joins (:Organization)-[:HAS_CEO]->(:Person); written (:Person)<-[:HAS_CEO]-(:Person) [relationship:has-ceo]
+
+### direction-ceo-reversed (wrong-direction; flagged: wrong-direction) ok
+    | MATCH (p:Person {name: 'Tim Cook'})-[:HAS_CEO]->(o:Organization) RETURN o.name AS org
+    wrong-direction at 1:7: :HAS_CEO runs (:Organization)-[:HAS_CEO]->(:Person), not the other way; written (:Person)-[:HAS_CEO]->(:Organization) [relationship:has-ceo]
+
+### direction-mentions (wrong-direction; flagged: wrong-direction) ok
+    | MATCH (o:Organization {name: 'Tesla'})-[:MENTIONS]->(a:Article) RETURN a.title AS title
+    wrong-direction at 1:7: :MENTIONS runs (:Article)-[:MENTIONS]->(:Organization), not the other way; written (:Organization)-[:MENTIONS]->(:Article) [relationship:mentions]
+
+### direction-in-city-leftwards (wrong-direction; clean) ok
+    | MATCH (c:City)<-[:IN_CITY]-(o:Organization) RETURN count(o) AS n
+
+### direction-mentions-ok (wrong-direction; clean) ok
+    | MATCH (o:Organization {name: 'Tesla'})<-[:MENTIONS]-(a:Article) RETURN a.title AS title
+
+### direction-two-hops-ok (wrong-direction; clean) ok
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_INVESTMENT]->(r:Investment)<-[:INVESTED_IN]-(i:Investor) RETURN i.name AS investor
+
+### direction-unknown-ends-ok (wrong-direction; clean) ok
+    | MATCH (a)-[:HAS_CEO]->(b) RETURN b.name AS x
+
+### endpoints-org-country (wrong-endpoints; flagged: wrong-endpoints) ok
+    | MATCH (o:Organization {name: 'Tesla'})-[:IN_COUNTRY]->(k:Country) RETURN k.name AS country
+    wrong-endpoints at 1:7: :IN_COUNTRY joins (:Place)-[:IN_COUNTRY]->(:Country); written (:Organization)-[:IN_COUNTRY]->(:Country) [relationship:in-country]
+
+### endpoints-investor-company (wrong-endpoints; flagged: wrong-endpoints) ok
+    | MATCH (i:Investor {name: 'SoftBank'})-[:INVESTED_IN]->(c:Organization) RETURN c.name AS company
+    wrong-endpoints at 1:7: :INVESTED_IN joins (:Investor)-[:INVESTED_IN]->(:Investment); written (:Investor)-[:INVESTED_IN]->(:Organization) [relationship:invested-in]
+
+### endpoints-person-founded (wrong-endpoints; flagged: wrong-direction) ok
+    | MATCH (p:Person)-[:FOUNDED_BY]->(o:Organization) RETURN p.name AS founder
+    wrong-direction at 1:7: :FOUNDED_BY runs (:Organization)-[:FOUNDED_BY]->(:Person), not the other way; written (:Person)-[:FOUNDED_BY]->(:Organization) [relationship:founded-by]
+
+### endpoints-city-invested (wrong-endpoints; flagged: wrong-endpoints) ok
+    | MATCH (c:City)-[:INVESTED_IN]->(r:Investment) RETURN c.name AS city
+    wrong-endpoints at 1:7 `(c:City)-[:INVESTED_IN]->(r:Investment)`: :INVESTED_IN joins (:Investor)-[:INVESTED_IN]->(:Investment); written (:City)-[:INVESTED_IN]->(:Investment) [relationship:invested-in]
+
+### endpoints-undirected (wrong-endpoints; flagged: wrong-endpoints) ok
+    | MATCH (c:City)-[:HAS_CEO]-(p:Person) RETURN p.name AS ceo
+    wrong-endpoints at 1:7 `(c:City)-[:HAS_CEO]-(p:Person)`: :HAS_CEO joins (:Organization)-[:HAS_CEO]->(:Person); written (:City)-[:HAS_CEO]-(:Person) [relationship:has-ceo]
+
+### endpoints-city-place-country-ok (wrong-endpoints; clean) ok
+    | MATCH (c:City:Place {name: 'Redmond'})-[:IN_COUNTRY]->(k:Country) RETURN k.name AS country
+
+### endpoints-region-country-ok (wrong-endpoints; clean) ok
+    | MATCH (r:Region)-[:IN_COUNTRY]->(k:Country) RETURN r.name AS region, k.name AS country
+
+### endpoints-person-investor-ok (wrong-endpoints; clean) ok
+    | MATCH (p:Person:Investor)-[:INVESTED_IN]->(r:Investment)<-[:HAS_INVESTMENT]-(o:Organization) RETURN p.name AS investor, o.name AS company
+
+### endpoints-organization-investor-ok (wrong-endpoints; clean) ok
+    | MATCH (o:Organization)-[:INVESTED_IN]->(r:Investment) RETURN o.name AS investor, r.series AS series
+
+### endpoints-chain-ok (wrong-endpoints; clean) ok
+    | MATCH (o:Organization)-[:IN_CITY]->(c:City)-[:IN_REGION]->(r:Region)<-[:IN_REGION]-(c2:City)-[:IN_COUNTRY]->(k:Country) RETURN k.name AS country
+
+### endpoints-variable-length-ok (wrong-endpoints; clean) ok
+    | MATCH (a:NAICSCode)-[:BROADER*1..4]->(b:NAICSCode) RETURN b.name AS broader
+
+### endpoints-variable-length-bad (wrong-endpoints; flagged: wrong-endpoints) ok
+    | MATCH (a:NAICSCode)-[:BROADER*1..4]->(b:Organization) RETURN b.name AS x
+    wrong-endpoints at 1:7: :BROADER joins (:NAICSCode)-[:BROADER]->(:NAICSCode); written (:NAICSCode)-[:BROADER]->(:Organization) [relationship:broader]
+
+### endpoints-path-variable-ok (wrong-endpoints; clean) ok
+    | MATCH p = (o:Organization {name: 'Tesla'})-[:HAS_BOARD_MEMBER]->(d:Person) RETURN d.name AS director
+
+### link-competitor-directed (directed-link; flagged: directed-link) ok
+    | MATCH (:Organization {name: 'Tesla'})-[:HAS_COMPETITOR]->(r:Organization) RETURN r.name AS rival
+    directed-link at 1:7: :HAS_COMPETITOR is recorded from one side only: match it without direction, (a)-[:HAS_COMPETITOR]-(b) [relationship:has-competitor]
+
+### link-partner-leftwards (directed-link; flagged: directed-link) ok
+    | MATCH (:Organization {name: 'Apple Inc.'})<-[:HAS_PARTNER]-(p:Organization) RETURN p.name AS partner
+    directed-link at 1:7: :HAS_PARTNER is recorded from one side only: match it without direction, (a)-[:HAS_PARTNER]-(b) [relationship:has-partner]
+
+### link-competitor-undirected-ok (directed-link; clean) ok
+    | MATCH (:Organization {name: 'Tesla'})-[:HAS_COMPETITOR]-(r:Organization) RETURN DISTINCT r.name AS rival
+
+### link-supplier-directed-ok (directed-link; clean) ok
+    | MATCH (b:Organization {name: 'Apple Inc.'})-[:HAS_SUPPLIER]->(s:Organization) RETURN s.name AS supplier
+
+### link-competitor-in-where (directed-link; flagged: directed-link) ok
+    | MATCH (a:Organization {name: 'Tesla'}), (b:Organization) WHERE (a)-[:HAS_COMPETITOR]->(b) RETURN b.name AS rival
+    directed-link at 1:64 `(a)-[:HAS_COMPETITOR]->(b)`: :HAS_COMPETITOR is recorded from one side only: match it without direction, (a)-[:HAS_COMPETITOR]-(b) [relationship:has-competitor]
+
+### vocab-series-spelling (vocabulary-value; flagged: vocabulary-value) ok
+    | MATCH (r:Investment) WHERE r.series = 'post-IPO debt' RETURN count(r) AS n
+    vocabulary-value at 1:39 `'post-IPO debt'`: r.series: 'post-IPO debt' is not one of the values of Investment.series; nearest is 'Post Ipo Debt' [property:investment.series]
+
+### vocab-form-type-list (vocabulary-value; flagged: vocabulary-value) ok
+    | MATCH (f:SECFiling) WHERE f.formType IN ['10-K', '10K'] RETURN f.id AS filing
+    vocabulary-value at 1:50 `'10K'`: f.formType: '10K' is not one of the values of SECFiling.formType; nearest is '10-K' [property:sec-filing.form-type]
+
+### vocab-patent-status-map (vocabulary-value; flagged: vocabulary-value) ok
+    | MATCH (p:Patent {status: 'Granted'}) RETURN p.name AS patent
+    vocabulary-value at 1:26 `'Granted'`: {status: ...}: 'Granted' is not one of the values of Patent.status (Active, Pending) [property:patent.status]
+
+### vocab-country-india (vocabulary-value; flagged: vocabulary-value) ok
+    | MATCH (k:Country {name: 'India'}) RETURN k.name AS country
+    vocabulary-value at 1:25 `'India'`: {name: ...}: 'India' is not one of the values of Country.name (Argentina, Australia, Austria, Belarus, ...) [property:country.name]
+
+### vocab-exchange-code (vocabulary-value; flagged: vocabulary-value) ok
+    | MATCH (o:Organization) WHERE o.stockExchange = 'NYSE' RETURN o.name AS org
+    vocabulary-value at 1:48 `'NYSE'`: o.stockExchange: 'NYSE' is not one of the values of Organization.stockExchange; nearest is 'New York Stock Exchange (NYSE)' [property:organization.stock-exchange]
+
+### vocab-precision-number (vocabulary-value; flagged: vocabulary-value) ok
+    | MATCH (o:Organization) WHERE o.foundingDatePrecision = 4 RETURN o.name AS org
+    vocabulary-value at 1:56 `4`: o.foundingDatePrecision: '4' is not one of the values of Organization.foundingDatePrecision; nearest is '1' [property:organization.founding-date-precision]
+
+### vocab-literal-first (vocabulary-value; flagged: vocabulary-value) ok
+    | MATCH (r:Investment) WHERE 'Series Z' = r.series RETURN r.id AS id
+    vocabulary-value at 1:28 `'Series Z'`: r.series: 'Series Z' is not one of the values of Investment.series; nearest is 'Series A' [property:investment.series]
+
+### vocab-series-ok (vocabulary-value; clean) ok
+    | MATCH (r:Investment) WHERE r.series = 'Post Ipo Debt' RETURN count(r) AS n
+
+### vocab-form-type-list-ok (vocabulary-value; clean) ok
+    | MATCH (f:SECFiling) WHERE f.formType IN ['10-K', '20-F'] RETURN f.id AS filing
+
+### vocab-country-bharat-ok (vocabulary-value; clean) ok
+    | MATCH (k:Country {name: 'Bharat'}) RETURN k.name AS country
+
+### vocab-contains-is-not-equality-ok (vocabulary-value; clean) ok
+    | MATCH (o:Organization) WHERE o.stockExchange CONTAINS '(NYSE)' RETURN o.name AS org
+
+### vocab-free-text-ok (vocabulary-value; clean) ok
+    | MATCH (o:Organization) WHERE o.name = 'Apple' RETURN o.name AS org
+
+### money-order-revenue (currency-filter; flagged: currency-filter) ok
+    | MATCH (o:Organization) WHERE o.revenueValue IS NOT NULL RETURN o.name AS org, o.revenueValue AS revenue ORDER BY revenue DESC LIMIT 10
+    currency-filter at 1:114 `revenue`: o.revenueValue is ordered with no filter on o.revenueCurrency: amounts in different currencies are not comparable [property:organization.revenue-value + property:organization.revenue-currency]
+
+### money-compare-round (currency-filter; flagged: currency-filter) ok
+    | MATCH (r:Investment) WHERE r.amount > 1000000000 RETURN r.id AS id
+    currency-filter at 1:28 `r.amount`: r.amount is compared with no filter on r.currency: amounts in different currencies are not comparable [property:investment.amount + property:investment.currency]
+
+### money-order-direct (currency-filter; flagged: currency-filter) ok
+    | MATCH (o:Organization) WHERE o.capitalizationValue IS NOT NULL RETURN o.name AS org ORDER BY o.capitalizationValue DESC LIMIT 5
+    currency-filter at 1:94 `o.capitalizationValue`: o.capitalizationValue is ordered with no filter on o.capitalizationCurrency: amounts in different currencies are not comparable [property:organization.capitalization-value + property:organization.capitalization-currency]
+
+### money-annual-revenue (currency-filter; flagged: currency-filter) ok
+    | MATCH (o:Organization)-[:REPORTED]->(r:AnnualRevenue {year: 2024}) RETURN o.name AS org, r.value AS revenue ORDER BY r.value DESC LIMIT 5
+    currency-filter at 1:118 `r.value`: r.value is ordered with no filter on r.currency: amounts in different currencies are not comparable [property:annual-revenue.value + property:annual-revenue.currency]
+
+### money-total-funding (currency-filter; flagged: currency-filter) ok
+    | MATCH (o:Organization) WHERE o.totalInvestmentValue >= 5000000000 RETURN o.name AS org
+    currency-filter at 1:30 `o.totalInvestmentValue`: o.totalInvestmentValue is compared with no filter on o.totalInvestmentCurrency: amounts in different currencies are not comparable [property:organization.total-investment-value + property:organization.total-investment-currency]
+
+### money-filtered-ok (currency-filter; clean) ok
+    | MATCH (o:Organization) WHERE o.revenueCurrency = 'USD' AND o.revenueValue IS NOT NULL RETURN o.name AS org, o.revenueValue AS revenue ORDER BY revenue DESC LIMIT 10
+
+### money-inline-map-ok (currency-filter; clean) ok
+    | MATCH (r:Investment {currency: 'EUR'}) WHERE r.amount > 100000000 RETURN r.id AS id
+
+### money-currency-list-ok (currency-filter; clean) ok
+    | MATCH (o:Organization)-[:REPORTED]->(r:AnnualRevenue) WHERE r.currency IN ['USD', 'EUR'] AND r.year = 2024 RETURN o.name AS org, r.value AS revenue ORDER BY r.value DESC
+
+### money-shown-not-compared-ok (currency-filter; clean) ok
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_INVESTMENT]->(r:Investment) RETURN r.amount AS amount, r.currency AS currency ORDER BY r.date DESC
+
+### money-order-by-year-ok (currency-filter; clean) ok
+    | MATCH (o:Organization {name: 'Samsung Electronics'})-[:REPORTED]->(r:AnnualRevenue) RETURN r.currency AS currency, r.year AS year, r.value AS revenue ORDER BY currency, year
+
+### money-order-other-property-ok (currency-filter; clean) ok
+    | MATCH (o:Organization) WHERE o.importance IS NOT NULL RETURN o.name AS org ORDER BY o.importance DESC LIMIT 5
+
+### write-create (write-clause; flagged: write-clause) ok
+    | CREATE (o:Organization {name: 'X'}) RETURN o
+    write-clause at 1:1 `CREATE`: CREATE writes: this page is read-only
+
+### write-merge-set (write-clause; flagged: write-clause, write-clause) ok
+    | MERGE (o:Organization {name: 'Tesla'}) SET o.nbEmployees = 1 RETURN o
+    write-clause at 1:1 `MERGE`: MERGE writes: this page is read-only
+    write-clause at 1:40 `SET`: SET writes: this page is read-only
+
+### write-detach-delete (write-clause; flagged: write-clause, write-clause) ok
+    | MATCH (o:Organization) DETACH DELETE o
+    write-clause at 1:24 `DETACH`: DETACH writes: this page is read-only
+    write-clause at 1:31 `DELETE`: DELETE writes: this page is read-only
+
+### write-call-dbms (write-clause; flagged: write-clause) ok
+    | CALL dbms.components() YIELD name RETURN name
+    write-clause at 1:1 `CALL dbms.components`: CALL dbms.components runs a procedure, which may write: this page is read-only
+
+### write-word-in-string-ok (write-clause; clean) ok
+    | MATCH (o:Organization) WHERE o.summary CONTAINS 'set top boxes' // MERGE nothing
+    | RETURN o.name AS org
+
+### write-word-inside-name-ok (write-clause; clean) ok
+    | MATCH (o:Organization) WHERE o.name <> $offset RETURN o.name AS reset_count
+
+### write-backticked-alias-ok (write-clause; clean) ok
+    | MATCH (o:Organization) RETURN o.name AS `set`
+
+### write-map-key-ok (write-clause; clean) ok
+    | RETURN {remove: 1} AS m
+
+### write-call-procedure (write-clause; flagged: write-clause) ok
+    | CALL db.createLabel('X')
+    write-clause at 1:1 `CALL db.createLabel`: CALL db.createLabel runs a procedure, which may write: this page is read-only
+
+### write-call-read-procedure-ok (write-clause; clean) ok
+    | CALL db.labels() YIELD label RETURN label
+
+### write-call-subquery-ok (write-clause; clean) ok
+    | MATCH (o:Organization) CALL { WITH o MATCH (o)-[:IN_CITY]->(c:City) RETURN c.name AS city } RETURN o.name AS org, city
+
+### reader-unsure-label-expression (unknown-label; clean) ok
+    | MATCH (o:Organization|Person)-[:HAS_CEO]->(p) RETURN o.zzz AS x
+
+### reader-rebound-name (unknown-property; clean) ok
+    | MATCH (o:Organization) WITH o.name AS o RETURN o.length AS n
+
+### reader-anonymous-links (wrong-endpoints; clean) ok
+    | MATCH (o:Organization)-[:HAS_CEO]->()--(x) RETURN x
+
+### reader-search-clauses (unknown-label; clean) ok
+    | MATCH (o:Organization) SEARCH o IN (FULLTEXT INDEX organization_name_fulltext FOR 'motor' LIMIT 5) SCORE AS score RETURN o.name AS org, score
+
+## What a property is attributed to
+
+MATCH (p:Person) RETURN p.uri AS u -> property:person.uri ok
+MATCH (i:Investor:Person) RETURN i.name AS n -> property:person.name ok
+MATCH (i:Investor) RETURN i.uri AS u -> property:investor.uri ok
+
+## Relate's EXPLAIN as a finding
+
+### syntax-valid (plans) ok
+    | MATCH (o:Organization) RETURN o.name AS org LIMIT 1
+
+### syntax-unclosed-pattern (refused) ok
+    | MATCH (o:Organization RETURN o.name AS org
+    syntax at 1:1: Relate cannot plan it: syntax error: parse error: expected RightParen, got "RETURN" (RETURN)
+
+### syntax-missing-return (refused) ok
+    | MATCH (o:Organization {name: 'Tesla'})
+    syntax at 1:1 `MATCH (o:Organization {name: 'Tesla'})`: Relate cannot plan it: syntax error: InvalidClauseComposition: query must conclude with RETURN, FINISH, an update, or a unit subquery
+
+### syntax-misspelt-clause (refused) ok
+    | MATCH (o:Organization) RETRUN o.name
+    syntax at 1:1 `MATCH (o:Organization) RETRUN o.name`: Relate cannot plan it: syntax error: parse error: unexpected token "RETRUN"
+
+### syntax-unknown-label-still-plans (plans) ok
+    | MATCH (c:Company) RETURN c.name AS name
+
+## The document's cookbook
+
+parent-company: clean
+competitors-undirected: clean
+suppliers-both-edges: clean
+funding-rounds-and-investors: clean
+investor-portfolio: clean
+where-headquartered: clean
+revenue-ranking-one-currency: clean
+revenue-over-time: clean
+naics-subsectors: clean
+patents-applicant-not-owner: clean
+most-cited-patents: clean
+patents-by-cpc-prefix: clean
+annual-reports: clean
+name-full-text-search: clean
+news-by-meaning: clean
+offices-in-a-country: clean
+
+## Comparison
+
+### competitors-direction: Who are Tesla's competitors? ok
+  schema only:
+    | MATCH (:Organization {name: 'Tesla'})-[:HAS_COMPETITOR]->(r:Organization) RETURN DISTINCT r.name AS competitor
+    -> 14 rows; findings: directed-link
+  grounded:
+    | MATCH (:Organization {name: 'Tesla'})-[:HAS_COMPETITOR]-(r:Organization) RETURN DISTINCT r.name AS competitor
+    -> 37 rows; findings: none
+  differences:
+    rows: the schema-only query returned 14 rows, the grounded query 37; 23 only in the grounded result (first: AB Volvo) [relationship:has-competitor]
+    direction: :HAS_COMPETITOR is matched without direction by the grounded query and with direction by the schema-only query [relationship:has-competitor]
+
+### revenue-currency: Which five organizations have the highest revenue? ok
+  schema only:
+    | MATCH (o:Organization) WHERE o.revenueValue IS NOT NULL RETURN o.name AS organization ORDER BY o.revenueValue DESC LIMIT 5
+    -> 5 rows; findings: currency-filter
+  grounded:
+    | MATCH (o:Organization) WHERE o.revenueCurrency = 'USD' AND o.revenueValue IS NOT NULL RETURN o.name AS organization ORDER BY o.revenueValue DESC LIMIT 5
+    -> 5 rows; findings: none
+  differences:
+    rows: the schema-only query returned 5 rows, the grounded query 5; 5 only in the grounded result (first: Amazon); 5 only in the schema-only result (first: Honda Motor Co) [property:organization.revenue-currency; property:organization.revenue-currency, property:organization.revenue-value]
+    currency: the grounded query filters on Organization.revenueCurrency; the schema-only query compares the amount without it [property:organization.revenue-value; property:organization.revenue-currency, property:organization.revenue-value]
+
+### debt-rounds-vocabulary: How many post-IPO debt rounds are there? ok
+  schema only:
+    | MATCH (r:Investment) WHERE r.series = 'Debt' RETURN count(r) AS rounds
+    -> 1 row; findings: vocabulary-value
+  grounded:
+    | MATCH (r:Investment) WHERE r.series = 'Post Ipo Debt' RETURN count(r) AS rounds
+    -> 1 row; findings: none
+  differences:
+    rows: the schema-only query returned 1 row, the grounded query 1; 1 only in the grounded result (first: 182); 1 only in the schema-only result (first: 0) [property:investment.series]
+    vocabulary: Investment.series: the grounded query uses 'Post Ipo Debt' [property:investment.series]
+
+### bharat-vocabulary: How many organizations have an office in India? ok
+  schema only:
+    | MATCH (o:Organization)-[:IN_CITY]->(:City)-[:IN_COUNTRY]->(:Country {name: 'India'}) RETURN count(DISTINCT o) AS organizations
+    -> 1 row; findings: vocabulary-value
+  grounded:
+    | MATCH (o:Organization)-[:IN_CITY]->(:City)-[:IN_COUNTRY]->(:Country {name: 'Bharat'}) RETURN count(DISTINCT o) AS organizations
+    -> 1 row; findings: none
+  differences:
+    rows: the schema-only query returned 1 row, the grounded query 1; 1 only in the grounded result (first: 53); 1 only in the schema-only result (first: 0) [property:country.name]
+    vocabulary: Country.name: the grounded query uses 'Bharat' [property:country.name]
+
+### ceo-label: Who is the chief executive of Tesla? ok
+  schema only:
+    | MATCH (c:Company {name: 'Tesla'})-[:HAS_CEO]->(p:Person) RETURN p.name AS ceo
+    -> 0 rows; findings: unknown-label
+  grounded:
+    | MATCH (c:Organization {name: 'Tesla'})-[:HAS_CEO]->(p:Person) RETURN p.name AS ceo
+    -> 1 row; findings: none
+  differences:
+    rows: the schema-only query returned 0 rows, the grounded query 1; 1 only in the grounded result (first: Elon Musk) [node:organization]
+    names: labels: the grounded query uses :Organization; the schema-only query uses :Company [node:organization]
+
+### unknown-type-empty: Who owns Pizza Hut? ok
+  schema only:
+    | MATCH (o:Organization)-[:OWNS]->(c:Organization {name: 'Pizza Hut'}) RETURN o.name AS owner
+    -> 0 rows; findings: unknown-type
+  grounded:
+    | MATCH (o:Organization)-[:HAS_SUBSIDIARY]->(c:Organization {name: 'Pizza Hut'}) RETURN o.name AS owner
+    -> 1 row; findings: none
+  differences:
+    rows: the schema-only query returned 0 rows, the grounded query 1; 1 only in the grounded result (first: Yum! Brands) [relationship:has-subsidiary]
+    names: relationship types: the grounded query uses :HAS_SUBSIDIARY; the schema-only query uses :OWNS [relationship:has-subsidiary]
+
+### syntax-failure: Who is the chief executive of Tesla? ok
+  schema only:
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_CEO]->(p:Person RETURN p.name AS ceo
+    -> failed (Relate cannot plan it); findings: syntax
+  grounded:
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_CEO]->(p:Person) RETURN p.name AS ceo
+    -> 1 row; findings: none
+  differences:
+    outcome: the grounded query ran; the schema-only query did not: Relate cannot plan it: syntax error: parse error: expected RightParen, got "RETURN" (RETURN) [no element]
+
+### columns-reordered: Who is the chief executive of Tesla? ok
+  schema only:
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_CEO]->(p:Person) RETURN p.name AS ceo, o.name AS company
+    -> 1 row; findings: none
+  grounded:
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_CEO]->(p:Person) RETURN o.name AS company, p.name AS ceo
+    -> 1 row; findings: none
+  differences:
+    none
+
+### column-added: Who is the chief executive of Tesla? ok
+  schema only:
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_CEO]->(p:Person) RETURN p.name AS ceo
+    -> 1 row; findings: none
+  grounded:
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_CEO]->(p:Person) RETURN p.name AS ceo, o.name AS company
+    -> 1 row; findings: none
+  differences:
+    columns: the same rows; the grounded query returns 1 more column [no element]
+
+### same-query: Who is the chief executive of Tesla? ok
+  schema only:
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_CEO]->(p:Person) RETURN p.name AS ceo
+    -> 1 row; findings: none
+  grounded:
+    | MATCH (o:Organization {name: 'Tesla'})-[:HAS_CEO]->(p:Person) RETURN p.name AS ceo
+    -> 1 row; findings: none
+  differences:
+    none
+
