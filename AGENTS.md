@@ -61,7 +61,7 @@ code cites. Read both before changing an example.
   an Ontology tab draws with NVL, searches and checks the store against. Its Cypher console can
   be asked in English: a small fine-tuned model writes one statement, checked on a scratch copy
   of the store, and a change waits for a preview and a confirmation. The weights are on the
-  Hugging Face Hub, pinned at a commit and loaded only when the visitor asks (ADR-0025); until
+  Hugging Face Hub, pinned at a commit and loaded only when the visitor asks (ADR-0028); until
   then the page replays the model's recorded replies (`data/nl-canned.json`).
   Rows `M1`…`M15`, `N1`…`N8`, `T1`…`T5`, `L1`…`L4` and `S1`…`S3`; ids D.
 
@@ -304,7 +304,7 @@ Each section builds its own store, so iterate on one, not the whole run.
   has a field the specification lacks. What the repository adds to the document goes under
   `extensions.custom.relate-examples`. The page's tab and the harness both read the document
   through `web/ontology.js`: put new logic there, not in either.
-- **Example 03's Ask in English** (ADR-0024, 03's D12 to D14):
+- **Example 03's Ask in English** (ADR-0027, 03's D12 to D14):
   - `web/nl.js` is the file the model was trained with, copied byte for byte. Never adapt it:
     what the page needs beside it goes in `web/nl-model.js` (no DOM, no WebLLM import) or
     `web/nl-check.js` (the checks, which the engine worker and `harness/nl.mjs` both run), and

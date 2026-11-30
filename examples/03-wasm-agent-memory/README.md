@@ -48,7 +48,7 @@ example pins, and `D1`… its design decisions. The larger decisions are ADRs in
   - ADR-0017: a scripted agent, a real memory and real vectors (it supersedes ADR-0014);
   - ADR-0015: the graph drawn with NVL, the page in Relate's brand;
   - ADR-0016: one typed `:Memory` label, in a store that lives in memory;
-  - ADR-0024: the console's "Ask in English", a small model whose changes run only after a dry
+  - ADR-0027: the console's "Ask in English", a small model whose changes run only after a dry
     run and a confirmation;
 - the repository's, which it follows: ADR-0002 to ADR-0009.
 
@@ -92,7 +92,7 @@ for `live` to load).
 
 ## Ask in English
 
-Above the console's Cypher box (`web/ask.js`; ADR-0024, D12 to D14). You type a request, or pick
+Above the console's Cypher box (`web/ask.js`; ADR-0027, D12 to D14). You type a request, or pick
 a sample, and a language model writes one Cypher statement for it.
 
 **The model** is small and knows one thing: Qwen2.5-Coder-0.5B-Instruct (494M parameters),
@@ -106,7 +106,7 @@ allow the change (`write`), the change would touch something a generated stateme
 **Where the reply comes from.** The weights are published on the Hugging Face Hub
 ([`johnymontana/agent-memory-text2cypher-q4f16_1-MLC`](https://huggingface.co/johnymontana/agent-memory-text2cypher-q4f16_1-MLC)), and the page pins them at a commit. It offers the
 model and fetches nothing until you press the button that states the size, about 295 MB once; the
-model then runs in the tab through WebLLM on WebGPU (`?nl=live`, the default: ADR-0025). Until it
+model then runs in the tab through WebLLM on WebGPU (`?nl=live`, the default: ADR-0028). Until it
 is loaded, and where there is no WebGPU with 16-bit shaders, the page says so and replays what
 the model replied when each sample request was recorded; it then knows nothing but the samples.
 `?nl=canned` replays the recordings and offers nothing else, which is what `?test=1` means.

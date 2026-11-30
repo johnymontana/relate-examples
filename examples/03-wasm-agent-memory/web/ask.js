@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * ask.js: "Ask in English", above the console's Cypher box (ADR-0024; NOTES.md D12 to D14).
+ * ask.js: "Ask in English", above the console's Cypher box (ADR-0027; NOTES.md D12 to D14).
  *
  * A small language model, fine-tuned for this one graph model, turns a request into one Cypher
  * statement, or declines (nl.js has the prompt and the reply's two forms; nl-model.js the model).
  * This module is the page's side of it, and the only one that touches the DOM:
  *
- *   where the reply comes from   ?nl=live (the default: ADR-0025) offers the model, which runs in the
+ *   where the reply comes from   ?nl=live (the default: ADR-0028) offers the model, which runs in the
  *                                tab through WebLLM on WebGPU once the visitor loads it from its
  *                                published weights. Until then, and where it cannot run, the
  *                                sample requests are answered from the model's recorded replies
@@ -39,7 +39,7 @@ import { MODEL, PUBLISHED_MODEL, REFUSALS, appConfig, isChange, modeOf, promptOf
 /**
  * The mode: what `?nl=` says when it says off, canned or live. Otherwise the model is offered
  * (live) when its weights are published, and the recordings alone answer (canned) under ?test=1,
- * whose page must fetch nothing, or when nothing is published (ADR-0025).
+ * whose page must fetch nothing, or when nothing is published (ADR-0028).
  * @param {string|null} param @param {{test?: boolean, published?: boolean}} [page]
  * @returns {'off'|'canned'|'live'}
  */
@@ -161,7 +161,7 @@ export function createAsk({ root, mode, model, canned, ui, rpc, hooks }) {
 
   /** Whether replies come from the model in the tab; otherwise from the recordings. */
   const usingModel = () => mode === 'live' && live.status === 'ready';
-  /** Whether asking must wait: only while the model loads. Before that the recordings answer (ADR-0025). */
+  /** Whether asking must wait: only while the model loads. Before that the recordings answer (ADR-0028). */
   const mustLoad = () => mode === 'live' && live.status === 'loading';
   /** Whether the row with the Load button and its note shows: the model can be, is being or has been loaded. */
   const offered = () => mode === 'live' && (live.status === 'idle' || live.status === 'loading' || live.status === 'ready');

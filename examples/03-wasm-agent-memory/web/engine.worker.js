@@ -15,7 +15,7 @@
  *                   the store is as it was, so no snapshot comes back. Should one of them move a
  *                   change counter, the answer says so in `wrote`, and the page stops
  *
- * And, for statements written from a request in English (ask.js, nl-check.js; ADR-0024), once
+ * And, for statements written from a request in English (ask.js, nl-check.js; ADR-0027), once
  * nlSetup has been sent (it never is with ?nl=off, and the worker then keeps no log):
  *   nlSetup {doc}   before the first open: the ontology document, for the rules. From then on the
  *                   worker logs every statement that wrote to the store or by its text could have,

@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * harness/nl-samples.mjs: the sample requests of "Ask in English", per conversation, each with a
- * reference: what a right reply does (ADR-0024; NOTES.md D14). They are here, apart from
+ * reference: what a right reply does (ADR-0027; NOTES.md D14). They are here, apart from
  * harness/nl.mjs, because harness/nl-record.mjs puts them to the model, the page shows them as
  * chips (through data/nl-canned.json), and harness/embed.mjs needs the text of the ones marked
  * `apply`.

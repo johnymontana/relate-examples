@@ -199,11 +199,11 @@ The ids that carry a larger decision point to its ADR in [`docs/adr/`](../../doc
     store holds (`bind`): the document's example when the store has it, else the best-connected
     node.
   The tab only reads. Its statements go through the worker's `read` op.
-- **D12** (ADR-0024) "Ask in English", in the console (`web/ask.js`). A small model fine-tuned for
+- **D12** (ADR-0027) "Ask in English", in the console (`web/ask.js`). A small model fine-tuned for
   this one graph model (`web/nl-model.js`: Qwen2.5-Coder-0.5B-Instruct, 494M parameters, as 4-bit
   weights, about 290 MB) is given a card of what the store holds and the visitor's words, and
   replies with one Cypher statement or with `UNSUPPORTED` and a reason (`web/nl.js`). `?nl=`
-  says where the reply comes from: `live` (the default, ADR-0025) offers the model, which loads
+  says where the reply comes from: `live` (the default, ADR-0028) offers the model, which loads
   from its published weights through WebLLM on WebGPU (L1 to L4) once the visitor asks, and
   answers the sample requests from the model's recorded replies until then and where it cannot
   run; `canned` (what `?test=1` means) replays the recordings and knows nothing else; `off`
@@ -213,7 +213,7 @@ The ids that carry a larger decision point to its ADR in [`docs/adr/`](../../doc
   model was trained and scored with, copied byte for byte (`out/nl.txt` prints its sha256): it is
   never adapted here, and what the page needs beside it is in `web/nl-model.js` and
   `web/nl-check.js`. The chat is untouched: the agent stays scripted (D1, D8).
-- **D13** (ADR-0024) What a generated statement must pass (`web/nl-check.js`, run by the engine
+- **D13** (ADR-0027) What a generated statement must pass (`web/nl-check.js`, run by the engine
   worker and by `harness/nl.mjs` alike). Everything it does, it does to a scratch copy first, a
   second database rebuilt by replaying the worker's log of the store's statements (M11). The log
   holds every statement that wrote or by its text could have, refused ones included (M10, M12).
@@ -252,7 +252,7 @@ The ids that carry a larger decision point to its ADR in [`docs/adr/`](../../doc
   passed; its `query` op is the console and runs what the visitor types, as before, and its
   `read` op, which the Ontology tab uses unchecked, stops the page if a statement it ran moved
   a counter.
-- **D14** (ADR-0024) The recorded replies (`data/nl-canned.json`) are the model's own, made by
+- **D14** (ADR-0027) The recorded replies (`data/nl-canned.json`) are the model's own, made by
   `harness/nl-record.mjs` from the page itself in the system Chrome, and never edited. The sample
   requests are in `harness/nl-samples.mjs`: per conversation four or five questions, three or
   four changes and one request to decline, each put to the model in all three modes on the store

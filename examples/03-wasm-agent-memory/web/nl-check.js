@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * nl-check.js: what a statement written from a request in English must pass before it runs, and
- * the log of the store's statements that makes those checks possible (ADR-0024; NOTES.md D12 to
+ * the log of the store's statements that makes those checks possible (ADR-0027; NOTES.md D12 to
  * D14, M9 to M15).
  *
  * Relate's WASM build has no transactions (example 01's R2), so a write cannot be tried and rolled

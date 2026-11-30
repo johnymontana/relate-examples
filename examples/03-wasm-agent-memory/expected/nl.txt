@@ -68,7 +68,7 @@ the parameters the page supplies to a change (the conversation's next number, as
 ## The model (web/nl-model.js)
 published weights: https://huggingface.co/johnymontana/agent-memory-text2cypher-q4f16_1-MLC/resolve/6472de0c99c48ebb4f7007044f2695012cadf453/
   289588510 bytes, at a commit of their repository: yes; WebLLM is asked to check model_lib, config, tokenizer (tokenizer.json)
-the mode a page starts in (web/ask.js askMode, ADR-0025): with no ?nl= live; under ?test=1 canned; ?nl=canned canned; ?nl=off off; were nothing published canned: yes
+the mode a page starts in (web/ask.js askMode, ADR-0028): with no ?nl= live; under ?test=1 canned; ?nl=canned canned; ?nl=off off; were nothing published canned: yes
 the WebGPU library: Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm at 5b7251f, 5742843 bytes, sha256-KiA6qSgARP1LbSecLIvz7xHp5FBDW5c+9JTl1GHk8t0=
 what WebLLM is asked to check before it uses a file: model_lib (a development URL has no hash for the weights); needs shader-f16; context 4096
 a request: temperature 0, seed 0, at most 512 tokens, not streamed

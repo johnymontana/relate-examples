@@ -1,6 +1,6 @@
 # Example 03's console takes requests in English: a small model writes one statement, and a change runs only after a dry run and a confirmation
 
-Status: accepted · Decided: 2026-11-27 (03's D12 to D14) · Scope: example 03 · Amended by ADR-0025 (the default once the weights are published)
+Status: accepted · Decided: 2026-11-27 (03's D12 to D14) · Scope: example 03 · Amended by ADR-0028 (the default once the weights are published)
 
 ADR-0017 keeps example 03's agent scripted, and rejects a language model in the tab for three
 reasons: a gigabyte before the first reply, WebGPU only, and nothing to diff. The repository owner

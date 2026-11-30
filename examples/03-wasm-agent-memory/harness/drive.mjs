@@ -671,7 +671,7 @@ try {
     await ready(other);
     await other.evaluate(() => /** @type {any} */ (window).ex03.ask.ready);
     const pinned = await other.evaluate(() => ({ s: /** @type {any} */ (window).ex03.ask.state(), about: document.querySelector('#ask .note')?.textContent ?? '' }));
-    say(`?nl=live, which is what a page without ?test=1 chooses (ADR-0025), in this browser (no WebGPU with 16-bit shaders: L3): the block says it cannot run the model here, and the recordings stand in: ${check(pinned.s.live.status === 'unavailable' && /This browser cannot run it: /.test(pinned.about) && pinned.s.source === 'recorded' && pinned.s.samples.length > 0, '?nl=live degrades without WebGPU')}`);
+    say(`?nl=live, which is what a page without ?test=1 chooses (ADR-0028), in this browser (no WebGPU with 16-bit shaders: L3): the block says it cannot run the model here, and the recordings stand in: ${check(pinned.s.live.status === 'unavailable' && /This browser cannot run it: /.test(pinned.about) && pinned.s.source === 'recorded' && pinned.s.samples.length > 0, '?nl=live degrades without WebGPU')}`);
     await other.goto(`${base}?scenario=team&test=1&nl=live&nl-model=models%2Fnone%2F`);
     await ready(other);
     await other.evaluate(() => /** @type {any} */ (window).ex03.ask.ready);
@@ -692,7 +692,7 @@ try {
     }
     await other.close();
     // where the model can run it is offered, and until the visitor loads it the recordings answer
-    // (ADR-0025): the page is told it has an adapter with 16-bit shaders, and nothing is loaded
+    // (ADR-0028): the page is told it has an adapter with 16-bit shaders, and nothing is loaded
     const offer = await ctx.newPage();
     offer.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
     offer.on('pageerror', (e) => problems.push(`page error: ${e.message}`));

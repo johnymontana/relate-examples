@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * nl-model.js: where a request in English gets its reply, without the DOM and without WebLLM
- * (ADR-0024; NOTES.md D12, L1 to L4). ask.js, harness/nl.mjs and harness/nl-record.mjs all read it.
+ * (ADR-0027; NOTES.md D12, L1 to L4). ask.js, harness/nl.mjs and harness/nl-record.mjs all read it.
  *
  * The model is a small one (Qwen2.5-Coder-0.5B-Instruct, 494M parameters, Apache-2.0) fine-tuned
  * for this one graph model: it learnt the labels, properties and write idioms in training, and is

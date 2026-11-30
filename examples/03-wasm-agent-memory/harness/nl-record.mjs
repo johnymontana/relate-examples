@@ -3,7 +3,7 @@
 /**
  * harness/nl-record.mjs: the model's replies to the sample requests, recorded from the real model
  * in the page and written to data/nl-canned.json. Local and by hand: run.sh never runs it, since
- * the model needs a GPU and its output is not byte-stable across machines (ADR-0004, ADR-0024).
+ * the model needs a GPU and its output is not byte-stable across machines (ADR-0004, ADR-0027).
  *
  *   node harness/nl-record.mjs --published              record every sample, rewrite data/nl-canned.json
  *   node harness/nl-record.mjs --published --check      record, compare with the file, write nothing (exit 1 on a difference)
