@@ -52,7 +52,8 @@ An example joins the site by adding `examples/<name>/site.json`; no site code ch
     itself, and `native` (uv and the `relate-db` binding): its build makes the data as a native
     Relate database file, which the page offers as a download (its NOTES.md D58).
   - Example 03 needs `wasm` (its npm packages). The vectors its scripted conversations use are
-    committed, and the page fetches its embedding model itself, only when a visitor types.
+    committed, and the page fetches its embedding model itself, only when a visitor types, and its
+    model that writes Cypher only when the visitor loads it.
 - **`summary`** (at most 240 characters) is the text on the example's card. Without it the card
   shows `description`; with it, `description` moves behind the card's disclosure.
 - **`screenshot`** is a PNG inside the example's directory (at most 600 kB; 1280x800 fits the

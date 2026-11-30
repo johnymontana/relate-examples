@@ -78,7 +78,7 @@ the run. No `.env` and no network beyond the downloads below.
    step 2), then opens that file read-only with the binding and runs the commands the page shows with
    the CLI (step 1).
 9. **Example 03's npm packages** (`npm ci --omit=peer`: `@relate/relate-wasm`, NVL, Transformers.js,
-   the Public Sans and IBM Plex Mono font packages, `@neo4j/ontology-graph-spec` (its run validates
+   WebLLM, the Public Sans and IBM Plex Mono font packages, `@neo4j/ontology-graph-spec` (its run validates
    its ontology with it), esbuild and Playwright, each pinned with its
    integrity in its own `package-lock.json`). Its build bundles them itself. Its embedding model
    never runs in CI: the vectors of its scripted texts are committed (`data/embeddings.json`), and
@@ -114,7 +114,7 @@ runs `uv sync --locked` and checks the binding is 1.3.0, runs example 01's `npm 
 the binding (about half a minute) and fails rather than ship the page without it. It sets
 `RELATE_TELEMETRY=off`. It uploads `site/dist` with `actions/upload-pages-artifact`
 (`include-hidden-files`, so `.nojekyll` survives) for `actions/deploy-pages`. It needs no weights:
-every example fetches its model from the Hugging Face Hub in the visitor's browser (example 03's only when the visitor types). Repository setting: Settings > Pages > Source:
+every example fetches its model from the Hugging Face Hub in the visitor's browser (example 03's embedding model only when the visitor types, and its model that writes Cypher only when the visitor loads it). Repository setting: Settings > Pages > Source:
 GitHub Actions. See [site/README.md](../site/README.md).
 
 ## The pins in this directory

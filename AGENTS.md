@@ -55,7 +55,7 @@ code cites. Read both before changing an example.
   derives from `data/eval/results.json`. Rows `P1`…`P43` (P8 retired), `Y1`…`Y13`, `W1`…`W7`,
   `T1`, `T2`, `O1`…`O7`, `B1`…`B3`, `V1`, `V2`; ids `D3`…`D58` (D1, D2, D4 and D7 retired).
 - `examples/03-wasm-agent-memory/`: the Relate playground as an agent's memory. A scripted chat
-  (no language model on the page) writes memories into Relate's WASM build, in memory under a graph
+  (no language model takes part in it) writes memories into Relate's WASM build, in memory under a graph
   type, and recalls them with one statement (vector and full-text search, then graph hops); NVL
   draws the store and selects the returned paths, and the page follows the Relate brand kit
   (`data/brand/`). Vectors are real (all-MiniLM-L6-v2): precomputed for the scripts' texts in
