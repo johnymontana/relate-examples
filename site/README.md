@@ -52,7 +52,8 @@ An example joins the site by adding `examples/<name>/site.json`; no site code ch
     itself, and `native` (uv and the `relate-db` binding): its build makes the data as a native
     Relate database file, which the page offers as a download (its NOTES.md D58).
   - Example 03 needs `wasm` (its npm packages). The vectors its scripted conversations use are
-    committed, and the page fetches its embedding model itself, only when a visitor types.
+    committed, and the page fetches its embedding model itself, only when a visitor types, and its
+    model that writes Cypher only when the visitor loads it.
 - **`summary`** (at most 240 characters) is the text on the example's card. Without it the card
   shows `description`; with it, `description` moves behind the card's disclosure.
 - **`screenshot`** is a PNG inside the example's directory (at most 600 kB; 1280x800 fits the
@@ -79,8 +80,9 @@ An example joins the site by adding `examples/<name>/site.json`; no site code ch
 - **Every per-origin storage name is prefixed** (ADR-0003) with the example's own prefix, because all examples
   share the `johnymontana.github.io` origin (OPFS, Cache Storage, `localStorage`, IndexedDB,
   `BroadcastChannel`); example 01 uses `ex01`, example 02 `ex02`, example 03 `ex03`. One exception: a library that
-  names its own storage and offers no way to rename it. WebLLM (example 02) caches models under
-  `webllm/model`, `webllm/config` and `webllm/wasm` (its NOTES.md W1). Such names are content-keyed
+  names its own storage and offers no way to rename it. WebLLM (example 02, and example 03 when its
+  visitor loads the model that writes Cypher) caches models under `webllm/model`, `webllm/config`
+  and `webllm/wasm` (02's NOTES.md W1, 03's L1). Such names are content-keyed
   caches shared by design, and the example's NOTES.md must record them.
 - **Third-party code** (ADR-0009). Everything shipped under `assets/` carries its licence text next
   to it. Anything that may not be redistributed, or that is too large to ship, is fetched at run

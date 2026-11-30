@@ -119,28 +119,33 @@ native=1; check_native || native=0
 rm -rf out work && mkdir -p out work
 diffed=()
 
-# ---- Node: the statements, every scripted conversation, typed turns, the probes, the ontology ----------------
+# ---- Node: the statements, every scripted conversation, typed turns, the probes, the ontology, ask in English --
 # harness/run.mjs on Relate's WASM build in memory, through the page's own modules (web/memory.js, web/agent.js,
 # web/embed.js), with the vectors in data/embeddings.json (no model is loaded): the statements behind each tool;
 # every turn of every conversation, with what each tool returned and the reply's citations checked against it;
 # turns nobody scripted; the Relate behaviours the example depends on (NOTES.md M1-M7); and the memory model as
 # an Ontology Graph Spec document (data/agent-memory.ontology.json) against the specification's SDK, the schema
-# the engine holds and every store the conversations build. A citation the engine did not return, a probe that
-# stops reproducing, or a document that no longer describes the schema prints `PIN: ...` on stderr and fails the
-# run. It also writes out/replay.json for the browser and native sections.
+# the engine holds and every store the conversations build; and "Ask in English" (harness/nl.mjs): the prompt, the
+# screens, the Relate behaviours its checks depend on (NOTES.md M9-M15), and every recorded reply of the model
+# (data/nl-canned.json) with what the page does to it. The model itself never runs here: its replies are recorded
+# by hand (node harness/nl-record.mjs). A citation the engine did not return, a probe that stops reproducing, a
+# document that no longer describes the schema, or a recorded prompt the page would no longer send prints
+# `PIN: ...` on stderr and fails the run. It also writes out/replay.json for the browser and native sections.
 if ! node harness/run.mjs --out out 2> out/run.err; then
   grep -h '^PIN:' out/run.err >&2 || tail -n 20 out/run.err >&2
   echo "FAIL: harness/run.mjs (stderr in out/run.err)" >&2
   exit 1
 fi
-diffed+=(statements.cypher scenarios.txt typed.txt probes.txt ontology.txt)
+diffed+=(statements.cypher scenarios.txt typed.txt probes.txt ontology.txt nl.txt)
 
 # ---- browser: headless Chromium against dist/ at the Pages sub-path, production CSP -> out/browser.txt ------
 # npm run build, then harness/drive.mjs serves dist/ with lib/serve.mjs and drives the page with ?test=1: boot,
 # the brand's logo and typefaces, every scripted turn (compared with out/replay.json; what NVL holds against
 # what is stored; what NVL has selected against the returned paths), the buttons, typed turns, the list and
 # the console (two refused writes among them), the toggles, the Ontology tab (its picture, search, rules and
-# questions, against what the Node section found), and no console errors or CSP violations.
+# questions, against what the Node section found), Ask in English from the recorded replies (every sample in
+# every mode against the Node section, then a change previewed, applied, undone), and no console errors or CSP
+# violations.
 if check_browser; then
   if ! npm run --silent build > out/build.err 2>&1; then
     tail -n 20 out/build.err >&2
@@ -155,7 +160,8 @@ if check_browser; then
   diffed+=(browser.txt)
 fi
 
-# ---- native 1.3.0: every statement the conversations ran, replayed natively and compared -> out/native.txt --
+# ---- native 1.3.0: every statement the conversations ran, and every recorded read, replayed natively and
+# compared -> out/native.txt
 if (( native )); then
   if ! py -I harness/native.py > out/native.txt 2> out/native.err; then
     grep -h '^native.py: FAIL' out/native.err >&2 || tail -n 20 out/native.err >&2

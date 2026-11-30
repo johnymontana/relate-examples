@@ -56,7 +56,7 @@ M7 a path arrives as a flat list (node, relationship, node), each node whole, ve
   a node's vector in the envelope: {dim, type, values}, 384 values
 
 ## The embedding model's vectors (data/embeddings.json): Xenova/all-MiniLM-L6-v2 at 751bff3, q8
-52 vectors of 384 numbers, each of length 1 (1.000 to 1.000)
+53 vectors of 384 numbers, each of length 1 (1.000 to 1.000)
 content words of "What do you remember about the checkout rewrite?": checkout, rewrite; the full-text query for it: "checkout rewrite"
 cosine 0.34  "Is anyone unavailable in the coming days?" / "Tomás is away next week at a conference in Lisbon": no shared word
 cosine 0.40  "Who should I page about a billing outage?" / "Dana owns the payments service": no shared word

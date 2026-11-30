@@ -104,7 +104,7 @@ jobs:
         env:
           ONNXRUNTIME_NODE_INSTALL: skip
         run: npm ci --omit=peer --prefix examples/02-wasm-text2cypher
-      # 03's npm packages: @relate/relate-wasm, NVL, Transformers.js and the brand's typefaces (each pinned with
+      # 03's npm packages: @relate/relate-wasm, NVL, Transformers.js, WebLLM and the brand's typefaces (each pinned with
       # its integrity); its build bundles them itself. onnxruntime-node's install script (CUDA libraries on
       # linux, for a package nothing here loads) is skipped.
       - name: Example 03's npm packages

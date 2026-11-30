@@ -13,7 +13,7 @@ own brand: its colours, typefaces, logo and mascot.
 
 - **The agent is scripted.** Its replies, and the entities and memories it extracts from each
   message, are written ahead of time: the two things a language model would produce. No language
-  model runs on the page, so it starts at once in any browser.
+  model takes part in the conversation, so the page starts at once in any browser.
 - **Its memory is real.** Every remember and recall is a statement that Relate 1.3.0, compiled to
   WebAssembly (npm `@relate/relate-wasm`), runs in the tab. A graph type makes the shape of a
   memory something the engine enforces. Recall is one statement: a vector search and a full-text
@@ -31,6 +31,12 @@ own brand: its colours, typefaces, logo and mascot.
   property and relationship type means, and which rules the engine enforces and which it leaves
   to the agent. The page draws it, searches it and checks the store against it, and the run
   fails when it stops describing the schema the engine holds.
+- **The console can be asked in English.** A small language model, fine-tuned for this one graph,
+  turns a request into one Cypher statement. Relate checks the statement on a copy of the store
+  before it runs, and a change is shown as a preview and waits for you to apply it. The model's
+  weights are on the Hugging Face Hub, and the page loads them only when you ask it to. Until
+  then it replays the model's recorded replies to a set of sample requests: its own words, right
+  or wrong, never edited.
 
 Live: <https://johnymontana.github.io/relate-examples/03-wasm-agent-memory/> (deployed by the first
 push to `main` that contains this example and passes CI).
@@ -42,6 +48,8 @@ example pins, and `D1`… its design decisions. The larger decisions are ADRs in
   - ADR-0017: a scripted agent, a real memory and real vectors (it supersedes ADR-0014);
   - ADR-0015: the graph drawn with NVL, the page in Relate's brand;
   - ADR-0016: one typed `:Memory` label, in a store that lives in memory;
+  - ADR-0027: the console's "Ask in English", a small model whose changes run only after a dry
+    run and a confirmation;
 - the repository's, which it follows: ADR-0002 to ADR-0009.
 
 ```bash
@@ -51,6 +59,9 @@ example pins, and `D1`… its design decisions. The larger decisions are ADRs in
 node harness/embed.mjs                  # after changing a scripted text: recompute data/embeddings.json (--check compares)
 node harness/run.mjs --only ontology    # after changing the schema or the ontology: out/ontology.txt alone (after source ../../scripts/env.sh)
 node harness/drive.mjs --smoke --live   # by hand, online: the embedding model in the tab (fetches 23 MB from the Hugging Face Hub)
+node harness/nl-record.mjs --published   # by hand, online, system Chrome and a GPU: record the published model's replies again (data/nl-canned.json); --check compares and writes nothing
+node harness/nl-record.mjs --published --smoke   # the same, recording nothing: load the model, ask a question no sample has, apply a change and undo it
+node harness/nl-record.mjs --model <dir> --serve   # for a model not yet published: serve the page with its weights beside it, to try ?nl=live&nl-model=
 ```
 
 ## Using the page
@@ -70,11 +81,96 @@ Pick one of three conversations, each two sessions and nine or ten turns:
 | Memory | The store, drawn with NVL. A large node is an entity, coloured by kind, and it grows as more is learnt about it. A smaller node between entities is a memory, carrying two or three words of it. A paler one has been replaced, and the memory that replaced it points at it. Every relationship shows its type (`ABOUT`, `SUPERSEDES`, and with provenance on, `FROM` and `IN_SESSION`). New nodes grow in, and the view eases to keep the whole graph in the panel. After a recall, the paths it returned are selected hop by hop, each node pulsing as the path reaches it, everything else steps back, and the caption says what you are looking at. Hover a row in a recall card to see that row's path alone. Hover a node for its text, click it for its details, drag it, zoom and pan. **Messages and sessions** adds the provenance. |
 | What it knows | The same store as a list: what the agent believes now about each entity, and what each belief replaced. |
 | Ontology | The model the memory keeps to, as its document says it (D10, D11). A picture, drawn with NVL: a circle per label, an arrow per relationship type, and the properties of the label you click around it. A search over names, aliases, allowed values and descriptions (try `decision`, `replaces`, `vector`), which leaves what it found lit in the picture. Under the picture, what the document says of the part you picked, what the engine enforces of it, and **show in Memory**, which lights every node or relationship it describes in the graph. **Check the store** runs the 17 rules the engine does not enforce, each a statement that returns its violations. The eight questions the model was written to answer run on the store when clicked, each parameter starting on a value the store holds. A node's details in the Memory tab link back to its label here. |
-| Under the hood | Every statement run, in order, with its parameters, counters and time. The graph type as the engine reads it back. A box to run your own Cypher on the same store: two of the samples are writes the graph type refuses, and one is a write it accepts and the model forbids, which the Ontology tab's check then finds. Nodes and paths in a result are highlighted in the graph. |
+| Under the hood | Every statement run, in order, with its parameters, counters and time. The graph type as the engine reads it back. **Ask in English** (the next section). A box to run your own Cypher on the same store: two of the samples are writes the graph type refuses, and one is a write it accepts and the model forbids, which the Ontology tab's check then finds. Nodes and paths in a result are highlighted in the graph. |
 
 URL parameters: `?scenario=team|trip|code`, `?autoplay=1`, `?test=1` (no animation, no pacing and
-no model in the tab: the browser section's mode), `?embed=off|live` (the model in the tab off or
-on, whatever `?test` says).
+no model in the tab: the browser section's mode), `?embed=off|live` (the embedding model in the
+tab off or on, whatever `?test` says), `?nl=off|canned|live` (Ask in English: off, the recorded
+replies alone, or the model offered in the tab; `live` unless it says otherwise, and `canned`
+under `?test=1`) and, for development, `?nl-model=<URL on the page's own origin>` (other weights
+for `live` to load).
+
+## Ask in English
+
+Above the console's Cypher box (`web/ask.js`; ADR-0027, D12 to D14). You type a request, or pick
+a sample, and a language model writes one Cypher statement for it.
+
+**The model** is small and knows one thing: Qwen2.5-Coder-0.5B-Instruct (494M parameters),
+fine-tuned for this graph model and run as 4-bit weights, about 290 MB. It learnt the labels,
+properties and write idioms in training. At run time it is told only what the store holds, as a
+short card (the entities with their keys, the sessions, the slots or the current memories), then
+your words. It replies with one statement, or with `UNSUPPORTED` and a reason: the mode does not
+allow the change (`write`), the change would touch something a generated statement may not
+(`protected`), or the request is not about this memory (`out_of_scope`).
+
+**Where the reply comes from.** The weights are published on the Hugging Face Hub
+([`johnymontana/agent-memory-text2cypher-q4f16_1-MLC`](https://huggingface.co/johnymontana/agent-memory-text2cypher-q4f16_1-MLC)), and the page pins them at a commit. It offers the
+model and fetches nothing until you press the button that states the size, about 295 MB once; the
+model then runs in the tab through WebLLM on WebGPU (`?nl=live`, the default: ADR-0028). Until it
+is loaded, and where there is no WebGPU with 16-bit shaders, the page says so and replays what
+the model replied when each sample request was recorded; it then knows nothing but the samples.
+`?nl=canned` replays the recordings and offers nothing else, which is what `?test=1` means.
+Everything after the reply is live either way.
+
+**A question** is checked on a scratch copy of the store (one statement, nothing that writes,
+names the model has, a run that changes nothing). One that passes is put in the Cypher box and
+run by the console itself; you can edit it and run it again. One that does not pass is shown in
+the block, read-only, with the check that stopped it. It is never put in the box, because the box
+runs whatever it holds, unchecked.
+
+**A change** needs "Allow changes", and a delete needs "Allow deleting" as well. The switches are
+what the model is told: with both off its card ends `mode: read`, and it declines a change. A
+change is never run on the store first. Relate's WASM build has no transactions, so the engine
+worker keeps a log of every statement that wrote to the store or could have, and rebuilds a
+scratch copy by replaying it. A statement the engine refused is in the log too: it changed
+nothing, but it spent engine ids, and the copy must spend the same (M10). The copy must be the
+store before anything is tried on it: the same nodes, relationships and engine ids, and the same
+fingerprint of every vector. On the copy the statement must then:
+
+- pass the screen, which reads the statement's text: one statement built from `MERGE`, no schema
+  clause or procedure call, only the three parameters the page supplies (the session, the
+  message with your words, the new memory's id), no vector written by name, no clock, no random
+  number and no engine id. This is an early refusal with a plain reason, not the guarantee: a
+  name in backticks can hide from it, and what follows does not read the text;
+- run, and change something;
+- leave every rule standing that the engine does not enforce: the Ontology tab's 17, and that an
+  entity's key is its name folded;
+- stay within its footprint, judged by what changed on the copy: at most one new memory, message
+  and session, the memory without a vector; at most one node that was already there changed,
+  and nothing protected on it (an id, a key, an entity's name, a message, a stored memory's
+  text, kind, slot, time or vector); no node removed unless deleting is allowed, and then at
+  most one memory, message and session; no relationship removed but one `ABOUT`;
+- change nothing when run a second time.
+
+You then see the statement, what it would add, change and remove, and each check's result.
+**Apply** has the worker check it once more and run it, and then hold the store against what the
+copy became: if the two ever differ, the page says the change was applied but not as previewed,
+and stops offering changes. The page gives a stored memory its vector when it has one to give.
+**Undo last change** rebuilds the store from the log without it. It is offered for a change
+made here, while that is the last thing to have changed the store and a replay of the whole log
+is the store. A console write that stores the time it ran at ends that, and so does anything
+else that makes a replay differ; the page then says what differs.
+
+**The samples** are 26 requests over the three conversations (`harness/nl-samples.mjs`), each
+recorded in all three modes, so the switches do what they would with the model loaded. Of the 78
+replies, the run finds 71 right, 2 wrong and 5 stopped by a check. Three samples are there
+because the model gets them wrong:
+
+- *Remember that Tomás is back from Lisbon on the 20th* (the first conversation): it writes the
+  entity keys `tomás` and `lisboa`, which would add a second Tomás and a second Lisbon, named
+  Lisboa. The rule that a key is its name folded catches `tomás`, and Apply is withheld.
+- *Where do tests live now, and where did they live before?* (the third): it reads a property the
+  model does not have, `prevSlot`. `EXPLAIN` stops it before it runs.
+- *Maya is vegan now* (the second): it stores a new fact and does not replace the memory that
+  says she is pescatarian. Every check passes, because the store is still sound; the reply is
+  just not what was asked. The preview shows that nothing is replaced. No check can tell you a
+  sound change is the wrong one.
+
+The samples were picked from about 120 requests tried on the model, most of them ones it answers
+well, so those counts flatter it. Among the rest it declined plain questions ("Who owns the
+payments service?"), stored a correction beside what it should have replaced, and unlinked the
+wrong entity. [`expected/nl.txt`](expected/nl.txt) has every recorded reply with what the page
+makes of it.
 
 ## What a turn does
 
@@ -195,6 +291,7 @@ how it was found and its path.
 | The reply is in the scenario file, with citations checked against the tool's rows. | A language model writes it from the tool's rows. |
 | Vectors come from all-MiniLM-L6-v2 (D3): from `data/embeddings.json` for the scripts' texts, from the model in the tab for typed ones. | The same call, to whichever embedding model the application uses. The index, the search and the recall statement take whatever vectors they are given; the graph type's dimension changes with the model. |
 | A typed message is routed by rules (D8). | The model chooses the tool. |
+| The console's Ask in English replays a small model's recorded replies, or runs it in the tab. Either way the statement is checked on a copy, and a change waits for you. | The same checks would stand between any model and the store. A larger model would be right more often; the checks would not be needed less. |
 | The schema, the three remember statements, and the recall, connect and trace statements | The same. Over `relate serve --mcp` they are `write_cypher` and `read_cypher` calls. |
 | The ontology is shown, searched and checked. | The same document is also what an extraction prompt is written from, and its rules can run after every write. |
 
@@ -205,7 +302,7 @@ for the native section). Then:
 
 ```bash
 cd examples/03-wasm-agent-memory
-ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer   # exact pins: @relate/relate-wasm 1.3.0, NVL 2.0.0, Transformers.js 4.3.2, the two typefaces, @neo4j/ontology-graph-spec 0.13.0, esbuild 0.28.2, playwright 1.63.0
+ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer   # exact pins: @relate/relate-wasm 1.3.0, NVL 2.0.0, Transformers.js 4.3.2, WebLLM 0.2.89, the two typefaces, @neo4j/ontology-graph-spec 0.13.0, esbuild 0.28.2, playwright 1.63.0
 npx playwright install chromium    # Playwright 1.63.0's Chromium, for the browser section (the same as examples 01 and 02)
 ./run.sh
 ```
@@ -223,6 +320,15 @@ npx playwright install chromium    # Playwright 1.63.0's Chromium, for the brows
 - **The embedding model is never needed to run or build.** `harness/embed.mjs` needs it, by hand,
   when a scripted text changes: it fetches the four files into `<repo>/.cache/ex03-embedder/`
   once, then works offline.
+- **Nor is the model that writes Cypher.** WebLLM is pinned like the other packages and shipped
+  as example 02 ships it. Its WebGPU model library is pinned in `web/nl-model.js` `MODEL_LIB`
+  (a commit and an SRI hash), and `PUBLISHED_MODEL` in the same file pins the weights: their repository on
+  the Hugging Face Hub at a commit, their size, and the hashes of their chat config and
+  tokenizer. `harness/nl-record.mjs` needs the system's Chrome and a GPU, by hand, when a sample
+  request or the model changes: with `--published` it loads the pinned weights from the Hub as
+  a visitor's browser does (with `--model <dir>`, weights from a directory, for a model not yet
+  published), records every sample through the page itself, and rewrites
+  `data/nl-canned.json`. Then `./run.sh` shows what moved.
 - **A new Relate release** moves with the repository's other pins (ADR-0005; AGENTS.md, "Engine
   pins move together"): here `package.json` and its lockfile, `ver` in `run.sh`, and `RELATE` in
   `web/memory.js` and `build.mjs`. Re-run `./run.sh` and re-check every NOTES.md row.
@@ -257,42 +363,52 @@ The native section needs the project env's `relate-db` 1.3.0 (`uv sync`); anothe
 | `ontology.txt` | `harness/run.mjs` | The ontology (D10, D11). What the specification's SDK says of the document: all six validation sets, and that it has no field the specification lacks. The document against the engine: the same property types, required properties, uniqueness constraints, relationship ends and search indexes, and a derived graph type that is the engine's own, byte for byte. The 17 rules the engine does not enforce, each with its statement, held against every store after every turn (41 turns), and against two stores that a write the graph type accepts has broken. What each of the document's questions returns, and the parameters the tab picks for it on each store. What the tab's search finds for nine queries, and where its picture puts each circle. What the document says about the page (colours, the kinds' colour groups, the embedding model, which statement writes each relationship) against the code. |
 | `typed.txt` | `harness/run.mjs` | Twelve turns nobody scripted: questions, one that shares no word with the note it finds, one that asks for a source, two entities to connect, notes that name known entities; then a note and a question that have no vector, stored and found by their words. |
 | `probes.txt` | `harness/run.mjs` | M1–M7, each a minimal repro on Relate 1.3.0 WASM, with vectors made for the probe so every similarity is known exactly. Then what the model's vectors say about eight pairs of the scripts' texts: five that share no word and are found by meaning, one found both ways, two unrelated. |
-| `browser.txt` | `harness/drive.mjs` | The page in headless Chromium against `dist/` at the Pages sub-path, with its production CSP: boot; the logo and both typefaces loaded; every scripted turn (equal to the Node section's, with what NVL holds equal to the store, what NVL has selected equal to the returned paths, and the rest disabled); the buttons; typed turns, found by meaning with the vectors that come with the page, and two without a vector, found by words; the list; the console, with two refused writes and a result whose paths get highlighted; the toggles, a theme change among them; the whole graph inside the panel once the layout rests (N3); the Ontology tab, equal to the Node section's findings throughout (the picture NVL holds, with each label opened and every circle inside the panel; the search, typed into its box; a part's detail; the way from the model to the store and back; the rules, on the store and on the two broken ones; every question, with its parameters and rows; a theme change); nothing requested from any other origin; no console errors or CSP violations. NVL draws to a canvas, so these read NVL's own state, not pixels (N4, N5). |
-| `native.txt` | `harness/native.py` | Every statement the conversations ran (55), replayed on native Relate 1.3.0 with the same parameters: the same rows, ids, scores and paths included. The graph type refuses the same writes natively. |
+| `nl.txt` | `harness/nl.mjs` | Ask in English, without the model. The prompt: each conversation's card in each mode, and the sha256 of `web/nl.js`. The screens against 26 statements, good and bad, and what the clock, engine-id and may-write tests make of a statement's text. M9–M15, each a minimal repro. 37 statements the checks stop, each by the check that is there for it: a vector written behind backticks, a bulk edit, every link removed and two memories deleted at once among them. Then the 78 recorded replies: that each prompt is the one the page builds today, the reply, each check's result, a read's rows, a change's additions, changes and removals with its counters and its second run, and whether it is right, judged against a reference statement that is itself held to the checks. Last, a change applied, held against what its copy became, given its vector and undone; the same after a console statement the engine refused and after one that moved no counter, both of which spend engine ids; the two cases where a clock in the log withholds Undo or stops changes; and what happens if a store is ever not what its copy became. A recorded prompt the page would no longer send, or a verdict that no longer holds, fails the run. |
+| `browser.txt` | `harness/drive.mjs` | The page in headless Chromium against `dist/` at the Pages sub-path, with its production CSP: boot; the logo and both typefaces loaded; every scripted turn (equal to the Node section's, with what NVL holds equal to the store, what NVL has selected equal to the returned paths, and the rest disabled); the buttons; typed turns, found by meaning with the vectors that come with the page, and two without a vector, found by words; the list; the console, with two refused writes and a result whose paths get highlighted; the toggles, a theme change among them; the whole graph inside the panel once the layout rests (N3); the Ontology tab, equal to the Node section's findings throughout (the picture NVL holds, with each label opened and every circle inside the panel; the search, typed into its box; a part's detail; the way from the model to the store and back; the rules, on the store and on the two broken ones; every question, with its parameters and rows; a theme change); Ask in English from the recorded replies (all 78, equal to the Node section's in outcome, problems, changes and rows; a read the checks stop shown read-only and kept out of the console's box; then a question, a request that is no sample, the two switches, a note previewed, applied, given its vector and undone, a change the checks stop, the console's own refused sample run between a preview and Apply, a preview gone stale and made again, a delete, Undo withheld after a console write; then `?nl=off`, `?nl=live` with no WebGPU, a `?nl-model=` that is no URL, and `?nl=live` given a stand-in adapter: the model offered, nothing loaded, and the recordings answering); nothing requested from any other origin; no console errors or CSP violations. NVL draws to a canvas, so these read NVL's own state, not pixels (N4, N5). |
+| `native.txt` | `harness/native.py` | Every statement the conversations ran (55), and every read among the recorded replies that the checks pass (14), replayed on native Relate 1.3.0 with the same parameters: the same rows, ids, scores and paths included. The graph type refuses the same writes natively. |
 
 ## The GitHub Pages site
 
 `dist/` follows the site contract (site/README.md, ADR-0002):
 - One CSP `<meta>`: `script-src 'self' 'wasm-unsafe-eval'`, `worker-src 'self'`,
-  `connect-src 'self' https://huggingface.co https://*.hf.co`. The scripted conversations fetch
-  nothing from any other origin. The embedding model's four files come from the Hugging Face Hub
-  the first time the visitor types something the page has no vector for (`site.json` `connect`).
+  `connect-src 'self' https://huggingface.co https://*.hf.co https://raw.githubusercontent.com`.
+  The scripted conversations and the recorded replies fetch nothing from any other origin. The
+  embedding model's four files come from the Hugging Face Hub the first time the visitor types
+  something the page has no vector for. The model that writes Cypher comes from the Hub too, and its
+  WebGPU library from `raw.githubusercontent.com`, both only when the visitor presses Load
+  (`site.json` `connect`).
 - Relative URLs only.
 - Every dependency in a versioned `assets/<name>-<version>/` directory, with its licence:
   - `relate-1.3.0`, 6.7 MB, of which the WASM is 2.5 MB compressed;
   - `nvl-2.0.0`, 1.3 MB;
   - `transformers-4.3.2`, 14.9 MB (3.9 MB compressed): Transformers.js and onnxruntime-web's
     WebAssembly build, requested only when the embedding model is (T2);
+  - `web-llm-0.2.89`, 6.2 MB (2.2 MB compressed): WebLLM, requested only when the visitor loads
+    the model that writes Cypher;
   - `public-sans-5.3.0` and `ibm-plex-mono-5.3.0`;
   - `relate-brand-1.0`: the logo, favicons and mascot.
-- `data/embeddings.json`, 169 kB (54 kB compressed): the scripts' vectors.
+- `data/embeddings.json`, 172 kB (55 kB compressed): the scripts' vectors.
 - `data/agent-memory.ontology.json`, 29 kB (8 kB compressed): the ontology, as it is written.
-- 59 files, 24.0 MB (7.0 MB compressed). Without the embedding runtime, which a visit that only
-  plays the scripts never requests, 9.1 MB (3.2 MB compressed).
+- `data/nl-canned.json`, 29 kB (6.5 kB compressed): the model's recorded replies.
+- 63 files, 30.3 MB (9.2 MB compressed). Without the embedding runtime and WebLLM, which a visit
+  that plays the scripts and asks the samples never requests, 9.2 MB (3.2 MB compressed).
 
-`build.mjs` bundles the page and its two workers with esbuild and keeps Relate, NVL and
-Transformers.js outside the bundles, so a code change never invalidates the versioned assets. It fails if the stylesheet's
-brand colours differ from the kit's, or if the page names an asset the build did not write.
+`build.mjs` bundles the page and its three workers with esbuild and keeps Relate, NVL,
+Transformers.js and WebLLM outside the bundles, so a code change never invalidates the versioned
+assets. It fails if the stylesheet's brand colours differ from the kit's, if the page names an
+asset the build did not write, or if a sample request lacks a recorded reply in any mode.
 
 The page writes one storage key, `ex03.theme` in `localStorage` (ADR-0003). The origin is shared
 with every other Pages site of the account (example 01's NOTES.md, "Changes the port made"): keep
 nothing private in it. A typed note stays in the tab's memory and is gone when the tab closes.
-The embedding model's files are kept in the Cache API as `ex03-models`.
+The embedding model's files are kept in the Cache API as `ex03-models`. Once the model is loaded, WebLLM
+keeps its files under its own names, `webllm/config`, `webllm/model` and `webllm/wasm`,
+which it gives no way to change (L1): the one exception to the `ex03` prefix.
 
 ## Browser support
 
 A current browser with module workers and WebAssembly; the browser section runs it in Chromium.
-Nothing needs WebGPU or OPFS, and the scripted conversations need no download beyond the page. Typing your own text fetches the embedding model once (23 MB, and the 15 MB runtime from this site); it runs on WebAssembly, one thread. The graph needs a canvas. On a narrow screen the conversation sits
+Nothing needs WebGPU or OPFS, and the scripted conversations need no download beyond the page. Typing your own text fetches the embedding model once (23 MB, and the 15 MB runtime from this site); it runs on WebAssembly, one thread. Asking the console in English replays recorded replies, which needs nothing more. Running the model itself fetches about 295 MB once, when you press Load, and needs WebGPU with 16-bit shaders: Chrome or Edge on desktop, Safari 26, Firefox on Windows or macOS. The graph needs a canvas. On a narrow screen the conversation sits
 above the memory.
 
 ## Credits and licences
@@ -302,6 +418,12 @@ above the memory.
 - NVL 2.0.0 (proprietary, used with Neo4j's permission).
 - Transformers.js 4.3.2 (Apache-2.0) and onnxruntime-web (MIT), shipped; all-MiniLM-L6-v2
   (Apache-2.0), fetched from the Hugging Face Hub at a pinned revision and never shipped.
+- WebLLM 0.2.89 (Apache-2.0), shipped. Its WebGPU model library comes from
+  `mlc-ai/binary-mlc-llm-libs` at a pinned commit, checked against an SRI hash and never shipped.
+- The model that writes Cypher: a fine-tune of Qwen2.5-Coder-0.5B-Instruct (Qwen team,
+  Apache-2.0) made by the repository owner for this graph model. Its weights (Apache-2.0) are
+  fetched from the Hugging Face Hub at a pinned commit when the visitor loads the model, and
+  never shipped; its recorded replies ship as data.
 - Public Sans and IBM Plex Mono (SIL Open Font License 1.1).
 - The Relate logo, favicon and mascot, from the Relate brand kit v1.0: Relate's trademarks,
   supplied by the repository owner and used as the kit's rules say (NOTES.md D9).
@@ -315,9 +437,9 @@ above the memory.
 
 | Path | What |
 |---|---|
-| `web/` | the page: `index.html`, `style.css`, `app.js` (the page thread), `engine.worker.js` (Relate), `embed.worker.js` (the embedding model, started only for typed text). The modules: `memory.js` (the schema and the tool statements), `agent.js` (scripted and typed turns), `embed.js` (the pinned model, and where a text's vector comes from), `graph.js` (the drawing, with NVL), `ontology.js` (the ontology read as written: its graph type, rules, search and picture, for the page and the run alike), `ontology-tab.js` (the Ontology tab). `vendor-entry.mjs` is NVL's bundle entry. |
-| `data/` | `scenarios/` (the three conversations), `embeddings.json` (the vector of every text the scripts use), `agent-memory.ontology.json` (the memory model as an Ontology Graph Spec 1.1 document), `brand/` (the brand kit's files the page uses), `SOURCE.md` (formats and provenance), `LICENSE-relate.txt`, `LICENSE-onnxruntime.txt` |
-| `harness/` | `run.mjs` (the Node sections, the ontology's among them), `typed.mjs` (the typed turns it plays), `embed.mjs` (writes `data/embeddings.json`, by hand), `drive.mjs` (Chromium; `--smoke` against a deployed URL, `--live` for the model in the tab), `native.py` |
+| `web/` | the page: `index.html`, `style.css`, `app.js` (the page thread), `engine.worker.js` (Relate, and the log of its writes), `embed.worker.js` (the embedding model, started only for typed text), `llm.worker.js` (WebLLM, started only when the model that writes Cypher is loaded). The modules: `memory.js` (the schema and the tool statements), `agent.js` (scripted and typed turns), `embed.js` (the pinned model, and where a text's vector comes from), `graph.js` (the drawing, with NVL), `ontology.js` (the ontology read as written: its graph type, rules, search and picture, for the page and the run alike), `ontology-tab.js` (the Ontology tab). Ask in English: `nl.js` (the prompt, the reply's forms and the screens: the file the model was trained with, copied byte for byte), `nl-model.js` (where the model is pinned, and how a recorded reply is found), `nl-check.js` (the checks on a scratch copy, the log, undo: for the worker and the run alike), `ask.js` (the block in the console). `vendor-entry.mjs` is NVL's bundle entry. |
+| `data/` | `scenarios/` (the three conversations), `embeddings.json` (the vector of every text the scripts use), `agent-memory.ontology.json` (the memory model as an Ontology Graph Spec 1.1 document), `nl-canned.json` (the model's recorded replies to the sample requests), `brand/` (the brand kit's files the page uses), `SOURCE.md` (formats and provenance), `LICENSE-relate.txt`, `LICENSE-onnxruntime.txt` |
+| `harness/` | `run.mjs` (the Node sections, the ontology's among them), `typed.mjs` (the typed turns it plays), `nl.mjs` (the Ask in English section, and how a recorded reply is judged), `nl-samples.mjs` (the sample requests and their references), `nl-record.mjs` (writes `data/nl-canned.json` from the real model, by hand), `embed.mjs` (writes `data/embeddings.json`, by hand), `drive.mjs` (Chromium; `--smoke` against a deployed URL, `--live` for the embedding model in the tab), `native.py` |
 | `build.mjs`, `site.json`, `run.sh` | the static site, its entry in the Pages site, the regression run |
 | `screenshot.png` | the picture on this example's card on the Pages index: turn 7 of the first conversation, dark theme. Retake it with `node harness/drive.mjs --smoke --screenshot screenshot.png` after `npm run build` |
 | `expected/` | what `run.sh` diffs against |

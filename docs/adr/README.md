@@ -29,7 +29,7 @@ the code cites goes there too, as a design id.
 | [0014](0014-ex03-scripted-agent-real-memory.md) | Example 03's agent is scripted, and its memory is real (superseded by ADR-0017) | example 03 |
 | [0015](0015-ex03-nvl-in-relate-brand.md) | Example 03 draws the memory with NVL, in Relate's brand | example 03 |
 | [0016](0016-ex03-one-typed-memory-label-in-memory.md) | Example 03's memory is one typed label, in a store that lives in memory | example 03 |
-| [0017](0017-ex03-real-embeddings-scripted-agent.md) | Example 03's agent is scripted; its memory and its vectors are real | example 03 |
+| [0017](0017-ex03-real-embeddings-scripted-agent.md) | Example 03's agent is scripted; its memory and its vectors are real (amended by ADR-0027) | example 03 |
 | [0018](0018-ci-runs-what-a-pull-request-changed.md) | On a pull request, CI runs the examples whose inputs changed; on `main`, all of them | repository |
 | [0019](0019-ex02-companies2-slice-not-a-port.md) | Example 02 runs on a slice of the companies2 demo database, and is no longer a port | example 02 |
 | [0020](0020-ex02-recorded-webllm-and-openai-key.md) | Example 02's models: recorded answers by default, WebLLM with a focused prompt, OpenAI with the visitor's key | example 02 |
@@ -39,6 +39,8 @@ the code cites goes there too, as a design id.
 | [0024](0024-ex01-curated-ontologies-without-pole-o.md) | Example 01's bundled ontologies are curated, without the POLE+O base | example 01 |
 | [0025](0025-ex01-studio-packages-vendored-with-overlays.md) | Example 01 ships Neo4j's solution packages verbatim, each with an overlay of its own | example 01 |
 | [0026](0026-ex01-property-values-in-a-second-model-call.md) | Example 01 reads property values in a second model call, and joins them by the mentions | example 01 |
+| [0027](0027-ex03-ask-in-english-checked-writes.md) | Example 03's console takes requests in English: a small model writes one statement, and a change runs only after a dry run and a confirmation | example 03 |
+| [0028](0028-ex03-published-model-offered-by-default.md) | Example 03 offers its published model by default, and the recordings answer until the visitor loads it (amends ADR-0027) | example 03 |
 
 ## Writing one
 

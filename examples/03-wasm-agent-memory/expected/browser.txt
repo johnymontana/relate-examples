@@ -153,6 +153,67 @@ picking another value asks again: $entity = tomas: yes
 its statements are logged under the hood, as reads: yes (10 ask since the restart)
 NVL redraws the picture in the other theme and keeps it: yes (4 labels, 11 properties, 5 relationship types)
 
+## Ask in English (web/ask.js; ?test=1 answers from the recorded replies, data/nl-canned.json)
+the block is there, answering from the recordings, with both switches off: yes (the model is told: mode: read)
+team: 9 sample requests as chips; each in three modes, the reply's prompt is the page's own, and what the page makes of it is what the Node section made: yes (27 of 27: 8 declined, 5 preview, 2 preview-refused, 12 read-ran)
+trip: 8 sample requests as chips; each in three modes, the reply's prompt is the page's own, and what the page makes of it is what the Node section made: yes (24 of 24: 6 declined, 6 preview, 12 read-ran)
+code: 9 sample requests as chips; each in three modes, the reply's prompt is the page's own, and what the page makes of it is what the Node section made: yes (27 of 27: 6 declined, 6 preview, 12 read-ran, 3 read-refused)
+a read the checks stop is shown in the block, read-only, with what stopped it, and never put in the console's box, which runs what it holds unchecked: yes (3 of 3)
+
+### as a visitor uses it (the team store after its scripted turns)
+questions: What changed, and why? | What do we currently know about the checkout rewrite? | List every decision with its reason. | How many memories did each session produce?
+changes: Jot down that Dana is on holiday in August | We're moving the checkout database to Spanner because CockroachDB's licence changed | Remember that Tomás is back from Lisbon on the 20th | Delete the memory tomas-away
+to be declined: Rename Dana to Diana
+a question's chip: A read: it passed the screen, the planner and a run on a copy, and is in the box below, with what it returned. A recorded reply: the model's answer to exactly the prompt this page would send it now. The run that checks this page finds it right.
+  the statement is in the box and ran there: "MATCH (now:Memory)-[:SUPERSEDES]->(was:Memory) RETURN was.text AS was, now.text AS now, now.rationale AS because"; 1 row: yes
+a request that is no sample: The recorded replies cover the sample requests above and nothing else: this page is replaying what the model said, and the model is not running here. Pick one of the samples, or type one word for word.
+a change's chip, with "Allow changes" off: The model declined (UNSUPPORTED write): it asks for a change the switches do not allow. Turn on “Allow changes” to let it write one. A recorded reply: the model's answer to exactly the prompt this page would send it now. The run that checks this page finds it right.
+"Allow changes" on: the model is told: mode: read-write; "Allow deleting" can now be ticked: yes
+then its chip shows a preview: A change, tried on a copy of the store. Nothing has changed yet.
+  it would add 7, change 0, remove 0, as the Node section's dry run said: yes; the store is as it was: yes
+    + Session team-you: "Your turn"
+    + Message team-11: "Jot down that Dana is on holiday in August"
+    + Memory note-11: a note "Jot down that Dana is on holiday in August" (gist "Jot down that Dana is…")
+    + (Message team-11)-[:IN_SESSION]->(Session team-you)
+    + (Message team-11)-[:MENTIONS]->(Entity dana)
+    + (Memory note-11)-[:FROM]->(Message team-11)
+    + (Memory note-11)-[:ABOUT]->(Entity dana)
+  the checks: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓; Apply is offered: yes
+Apply: Applied: 7 added, 0 changed, 0 removed. The memory note-11 is a note: “Jot down that Dana is on holiday in August”. It has its vector, so it is found by meaning too. show it in the Memory tab
+  the store holds what the Node section's did after the same change: yes (24 nodes, 42 relationships; 8 memories drawn)
+  Undo last change is offered: yes (rebuilds the store from its log of 20 writes, without the last change)
+a change the checks stop (team-w3): A change the checks stop. It ran on a copy of the store at most, and cannot be applied.
+  the checks: screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✗ footprint ✓ again ✓; Apply is withheld: yes
+    breaks Entity.key: Entity.key matches ^[a-z0-9]+( [a-z0-9]+)*$ (tomás: "tomás")
+    breaks Entity.key folded: Entity.key is the name folded: lower case, accents removed, single spaces (tomás: "Tomás")
+  A recorded reply, made on the store as the scripted conversation leaves it. Your store is not that one (the conversation is not played to its end, or the store has changed since), so the model was given another card than it would be now. The run that checks this page finds that the checks stop it.
+Undo last change: Undone: the store was rebuilt from its log of 18 writes, without the 2 statements of the last change.
+  the store is the one before the change: yes (21 nodes, 38 relationships)
+the same note previewed, then the console's own sample "A malformed memory (refused)": the store did not change, and the preview is no longer offered as it stands ("Check again"): yes
+  checked again and applied: applied; the store holds what the Node section's did: yes; Undo is offered: yes
+  another change can still be tried on a copy (team-w2): yes
+  Undo last change: Undone: the store was rebuilt from its log of 18 writes, without the 2 statements of the last change.
+  the store is again the one before the change: yes
+a correction previewed (team-w2), then a note typed in the chat before it is applied: the button now says "Check again": yes
+  checked again, it takes the conversation's next number: Memory note-12; 2 changes to the memory it replaces: yes
+  Apply: Applied: 11 added, 2 changed, 0 removed. The memory note-12 is a decision: “The checkout database will be moved to Spanner”. It replaces db-cockroach, which stays as history. It has no vector (the embedding model is not loaded in this tab), so it is found by its words. show it in the Memory tab
+after a write from the console, Undo last change is withheld: yes (not possible: the last change to the store was not a change asked for in English)
+"Allow deleting" on (the model is told: mode: read-write-delete), a delete's chip (team-w4): it would remove 9; screen ✓ copy ✓ explain ✓ run ✓ effect ✓ rules ✓ footprint ✓ again ✓
+  Apply: Applied: 0 added, 0 changed, 9 removed.
+  the memory, its message and the entity nothing else mentioned are gone: yes (8 memories, 5 messages, 8 entities stored)
+under the hood, since the conversation was replayed: 8 dry run, 4 apply, 2 vector, 2 undo
+
+### ?nl=off, and ?nl=live where the model cannot run and where it is offered
+?nl=off: no block, and the console as before: yes
+?nl=live, which is what a page without ?test=1 chooses (ADR-0028), in this browser (no WebGPU with 16-bit shaders: L3): the block says it cannot run the model here, and the recordings stand in: yes
+?nl=live with other weights named, in this browser: the same: yes
+?nl=live with weights named on another site: they are not loaded: yes
+?nl-model=http%3A%2F%2F%5B (not a URL): the page starts, and answers from the recordings: yes
+?nl=live&nl-model=http%3A%2F%2F%5B (not a URL): the page starts, and answers from the recordings: yes
+?nl=live where the model can run (the page is given an adapter with 16-bit shaders): it is offered and not loaded: yes (Load the model (about 295 MB, once))
+  until it is loaded a sample request is answered from its recording: yes; a request that is no sample: yes
+none of this asked the site for WebLLM, which only loading the model does: yes
+
 requests to other origins: none
 
 console errors: none; CSP violations: none

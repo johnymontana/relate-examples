@@ -1,6 +1,6 @@
 # Example 03's agent is scripted; its memory and its vectors are real
 
-Status: accepted · Decided: 2026-11-24 (03's D1, D3, D6) · Scope: example 03 · Supersedes ADR-0014
+Status: accepted · Decided: 2026-11-24 (03's D1, D3, D6) · Scope: example 03 · Supersedes ADR-0014 · Amended by ADR-0027 (a language model in the tab, for the console only)
 
 ADR-0014 gave example 03 a scripted agent, a real store and a stand-in embedder that hashed words
 and character trigrams. Its own consequence was that recall could not match by meaning: the vector

@@ -6,8 +6,10 @@ Run by run.sh after the Node sections, with the project env's binding (`relate-d
 repository's engine; run.sh checks it is 1.3.0 like the WASM bundle). For each scripted conversation
 it opens an in-memory database, applies the memory's schema, and replays every statement the Node
 section ran on Relate's WASM build (out/replay.json: the remember writes with their vectors, the
-recall, connect and trace reads), with the same parameters, in the same order. Every statement's
-rows must equal WASM's: the same memories, reached the same way, with the same scores and paths.
+recall, connect and trace reads, and then, as `english`, each read the model's recorded replies
+hold that passed the page's checks), with the same parameters, in the same order. Every statement's
+rows must equal WASM's: the same memories, reached the same way, with the same scores and paths,
+in the same order where the statement orders them, and as the same set of rows where it does not.
 The store an agent fills in a browser tab is the store a Python process would have filled.
 
 Stdout is diffed: no paths, timings or ids.
@@ -16,6 +18,7 @@ Stdout is diffed: no paths, timings or ids.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -45,12 +48,20 @@ def plain(v):
     return v
 
 
+def same_rows(statement: str, native: list, wasm: list) -> bool:
+    """Whether two engines returned the same rows. A statement that orders its rows must return
+    them in the same order; one with no ORDER BY promises none, so its rows are compared as a
+    multiset (each row in canonical form, sorted)."""
+    if re.search(r"\bORDER\s+BY\b", statement, re.IGNORECASE):
+        return canon(native) == canon(wasm)
+    return sorted(canon(r) for r in native) == sorted(canon(r) for r in wasm)
+
+
 def refusal(db, statement: str) -> str:
     try:
         db.execute(statement)
     except Exception as e:  # noqa: BLE001 - the engine's refusal, printed
         first = str(e).splitlines()[0]
-        import re
         return re.sub(r"`constraint_[0-9a-f]+`", "`constraint_<generated>`", f"refused ({first})")
     return "accepted"
 
@@ -74,7 +85,7 @@ def main() -> int:
         by_tool: dict[str, list[int]] = {}
         for i, q in enumerate(queries, 1):
             rows = [plain(dict(r)) for r in db.execute(q["statement"], q["params"])]
-            ok = canon(rows) == canon(plain(q["rows"]))
+            ok = same_rows(q["statement"], rows, plain(q["rows"]))
             counts = by_tool.setdefault(q["tool"], [0, 0])
             counts[0] += ok
             counts[1] += 1

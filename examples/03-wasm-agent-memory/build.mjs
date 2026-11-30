@@ -11,9 +11,10 @@
  * any sub-path: every URL in it is relative. Layout:
  *
  *   index.html style.css favicon.svg   the page (web/)
- *   app.js engine.worker.js            the page's modules and its worker, each bundled by esbuild from
- *                                      web/ and lib/; Relate and NVL stay outside them, imported from
- *                                      the versioned directories below
+ *   app.js engine.worker.js            the page's modules and its workers (embed.worker.js and
+ *                                      llm.worker.js too), each bundled by esbuild from web/ and lib/;
+ *                                      Relate, NVL, Transformers.js and WebLLM stay outside them,
+ *                                      imported from the versioned directories below
  *   assets/relate-<ver>/               relate.js, relate_bg.wasm, trap.js and
  *                                      snippets/relate-wasm-<hash>/js/opfs.js from npm's @relate/relate-wasm
  *                                      (the lockfile's integrity is the pin; lib/relate_wasm.mjs check()
@@ -26,6 +27,9 @@
  *                                      onnxruntime-web glue it imports) and onnxruntime-web's WebAssembly
  *                                      build (ort-wasm-simd-threaded.mjs and .wasm), with both licences. Loaded
  *                                      only when the visitor types a text the page has no vector for.
+ *   assets/web-llm-<ver>/              web-llm.js (@mlc-ai/web-llm, minified into one module, as example 02
+ *                                      ships it) and LICENSE.txt. Loaded only when the visitor loads the
+ *                                      model that writes Cypher from English (?nl=live).
  *   assets/public-sans-<ver>/          Public Sans (variable, latin) and its licence
  *   assets/ibm-plex-mono-<ver>/        IBM Plex Mono (400, 500, 600, latin) and its licence
  *   assets/relate-brand-<ver>/         Relate's logo, favicons and mascot (data/brand/), with the brand
@@ -34,11 +38,14 @@
  *   data/embeddings.json               the vector of every text the scripts use (harness/embed.mjs)
  *   data/agent-memory.ontology.json    the memory model as an Ontology Graph Spec document, as it is
  *                                      written: the Ontology tab reads it and links to it
+ *   data/nl-canned.json                the model's recorded replies to the sample requests
+ *                                      (harness/nl-record.mjs), which the page answers from by default
  *   THIRD_PARTY.md
  *
  * Directories under assets/ are versioned: a new version is a new URL, so GitHub Pages' 10-minute
  * cache never serves a stale one. The embedding model is not shipped: the page fetches its four
  * files from the Hugging Face Hub at the revision web/embed.js pins, each checked against its sha256.
+ * Nor are the weights of the model that writes Cypher, or its WebGPU library (web/nl-model.js).
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -54,8 +61,8 @@ const MODULES = path.join(EX, 'node_modules');
 /** Relate's LICENSE at tag v<RELATE> (https://github.com/relatedb/relate/blob/v1.3.0/LICENSE): its sha256 (as examples 01 and 02 pin it). */
 const RELATE_LICENSE_SHA256 = 'ac87d12e27d69f09130a7b4178e48e995ab131e4b476aa188e58ffac7ed7fab3';
 /** The page's entries (bundled), the modules they import, and its static files; any other web/ file is an error. */
-const ENTRIES = ['app.js', 'engine.worker.js', 'embed.worker.js'];
-const MODULES_IN = ['agent.js', 'embed.js', 'graph.js', 'memory.js', 'ontology.js', 'ontology-tab.js'];
+const ENTRIES = ['app.js', 'engine.worker.js', 'embed.worker.js', 'llm.worker.js'];
+const MODULES_IN = ['agent.js', 'ask.js', 'embed.js', 'graph.js', 'memory.js', 'nl.js', 'nl-check.js', 'nl-model.js', 'ontology.js', 'ontology-tab.js'];
 /** The MIT License text with onnxruntime-web's copyright line (its npm package ships no licence file): its sha256. */
 const ORT_LICENSE_SHA256 = '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c';
 /** onnxruntime-web's WebAssembly build: the files its `wasm` entry point loads. */
@@ -113,6 +120,7 @@ export function assetDirs() {
     relate: `assets/relate-${RELATE}`,
     nvl: `assets/nvl-${version('@neo4j-nvl/base')}`,
     transformers: `assets/transformers-${version('@huggingface/transformers')}`,
+    webllm: `assets/web-llm-${version('@mlc-ai/web-llm')}`,
     sans: `assets/public-sans-${version('@fontsource-variable/public-sans')}`,
     mono: `assets/ibm-plex-mono-${version('@fontsource/ibm-plex-mono')}`,
     brand: `assets/relate-brand-${BRAND}`,
@@ -152,8 +160,13 @@ function relateFiles() {
   return { dir, files: ['relate.js', 'relate_bg.wasm', 'trap.js', `snippets/${snippets[0]}/js/opfs.js`] };
 }
 
-/** @param {string} [out] @param {{staleVectors?: boolean}} [options]  staleVectors: do not refuse a data/embeddings.json made with another model (harness/embed.mjs) */
-export async function build(out = path.join(EX, 'dist'), { staleVectors = false } = {}) {
+/**
+ * @param {string} [out] @param {{staleVectors?: boolean, staleRecordings?: boolean}} [options]
+ *   staleVectors: do not refuse a data/embeddings.json made with another model (harness/embed.mjs);
+ *   staleRecordings: do not refuse a data/nl-canned.json that lacks a sample or is not there at all
+ *   (harness/nl-record.mjs, which is about to rewrite it)
+ */
+export async function build(out = path.join(EX, 'dist'), { staleVectors = false, staleRecordings = false } = {}) {
   const problems = await verifyInputs();
   if (problems.length) throw new BuildError(`the page's inputs are not ready:\n  ${problems.join('\n  ')}`);
   const web = path.join(EX, 'web');
@@ -252,6 +265,10 @@ export async function build(out = path.join(EX, 'dist'), { staleVectors = false 
   }
   tfLines.push(`${ORT_FILES.join(' and ')}: onnxruntime-web ${version('onnxruntime-web')} (MIT): LICENSE-onnxruntime.txt`);
   write(`${dirs.transformers}/THIRD_PARTY-npm.txt`, `${tfLines.join('\n')}\n`);
+  // WebLLM: one minified module, with its own WASM runtimes inlined in it (as example 02 ships it)
+  await esbuild.build({ ...common, absWorkingDir: EX, entryPoints: [path.join(MODULES, '@mlc-ai/web-llm/lib/index.js')], minify: true, legalComments: 'none',
+    outfile: path.join(out, dirs.webllm, 'web-llm.js') });
+  copy(`${dirs.webllm}/LICENSE.txt`, path.join(MODULES, '@mlc-ai/web-llm/LICENSE'));
   // the brand's typefaces, each with its licence (SIL Open Font License 1.1)
   for (const [pkg, f] of Object.entries(FONTS)) {
     const to = `assets/${f.dir}-${version(pkg)}`;
@@ -275,6 +292,7 @@ export async function build(out = path.join(EX, 'dist'), { staleVectors = false 
       setup(b) {
         b.onResolve({ filter: /^vendor:nvl$/ }, () => ({ path: `./${dirs.nvl}/nvl.js`, external: true }));
         b.onResolve({ filter: /^vendor:transformers$/ }, () => ({ path: `./${dirs.transformers}/transformers.js`, external: true }));
+        b.onResolve({ filter: /^@mlc-ai\/web-llm$/ }, () => ({ path: `./${dirs.webllm}/web-llm.js`, external: true }));
         b.onResolve({ filter: /^node:/ }, (args) => ({ path: args.path, external: true }));
       },
     }],
@@ -301,6 +319,22 @@ export async function build(out = path.join(EX, 'dist'), { staleVectors = false 
   const ontology = path.join(EX, 'data/agent-memory.ontology.json');
   try { JSON.parse(fs.readFileSync(ontology, 'utf8')); } catch (e) { throw new BuildError(`data/agent-memory.ontology.json is not JSON: ${e instanceof Error ? e.message : e}`); }
   copy('data/agent-memory.ontology.json', ontology);
+  // the model's recorded replies: every sample request of every conversation, in each of the three modes
+  const { MODES } = await import('./web/nl.js');
+  const cannedFile = path.join(EX, 'data/nl-canned.json');
+  const canned = staleRecordings && !fs.existsSync(cannedFile) ? { samples: {} } : JSON.parse(fs.readFileSync(cannedFile, 'utf8'));
+  for (const s of staleRecordings ? [] : SCENARIOS) {
+    if (!Array.isArray(canned.samples?.[s]) || !canned.samples[s].length) throw new BuildError(`data/nl-canned.json has no samples for ${s}: run node harness/nl-record.mjs`);
+    for (const sample of canned.samples[s]) {
+      for (const mode of MODES) {
+        const r = sample.replies?.[mode];
+        if (typeof r?.reply !== 'string' || !/^[0-9a-f]{64}$/.test(r?.prompt ?? '') || !['right', 'wrong', 'refused'].includes(r?.verdict)) {
+          throw new BuildError(`data/nl-canned.json: ${sample.id} has no recorded reply, prompt hash and verdict for the mode ${mode}`);
+        }
+      }
+    }
+  }
+  write('data/nl-canned.json', `${JSON.stringify(canned)}\n`);
   copy('THIRD_PARTY.md', path.join(EX, 'THIRD_PARTY.md'));
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
 

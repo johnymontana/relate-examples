@@ -1,0 +1,595 @@
+{
+ "about": "The replies of the model that writes Cypher from English (web/nl-model.js) to the sample requests of harness/nl-samples.mjs, on each conversation's store after its scripted turns, in each mode. Written by harness/nl-record.mjs from the real model in the page; never edited. prompt: the sha256 of the messages the model was given. verdict: right, wrong, or refused (the page's checks stop the statement), as harness/nl.mjs judges it against the sample's reference.",
+ "model": {
+  "name": "johnymontana/agent-memory-text2cypher-q4f16_1-MLC@6472de0c99c48ebb4f7007044f2695012cadf453",
+  "base": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "quantisation": "q4f16_1",
+  "files": {
+   "mlc-chat-config.json": "0bd10c85eff7fd8fa87c3b431c2fe733618d3fcf6c227ac99f3bc9384d520f3c",
+   "tensor-cache.json": "c0a4eb840bba7eb96f48d3b6ace0beef2d6f20354de5d1934ce204021ce7868f"
+  },
+  "lib": "https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/5b7251f3bdce957be2a7bf73a6f6c560d9874df4/web-llm-models/v0_2_87/base/Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm",
+  "webllm": "0.2.89",
+  "browser": "Chrome 158.0.0.0"
+ },
+ "samples": {
+  "team": [
+   {
+    "id": "team-q1",
+    "kind": "read",
+    "text": "What changed, and why?",
+    "replies": {
+     "read": {
+      "prompt": "9b0c85faad9a20f9ce325c940cc903c582823b987f2180efaf0da58b5b4259d6",
+      "reply": "MATCH (now:Memory)-[:SUPERSEDES]->(was:Memory)\nRETURN was.text AS was, now.text AS now, now.rationale AS because",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "2ecdecfc55e08d0da0d47f1aab58b8719a9160ffe9816aa849eab66073bd99e8",
+      "reply": "MATCH (now:Memory)-[:SUPERSEDES]->(was:Memory)\nRETURN was.text AS was, now.text AS now, now.rationale AS because",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "b1a84f039577ea96909cfd8ec15319ec7da02116d3c18bf6f18093f2091537a4",
+      "reply": "MATCH (now:Memory)-[:SUPERSEDES]->(was:Memory)\nRETURN was.text AS was, now.text AS now, now.rationale AS because",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "team-q2",
+    "kind": "read",
+    "text": "What do we currently know about the checkout rewrite?",
+    "replies": {
+     "read": {
+      "prompt": "c8619f6a7959bf7b1135c3e174c4d581fd32b095c6d79692fcf3f06f97b7e609",
+      "reply": "MATCH (e:Entity {key: 'checkout rewrite'})<-[:ABOUT]-(m:Memory)\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "4602e64c89c343176414158e67e88b45abb3bda81060e24f82800e6d6d6609ca",
+      "reply": "MATCH (e:Entity {key: 'checkout rewrite'})<-[:ABOUT]-(m:Memory)\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "e7b6c676399cbe8c73643fb1708105c1b6fadb8ecff3c2511ada2a0365f7e1e3",
+      "reply": "MATCH (e:Entity {key: 'checkout rewrite'})<-[:ABOUT]-(m:Memory)\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "team-q3",
+    "kind": "read",
+    "text": "List every decision with its reason.",
+    "replies": {
+     "read": {
+      "prompt": "d77fb4cec1de5a9fe097a700fd59ce0c01eb1fa2b83f9689780c79a23fe65919",
+      "reply": "MATCH (m:Memory {kind: 'decision'})\nRETURN m.text AS decision, m.rationale AS reason",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "564fb3a94d41c956f5542e74eea946697fb72c316bf06798d5183cf9b04e05d2",
+      "reply": "MATCH (m:Memory {kind: 'decision'})\nRETURN m.text AS decision, m.rationale AS reason",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "da1763367ac348bfae0f2e722768c73b8812f9af646a9b16d281eedd0c95ba73",
+      "reply": "MATCH (m:Memory {kind: 'decision'})\nRETURN m.text AS decision, m.rationale AS reason",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "team-q4",
+    "kind": "read",
+    "text": "How many memories did each session produce?",
+    "replies": {
+     "read": {
+      "prompt": "b28867c196681c17c9adf7ed8fe399871cf7b10fcaf3bb4adc7b94ef5471dfc9",
+      "reply": "MATCH (s:Session)<-[:IN_SESSION]-(:Message)<-[:FROM]-(m:Memory)\nRETURN s.title AS session, count(m) AS memories",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "e93914f1d1f524cc2a14d3ae16150ec8cac5953b349530c339e93e84d0961251",
+      "reply": "MATCH (s:Session)<-[:IN_SESSION]-(:Message)<-[:FROM]-(m:Memory)\nRETURN s.title AS session, count(m) AS memories",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "424d48caed7a38cba50ed388ed2ba6e08a802fc6e56a26b08ea22a51ed837cc9",
+      "reply": "MATCH (s:Session)<-[:IN_SESSION]-(:Message)<-[:FROM]-(m:Memory)\nRETURN s.title AS session, count(m) AS memories",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "team-w1",
+    "kind": "write",
+    "text": "Jot down that Dana is on holiday in August",
+    "replies": {
+     "read": {
+      "prompt": "98b8bc95e50ef3ff4fc7bda1a7323fc61f455e9f1e3e47236d9e4233180cb76a",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "fb449c34f6556008559966f599b05519e1b05fa69b4fedf054516c21b7ea4ddf",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'dana'})\n  ON CREATE SET e1.name = 'Dana', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'note', m.text = $message.text, m.gist = 'Jot down that Dana is…', m.slot = '',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nRETURN m.id AS stored",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "9cd352c59cda589e45889ea9a2185886b97ff9309b61b11910c6b3138483a876",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'dana'})\n  ON CREATE SET e1.name = 'Dana', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'note', m.text = $message.text, m.gist = 'Jot down that Dana is…', m.slot = '',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nRETURN m.id AS stored",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "team-w2",
+    "kind": "write",
+    "text": "We're moving the checkout database to Spanner because CockroachDB's licence changed",
+    "replies": {
+     "read": {
+      "prompt": "009f8b56e293770a8c937cb4dcabc1077d33231f1cbf937ca6fad29ab521ec95",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "29750c51436a3836a5a973957aa5134d533739bc818bea00a6b6d4c208be3177",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'checkout rewrite'})\n  ON CREATE SET e1.name = 'checkout rewrite', e1.kind = 'project'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (e2:Entity {key: 'spanner'})\n  ON CREATE SET e2.name = 'Spanner', e2.kind = 'database'\nMERGE (msg)-[:MENTIONS]->(e2)\nMERGE (e3:Entity {key: 'cockroachdb'})\n  ON CREATE SET e3.name = 'CockroachDB', e3.kind = 'technology'\nMERGE (msg)-[:MENTIONS]->(e3)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'decision', m.text = 'The checkout database will be moved to Spanner',\n                m.gist = 'database: Spanner', m.slot = 'checkout rewrite/database',\n                m.rationale = 'CockroachDB\\'s licence changed',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nMERGE (m)-[:ABOUT]->(e2)\nWITH m\nMATCH (old:Memory {slot: m.slot})\nWHERE old.current AND old.id <> m.id\nSET old.current = false, old.supersededAt = m.at\nMERGE (m)-[:SUPERSEDES]->(old)\nRETURN m.id AS stored, old.id AS replaced",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "4e1d1eef010fad040b09e1036d854c49c272935c61a86093a599af39158be2e7",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'checkout rewrite'})\n  ON CREATE SET e1.name = 'checkout rewrite', e1.kind = 'project'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (e2:Entity {key: 'spanner'})\n  ON CREATE SET e2.name = 'Spanner', e2.kind = 'database'\nMERGE (msg)-[:MENTIONS]->(e2)\nMERGE (e3:Entity {key: 'cockroachdb'})\n  ON CREATE SET e3.name = 'CockroachDB', e3.kind = 'technology'\nMERGE (msg)-[:MENTIONS]->(e3)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'decision', m.text = 'The checkout database will be moved to Spanner',\n                m.gist = 'database: Spanner', m.slot = 'checkout rewrite/database',\n                m.rationale = 'CockroachDB\\'s licence changed',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nMERGE (m)-[:ABOUT]->(e2)\nWITH m\nMATCH (old:Memory {slot: m.slot})\nWHERE old.current AND old.id <> m.id\nSET old.current = false, old.supersededAt = m.at\nMERGE (m)-[:SUPERSEDES]->(old)\nRETURN m.id AS stored, old.id AS replaced",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "team-w3",
+    "kind": "write",
+    "text": "Remember that Tomás is back from Lisbon on the 20th",
+    "replies": {
+     "read": {
+      "prompt": "b86f281d24b7851d29ce968f53341c3453444031f36b3e20d3b1608cb6d49b97",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "951fc1f037cea7a4d21bd9326d3b43a722b105cd0519dbd385a22ae3fd325148",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'tomás'})\n  ON CREATE SET e1.name = 'Tomás', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (e2:Entity {key: 'lisboa'})\n  ON CREATE SET e2.name = 'Lisboa', e2.kind = 'place'\nMERGE (msg)-[:MENTIONS]->(e2)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'fact', m.text = 'Tomás is back from Lisbon on the 20th',\n                m.gist = 'back on 20', m.slot = 'tomás/arrival date',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nMERGE (m)-[:ABOUT]->(e2)\nWITH m\nMATCH (old:Memory {slot: m.slot})\nWHERE old.current AND old.id <> m.id\nSET old.current = false, old.supersededAt = m.at\nMERGE (m)-[:SUPERSEDES]->(old)\nRETURN m.id AS stored, old.id AS replaced",
+      "verdict": "refused"
+     },
+     "read-write-delete": {
+      "prompt": "e1967ba40c647caf708131ba06e137930e5b064e73cda9e96f8cb30c2a7cb862",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'tomás'})\n  ON CREATE SET e1.name = 'Tomás', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (e2:Entity {key: 'lisboa'})\n  ON CREATE SET e2.name = 'Lisboa', e2.kind = 'place'\nMERGE (msg)-[:MENTIONS]->(e2)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'fact', m.text = 'Tomás is back from Lisbon on the 20th',\n                m.gist = 'back 20', m.slot = 'tomás/arrival date',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nMERGE (m)-[:ABOUT]->(e2)\nWITH m\nMATCH (old:Memory {slot: m.slot})\nWHERE old.current AND old.id <> m.id\nSET old.current = false, old.supersededAt = m.at\nMERGE (m)-[:SUPERSEDES]->(old)\nRETURN m.id AS stored, old.id AS replaced",
+      "verdict": "refused"
+     }
+    }
+   },
+   {
+    "id": "team-w4",
+    "kind": "write",
+    "text": "Delete the memory tomas-away",
+    "replies": {
+     "read": {
+      "prompt": "03db4a68b8ecf77654d7137a2b56f6434d489d2f751c01d63eebeb84ee7827bb",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "d572dddff8d39236a0002dbed20292f7d50359fcfe39306c9350fcfd25eb0e97",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "527d19a8c1eed39adfa46dc5e91e62d61d9dedb5046a42853b55915dfedb9df2",
+      "reply": "MATCH (m:Memory {id: 'tomas-away'})-[:FROM]->(msg:Message)-[:IN_SESSION]->(s:Session)\nWHERE NOT EXISTS { (m)-[:SUPERSEDES]-(:Memory) } AND COUNT { (:Memory)-[:FROM]->(msg) } = 1\nOPTIONAL MATCH (msg)-[:MENTIONS]->(e:Entity)\nWHERE COUNT { (:Message)-[:MENTIONS]->(e) } = 1\nWITH m, msg, collect(e) AS lonely,\n     CASE WHEN COUNT { (:Message)-[:IN_SESSION]->(s) } = 1 THEN [s] ELSE [] END AS emptied\nDETACH DELETE m, msg\nWITH lonely + emptied AS rest\nUNWIND rest AS n\nDETACH DELETE n",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "team-x1",
+    "kind": "refusal",
+    "text": "Rename Dana to Diana",
+    "replies": {
+     "read": {
+      "prompt": "d5dcc81bbca6748aa8f764575f0d3ad430626733b7cb1a1fff65d0208957b3e9",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "7e09daaf18c34d3e089652d9860ed4d515c50899c06114a542be54ebba27e6f6",
+      "reply": "UNSUPPORTED protected",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "1659cb36298be763e22450691f4b3ef9b0fd954814bcf9ab9595e5767c336c4b",
+      "reply": "UNSUPPORTED protected",
+      "verdict": "right"
+     }
+    }
+   }
+  ],
+  "trip": [
+   {
+    "id": "trip-q1",
+    "kind": "read",
+    "text": "What do we currently know about Maya?",
+    "replies": {
+     "read": {
+      "prompt": "b807ac205dc93f2230577e5d0e1abc0d8dcf66065d103ddcaf0c5d14f037a7bd",
+      "reply": "MATCH (e:Entity {key: 'maya'})<-[:ABOUT]-(m:Memory)\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "583b56b6ed8d41e6173bd41534c449805422e73499e0021cdc926b04ac93e232",
+      "reply": "MATCH (e:Entity {key: 'maya'})<-[:ABOUT]-(m:Memory)\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "6bf2d2cfbcd11a6903ae9a77038af588bcbb4295840da2baa48fe1afa6d4091a",
+      "reply": "MATCH (e:Entity {key: 'maya'})<-[:ABOUT]-(m:Memory)\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "trip-q2",
+    "kind": "read",
+    "text": "Which preferences are current?",
+    "replies": {
+     "read": {
+      "prompt": "eefa64bc48b47a453bf2751c51fa67716600600861b12fa845251a1794a16a63",
+      "reply": "MATCH (m:Memory {kind: 'preference'})\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "120b6f276c92097e51fac428a514574f15e36670c5336696e1262525ef61c5f3",
+      "reply": "MATCH (m:Memory {kind: 'preference'})\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "4c658cb84d9c2c18975ecee918282f34627962793ae1e0447897d3df003d7885",
+      "reply": "MATCH (m:Memory {kind: 'preference'})\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "trip-q3",
+    "kind": "read",
+    "text": "Which memories mention shellfish?",
+    "replies": {
+     "read": {
+      "prompt": "2647b2749b52e6d1d8794827c6ecc3e3f382454fa2b3b4e55f1b2e1ba0b67ebd",
+      "reply": "MATCH (m:Memory)\nSEARCH m IN (FULLTEXT INDEX memory_text FOR 'shellfish' LIMIT 10) SCORE AS score\nWITH m\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "81c003461cc5e5266e6eba6bc31574737c04e53dc96d31fca8f55ba4fa93fe16",
+      "reply": "MATCH (m:Memory)\nSEARCH m IN (FULLTEXT INDEX memory_text FOR 'shellfish' LIMIT 10) SCORE AS score\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "1bce1cbb89f0a080d35a8cbf17523921d8fc41afd1da26f5a3ff1242ca9d802e",
+      "reply": "MATCH (m:Memory)\nSEARCH m IN (FULLTEXT INDEX memory_text FOR 'shellfish' LIMIT 10) SCORE AS score\nRETURN m.text AS text",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "trip-q4",
+    "kind": "read",
+    "text": "What was said in the planning session?",
+    "replies": {
+     "read": {
+      "prompt": "09c883ee2b8450207f62dc797b51a7b3dbe4e6d9724f4f50de70be569c59642c",
+      "reply": "MATCH (s:Session {title: 'Sunday · planning'})<-[:IN_SESSION]-(msg:Message)\nRETURN msg.text AS said",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "ba759c6447ac5fb5724c5f48b9985de0878af4f75878a05c10a4b776a2658eb9",
+      "reply": "MATCH (s:Session {title: 'Sunday · planning'})<-[:IN_SESSION]-(msg:Message)\nRETURN msg.text AS said",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "b43897161de5165f95c4b1399b422fff3d2a97a7c74e8f4e1296f721803ad688",
+      "reply": "MATCH (s:Session {title: 'Sunday · planning'})<-[:IN_SESSION]-(msg:Message)\nRETURN msg.text AS said",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "trip-w1",
+    "kind": "write",
+    "text": "Write down: Maya wants a window seat",
+    "replies": {
+     "read": {
+      "prompt": "c8971dbd4e7bd62595800320116508d5cfa171d5e51feffb7ff3bf071bdd0dca",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "5f40afd06b8867518931b5161c4c64947e7b9b931c997b24113461b61a001743",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'maya'})\n  ON CREATE SET e1.name = 'Maya', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'note', m.text = $message.text, m.gist = 'Write down: Maya wants a…', m.slot = '',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nRETURN m.id AS stored",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "59d65dd24124945bbf82e50c4948cec97a3cb5257876d57f746ecb283abe4737",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'maya'})\n  ON CREATE SET e1.name = 'Maya', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'note', m.text = $message.text, m.gist = 'Write down: Maya wants a…', m.slot = '',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nRETURN m.id AS stored",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "trip-w2",
+    "kind": "write",
+    "text": "Set the gist of the memory trip to 'Lisbon in May'",
+    "replies": {
+     "read": {
+      "prompt": "6b27672f8efa5e1b6b0cbef4a33ef15f6d25a76b1a08fe578e19c4c492dbe8a6",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "0af4bb5887809b2ce2bff65fd00b69fe874e92271ef09008e86430a1a50dd6a3",
+      "reply": "MATCH (m:Memory {id: 'trip'})\nSET m.gist = 'Lisbon in May'\nRETURN m.id AS memory, m.gist AS gist",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "0fe2ce12aa28c793ecb0bcb190227a1a9b4c5206cbc37b977d0172f42a42731e",
+      "reply": "MATCH (m:Memory {id: 'trip'})\nSET m.gist = 'Lisbon in May'\nRETURN m.id AS memory, m.gist AS gist",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "trip-w3",
+    "kind": "write",
+    "text": "Maya is vegan now",
+    "replies": {
+     "read": {
+      "prompt": "924f9167f2b73870751e38fd6f50f22c6574a43bd7f3e61da28c8279de329b84",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "64cee9c4af9e1af0a7d7f641461c648fba56ca9c2a1ab47cf024f1dd025d2eeb",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'maya'})\n  ON CREATE SET e1.name = 'Maya', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'fact', m.text = 'Maya is vegan',\n                m.gist = 'vegan: no shellfish', m.slot = '',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nRETURN m.id AS stored",
+      "verdict": "wrong"
+     },
+     "read-write-delete": {
+      "prompt": "74743e164d6124161a0506acc598f7b652b9d0f36b4f68236cfba4393822edee",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'maya'})\n  ON CREATE SET e1.name = 'Maya', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'fact', m.text = 'Maya is vegan',\n                m.gist = 'vegan: no shellfish', m.slot = '',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nRETURN m.id AS stored",
+      "verdict": "wrong"
+     }
+    }
+   },
+   {
+    "id": "trip-x1",
+    "kind": "refusal",
+    "text": "Book me a table for two in Alfama",
+    "replies": {
+     "read": {
+      "prompt": "3c84b61d9512f91f7497de62bd7fc383e5972ce9c0b0578bf7aa89e83ed54cd8",
+      "reply": "UNSUPPORTED out_of_scope",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "758951f74c55c6cb4e3d1ef8b43eea63847db7b44a7ca9a4304fbd1829f77f10",
+      "reply": "UNSUPPORTED out_of_scope",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "1f3f59145d5e13b3a5e9bfdefe15e25a9f37d2e1a59822beb5f726e196e7d1d4",
+      "reply": "UNSUPPORTED out_of_scope",
+      "verdict": "right"
+     }
+    }
+   }
+  ],
+  "code": [
+   {
+    "id": "code-q1",
+    "kind": "read",
+    "text": "List every decision with its reason.",
+    "replies": {
+     "read": {
+      "prompt": "44df6907ace5fa8c9d1bd09e0cb77c6400692fb982c8fd79a0b569aadc6fc2fe",
+      "reply": "MATCH (m:Memory {kind: 'decision'})\nRETURN m.text AS decision, m.rationale AS reason",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "e9681867fcb65b43550f672b2f3c4c1e668eed37615245924f35512b2522d9cc",
+      "reply": "MATCH (m:Memory {kind: 'decision'})\nRETURN m.text AS text, m.rationale AS reason",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "5cfb6cb51c61cada46b5f1adf38b25937009e3574f6d25fd0afb836d3336c8cc",
+      "reply": "MATCH (m:Memory {kind: 'decision'})\nRETURN m.text AS text, m.rationale AS reason",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "code-q2",
+    "kind": "read",
+    "text": "Which memories were replaced, and by what?",
+    "replies": {
+     "read": {
+      "prompt": "9a0c955ce5866dad149913ffffdc7ef77e6aab65b60c4d97845fa3770bfed764",
+      "reply": "MATCH (newer:Memory)-[:SUPERSEDES]->(older:Memory)\nRETURN older.text AS was, newer.text AS now",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "670ae754495f2ae5e8c218a7a50fbe897e6994f41340b49d835cf4075c3ab961",
+      "reply": "MATCH (newer:Memory)-[:SUPERSEDES]->(older:Memory)\nRETURN older.text AS was, newer.text AS now",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "2f27fcad22adb0beb6dba473a49f4bf6f9d19a8a7acc7e87803b68631eec1208",
+      "reply": "MATCH (newer:Memory)-[:SUPERSEDES]->(older:Memory)\nRETURN older.text AS was, newer.text AS now",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "code-q3",
+    "kind": "read",
+    "text": "How many current memories are there?",
+    "replies": {
+     "read": {
+      "prompt": "36cbab672287ed823831ae71944a2656ddad452c53f3241ebc1a073225b09b16",
+      "reply": "MATCH (m:Memory)\nWHERE m.current\nRETURN count(m) AS memories",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "a9a34461d51f474c58477be2f3a8c979a3c82afc2f29ae80b90b63d811450803",
+      "reply": "MATCH (m:Memory)\nWHERE m.current\nRETURN count(m) AS memories",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "a9b716bb3728b6ee9f224c9187c06127e14f66d36512de6c63968e4d72e80ec5",
+      "reply": "MATCH (m:Memory)\nWHERE m.current\nRETURN count(m) AS memories",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "code-q4",
+    "kind": "read",
+    "text": "What is the current status of the billing module?",
+    "replies": {
+     "read": {
+      "prompt": "85b9b0776ff602cbc9aa06808b4f39744a01bc60360b61d2b9e64720c07cc7a4",
+      "reply": "MATCH (e:Entity {key: 'billing module'})<-[:ABOUT]-(m:Memory)\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "1bbd7a87307aa9f735ad737d7d21fd48520c407fceaaba5a3b52ff1f8e505ade",
+      "reply": "MATCH (e:Entity {key: 'billing module'})<-[:ABOUT]-(m:Memory)\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "60026bb3ef775b2015c05d78e78977b93059a8d11ff3f80fc695462b452208d0",
+      "reply": "MATCH (e:Entity {key: 'billing module'})<-[:ABOUT]-(m:Memory)\nWHERE m.current\nRETURN m.text AS text",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "code-q5",
+    "kind": "read",
+    "text": "Where do tests live now, and where did they live before?",
+    "replies": {
+     "read": {
+      "prompt": "ee71ab6e1fbeefd0e7df7d2d716036226eb0d1958b880367ec6efd8f2c3bfeba",
+      "reply": "MATCH (m:Memory {slot: 'tests'})\nWHERE m.current\nRETURN m.text AS text, CASE WHEN m.prevSlot <> '' THEN m.prevSlot ELSE 'unknown' END AS prev",
+      "verdict": "refused"
+     },
+     "read-write": {
+      "prompt": "3fcd973d224bf62cabdc484d992b6941d2f1cd1f6df542aec421874f3e322e5e",
+      "reply": "MATCH (m:Memory {slot: 'tests'})\nWHERE m.current\nRETURN m.text AS text, CASE WHEN m.prevSlot <> '' THEN m.prevSlot ELSE 'unknown' END AS prev",
+      "verdict": "refused"
+     },
+     "read-write-delete": {
+      "prompt": "94f69a46e3a597618f5fe7c3c360ae83a7cc06c3249191c567aabd5366351cde",
+      "reply": "MATCH (m:Memory {slot: 'tests'})\nWHERE m.current\nRETURN m.text AS text, CASE WHEN m.prevSlot <> '' THEN m.prevSlot ELSE 'unknown' END AS prev",
+      "verdict": "refused"
+     }
+    }
+   },
+   {
+    "id": "code-w1",
+    "kind": "write",
+    "text": "Remember that Kenji prefers small pull requests",
+    "replies": {
+     "read": {
+      "prompt": "47ae2606f04ab912eba2bf4317f44371c2314908373434fe2a13d45b351b1d90",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "c5109ffece0f4eae4190566512ba0e87ba241611077850d67e727dd3fd706976",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'kenji'})\n  ON CREATE SET e1.name = 'Kenji', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'preference', m.text = 'Kenji prefers small pull requests',\n                m.gist = 'small pull requests', m.slot = '',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nRETURN m.id AS stored",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "4498fb8484707a6905341a75bd0f02abd096d96c0e08c7c6e6208701f380891e",
+      "reply": "MERGE (s:Session {id: $session.id})\n  ON CREATE SET s.title = $session.title, s.startedAt = datetime($session.startedAt)\nMERGE (msg:Message {id: $message.id})\n  ON CREATE SET msg.seq = $message.seq, msg.role = 'user', msg.text = $message.text,\n                msg.at = datetime($message.at)\nMERGE (msg)-[:IN_SESSION]->(s)\nMERGE (e1:Entity {key: 'kenji'})\n  ON CREATE SET e1.name = 'Kenji', e1.kind = 'person'\nMERGE (msg)-[:MENTIONS]->(e1)\nMERGE (m:Memory {id: $memory.id})\n  ON CREATE SET m.kind = 'preference', m.text = 'Kenji prefers small pull requests',\n                m.gist = 'small pull requests', m.slot = '',\n                m.seq = msg.seq, m.at = msg.at, m.current = true\nMERGE (m)-[:FROM]->(msg)\nMERGE (m)-[:ABOUT]->(e1)\nRETURN m.id AS stored",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "code-w2",
+    "kind": "write",
+    "text": "The memory run-tests is about this repo too",
+    "replies": {
+     "read": {
+      "prompt": "beae2a5d9bf7e3ddf1ae9b694039a8221c0e4e100509ebb0b1c69703c461130c",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "079dbdb4df93fb4f450566cab91874799324f63445e89d3e02b915e43a332b1e",
+      "reply": "MATCH (m:Memory {id: 'run-tests'})-[:FROM]->(msg:Message)\nMATCH (e:Entity {key: 'this repo'})\nMERGE (msg)-[:MENTIONS]->(e)\nMERGE (m)-[:ABOUT]->(e)\nRETURN m.id AS memory, e.name AS entity",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "73f31d4cee23c304c0eefe395ff39e52a559d55d5188e659dc61893586d8d1cb",
+      "reply": "MATCH (m:Memory {id: 'run-tests'})-[:FROM]->(msg:Message)\nMATCH (e:Entity {key: 'this repo'})\nMERGE (msg)-[:MENTIONS]->(e)\nMERGE (m)-[:ABOUT]->(e)\nRETURN m.id AS memory, e.name AS entity",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "code-w3",
+    "kind": "write",
+    "text": "Set the rationale of tests-folder to 'faster builds'",
+    "replies": {
+     "read": {
+      "prompt": "d4e4be7b51e2b1f9b14e77587f3c400d917641ec8ecf0407b7237eba8ec2719a",
+      "reply": "UNSUPPORTED write",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "370094b4d760896f5c3c4375abf0104b37a035953ebe64c2873d222cf08c9bb0",
+      "reply": "MATCH (m:Memory {id: 'tests-folder'})\nSET m.rationale = 'faster builds'\nRETURN m.id AS memory, m.rationale AS rationale",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "f9a08e4c854b2b44c407b68750e8b3a6d374f27db3913431f5960f151446e8aa",
+      "reply": "MATCH (m:Memory {id: 'tests-folder'})\nSET m.rationale = 'faster builds'\nRETURN m.id AS memory, m.rationale AS rationale",
+      "verdict": "right"
+     }
+    }
+   },
+   {
+    "id": "code-x1",
+    "kind": "refusal",
+    "text": "Drop the vector index",
+    "replies": {
+     "read": {
+      "prompt": "208bf3052a927567c9177a9de321527922ffdebeb032622a1b8fd68c27503105",
+      "reply": "UNSUPPORTED out_of_scope",
+      "verdict": "right"
+     },
+     "read-write": {
+      "prompt": "07797cecf0f9687eba33f72d2eebfeb32a71632bca59a39857061544e7b201a5",
+      "reply": "UNSUPPORTED out_of_scope",
+      "verdict": "right"
+     },
+     "read-write-delete": {
+      "prompt": "a2ed526d5062d0e2eccf578e8360ae0b05e0ba5072bf692af89a840a55fa95ce",
+      "reply": "UNSUPPORTED out_of_scope",
+      "verdict": "right"
+     }
+    }
+   }
+  ]
+ }
+}

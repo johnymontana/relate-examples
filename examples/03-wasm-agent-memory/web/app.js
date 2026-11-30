@@ -11,10 +11,12 @@
  *
  * URL parameters: ?scenario=team|trip|code, ?autoplay=1, ?test=1 (no animation, no pacing and no
  * model in the tab: what harness/drive.mjs uses), ?embed=off|live (the model in the tab, whatever
- * ?test says). window.ex03 is the same page for scripts: next(), playAll(), send(text),
- * query(cypher), state(), and ontology (the Ontology tab: show, find, select, check, ask, state).
+ * ?test says), ?nl=off|canned|live (Ask in English, in the console: ask.js). window.ex03 is the
+ * same page for scripts: next(), playAll(), send(text), query(cypher), state(), ontology (the
+ * Ontology tab: show, find, select, check, ask, state) and ask (Ask in English).
  */
 import { freeTurn, mergePaths, plan, scriptedTurn } from './agent.js';
+import { askMode, createAsk, liveModelUrl } from './ask.js';
 import { MODEL, createEmbedder, precomputed } from './embed.js';
 import { createGraph, kindGroup } from './graph.js';
 import { createOntologyTab } from './ontology-tab.js';
@@ -54,6 +56,7 @@ const state = {
 /** @type {ReturnType<typeof createGraph>} */ let graph;
 /** @type {ReturnType<typeof createEmbedder>} */ let embedder;
 /** @type {ReturnType<typeof createOntologyTab>} */ let onto;
+/** Ask in English (ask.js), unless ?nl=off. @type {ReturnType<typeof createAsk> | null} */ let ask = null;
 
 // ---- the engine worker ---------------------------------------------------------------------------
 
@@ -156,6 +159,7 @@ async function liveEmbed(texts) {
 /** @param {{calls?: any[], snapshot?: any}} res */
 function applyOp(res) {
   if (res.calls) logCalls(res.calls);
+  ask?.storeChanged(res);   // [ask in English] the worker's log of writes moved
   if (!res.snapshot) return;
   state.snapshot = res.snapshot;
   graph.update(res.snapshot);
@@ -589,6 +593,7 @@ function refreshControls() {
   /** @type {HTMLButtonElement} */ ($('send')).disabled = !ready || state.busy;
   /** @type {HTMLButtonElement} */ ($('run')).disabled = !ready || state.busy;
   /** @type {HTMLButtonElement} */ ($('onto-check')).disabled = !ready || state.busy;
+  ask?.refresh();   // [ask in English]
 }
 
 // ---- "What it knows": the same store as a list ---------------------------------------------------
@@ -862,6 +867,7 @@ async function openScenario(id) {
     $('graphtype').textContent = res.graphType;
     applyOp(res);
     onto.opened(res.graphType);
+    ask?.opened();   // [ask in English]
   } finally {
     setBusy(false);
   }
@@ -931,8 +937,10 @@ async function boot() {
   // the model the store keeps to, as its document says it: the Ontology tab reads it as written
   const model = await fetch(new URL('data/agent-memory.ontology.json', location.href));
   if (!model.ok) throw new Error(`data/agent-memory.ontology.json: HTTP ${model.status}`);
+  const ontology = await model.json();
+  await bootAsk(ontology);   // [ask in English] before the first store opens: the worker logs every write from then on
   onto = createOntologyTab({
-    doc: await model.json(),
+    doc: ontology,
     ui: { h, cypher, table: resultTable },
     // reads only: they are logged under the hood, and the engine is not handed a turn meanwhile
     read: async (tool, statements) => {
@@ -940,6 +948,8 @@ async function boot() {
       try {
         const res = await rpc('read', { tool, statements });
         applyOp(res);
+        // [ask in English] a read is not checked and brings no snapshot back: one that wrote stops the page
+        if (res.wrote) { fail(`${res.wrote}. The page no longer shows what the store holds.`, true); throw new Error(res.wrote); }
         return res.results;
       } finally {
         setBusy(false);
@@ -997,6 +1007,49 @@ async function boot() {
   if (params.get('autoplay') === '1') guard(playAll());
 }
 
+/**
+ * [ask in English] The block above the console's box (ask.js), unless ?nl=off. Everything it needs
+ * of the page is in `hooks`; everything it decides about a statement, the engine worker decides.
+ * @param {any} ontology  the document, for the rules a generated change must leave standing
+ */
+async function bootAsk(ontology) {
+  const mode = askMode(params.get('nl'), { test: TEST });
+  if (mode === 'off') { $('ask').hidden = true; return; }
+  await rpc('nlSetup', { doc: ontology });
+  const recorded = await fetch(new URL('data/nl-canned.json', location.href));
+  if (!recorded.ok) throw new Error(`data/nl-canned.json: HTTP ${recorded.status}`);
+  ask = createAsk({
+    root: $('ask'),
+    mode,
+    model: liveModelUrl(params.get('nl-model'), location.href),
+    canned: await recorded.json(),
+    ui: { h, cypher },
+    rpc,
+    hooks: {
+      scenario: () => state.scenario?.id ?? '',
+      snapshot: () => state.snapshot,
+      idle: () => document.body.dataset.ready === '1' && !state.busy,
+      hold: async (fn) => { setBusy(true); try { return await fn(); } finally { setBusy(false); } },
+      guard,
+      answered: applyOp,
+      run: (text) => { /** @type {HTMLTextAreaElement} */ ($('cypher')).value = text; return query(text); },
+      // a generated change that stores a message takes the conversation's next number, as a typed turn does
+      peekSeq: () => state.clock + 1,
+      tookSeq: (seq) => { state.clock = Math.max(state.clock, seq); refreshControls(); },
+      gaveBackSeq: (seq) => { if (state.clock === seq) state.clock = seq - 1; refreshControls(); },
+      now: () => (TEST ? '2026-01-01T00:00:00Z' : new Date().toISOString().replace(/\.\d+Z$/, 'Z')),
+      // a vector only when one is to hand: the scripts' own, or the model in the tab once it is loaded
+      vectorOf: async (text) => (embedder.source(text) !== 'none' || live.status === 'ready' ? (await embedder.embed([text]))[0] : null),
+      show: (id) => {
+        showTab('graph');
+        const cap = document.createDocumentFragment();
+        cap.append('The memory your change stored, and the entities it is about.');
+        showHighlight(memoryPaths(id), cap);
+      },
+    },
+  });
+}
+
 /** A promise whose failure stops the page with a message rather than vanishing. @param {Promise<any>} p */
 function guard(p) {
   return p.catch((err) => {
@@ -1032,6 +1085,8 @@ Object.assign(window, {
       embed: live.status,
       last: state.last,
     }),
+    /** [ask in English] ask(text), setAllow({changes, deleting}), apply(), discard(), undo(), load(), generate(text), state(); null with ?nl=off. */
+    get ask() { return ask; },
     /** The Ontology tab: show it, search it, select a part, check the store, ask a question. */
     ontology: {
       show: () => showTab('ontology'),

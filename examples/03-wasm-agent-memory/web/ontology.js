@@ -17,6 +17,8 @@
  *                                statements that find its violations
  *   judge(rules, results)        those rules against the rows their statements returned
  *   audit(doc, run)              both at once, for a caller that can run a statement and wait
+ *   writeRules(doc)              the rules a write must leave standing: rules(doc), and that an
+ *                                entity's key is its folded name
  *   search(doc, text)            the parts that hold every word of the text, best first
  *   picture(doc, {expanded})     the labels and relationship types as a graph to draw, one label's
  *                                properties around it on request
@@ -291,10 +293,37 @@ export function judge(list, results) {
 /**
  * Every rule against a store.
  * @param {any} doc @param {(statement: string, params: Record<string, any>) => any[]} run  one statement -> its rows
+ * @param {Rule[]} [list]  the rules to hold it against: rules(doc) unless given (writeRules(doc), for a write)
  */
-export function audit(doc, run) {
-  const list = rules(doc);
+export function audit(doc, run, list = rules(doc)) {
   return judge(list, list.flatMap((r) => r.statements.map((s) => run(s.text, s.params))));
+}
+
+/**
+ * The rules a write must leave standing (nl-check.js, NOTES.md D13): every rule above, and one the
+ * document states in words only, in the description of an entity's key: the key is the name folded
+ * (lower case, accents removed, runs of letters and digits joined by single spaces: memory.js
+ * entityKey). The pattern rule alone accepts `sao paolo` as the key of `São Paulo`; a write that
+ * stores such a pair would make a second node for an entity the memory tools already know.
+ * @param {any} doc
+ * @returns {Rule[]}
+ */
+export function writeRules(doc) {
+  const list = rules(doc);
+  const [nid, n] = Object.entries(doc.nodes ?? {}).find(([, x]) => identity(x) === 'key' && x.properties?.name) ?? [];
+  if (!n) return list;
+  const label = labelOf(n);
+  const key = ident(nameOf('key', n.properties.key));
+  const name = ident(nameOf('name', n.properties.name));
+  list.push({
+    id: `${label}.${nameOf('key', n.properties.key)} folded`,
+    group: 'values',
+    part: `property:${nid}.key`,
+    says: `${label}.${nameOf('key', n.properties.key)} is the ${nameOf('name', n.properties.name)} folded: lower case, accents removed, single spaces`,
+    statements: [{ text: `MATCH (n:${ident(label)})\nRETURN n.${key} AS id, n.${name} AS name\nORDER BY id`, params: {} }],
+    check: ([rows]) => rows.filter((r) => words(String(r.name ?? '')).join(' ') !== r.id).map((r) => `${r.id}: ${JSON.stringify(r.name)}`),
+  });
+  return list;
 }
 
 // ---- search --------------------------------------------------------------------------------------

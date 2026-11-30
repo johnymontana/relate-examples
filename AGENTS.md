@@ -55,14 +55,18 @@ code cites. Read both before changing an example.
   derives from `data/eval/results.json`. Rows `P1`…`P43` (P8 retired), `Y1`…`Y13`, `W1`…`W7`,
   `T1`, `T2`, `O1`…`O7`, `B1`…`B3`, `V1`, `V2`; ids `D3`…`D58` (D1, D2, D4 and D7 retired).
 - `examples/03-wasm-agent-memory/`: the Relate playground as an agent's memory. A scripted chat
-  (no language model on the page) writes memories into Relate's WASM build, in memory under a graph
+  (no language model takes part in it) writes memories into Relate's WASM build, in memory under a graph
   type, and recalls them with one statement (vector and full-text search, then graph hops); NVL
   draws the store and selects the returned paths, and the page follows the Relate brand kit
   (`data/brand/`). Vectors are real (all-MiniLM-L6-v2): precomputed for the scripts' texts in
   `data/embeddings.json`, and made in the tab with Transformers.js for typed text. The model is
   also written down as an Ontology Graph Spec document (`data/agent-memory.ontology.json`), which
-  an Ontology tab draws with NVL, searches and checks the store against.
-  Rows `M1`…`M8`, `N1`…`N8`, `T1`…`T5` and `S1`…`S3`; ids D.
+  an Ontology tab draws with NVL, searches and checks the store against. Its Cypher console can
+  be asked in English: a small fine-tuned model writes one statement, checked on a scratch copy
+  of the store, and a change waits for a preview and a confirmation. The weights are on the
+  Hugging Face Hub, pinned at a commit and loaded only when the visitor asks (ADR-0028); until
+  then the page replays the model's recorded replies (`data/nl-canned.json`).
+  Rows `M1`…`M15`, `N1`…`N8`, `T1`…`T5`, `L1`…`L4` and `S1`…`S3`; ids D.
 
 Examples 01 and 02 read Ontology Graph Spec 1.1 documents through the official SDK (npm
 `@neo4j/ontology-graph-spec` 0.13.0) via `lib/ogs.mjs`. Example 03's document describes its own
@@ -128,6 +132,7 @@ bash -c 'cd examples/02-wasm-text2cypher && npm run build && source ../../script
 examples/03-wasm-agent-memory/run.sh                # offline, a few seconds: Node, Chromium, native
 examples/03-wasm-agent-memory/run.sh --site         # dist/ served as Pages serves it, on EX03_PORT (default 8703)
 node examples/03-wasm-agent-memory/harness/embed.mjs [--check]   # by hand, after a scripted text changes: data/embeddings.json
+node examples/03-wasm-agent-memory/harness/nl-record.mjs --model <dir> [--check|--serve]   # by hand, system Chrome and a GPU: data/nl-canned.json
 node site/build.mjs [--no-build]                    # the Pages site into site/dist/
 python3 -I lib/opfsfmt.py check|to-dir|to-tar ...   # strict guard for a store exported from OPFS
 ```
@@ -137,7 +142,7 @@ While iterating on 01, run one section's harness directly from the example's dir
 `node harness/run.mjs 1.3.0 --out out`, `node harness/drive.mjs --out out/browser.txt`,
 `uv run --project ../.. python -I harness/native.py`) instead of the whole `run.sh`. Example 03's
 run is quick enough to run whole; one Node section alone is `node harness/run.mjs --only scenarios`
-(or `statements`, `typed`, `probes`, `ontology`). Each of 02's sections runs alone the same way,
+(or `statements`, `typed`, `probes`, `ontology`, `nl`). Each of 02's sections runs alone the same way,
 `node harness/<name>.mjs --out out` (`probes`, `document`, `store`, `store-checks`, `checks` (after
 `store-checks`, whose `out/store-checks.json` it reads), `prompts`,
 `questions --vectors data/embeddings.json`, `lint`, `retrieval`, `recorded`, `evidence --check` (after
@@ -186,7 +191,8 @@ Each section builds its own store, so iterate on one, not the whole run.
   answers (`?provider=recorded`, the default), asks all 43 questions and compares each with the
   Node harness's. 03's embedding model never
   runs in `run.sh` either: the scripts' vectors are committed, and its browser section uses
-  `?test=1`, which turns off animation, pacing and the model in the tab.
+  `?test=1`, which turns off animation, pacing and the model in the tab. Nor does 03's model that
+  writes Cypher from English: `?test=1` answers from its recorded replies (`?nl=canned`).
 
 ## Shared code (ADR-0008)
 
@@ -238,7 +244,7 @@ Each section builds its own store, so iterate on one, not the whole run.
 - **Per-origin names** (ADR-0003) carry the example's prefix (`ex01-…`/`ex02-…` stores and caches,
   `ex01.*`, `ex02.*` and `ex03.*` `localStorage` keys, `EX01_*`/`EX02_*`/`EX03_*` env vars): every
   example shares one origin. The one exception is a library's own fixed names, recorded in that
-  example's NOTES.md (02's W1: WebLLM's `webllm/*` caches). The embedding models' caches are `ex03-models`
+  example's NOTES.md (02's W1 and 03's L1: WebLLM's `webllm/*` caches). The embedding models' caches are `ex03-models`
   (03's T1) and `ex02-models` (02's D30, ADR-0021).
 - **Engine pins move together** (ADR-0005, ADR-0007). A Relate upgrade bumps `@relate/relate-wasm` (package.json and
   lockfile), `relate-db` (pyproject and `uv.lock`), `ci/relate-<ver>.sha256`, `RELATE_VERSION` in
@@ -305,6 +311,22 @@ Each section builds its own store, so iterate on one, not the whole run.
   has a field the specification lacks. What the repository adds to the document goes under
   `extensions.custom.relate-examples`. The page's tab and the harness both read the document
   through `web/ontology.js`: put new logic there, not in either.
+- **Example 03's Ask in English** (ADR-0027, 03's D12 to D14):
+  - `web/nl.js` is the file the model was trained with, copied byte for byte. Never adapt it:
+    what the page needs beside it goes in `web/nl-model.js` (no DOM, no WebLLM import) or
+    `web/nl-check.js` (the checks, which the engine worker and `harness/nl.mjs` both run), and
+    a rule a store must keep goes in `web/ontology.js`.
+  - `data/nl-canned.json` is written only by `harness/nl-record.mjs`, from the real model in the
+    system Chrome. A reply is never edited, and never written by hand. After changing a sample
+    (`harness/nl-samples.mjs`) or the model, record again, then read what moved in `out/nl.txt`.
+    The run fails with `PIN: ask in English: …` when a recorded prompt is no longer the one the
+    page sends, or a verdict no longer holds.
+  - A generated statement never touches the store before it has passed on a scratch copy, and
+    the engine worker's `nlApply`, not the page thread, is what refuses to apply one that has
+    not. The copy is a replay of the worker's log, which holds every statement that could
+    write, refused ones included (03's M10 to M12). What is guaranteed is that the copy equals
+    the store before a change and the store equals the copy after it; a screen that reads a
+    statement's text is an early refusal only.
 - **CI** (ADR-0018, `ci/README.md`): a pull request runs only the examples whose inputs it changed
   (`ci/changed-examples.sh`); a push to `main` runs all of them. A green pull request therefore
   says nothing about an example it did not touch: run that example's `run.sh` yourself when a

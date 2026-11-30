@@ -10,8 +10,9 @@
  *                                     extra or different vector); writes nothing
  *
  * The texts: every memory's text and every recalled question of data/scenarios/*.json, each
- * scenario's suggested messages (`try`), and the turns the regression run types (harness/typed.mjs
- * TYPED).
+ * scenario's suggested messages (`try`), the turns the regression run types (harness/typed.mjs
+ * TYPED), and the note the run stores from a request in English and gives its vector
+ * (harness/nl-samples.mjs, the sample marked `apply`).
  *
  * The vectors are made by the page's own worker (web/embed.worker.js: Transformers.js on
  * onnxruntime-web's WebAssembly build), in headless Chromium, not by the library's Node backend:
@@ -36,6 +37,7 @@ import { chromium } from 'playwright';
 import { start } from '../../../lib/serve.mjs';
 import { build } from '../build.mjs';
 import { MODEL } from '../web/embed.js';
+import { SAMPLES } from './nl-samples.mjs';
 import { TYPED } from './typed.mjs';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +50,7 @@ const hubUrl = (/** @type {string} */ name) => `https://huggingface.co/${MODEL.i
 /** Every text that needs a vector, each once, sorted. */
 function texts() {
   const out = new Set(TYPED.map((t) => t.trim()));
+  for (const list of Object.values(SAMPLES)) for (const s of list) if (s.apply) out.add(s.text.trim());
   for (const f of fs.readdirSync(path.join(EX, 'data', 'scenarios')).sort()) {
     const sc = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'scenarios', f), 'utf8'));
     for (const t of sc.try ?? []) out.add(t.trim());
