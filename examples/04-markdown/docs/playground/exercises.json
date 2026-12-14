@@ -12,7 +12,7 @@
       "Runbook/settlement.md": "---\ntype: Runbook\n---\nSettle the daily batch.\n"
     },
     "queries": {
-      "Check every target": "MATCH (r:Runbook)\nOPTIONAL MATCH (r)-[:USES]->(d:Decision)\nWITH r, d\nWHERE d.status IS NULL OR d.status <> 'accepted'\nRETURN r.name AS runbook, d.name AS target, d.status AS status\nORDER BY runbook, target LIMIT 20\n",
+      "Check every target": "MATCH (r:Runbook)\nOPTIONAL MATCH (r)-[:USES]->(d)\nWITH r, d\nWHERE NOT (d:Decision) OR d.status IS NULL OR d.status <> 'accepted'\nRETURN r.name AS runbook, d.name AS target, labels(d)[0] AS label, d.status AS status\nORDER BY runbook, target LIMIT 20\n",
       "Stale runbooks": "MATCH (r:Runbook)-[:USES]->(old:Decision)\n      <-[:SUPERSEDES]-(new:Decision)\nWHERE new.status = 'accepted'\nRETURN r.name AS runbook, old.name AS uses,\n       new.name AS replacement, new.body AS guidance\n",
       "Missing or inactive": "MATCH (r:Runbook)\nWHERE NOT EXISTS {\n  MATCH (r)-[:USES]->(d:Decision) WHERE d.status = 'accepted'\n}\nRETURN r.name AS runbook ORDER BY runbook LIMIT 20\n"
     },
@@ -57,27 +57,28 @@
   "search": {
     "id": "search",
     "title": "The missing citation",
-    "hint": "Compare Missing at least one with Missing all on 14 ADRs. Add the citation to ADR-0176 and rerun the first query. The release report stays unchanged.",
+    "hint": "Compare Missing at least one with Missing all on 14 ADRs. Check Replacement dates, then cite ADR-0176 and repeat the first query.",
     "files": {
-      "adr/0155-bulk-writes-batched-unwind.md": "---\ntype: \"adr\"\ntitle: \"Bulk writes and imports: batched UNWIND, bounded failure, idempotent MERGE mode\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\", \"[[adr/0158-streaming-single-process-pull]]\"]\n---\n",
-      "adr/0020-segmented-wal-concurrent-checkpoint.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint at a frozen LSN; writers append a new WAL segment\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0041-timed-checkpoint]]\"]\n---\n",
-      "adr/0022-id-window-checkpoint-shards.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint shards are byte-budgeted id windows (copy-on-write)\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0089-immutable-checkpoint-shard-publication]]\", \"[[adr/0095-durable-checkpoint-schema-theater]]\", \"[[adr/0183-coalesce-checkpoint-shards]]\"]\n---\n",
-      "adr/0041-timed-checkpoint.md": "---\ntype: \"adr\"\ntitle: \"Time-triggered checkpoint when the WAL has work\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0020-segmented-wal-concurrent-checkpoint]]\"]\n---\n",
-      "adr/0089-immutable-checkpoint-shard-publication.md": "---\ntype: \"adr\"\ntitle: \"Publish checkpoint shards under immutable generation-unique paths\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\"]\n---\n",
-      "adr/0095-durable-checkpoint-schema-theater.md": "---\ntype: \"adr\"\ntitle: \"Persist admitted schema theater with checkpoint snapshots\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\"]\n---\n",
-      "adr/0137-wal-follow.md": "---\ntype: \"adr\"\ntitle: \"Follow a native WAL and reload across a checkpoint gap\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0020-segmented-wal-concurrent-checkpoint]]\"]\n---\n",
-      "adr/0144-graph-examples-differential-suite.md": "---\ntype: \"adr\"\ntitle: \"Graph-examples differential Cypher suite (Neo4j EE docker reference)\"\nstatus: \"superseded\"\nREFERENCES: [\"[[adr/0158-streaming-single-process-pull]]\", \"[[adr/0176-graph-examples-report-only-nightly]]\"]\n---\n",
+      "adr/0155-bulk-writes-batched-unwind.md": "---\ntype: \"adr\"\ntitle: \"Bulk writes and imports: batched UNWIND, bounded failure, idempotent MERGE mode\"\nstatus: \"accepted\"\ndate: \"2026-10-01\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\", \"[[adr/0158-streaming-single-process-pull]]\"]\n---\n",
+      "adr/0020-segmented-wal-concurrent-checkpoint.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint at a frozen LSN; writers append a new WAL segment\"\nstatus: \"accepted\"\ndate: \"2026-08-28\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0041-timed-checkpoint]]\"]\n---\n",
+      "adr/0022-id-window-checkpoint-shards.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint shards are byte-budgeted id windows (copy-on-write)\"\nstatus: \"accepted\"\ndate: \"2026-08-30\"\nREFERENCES: [\"[[adr/0089-immutable-checkpoint-shard-publication]]\", \"[[adr/0095-durable-checkpoint-schema-theater]]\", \"[[adr/0183-coalesce-checkpoint-shards]]\"]\n---\n",
+      "adr/0041-timed-checkpoint.md": "---\ntype: \"adr\"\ntitle: \"Time-triggered checkpoint when the WAL has work\"\nstatus: \"accepted\"\ndate: \"2026-09-02\"\nREFERENCES: [\"[[adr/0020-segmented-wal-concurrent-checkpoint]]\"]\n---\n",
+      "adr/0089-immutable-checkpoint-shard-publication.md": "---\ntype: \"adr\"\ntitle: \"Publish checkpoint shards under immutable generation-unique paths\"\nstatus: \"accepted\"\ndate: \"2026-09-23\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\"]\n---\n",
+      "adr/0095-durable-checkpoint-schema-theater.md": "---\ntype: \"adr\"\ntitle: \"Persist admitted schema theater with checkpoint snapshots\"\nstatus: \"accepted\"\ndate: \"2026-09-24\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\"]\n---\n",
+      "adr/0137-wal-follow.md": "---\ntype: \"adr\"\ntitle: \"Follow a native WAL and reload across a checkpoint gap\"\nstatus: \"accepted\"\ndate: \"2026-09-29\"\nREFERENCES: [\"[[adr/0020-segmented-wal-concurrent-checkpoint]]\"]\n---\n",
+      "adr/0144-graph-examples-differential-suite.md": "---\ntype: \"adr\"\ntitle: \"Graph-examples differential Cypher suite (Neo4j EE docker reference)\"\nstatus: \"superseded\"\ndate: \"2026-09-30\"\nREFERENCES: [\"[[adr/0158-streaming-single-process-pull]]\", \"[[adr/0176-graph-examples-report-only-nightly]]\"]\n---\n",
       "adr/0158-streaming-single-process-pull.md": "---\ntype: \"adr\"\ntitle: \"Streaming single-process pull, in-memory identity, refuse non-empty destinations\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\", \"[[adr/0155-bulk-writes-batched-unwind]]\"]\nSUPERSEDES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\n---\n",
-      "adr/0163-clone-to-snapshot-format.md": "---\ntype: \"adr\"\ntitle: \"Clone `--to-snapshot-format` transcodes the checkpoint codec\"\nstatus: \"accepted\"\n---\n",
-      "adr/0176-graph-examples-report-only-nightly.md": "---\ntype: \"adr\"\ntitle: \"Graph-examples nightly is report-only \\u2014 diffs never fail the run\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\nSUPERSEDES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\n---\n",
-      "adr/0180-checkpoint-shard-writes.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint shards stream, split on compact bytes, and keep clean rows\"\nstatus: \"superseded\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0183-coalesce-checkpoint-shards]]\"]\n---\n",
-      "adr/0183-coalesce-checkpoint-shards.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint rewrites coalesce neighboring shards up to the byte target\"\nstatus: \"proposed\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0089-immutable-checkpoint-shard-publication]]\", \"[[adr/0158-streaming-single-process-pull]]\", \"[[adr/0180-checkpoint-shard-writes]]\"]\nSUPERSEDES: [\"[[adr/0180-checkpoint-shard-writes]]\"]\n---\n",
+      "adr/0163-clone-to-snapshot-format.md": "---\ntype: \"adr\"\ntitle: \"Clone `--to-snapshot-format` transcodes the checkpoint codec\"\nstatus: \"accepted\"\ndate: \"2026-10-04\"\n---\n",
+      "adr/0176-graph-examples-report-only-nightly.md": "---\ntype: \"adr\"\ntitle: \"Graph-examples nightly is report-only \\u2014 diffs never fail the run\"\nstatus: \"accepted\"\ndate: \"2026-10-07\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\nSUPERSEDES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\n---\n",
+      "adr/0180-checkpoint-shard-writes.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint shards stream, split on compact bytes, and keep clean rows\"\nstatus: \"superseded\"\ndate: \"2026-10-06\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0183-coalesce-checkpoint-shards]]\"]\n---\n",
+      "adr/0183-coalesce-checkpoint-shards.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint rewrites coalesce neighboring shards up to the byte target\"\nstatus: \"proposed\"\ndate: \"2026-10-07\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0089-immutable-checkpoint-shard-publication]]\", \"[[adr/0158-streaming-single-process-pull]]\", \"[[adr/0180-checkpoint-shard-writes]]\"]\nSUPERSEDES: [\"[[adr/0180-checkpoint-shard-writes]]\"]\n---\n",
       "adr/0553-wide-columns-are-the-parquet-checkpoint-format.md": "---\ntype: \"adr\"\ntitle: \"Wide-column parts are the Parquet checkpoint format\"\nstatus: \"proposed\"\n---\n",
-      "ontology.yaml": "schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json\nid: adr-example\nversion: \"1\"\nnodes:\n  adr:\n    label: adr\n    properties:\n      name: { type: STRING, key: true }\n      title: { type: STRING }\n      area: { type: STRING }\n      status: { type: STRING }\n    extensions:\n      indexes:\n        adr_title:\n          type: FULLTEXT\n          labels: [adr]\n          properties: [title]\nrelationships:\n  references:\n    type: REFERENCES\n    from: { node: adr }\n    to: { node: adr }\n  supersedes:\n    type: SUPERSEDES\n    from: { node: adr }\n    to: { node: adr }\n"
+      "ontology.yaml": "schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json\nid: adr-example\nversion: \"1\"\nnodes:\n  adr:\n    label: adr\n    properties:\n      name: { type: STRING, key: true }\n      title: { type: STRING }\n      date: { type: STRING }\n      area: { type: STRING }\n      status: { type: STRING }\n    extensions:\n      indexes:\n        adr_title:\n          type: FULLTEXT\n          labels: [adr]\n          properties: [title]\nrelationships:\n  references:\n    type: REFERENCES\n    from: { node: adr }\n    to: { node: adr }\n  supersedes:\n    type: SUPERSEDES\n    from: { node: adr }\n    to: { node: adr }\n"
     },
     "queries": {
       "Missing at least one": "MATCH (a:adr)-[:REFERENCES]->(old:adr)<-[:SUPERSEDES]-(n:adr)\nWHERE a.status = 'accepted' AND old.status = 'superseded'\n  AND n.status = 'accepted'\n  AND NOT (a)-[:SUPERSEDES]->(old)\n  AND NOT (a)-[:REFERENCES]->(n)\nRETURN a.name AS reader, old.name AS retired, n.name AS replacement\nORDER BY reader, retired, replacement\n",
       "Missing all": "MATCH (a:adr)-[:REFERENCES]->(old:adr)<-[:SUPERSEDES]-(n:adr)\nWHERE a.status = 'accepted' AND old.status = 'superseded'\n  AND n.status = 'accepted'\n  AND NOT (a)-[:SUPERSEDES]->(old)\n  AND NOT EXISTS {\n    MATCH (a)-[:REFERENCES]->(other:adr {status:'accepted'})-[:SUPERSEDES]->(old)\n  }\nRETURN a.name AS reader, old.name AS retired, n.name AS replacement\nORDER BY reader, retired, replacement\n",
+      "Replacement dates": "MATCH (a:adr)-[:REFERENCES]->(old:adr)<-[:SUPERSEDES]-(n:adr)\nWHERE a.status = 'accepted' AND old.status = 'superseded'\n  AND n.status = 'accepted'\n  AND NOT (a)-[:SUPERSEDES]->(old)\n  AND NOT (a)-[:REFERENCES]->(n)\nRETURN a.name AS reader, old.name AS retired, n.name AS replacement,\n       a.date AS citingDate, n.date AS replacementDate,\n       CASE\n         WHEN a.date IS NULL OR n.date IS NULL THEN 'unknown'\n         WHEN n.date > a.date THEN 'later'\n         WHEN n.date < a.date THEN 'earlier'\n         ELSE 'same'\n       END AS timing\nORDER BY reader, retired, replacement\n",
       "ADR-0155 citations": "MATCH (a:adr)-[:REFERENCES]->(b:adr)\nWHERE a.name STARTS WITH '0155-'\nRETURN b.name AS citation, b.title AS title\nORDER BY citation LIMIT 20",
       "Title index": "CALL db.index.fulltext.queryNodes('adr_title','checkpoint') YIELD node\nRETURN node.name AS decision,node.title AS title ORDER BY decision LIMIT 10\n",
       "All titles": "MATCH (a:adr) RETURN a.name AS decision, a.title AS title ORDER BY decision LIMIT 30"
@@ -94,7 +95,7 @@
   "chain": {
     "id": "chain",
     "title": "Follow replacements",
-    "hint": "Compare Applicable decision with Up to eight hops. Reject ADR-12, then compare the longer traversal with Check every step.",
+    "hint": "Compare one hop with up to eight. After rejecting ADR-12, does Check every step still find a path? Both traversals stop at eight links.",
     "files": {
       "Decision/ADR-12.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES: [\"[[Decision/ADR-07]]\"]\nREFERENCES: [\"[[Requirement/Offline]]\"]\n---\nExport only changed tiles. Preserve all untouched tiles.\n",
       "Component/Exporter.md": "---\ntype: Component\nowner: maps\n---\nBuilds offline map packages for field crews.\n",
@@ -106,7 +107,7 @@
     },
     "queries": {
       "Up to eight hops": "MATCH p = (d:Decision)-[:SUPERSEDES*1..8]->(old:Decision)\nMATCH (old)-[:GOVERNS]->(:Component {name:'Exporter'})\nWHERE d.status = 'accepted'\n  AND NOT EXISTS {\n    MATCH (:Decision {status:'accepted'})-[:SUPERSEDES]->(d)\n  }\nRETURN d.name AS decision, [n IN nodes(p) | n.name] AS route,\n       d.body AS guidance\nLIMIT 10\n",
-      "Applicable decision": "MATCH (n:Decision)-[:SUPERSEDES]->(old:Decision)\n      -[:GOVERNS]->(c:Component {name:'Exporter'})\nWHERE n.status = 'accepted' AND old.status = 'superseded'\nOPTIONAL MATCH (n)-[:REFERENCES]->(r:Requirement)\nOPTIONAL MATCH (r)<-[:VERIFIES]-(t:Test)\nRETURN c.name AS component, n.name AS decision, n.body AS guidance,\n       r.body AS requirement, t.name AS test, t.body AS check\nLIMIT 10\n",
+      "Applicable decision": "MATCH (n:Decision)-[:SUPERSEDES]->(old:Decision)\n      -[:GOVERNS]->(c:Component {name:'Exporter'})\nWHERE n.status = 'accepted' AND old.status = 'superseded'\nOPTIONAL MATCH (n)-[:REFERENCES]->(r:Requirement)\nOPTIONAL MATCH (r)<-[:VERIFIES]-(t:Test)\nRETURN c.name AS component, old.name AS predecessor,\n       n.name AS decision, n.body AS guidance,\n       r.name AS requirement, r.body AS description,\n       t.name AS test, t.body AS check\nLIMIT 10\n",
       "Check every step": "MATCH p = (d:Decision)-[:SUPERSEDES*1..8]->(old:Decision)\nMATCH (old)-[:GOVERNS]->(:Component {name:'Exporter'})\nWHERE d.status = 'accepted'\n  AND all(n IN nodes(p) WHERE n.status IN ['accepted','superseded'])\n  AND NOT EXISTS {\n    MATCH (:Decision {status:'accepted'})-[:SUPERSEDES]->(d)\n  }\nRETURN d.name AS decision, [n IN nodes(p) | n.name] AS route,\n       d.body AS guidance\nLIMIT 10\n"
     },
     "changes": [
@@ -148,7 +149,7 @@
   "obsidian": {
     "id": "obsidian",
     "title": "Which trips need review?",
-    "hint": "Run Trips to review. Open the route again and rerun. Backlinks still lists both notes pointing to Trails.",
+    "hint": "Run Trips to review, then reopen the route. The browser reads a Python projection. Rebuild it locally to resolve edits to the original wikilinks.",
     "files": {
       "Note/n0004.md": "---\ntype: \"Note\"\npath: \"Notices/Winter-closure.md\"\ntitle: \"Winter-closure\"\nstatus: \"closed\"\ntags: [\"notice\"]\n---\nThe ridge is closed for the winter.\n",
       "Note/n0001.md": "---\ntype: \"Note\"\npath: \"Maps/Atlas.md\"\ntitle: \"Atlas\"\ntags: [\"maps\", \"field\"]\nWIKILINK: [\"[[Note/n0002]]\"]\n---\nSee [[Trails#Winter|Winter routes]] and [[Ridge map]]. Ignore `[[Atlas]]`.\n",

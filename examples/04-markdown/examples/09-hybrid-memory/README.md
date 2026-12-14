@@ -8,7 +8,7 @@ uv run demo --example hybrid
 
 **Three events become one proposal**
 
-A deterministic [query](events.cypher) recognizes a failed export, a preview and a successful retry in `events.rl`. The script creates a proposed memory with a session pointer. Run once in a clean workspace.
+A deterministic [query](events.cypher) recognizes an export with clipped labels, a corrective preview and a successful export in the same session in `events.rl`. The script creates a proposed memory with a session pointer. Run once in a clean workspace.
 
 ```sh
 uv run examples/09-hybrid-memory/hybrid.py

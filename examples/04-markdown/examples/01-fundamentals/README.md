@@ -36,7 +36,9 @@ for check in stale missing targets; do
 done
 ```
 
-Only retry cites a superseded decision. Settlement has no link. Refund cites outbox **and** a typo, so only [targets.cypher](targets.cypher) flags it. Reconciliation passes all three. The [rename exercise](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=rename) shows why checking for empty status and body can help locate a stub. A real sparse note can match too. See [Relate issue #1957](https://github.com/relatedb/relate/issues/1957).
+The last query checks the label and status of *every* `USES` target. It also reports a runbook with no such link. Try adding `[[Note/other]]` beside `[[Decision/outbox]]` in the copy of `reconciliation.md`. Even an accepted `Note` fails this check. The output is capped at 20 findings. Remove `LIMIT 20` and use `--max-rows 0` for a full report.
+
+Before editing, only retry cites a superseded decision. Settlement has no link. Refund cites outbox **and** a typo, so only [targets.cypher](targets.cypher) flags it. Reconciliation passes all three. The [rename exercise](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=rename) shows why checking for empty status and body can help locate a stub. A real sparse note can match too. See [Relate issue #1957](https://github.com/relatedb/relate/issues/1957).
 
 ## Convert the vault and back
 

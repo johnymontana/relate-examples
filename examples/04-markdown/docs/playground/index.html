@@ -39,6 +39,7 @@
         <section>
           <label for="example">Cypher query</label>
           <select id="example"></select>
+          <button id="toggle-query" aria-controls="cypher" aria-expanded="true">Hide Cypher</button>
           <textarea
             aria-label="Cypher"
             id="cypher"
@@ -74,6 +75,7 @@
           indicate missing files. Choose a relationship in the list to find its wikilink.
         </p>
         <div class="scroll" id="network"></div>
+        <button id="back">Back to editor</button>
         <details>
           <summary>Inspect linked files</summary>
           <div class="scroll" id="connections"></div>

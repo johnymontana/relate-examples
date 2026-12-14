@@ -27,6 +27,7 @@
   "title": "Memory-first graph with Parquet snapshots via object_store",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0012-wal-and-parquet-checkpoints",
    "0014-single-wal-write-path",
@@ -39,6 +40,7 @@
   "title": "Labeled property graph stored as columnar node and relationship Parquet tables",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0004-memory-first-parquet-object-store",
    "0012-wal-and-parquet-checkpoints",
@@ -51,6 +53,7 @@
   "title": "TCK harness vendors feature files; expanded count is the denominator; skips only shrink",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0054-one-c-abi-env-python",
    "0056-opencypher-tck-language-contract"
@@ -61,6 +64,7 @@
   "title": "Cypher is parsed with a hand-written recursive-descent parser",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0056-opencypher-tck-language-contract"
   ],
@@ -70,6 +74,7 @@
   "title": "Localhost-only HTTP/JSON query API for tools and the explorer",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0029-withdraw-localhost-http",
    "0057-embedded-c-abi-and-bolt"
@@ -80,6 +85,7 @@
   "title": "Logical planner is a real pass, not only parse-then-execute",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0010-label-property-indexes",
    "0011-snapshot-isolation",
@@ -93,6 +99,7 @@
   "title": "Label and property indexes for MATCH",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0005-lpg-parquet-layout",
    "0024-match-rewrite-planner",
@@ -107,6 +114,7 @@
   "title": "Snapshot isolation via read snapshots; writers serialize",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0004-memory-first-parquet-object-store",
    "0012-wal-and-parquet-checkpoints",
@@ -119,6 +127,7 @@
   "title": "WAL-first durability with Parquet checkpoints",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0004-memory-first-parquet-object-store",
    "0005-lpg-parquet-layout",
@@ -137,6 +146,7 @@
   "title": "Tuple-level MVCC for snapshot reads",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0005-lpg-parquet-layout",
    "0010-label-property-indexes",
@@ -153,6 +163,7 @@
   "title": "Single write path: WAL then snapshot; graph is a materialization",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0005-lpg-parquet-layout",
    "0012-wal-and-parquet-checkpoints",
@@ -168,6 +179,7 @@
   "title": "Optimistic writes; commit_ts assigned at WAL append",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0012-wal-and-parquet-checkpoints",
    "0013-tuple-mvcc",
@@ -187,6 +199,7 @@
   "title": "Write execute uses a private overlay, not a graph clone",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0013-tuple-mvcc",
    "0015-optimistic-wal-commits",
@@ -200,6 +213,7 @@
   "title": "Write-write conflicts are returned to the client; the engine does not retry",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0015-optimistic-wal-commits",
    "0042-graph-memory-limit"
@@ -212,6 +226,7 @@
   "title": "Snapshot reads do not exclude apply_redo",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0011-snapshot-isolation",
    "0012-wal-and-parquet-checkpoints",
@@ -232,6 +247,7 @@
   "title": "Waiting independent WAL records share one fsync",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0012-wal-and-parquet-checkpoints",
    "0014-single-wal-write-path",
@@ -247,6 +263,7 @@
   "title": "Checkpoint at a frozen LSN; writers append a new WAL segment",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0012-wal-and-parquet-checkpoints",
    "0013-tuple-mvcc",
@@ -264,6 +281,7 @@
   "title": "OpenCypher temporal values are first-class `Value`s",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-29",
   "REFERENCES": [
    "0005-lpg-parquet-layout",
    "0006-tck-harness-and-skips",
@@ -276,6 +294,7 @@
   "title": "Checkpoint shards are byte-budgeted id windows (copy-on-write)",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-30",
   "REFERENCES": [
    "0004-memory-first-parquet-object-store",
    "0005-lpg-parquet-layout",
@@ -293,6 +312,7 @@
   "title": "Incremental version GC does not take the exclusive graph lock",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-30",
   "REFERENCES": [
    "0018-concurrent-snapshot-reads",
    "0020-segmented-wal-concurrent-checkpoint",
@@ -307,6 +327,7 @@
   "title": "MATCH rewrites choose the seek, not Cypher text order",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-30",
   "REFERENCES": [
    "0009-logical-planner",
    "0010-label-property-indexes",
@@ -321,6 +342,7 @@
   "title": "`shortestPath` is BFS, not full variable-length expand",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-31",
   "REFERENCES": [
    "0034-bidirectional-shortestpath",
    "0186-match-clause-shortest-path-bfs",
@@ -332,6 +354,7 @@
   "title": "Residual MATCH predicates apply when their variables bind",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-31",
   "REFERENCES": [
    "0009-logical-planner",
    "0010-label-property-indexes",
@@ -345,6 +368,7 @@
   "title": "Rows carry only live variables between clauses",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-08-31",
   "REFERENCES": [
    "0009-logical-planner",
    "0024-match-rewrite-planner",
@@ -356,6 +380,7 @@
   "title": "User-visible multi-statement transactions",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-08-31",
   "REFERENCES": [
    "0011-snapshot-isolation",
    "0012-wal-and-parquet-checkpoints",
@@ -373,6 +398,7 @@
   "title": "Withdraw the localhost HTTP sidecar",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-08-31",
   "REFERENCES": [
    "0008-localhost-http-query-api",
    "0057-embedded-c-abi-and-bolt",
@@ -385,6 +411,7 @@
   "title": "Equality, prefix, and trigram indexes on string properties",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-01",
   "REFERENCES": [
    "0010-label-property-indexes",
    "0018-concurrent-snapshot-reads",
@@ -399,6 +426,7 @@
   "title": "Adjacency is partitioned by relationship type",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-01",
   "REFERENCES": [
    "0010-label-property-indexes",
    "0026-eager-residual-match-predicates",
@@ -411,6 +439,7 @@
   "title": "Compact live records and typed CSR in RAM",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-01",
   "REFERENCES": [
    "0005-lpg-parquet-layout",
    "0022-id-window-checkpoint-shards",
@@ -424,6 +453,7 @@
   "title": "Bound `shortestPath` is bidirectional BFS",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-01",
   "REFERENCES": [
    "0025-shortestpath-bfs",
    "0033-compact-live-records-typed-csr",
@@ -435,6 +465,7 @@
   "title": "Typed adj is ordered by integer `ts` for `ORDER BY t.ts DESC LIMIT`",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-01",
   "REFERENCES": [
    "0023-incremental-version-gc",
    "0031-typed-adjacency",
@@ -448,6 +479,7 @@
   "title": "Fold one-hop MATCH aggregates while walking adjacency",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-01",
   "REFERENCES": [
    "0023-incremental-version-gc",
    "0033-compact-live-records-typed-csr"
@@ -458,6 +490,7 @@
   "title": "Bound `shortestPath` with `max_hops ≤ 3` is set intersection",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-01",
   "REFERENCES": [
    "0025-shortestpath-bfs",
    "0033-compact-live-records-typed-csr",
@@ -469,6 +502,7 @@
   "title": "Lock-free snapshot pins; no database `RwLock` on the query path",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-01",
   "REFERENCES": [
    "0013-tuple-mvcc",
    "0018-concurrent-snapshot-reads",
@@ -482,6 +516,7 @@
   "title": "CREATE / DROP / SHOW INDEX name a (label, property) pair",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-02",
   "REFERENCES": [
    "0005-lpg-parquet-layout",
    "0006-tck-harness-and-skips",
@@ -500,6 +535,7 @@
   "title": "Time-triggered checkpoint when the WAL has work",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-02",
   "REFERENCES": [
    "0019-group-commit-shared-fsync",
    "0020-segmented-wal-concurrent-checkpoint"
@@ -510,6 +546,7 @@
   "title": "Logical cap on the live graph and data-dependent indexes",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-04",
   "REFERENCES": [
    "0004-memory-first-parquet-object-store",
    "0010-label-property-indexes",
@@ -530,6 +567,7 @@
   "title": "Withdraw engine-level S3",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-07",
   "REFERENCES": [
    "0004-memory-first-parquet-object-store",
    "0012-wal-and-parquet-checkpoints",
@@ -544,6 +582,7 @@
   "title": "Optional CDC slots hold WAL recycle; apply-only replicas",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-09",
   "REFERENCES": [
    "0019-group-commit-shared-fsync",
    "0020-segmented-wal-concurrent-checkpoint",
@@ -555,6 +594,7 @@
   "title": "CypherLite parser in front of the MemoryDB runtime",
   "status": "superseded",
   "area": "cypher",
+  "date": "2026-09-16",
   "REFERENCES": [
    "0061-ci-host-loadtest-baselines",
    "0066-retire-memorydb-naming",
@@ -570,6 +610,7 @@
   "title": "MemoryDB reaches CypherLite CIP parity",
   "status": "superseded",
   "area": "cypher",
+  "date": "2026-09-16",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0052-graphstore-withdrawn",
@@ -584,6 +625,7 @@
   "title": "Separate identity loadtest memory budget",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-09-16",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0046-cypherlite-parser-memorydb-runtime",
@@ -596,6 +638,7 @@
   "title": "Gate the merged product in-tree",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-16",
   "REFERENCES": [
    "0047-memorydb-cip-parity"
   ],
@@ -605,6 +648,7 @@
   "title": "Pluggable snapshot codecs (Parquet default, CypherLite JSON)",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-17",
   "REFERENCES": [
    "0004-memory-first-parquet-object-store",
    "0005-lpg-parquet-layout",
@@ -626,6 +670,7 @@
   "title": "WASM product path is Database `:memory:`",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-17",
   "REFERENCES": [
    "0050-snapshot-codecs",
    "0065-withdraw-wasm-swift-surfaces",
@@ -670,6 +715,7 @@
   "title": "MemoryDB is licensed under Apache License 2.0",
   "status": "accepted",
   "area": "ecosystem",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0001-cip-eval-ratcheted-gherkin-eval"
   ],
@@ -679,6 +725,7 @@
   "title": "OpenCypher TCK is the Cypher language contract",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0002-cypher-25-semantic-target",
    "0006-tck-harness-and-skips",
@@ -693,6 +740,7 @@
   "title": "Embedded C ABI is the client boundary; Bolt is optional remote transport",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-08-28",
   "REFERENCES": [
    "0003-tck-named-error-kinds",
    "0008-localhost-http-query-api",
@@ -705,6 +753,7 @@
   "title": "Interactive shell surface reduced to six dot-commands",
   "status": "superseded",
   "area": "cli",
+  "date": "2026-09-17",
   "REFERENCES": [
    "0028-user-visible-transactions",
    "0052-graphstore-withdrawn",
@@ -716,6 +765,7 @@
   "title": "WAL redo payloads for catalog DDL are typed models",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-17",
   "REFERENCES": [
    "0012-wal-and-parquet-checkpoints",
    "0014-single-wal-write-path",
@@ -730,6 +780,7 @@
   "title": "Re-freeze the identity loadtest baseline for gate-host daytime conditions",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-18",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0048-identity-loadtest-memory-budget",
@@ -744,6 +795,7 @@
   "title": "CI-host loadtest baselines (two host classes)",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-09-18",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0048-identity-loadtest-memory-budget",
@@ -758,6 +810,7 @@
   "title": "CI loadtest band calibration to runner variance",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-09-18",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0060-identity-loadtest-baseline-refreeze",
@@ -772,6 +825,7 @@
   "title": "Lazy prefix/trigram postings with incremental dirty catch-up",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-18",
   "REFERENCES": [
    "0018-concurrent-snapshot-reads",
    "0026-eager-residual-match-predicates",
@@ -787,6 +841,7 @@
   "title": "CI gate absolute p99 jitter allowance raised to runner reality",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-09-18",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0048-identity-loadtest-memory-budget",
@@ -803,6 +858,7 @@
   "title": "Withdraw the WASM and Swift surfaces",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-19",
   "REFERENCES": [
    "0051-wasm-memory-database",
    "0052-graphstore-withdrawn",
@@ -818,6 +874,7 @@
   "title": "Retire the MemoryDB name in favor of cypherlite",
   "status": "accepted",
   "area": "ecosystem",
+  "date": "2026-09-19",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0052-graphstore-withdrawn",
@@ -829,6 +886,7 @@
   "title": "Release and versioning policy: manual dispatch, tag-after-build, lockstep Rust/Python versions",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-19",
   "REFERENCES": [],
   "SUPERSEDES": []
  },
@@ -836,6 +894,7 @@
   "title": "CLI install script distributed as a GitHub Pages static asset",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-09-19",
   "REFERENCES": [
    "0067-release-versioning-and-process",
    "0115-sshsig-release-signing",
@@ -851,6 +910,7 @@
   "title": "CLI lifecycle commands as positionals, plus self-upgrade design",
   "status": "superseded",
   "area": "cli",
+  "date": "2026-09-20",
   "REFERENCES": [
    "0067-release-versioning-and-process",
    "0068-cli-install-script-via-github-pages",
@@ -868,6 +928,7 @@
   "title": "Docker baseline loadtest environment (2 vCPU / 2 GB)",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-20",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0048-identity-loadtest-memory-budget",
@@ -892,6 +953,7 @@
   "title": "CI-owned loadtest freeze with environment fingerprint",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-09-21",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0062-ci-loadtest-band-calibration",
@@ -905,6 +967,7 @@
   "title": "Synchronous virtual filesystem for WAL and snapshots",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-20",
   "REFERENCES": [
    "0012-wal-and-parquet-checkpoints",
    "0014-single-wal-write-path",
@@ -922,6 +985,7 @@
   "title": "Interactive CLI line editing via rustyline",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-09-21",
   "REFERENCES": [
    "0058-interactive-shell-surface-reduction"
   ],
@@ -933,6 +997,7 @@
   "title": "Single-file bundle VFS selected by `.cl` path",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-21",
   "REFERENCES": [
    "0044-withdraw-engine-s3",
    "0050-snapshot-codecs",
@@ -950,6 +1015,7 @@
   "title": "Label-only read for the snapshot label census",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-19",
   "REFERENCES": [
    "0033-compact-live-records-typed-csr",
    "0076-lock-free-interner",
@@ -961,6 +1027,7 @@
   "title": "Interner id→string lookup is lock-free",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-19",
   "REFERENCES": [
    "0033-compact-live-records-typed-csr",
    "0075-label-only-snapshot-census"
@@ -971,6 +1038,7 @@
   "title": "Configurable WAL durability boundaries",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-19",
   "REFERENCES": [
    "0014-single-wal-write-path",
    "0019-group-commit-shared-fsync",
@@ -983,6 +1051,7 @@
   "title": "Redo ops carry typed values; JSON only at the WAL boundary",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-19",
   "REFERENCES": [
    "0059-wal-redo-typed-payloads"
   ],
@@ -994,6 +1063,7 @@
   "title": "Anonymous usage metrics in the CLI",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-09-21",
   "REFERENCES": [
    "0055-apache-2-license",
    "0067-release-versioning-and-process",
@@ -1010,6 +1080,7 @@
   "title": "CLI `pull` command: Query API v2 into `Database`",
   "status": "superseded",
   "area": "cli",
+  "date": "2026-09-22",
   "REFERENCES": [
    "0052-graphstore-withdrawn",
    "0069-cli-lifecycle-commands",
@@ -1027,6 +1098,7 @@
   "title": "Opt-in, rooted local-file capability for LOAD CSV",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0108-load-csv-open-then-verify",
    "0257-query-input-limits",
@@ -1038,6 +1110,7 @@
   "title": "Bound the number of decoded Bolt values per message",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0577-over-budget-bolt-message-fails-the-request",
    "0579-bolt-decode-budget-counts-bytes"
@@ -1048,6 +1121,7 @@
   "title": "Borrow Bolt input from one bounded payload buffer",
   "status": "proposed",
   "area": "surface",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0057-embedded-c-abi-and-bolt",
    "0082-bound-bolt-decoded-value-count"
@@ -1058,6 +1132,7 @@
   "title": "Reinstate the WASM distribution",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-24",
   "REFERENCES": [
    "0051-wasm-memory-database",
    "0065-withdraw-wasm-swift-surfaces",
@@ -1072,6 +1147,7 @@
   "title": "wasm32 build split for the engine crates",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-24",
   "REFERENCES": [
    "0022-id-window-checkpoint-shards",
    "0051-wasm-memory-database",
@@ -1086,6 +1162,7 @@
   "title": "Bounded decoding of persisted WAL, bundles, and Parquet",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0014-single-wal-write-path",
    "0022-id-window-checkpoint-shards",
@@ -1108,6 +1185,7 @@
   "title": "Fallible persistence values and an escaped map form",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0014-single-wal-write-path",
    "0050-snapshot-codecs",
@@ -1120,6 +1198,7 @@
   "title": "Explicit provenance and versioned composite values in Arrow batches",
   "status": "proposed",
   "area": "surface",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0087-fallible-persistence-decoding"
   ],
@@ -1129,6 +1208,7 @@
   "title": "Publish checkpoint shards under immutable generation-unique paths",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0014-single-wal-write-path",
    "0022-id-window-checkpoint-shards",
@@ -1143,6 +1223,7 @@
   "title": "Role-mark Native identities and durably stage reset",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0074-single-file-bundle-vfs",
    "0097-exclusive-storage-ownership",
@@ -1155,6 +1236,7 @@
   "title": "Quarantine retired bundle pages across catalog publication",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0074-single-file-bundle-vfs",
    "0077-embedded-durability-boundary",
@@ -1169,6 +1251,7 @@
   "title": "Publish pull identity with the selected snapshot manifest",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0074-single-file-bundle-vfs",
    "0080-cli-pull-command",
@@ -1185,6 +1268,7 @@
   "title": "Copy-on-write the selected bundle WAL tail page",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-09-24",
   "REFERENCES": [
    "0070-docker-baseline-loadtest-environment",
    "0071-ci-owned-loadtest-freeze-fingerprint",
@@ -1201,6 +1285,7 @@
   "title": "Preflight deterministic WAL acceptance before append",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-24",
   "REFERENCES": [
    "0019-group-commit-shared-fsync",
    "0020-segmented-wal-concurrent-checkpoint",
@@ -1217,6 +1302,7 @@
   "title": "Persist admitted schema theater with checkpoint snapshots",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-24",
   "REFERENCES": [
    "0022-id-window-checkpoint-shards",
    "0050-snapshot-codecs",
@@ -1229,6 +1315,7 @@
   "title": "One canonical persisted-ID predicate",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-09-24",
   "REFERENCES": [
    "0086-bounded-persistence-input",
    "0094-preflight-wal-acceptance"
@@ -1239,6 +1326,7 @@
   "title": "Exclusive ownership and private creation for persistent storage",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0072-virtual-filesystem",
    "0074-single-file-bundle-vfs",
@@ -1250,6 +1338,7 @@
   "title": "Exclusive temporary files and durable atomic replacement",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-09-23",
   "REFERENCES": [
    "0072-virtual-filesystem",
    "0074-single-file-bundle-vfs",
@@ -1264,6 +1353,7 @@
   "title": "Fallible `memory_usage` and `pull_lookup` public APIs",
   "status": "proposed",
   "area": "surface",
+  "date": "2026-09-24",
   "REFERENCES": [
    "0094-preflight-wal-acceptance"
   ],
@@ -1273,6 +1363,7 @@
   "title": "Size-optimized WASM build pipeline",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-25",
   "REFERENCES": [
    "0084-reinstate-wasm-distribution",
    "0530-playground-moves-to-relate-web"
@@ -1283,6 +1374,7 @@
   "title": "Engine / surfaces / testing workspace layout and boundary rules",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-25",
   "REFERENCES": [
    "0100-wasm-size-optimized-build",
    "0434-first-party-extension-crate-group"
@@ -1293,6 +1385,7 @@
   "title": "Cargo feature bundles, starting with the CLI",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-25",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0073-interactive-cli-line-editing",
@@ -1309,6 +1402,7 @@
   "title": "Parquet snapshot codec behind an additive `parquet` Cargo feature",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-25",
   "REFERENCES": [
    "0004-memory-first-parquet-object-store",
    "0022-id-window-checkpoint-shards",
@@ -1330,6 +1424,7 @@
   "title": "JSON checkpoints carry pull identity inline",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-25",
   "REFERENCES": [
    "0022-id-window-checkpoint-shards",
    "0050-snapshot-codecs",
@@ -1346,6 +1441,7 @@
   "title": "JSONL default output when stdout is not a terminal",
   "status": "superseded",
   "area": "cli",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0058-interactive-shell-surface-reduction",
    "0069-cli-lifecycle-commands",
@@ -1360,6 +1456,7 @@
   "title": "Open-then-verify for local `LOAD CSV` reads",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0081-opt-in-load-csv-file-capability",
    "0097-exclusive-storage-ownership"
@@ -1370,6 +1467,7 @@
   "title": "Bolt TLS and plaintext policy",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0057-embedded-c-abi-and-bolt"
   ],
@@ -1379,6 +1477,7 @@
   "title": "Bolt connection and query governance",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0057-embedded-c-abi-and-bolt",
    "0082-bound-bolt-decoded-value-count",
@@ -1395,6 +1494,7 @@
   "title": "Engine bounded execution: cooperative cancellation and bounded snapshot pins",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0028-user-visible-transactions",
    "0038-lock-free-snapshot-pins",
@@ -1407,6 +1507,7 @@
   "title": "Inferred schema via `db.schema.*` procedures",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0058-interactive-shell-surface-reduction",
    "0103-engine-surfaces-testing-layout",
@@ -1418,6 +1519,7 @@
   "title": "CLI HTTPS clients do not check certificate revocation",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0080-cli-pull-command"
   ],
@@ -1427,6 +1529,7 @@
   "title": "WAL recovery rejects undecodable records and checks the store version first",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-27",
   "REFERENCES": [
    "0059-wal-redo-typed-payloads",
    "0077-embedded-durability-boundary",
@@ -1440,6 +1543,7 @@
   "title": "Sign release checksums with SSHSIG for offline install and upgrade verification",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-27",
   "REFERENCES": [
    "0067-release-versioning-and-process",
    "0068-cli-install-script-via-github-pages",
@@ -1452,6 +1556,7 @@
   "title": "Fixed namespaces with Neo4j Community Edition database semantics",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-27",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0074-single-file-bundle-vfs",
@@ -1483,6 +1588,7 @@
   "title": "Namespace selection in the embedding APIs and over Bolt",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-27",
   "REFERENCES": [
    "0116-fixed-namespaces-community-edition-semantics",
    "0146-unknown-namespace-selection-is-graph-not-found",
@@ -1496,6 +1602,7 @@
   "title": "CLI `--namespace` selects the session namespace",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-09-27",
   "REFERENCES": [
    "0058-interactive-shell-surface-reduction",
    "0069-cli-lifecycle-commands",
@@ -1511,6 +1618,7 @@
   "title": "CIP-eval drops frozen scenarios that need Enterprise databases",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-09-27",
   "REFERENCES": [
    "0047-memorydb-cip-parity",
    "0052-graphstore-withdrawn",
@@ -1524,6 +1632,7 @@
   "title": "Persist the ontology as a document and derive `system_ontologies`",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-27",
   "REFERENCES": [
    "0022-id-window-checkpoint-shards",
    "0050-snapshot-codecs",
@@ -1551,6 +1660,7 @@
   "title": "`db.ontology.*` procedures manage the single ontology",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-27",
   "REFERENCES": [
    "0100-wasm-size-optimized-build",
    "0103-engine-surfaces-testing-layout",
@@ -1571,6 +1681,7 @@
   "title": "Pull credential hardening: plaintext refusal and env-file warnings",
   "status": "proposed",
   "area": "surface",
+  "date": "2026-09-27",
   "REFERENCES": [
    "0080-cli-pull-command",
    "0109-bolt-tls"
@@ -1583,6 +1694,7 @@
   "title": "Codesign and notarize the macOS release binaries with a Developer ID",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0067-release-versioning-and-process",
    "0068-cli-install-script-via-github-pages",
@@ -1595,6 +1707,7 @@
   "title": "Generate and publish release notes with OpenCode",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0123-macos-codesign-notarize",
    "0258-automated-pr-reviews",
@@ -1608,6 +1721,7 @@
   "title": "Post-review amendments to release-notes automation",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0124-release-notes-automation"
   ],
@@ -1617,6 +1731,7 @@
   "title": "Bolt basic auth with a generated token default",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0109-bolt-tls",
    "0110-bolt-connection-query-governance",
@@ -1628,6 +1743,7 @@
   "title": "Store-version compatibility contract: migrate-on-open, hands-off, forward-only",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0005-lpg-parquet-layout",
    "0022-id-window-checkpoint-shards",
@@ -1648,6 +1764,7 @@
   "title": "Docker image for the cypherlite-bolt server",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0057-embedded-c-abi-and-bolt",
    "0080-cli-pull-command",
@@ -1662,6 +1779,7 @@
   "title": "Trigger the website update via the explicit release.yml chain",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0265-release-notes-explicit-chain",
    "0330-release-chains-pages-deploy",
@@ -1673,6 +1791,7 @@
   "title": "Cookbook: tested markdown recipes with in-page WASM cells",
   "status": "accepted",
   "area": "ecosystem",
+  "date": "2026-09-25",
   "REFERENCES": [
    "0084-reinstate-wasm-distribution",
    "0085-wasm32-build-split",
@@ -1692,6 +1811,7 @@
   "title": "WASM script execution and result rendering",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-25",
   "REFERENCES": [
    "0084-reinstate-wasm-distribution",
    "0130-cookbook-tested-recipes",
@@ -1703,6 +1823,7 @@
   "title": "Single-file recipes: embedded data, table and gram results",
   "status": "accepted",
   "area": "ecosystem",
+  "date": "2026-09-25",
   "REFERENCES": [
    "0130-cookbook-tested-recipes",
    "0131-wasm-script-execution",
@@ -1715,6 +1836,7 @@
   "title": "Cookbook pages link only to public targets",
   "status": "accepted",
   "area": "ecosystem",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0130-cookbook-tested-recipes",
    "0288-cookbook-nav-links-internal-repository",
@@ -1726,6 +1848,7 @@
   "title": "Whole-recipe playground link",
   "status": "proposed",
   "area": "ecosystem",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0130-cookbook-tested-recipes",
    "0133-cookbook-public-links-only",
@@ -1737,6 +1860,7 @@
   "title": "Cookbook diagrams: mermaid source, pre-rendered SVG",
   "status": "proposed",
   "area": "ecosystem",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0132-single-file-recipes",
    "0528-cookbook-moves-to-relate-web"
@@ -1747,6 +1871,7 @@
   "title": "Frozen read-only open beside a native writer",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0074-single-file-bundle-vfs",
    "0089-immutable-checkpoint-shard-publication",
@@ -1760,6 +1885,7 @@
   "title": "Follow a native WAL and reload across a checkpoint gap",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0013-tuple-mvcc",
    "0020-segmented-wal-concurrent-checkpoint",
@@ -1774,6 +1900,7 @@
   "title": "ProcedureNotFound carries the Neo4j FAILURE code at the Bolt boundary",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0260-trust-boundary-error-sanitization",
    "0266-bolt-websocket-transport",
@@ -1785,6 +1912,7 @@
   "title": "Bolt failed-HELLO delay",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0110-bolt-connection-query-governance",
    "0126-bolt-basic-auth",
@@ -1796,6 +1924,7 @@
   "title": "Bolt ROUTE advertises the dialed address",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0126-bolt-basic-auth",
    "0128-docker-bolt-server-image",
@@ -1809,6 +1938,7 @@
   "title": "Bolt one handshake deadline per connection",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0110-bolt-connection-query-governance",
    "0266-bolt-websocket-transport"
@@ -1819,6 +1949,7 @@
   "title": "Browser/Desktop-compat record shapes for dbms.components, SHOW DATABASES, and dbms.info",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0057-embedded-c-abi-and-bolt",
    "0116-fixed-namespaces-community-edition-semantics",
@@ -1831,6 +1962,7 @@
   "title": "Browser/Desktop-compat shapes for dbms.showCurrentUser, dbms.clientConfig, dbms.listConfig, and dbms.licenseAgreementDetails",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-30",
   "REFERENCES": [
    "0055-apache-2-license",
    "0057-embedded-c-abi-and-bolt",
@@ -1847,6 +1979,7 @@
   "title": "Graph-examples differential Cypher suite (Neo4j EE docker reference)",
   "status": "superseded",
   "area": "cypher",
+  "date": "2026-09-30",
   "REFERENCES": [
    "0080-cli-pull-command",
    "0158-streaming-single-process-pull",
@@ -1859,6 +1992,7 @@
   "title": "WASM persistence is an OPFS sync-access VFS",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-30",
   "REFERENCES": [
    "0051-wasm-memory-database",
    "0072-virtual-filesystem",
@@ -1874,6 +2008,7 @@
   "title": "Unknown-namespace selection is \"Graph not found: \\<name\\>\"",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0116-fixed-namespaces-community-edition-semantics",
    "0117-namespace-selection-apis-and-bolt",
@@ -1889,6 +2024,7 @@
   "title": "Public namespace values are typed",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0116-fixed-namespaces-community-edition-semantics",
    "0117-namespace-selection-apis-and-bolt",
@@ -1900,6 +2036,7 @@
   "title": "One element-id shape parser",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0116-fixed-namespaces-community-edition-semantics",
    "0147-typed-namespace-values"
@@ -1910,6 +2047,7 @@
   "title": "CE kind tokens come from the typed error model",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0003-tck-named-error-kinds",
    "0103-engine-surfaces-testing-layout",
@@ -1922,6 +2060,7 @@
   "title": "Typed connect constructor in the Rust API",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0117-namespace-selection-apis-and-bolt",
    "0146-unknown-namespace-selection-is-graph-not-found",
@@ -1933,6 +2072,7 @@
   "title": "Cookbook graph view: interactive NVL with double-click expand",
   "status": "proposed",
   "area": "ecosystem",
+  "date": "2026-09-30",
   "REFERENCES": [
    "0130-cookbook-tested-recipes",
    "0135-cookbook-diagrams",
@@ -1944,6 +2084,7 @@
   "title": "Neo4j Kernel version string reported by dbms.components",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-30",
   "REFERENCES": [
    "0142-browser-compat-record-shapes",
    "0143-browser-dbms-procedures"
@@ -1956,6 +2097,7 @@
   "title": "`db.schema.visualization` semantics",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-09-30",
   "REFERENCES": [
    "0112-inferred-schema-procedures",
    "0166-viz-catalog-detail",
@@ -1967,6 +2109,7 @@
   "title": "Value cloning cost: container values are O(1) to clone (Rc-backed)",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-01",
   "REFERENCES": [
    "0144-graph-examples-differential-suite",
    "0155-bulk-writes-batched-unwind",
@@ -1978,6 +2121,7 @@
   "title": "Bulk writes and imports: batched UNWIND, bounded failure, idempotent MERGE mode",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-01",
   "REFERENCES": [
    "0080-cli-pull-command",
    "0144-graph-examples-differential-suite",
@@ -1991,6 +2135,7 @@
   "title": "Clone a native directory without writing it",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-02",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0074-single-file-bundle-vfs",
@@ -2003,6 +2148,7 @@
   "title": "`fs-to-graph` import contract",
   "status": "superseded",
   "area": "cli",
+  "date": "2026-10-01",
   "REFERENCES": [
    "0279-lab-command-namespace",
    "0286-fs-to-graph-explicit-db-exits",
@@ -2034,6 +2180,7 @@
   "title": "Snapshot round trip between a native directory and a `.cl` bundle",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-10-03",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0074-single-file-bundle-vfs",
@@ -2050,6 +2197,7 @@
   "title": "Restore from a `.cl` bundle takes no options",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-10-03",
   "REFERENCES": [
    "0159-snapshot-round-trip",
    "0282-clone-covers-dir-bundle-matrix"
@@ -2062,6 +2210,7 @@
   "title": "Exclusive, crash-safe publish destination creation",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-03",
   "REFERENCES": [
    "0136-read-only-open",
    "0156-directory-clone",
@@ -2073,6 +2222,7 @@
   "title": "Query type on QueryResult and the Bolt RUN summary",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-10-05",
   "REFERENCES": [
    "0057-embedded-c-abi-and-bolt",
    "0116-fixed-namespaces-community-edition-semantics",
@@ -2089,6 +2239,7 @@
   "title": "Clone `--to-snapshot-format` transcodes the checkpoint codec",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-10-04",
   "REFERENCES": [
    "0074-single-file-bundle-vfs",
    "0159-snapshot-round-trip",
@@ -2101,6 +2252,7 @@
   "title": "CLI exit contract for an open transaction",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-10-05",
   "REFERENCES": [
    "0028-user-visible-transactions"
   ],
@@ -2110,6 +2262,7 @@
   "title": "Cold store-metadata read: `store_info` in cypherlite-storage, surfaced as `cypherlite info` and `.info`",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-10-05",
   "REFERENCES": [
    "0050-snapshot-codecs",
    "0069-cli-lifecycle-commands",
@@ -2127,6 +2280,7 @@
   "title": "`db.schema.visualization`: populate `indexes`/`constraints` from the catalog",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-10-05",
   "REFERENCES": [
    "0144-graph-examples-differential-suite",
    "0153-db-schema-visualization-semantics",
@@ -2140,6 +2294,7 @@
   "title": "`point` accepts map-like entity arguments",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0445-point-crs-key-names-the-srid"
   ],
@@ -2149,6 +2304,7 @@
   "title": "Non-finite and out-of-range numeric conversions follow Neo4j",
   "status": "superseded",
   "area": "cypher",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0003-tck-named-error-kinds",
    "0167-point-accepts-map-like-entities",
@@ -2162,6 +2318,7 @@
   "title": "Keywords as label and relationship-type names",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0103-engine-surfaces-testing-layout",
@@ -2175,6 +2332,7 @@
   "title": "Shared `Value` payloads: `Arc` for String, List, Map and Vector",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0127-store-version-compatibility",
@@ -2187,6 +2345,7 @@
   "title": "Lazy per-label probe replaces the snapshot label census",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0075-label-only-snapshot-census",
    "0155-bulk-writes-batched-unwind"
@@ -2197,6 +2356,7 @@
   "title": "Incremental constraint validation",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0015-optimistic-wal-commits",
    "0042-graph-memory-limit",
@@ -2218,6 +2378,7 @@
   "title": "Overlay-owned redo log and scratch equality index",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0172-incremental-constraint-validation"
   ],
@@ -2229,6 +2390,7 @@
   "title": "Re-check constraints committed mid-transaction; cancellable validation loops",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0015-optimistic-wal-commits",
    "0111-engine-bounded-execution",
@@ -2243,6 +2405,7 @@
   "title": "String list elements, Java string forms, and remaining float-to-integer sites follow Neo4j",
   "status": "superseded",
   "area": "cypher",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0003-tck-named-error-kinds",
    "0168-non-finite-and-out-of-range-conversions",
@@ -2259,6 +2422,7 @@
   "title": "Graph-examples nightly is report-only — diffs never fail the run",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-10-07",
   "REFERENCES": [
    "0144-graph-examples-differential-suite",
    "0204-nightly-pull-retry-and-diagnostics"
@@ -2271,6 +2435,7 @@
   "title": "Bolt parameters decode temporal, duration, and point values — or fail the RUN",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-10-07",
   "REFERENCES": [
    "0021-opencypher-temporal-values",
    "0057-embedded-c-abi-and-bolt",
@@ -2294,6 +2459,7 @@
   "title": "Expose the engine's IANA wall-clock zone resolver",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-07",
   "REFERENCES": [
    "0103-engine-surfaces-testing-layout",
    "0177-bolt-parameter-conversion",
@@ -2307,6 +2473,7 @@
   "title": "Bolt parameter conversion is crate-internal",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-10-07",
   "REFERENCES": [
    "0177-bolt-parameter-conversion",
    "0281-bolt-session-library"
@@ -2319,6 +2486,7 @@
   "title": "Checkpoint shards stream, split on compact bytes, and keep clean rows",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-10-06",
   "REFERENCES": [
    "0022-id-window-checkpoint-shards",
    "0086-bounded-persistence-input",
@@ -2332,6 +2500,7 @@
   "title": "Typed Query API JSON wire format for pull",
   "status": "proposed",
   "area": "surface",
+  "date": "2026-10-07",
   "REFERENCES": [
    "0080-cli-pull-command",
    "0103-engine-surfaces-testing-layout",
@@ -2343,6 +2512,7 @@
   "title": "Unicode identifiers: the CYPHER 25 rule with a checked-in Unicode 13.0.0 table",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-10-07",
   "REFERENCES": [
    "0002-cypher-25-semantic-target",
    "0103-engine-surfaces-testing-layout",
@@ -2355,6 +2525,7 @@
   "title": "Checkpoint rewrites coalesce neighboring shards up to the byte target",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-10-07",
   "REFERENCES": [
    "0022-id-window-checkpoint-shards",
    "0086-bounded-persistence-input",
@@ -2371,6 +2542,7 @@
   "title": "Composite uniqueness probes pick the smallest committed-plus-scratch bucket",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-08",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0063-lazy-string-index-postings",
@@ -2386,6 +2558,7 @@
   "title": "Lazy relationship equality postings for relationship uniqueness probes",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-08",
   "REFERENCES": [
    "0030-string-prefix-trigram-indexes",
    "0042-graph-memory-limit",
@@ -2402,6 +2575,7 @@
   "title": "MATCH-clause shortest paths run on BFS",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-08",
   "REFERENCES": [
    "0025-shortestpath-bfs",
    "0034-bidirectional-shortestpath",
@@ -2417,6 +2591,7 @@
   "title": "`db.schema.visualization`: virtual relationships carry a `name` property",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-08",
   "REFERENCES": [
    "0144-graph-examples-differential-suite",
    "0153-db-schema-visualization-semantics",
@@ -2431,6 +2606,7 @@
   "title": "Remove the superseded toString TCK scenario from the pinned corpus",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-10-08",
   "REFERENCES": [
    "0002-cypher-25-semantic-target",
    "0006-tck-harness-and-skips",
@@ -2443,6 +2619,7 @@
   "title": "One shared shortest-path search for the expression and clause forms",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-08",
   "REFERENCES": [
    "0025-shortestpath-bfs",
    "0034-bidirectional-shortestpath",
@@ -2457,6 +2634,7 @@
   "title": "Scoped CLI help: a command index, per-command help, and synopsis-scoped usage errors",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-10-08",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0104-cargo-feature-bundles",
@@ -2469,6 +2647,7 @@
   "title": "Keywords as symbolic names (aliases, references, binding variables, map keys)",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-10-08",
   "REFERENCES": [
    "0103-engine-surfaces-testing-layout",
    "0144-graph-examples-differential-suite",
@@ -2481,6 +2660,7 @@
   "title": "CLI \"did you mean\" suggestion for unknown flags",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-10-09",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0190-scoped-cli-help"
@@ -2491,6 +2671,7 @@
   "title": "`--version` honors the JSON output mode",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-10-09",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0432-version-license-statement"
@@ -2501,6 +2682,7 @@
   "title": "CLI error envelope and exit-code map for query runs",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-10-09",
   "REFERENCES": [
    "0241-query-timeout-flag-and-exit-code-7"
   ],
@@ -2510,6 +2692,7 @@
   "title": "An `envelope` output mode: `{columns, rows, truncated}`",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-10-09",
   "REFERENCES": [
    "0079-anonymous-usage-metrics",
    "0107-jsonl-default-for-piped-output",
@@ -2522,6 +2705,7 @@
   "title": "A row cap for agent-driven runs: `--max-rows`",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-10-09",
   "REFERENCES": [
    "0195-result-envelope-mode",
    "0403-in-band-truncation-records",
@@ -2534,6 +2718,7 @@
   "title": "Examples in `--help`, with an opt-out",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-10-09",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0194-cli-error-envelope-and-exit-codes"
@@ -2544,6 +2729,7 @@
   "title": "collect + list in WITH: `WITH *` grouping keys and aggregates in CASE arms",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-10-09",
   "REFERENCES": [
    "0188-remove-superseded-tck-scenario-from-pin"
   ],
@@ -2553,6 +2739,7 @@
   "title": "Statement progress when a multi-statement run fails",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-10-09",
   "REFERENCES": [
    "0164-exit-open-transaction",
    "0194-cli-error-envelope-and-exit-codes"
@@ -2563,6 +2750,7 @@
   "title": "`query` command and `--database`",
   "status": "superseded",
   "area": "cli",
+  "date": "2026-10-10",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0156-directory-clone",
@@ -2575,6 +2763,7 @@
   "title": "Pull carries the source's constraints and indexes",
   "status": "proposed",
   "area": "surface",
+  "date": "2026-10-11",
   "REFERENCES": [
    "0080-cli-pull-command",
    "0156-directory-clone",
@@ -2587,6 +2776,7 @@
   "title": "Graph floor includes retained structure",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-10",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0063-lazy-string-index-postings",
@@ -2601,6 +2791,7 @@
   "title": "Newest-first expansion order (Neo4j relationship-chain parity)",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-10-11",
   "REFERENCES": [
    "0031-typed-adjacency",
    "0033-compact-live-records-typed-csr",
@@ -2617,6 +2808,7 @@
   "title": "Nightly differential: bounded pull retry and pre-cleanup reference diagnostics",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-10-11",
   "REFERENCES": [
    "0144-graph-examples-differential-suite",
    "0176-graph-examples-report-only-nightly"
@@ -2627,6 +2819,7 @@
   "title": "Aggregations skip nulls; `sum`/`avg` accept durations",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-10-11",
   "REFERENCES": [
    "0036-fold-one-hop-aggregates",
    "0144-graph-examples-differential-suite",
@@ -2652,6 +2845,7 @@
   "title": "Packed width-3 TEXT postings",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-11",
   "REFERENCES": [
    "0018-concurrent-snapshot-reads",
    "0030-string-prefix-trigram-indexes",
@@ -2664,6 +2858,7 @@
   "title": "Batched execution of global bulk writes",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-10-11",
   "REFERENCES": [
    "0017-client-conflict",
    "0019-group-commit-shared-fsync",
@@ -2677,6 +2872,7 @@
   "title": "`CALL { … } IN TRANSACTIONS`: legacy WITH-import, concluding results, per-batch commits",
   "status": "superseded",
   "area": "cypher",
+  "date": "2026-10-11",
   "REFERENCES": [
    "0016-write-overlay",
    "0019-group-commit-shared-fsync",
@@ -2760,6 +2956,7 @@
   "title": "Statistics-based orientation of unbound comma-MATCH parts",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-13",
   "REFERENCES": [
    "0024-match-rewrite-planner",
    "0046-cypherlite-parser-memorydb-runtime",
@@ -2844,6 +3041,7 @@
   "title": "Pin the ontology mappings: document to graph, ontology to graph type",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-10-12",
   "REFERENCES": [
    "0116-fixed-namespaces-community-edition-semantics",
    "0120-ontology-document-persistence",
@@ -2863,6 +3061,7 @@
   "title": "Ontology document format: JSON or YAML, stored verbatim",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-10-12",
   "REFERENCES": [
    "0103-engine-surfaces-testing-layout",
    "0116-fixed-namespaces-community-edition-semantics",
@@ -2879,6 +3078,7 @@
   "title": "Ontology list property types map to closed graph-type list types",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-10-12",
   "REFERENCES": [
    "0121-ontology-procedures",
    "0226-ontology-mappings",
@@ -2894,6 +3094,7 @@
   "title": "Remove the `system_ontologies` Cypher surface",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-13",
   "REFERENCES": [
    "0100-wasm-size-optimized-build",
    "0116-fixed-namespaces-community-edition-semantics",
@@ -2931,6 +3132,7 @@
   "title": "bare `cypherlite` opens the interactive shell on a TTY",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-10-14",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0200-query-command-and-database-flag"
@@ -3098,6 +3300,7 @@
   "title": "Query-latency suite from the graph-benchmark-ldbc workload",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-10-13",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0070-docker-baseline-loadtest-environment",
@@ -3117,6 +3320,7 @@
   "title": "In-process sampling profiler for the query-latency suite",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-10-13",
   "REFERENCES": [
    "0212-tck-release-in-ci",
    "0227-ontology-document-format",
@@ -3129,6 +3333,7 @@
   "title": "Baseline environment and gate for the query-latency suite",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-10-13",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0070-docker-baseline-loadtest-environment",
@@ -3146,6 +3351,7 @@
   "title": "Defer the query-latency plan goldens",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-10-13",
   "REFERENCES": [
    "0218-stats-based-match-orientation",
    "0229-remove-system-ontologies-cypher-surface",
@@ -3159,6 +3365,7 @@
   "title": "SF0.1 literals for the query-latency suite",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-10-14",
   "REFERENCES": [
    "0230-command-did-you-mean-on-parse-errors",
    "0243-query-latency-suite",
@@ -3289,6 +3496,7 @@
   "title": "Query input limits: max query-text size and max nesting depth",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-09-22",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0046-cypherlite-parser-memorydb-runtime"
@@ -3299,6 +3507,7 @@
   "title": "Automated PR reviews with OpenCode",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-22",
   "REFERENCES": [
    "0302-review-model-env-override"
   ],
@@ -3308,6 +3517,7 @@
   "title": "Query-execution stack provisioning: big-stack worker thread at the engine layer",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-22",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0257-query-input-limits",
@@ -3319,6 +3529,7 @@
   "title": "Sanitize internal-class errors at the Bolt and load trust boundaries",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0057-embedded-c-abi-and-bolt",
    "0080-cli-pull-command",
@@ -3333,6 +3544,7 @@
   "title": "Upgrade skill-refresh ownership and legacy adoption",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0262-skill-install-adopts-recognizable-bundle"
@@ -3343,6 +3555,7 @@
   "title": "Skill install adopts a recognizable cypherlite bundle",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0261-upgrade-skill-refresh-ownership"
   ],
@@ -3352,6 +3565,7 @@
   "title": "Restrict the telemetry endpoint override to HTTPS",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-09-26",
   "REFERENCES": [
    "0079-anonymous-usage-metrics"
   ],
@@ -3361,6 +3575,7 @@
   "title": "cypherlite-bolt exits on SIGINT/SIGTERM",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0111-engine-bounded-execution"
   ],
@@ -3370,6 +3585,7 @@
   "title": "Trigger release notes via an explicit workflow_call chain from release.yml",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0124-release-notes-automation",
    "0125-release-notes-amendments"
@@ -3380,6 +3596,7 @@
   "title": "Bolt over WebSocket on the same bind",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0057-embedded-c-abi-and-bolt",
    "0103-engine-surfaces-testing-layout",
@@ -3396,6 +3613,7 @@
   "title": "CLI `--fetch-params NAME=SOURCE` binds fetched JSON as a query parameter",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-09-25",
   "REFERENCES": [
    "0081-opt-in-load-csv-file-capability",
    "0104-cargo-feature-bundles",
@@ -3407,6 +3625,7 @@
   "title": "proptest dev-dependencies for property testing",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0103-engine-surfaces-testing-layout",
    "0360-rand-09-workspace-migration",
@@ -3419,6 +3638,7 @@
   "title": "Bolt ROUTE answers with a single-server self routing table",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0126-bolt-basic-auth",
    "0140-bolt-route-advertises-dialed-address",
@@ -3431,6 +3651,7 @@
   "title": "CLI flags parse in every build: split `--fetch-params` parsing from its fetch",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0104-cargo-feature-bundles",
    "0105-optional-parquet-codec",
@@ -3442,6 +3663,7 @@
   "title": "Stellar review as a deterministic, incremental pipeline",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0258-automated-pr-reviews",
    "0275-stellar-review-scoped-incremental-rounds"
@@ -3452,6 +3674,7 @@
   "title": "Bolt Path values encode as a PackStream structure",
   "status": "superseded",
   "area": "surface",
+  "date": "2026-09-29",
   "REFERENCES": [
    "0057-embedded-c-abi-and-bolt",
    "0082-bound-bolt-decoded-value-count",
@@ -3465,6 +3688,7 @@
   "title": "Plumb the Bolt principal to the engine for dbms.showCurrentUser (revisits [ADR-0143](./0143-browser-dbms-procedures.md))",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-09-30",
   "REFERENCES": [
    "0126-bolt-basic-auth",
    "0142-browser-compat-record-shapes",
@@ -3478,6 +3702,7 @@
   "title": "Stellar review: script-enforced scope and resolved-findings memory",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-09-30",
   "REFERENCES": [
    "0271-stellar-review-deterministic-pipeline"
   ],
@@ -3487,6 +3712,7 @@
   "title": "Store-level databases catalog",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-09-28",
   "REFERENCES": [
    "0116-fixed-namespaces-community-edition-semantics"
   ],
@@ -3498,6 +3724,7 @@
   "title": "One Cypher parser",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-09-30",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime"
   ],
@@ -3507,6 +3734,7 @@
   "title": "npm distribution",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-10-01",
   "REFERENCES": [
    "0054-one-c-abi-env-python",
    "0530-playground-moves-to-relate-web",
@@ -3519,6 +3747,7 @@
   "title": "The `lab` command namespace",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-10-01",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0104-cargo-feature-bundles",
@@ -3532,6 +3761,7 @@
   "title": "inf/nan/infinity variable semantics and non-finite float JSON rendering",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-10-02",
   "REFERENCES": [],
   "SUPERSEDES": []
  },
@@ -3539,6 +3769,7 @@
   "title": "Bolt session and PackStream are callable as a library",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-10-04",
   "REFERENCES": [
    "0126-bolt-basic-auth",
    "0266-bolt-websocket-transport"
@@ -3549,6 +3780,7 @@
   "title": "Clone covers the dir/`.cl` matrix; the `snapshot` command is removed",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-10-04",
   "REFERENCES": [
    "0074-single-file-bundle-vfs",
    "0136-read-only-open",
@@ -3567,6 +3799,7 @@
   "title": "No C ABI accessor for QueryResult.query_type in this change",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-10-05",
   "REFERENCES": [
    "0117-namespace-selection-apis-and-bolt",
    "0162-query-type-on-result-and-bolt",
@@ -3578,6 +3811,7 @@
   "title": "Shard writer stores no page statistics",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-05",
   "REFERENCES": [
    "0086-bounded-persistence-input"
   ],
@@ -3587,6 +3821,7 @@
   "title": "Result-metadata accessors on the C ABI",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-10-05",
   "REFERENCES": [
    "0116-fixed-namespaces-community-edition-semantics",
    "0117-namespace-selection-apis-and-bolt",
@@ -3600,6 +3835,7 @@
   "title": "`fs-to-graph` exits when `--db` is set",
   "status": "superseded",
   "area": "cli",
+  "date": "2026-10-02",
   "REFERENCES": [
    "0157-fs-to-graph-import",
    "0383-lab-database-flag"
@@ -3612,6 +3848,7 @@
   "title": "Catalog DDL stages seed NEXT chains with a unit row",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-10-07",
   "REFERENCES": [],
   "SUPERSEDES": []
  },
@@ -3619,6 +3856,7 @@
   "title": "The cookbook navigation links the repository while it is internal",
   "status": "accepted",
   "area": "ecosystem",
+  "date": "2026-10-07",
   "REFERENCES": [
    "0130-cookbook-tested-recipes",
    "0133-cookbook-public-links-only",
@@ -3630,6 +3868,7 @@
   "title": "Graph-shape logical memory pins and Bolt RSS baseline",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-10-08",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0070-docker-baseline-loadtest-environment",
@@ -3642,6 +3881,7 @@
   "title": "Syntax-error position: caret on stderr, `column` and `source` in the envelope",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-10-09",
   "REFERENCES": [
    "0103-engine-surfaces-testing-layout",
    "0194-cli-error-envelope-and-exit-codes"
@@ -3652,6 +3892,7 @@
   "title": "Graph-examples extras — apoc rewrites as extra queries — and schema DDL as runnable statements",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-10-11",
   "REFERENCES": [
    "0081-opt-in-load-csv-file-capability",
    "0144-graph-examples-differential-suite",
@@ -3663,6 +3904,7 @@
   "title": "Stellar night-shift autopilot and stale-ledger-proof scoping",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-10-14",
   "REFERENCES": [
    "0271-stellar-review-deterministic-pipeline",
    "0275-stellar-review-scoped-incremental-rounds"
@@ -3714,6 +3956,7 @@
   "title": "Review-agent models are overridable via environment variables",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-10-15",
   "REFERENCES": [
    "0258-automated-pr-reviews"
   ],
@@ -4008,6 +4251,7 @@
   "title": "The release run deploys the website after its gh-pages writes",
   "status": "superseded",
   "area": "infra",
+  "date": "2026-10-16",
   "REFERENCES": [
    "0068-cli-install-script-via-github-pages",
    "0129-website-release-chain",
@@ -4773,6 +5017,7 @@
   "title": "`push` into Neo4j/Aura: constraint-keyed MERGE, batched UNWIND, additive by default",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-10-24",
   "REFERENCES": [
    "0080-cli-pull-command",
    "0158-streaming-single-process-pull"
@@ -6274,6 +6519,7 @@
   "title": "Telemetry delivery off the exit path: local spool, next-run drain",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-11-08",
   "REFERENCES": [
    "0079-anonymous-usage-metrics",
    "0429-cli-extension-registry",
@@ -6451,6 +6697,7 @@
   "title": "crates.io and PyPI distribution",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-11-10",
   "REFERENCES": [
    "0054-one-c-abi-env-python",
    "0278-npm-distribution"
@@ -6470,6 +6717,7 @@
   "title": "npm platform package names carry the relate- prefix",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-11-10",
   "REFERENCES": [
    "0278-npm-distribution",
    "0517-rename-to-relate",
@@ -6640,6 +6888,7 @@
   "title": "An over-budget Bolt message fails its request instead of closing the connection",
   "status": "proposed",
   "area": "surface",
+  "date": "2026-11-11",
   "REFERENCES": [
    "0082-bound-bolt-decoded-value-count",
    "0110-bolt-connection-query-governance",
@@ -6663,6 +6912,7 @@
   "title": "The Bolt decode budget counts decoded bytes, not values",
   "status": "proposed",
   "area": "surface",
+  "date": "2026-11-11",
   "REFERENCES": [
    "0082-bound-bolt-decoded-value-count",
    "0577-over-budget-bolt-message-fails-the-request"
@@ -6827,6 +7077,7 @@
   "title": "Sign the Windows CLI binary with Authenticode",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-11-13",
   "REFERENCES": [
    "0067-release-versioning-and-process",
    "0068-cli-install-script-via-github-pages",
@@ -7080,6 +7331,7 @@
   "title": "Release notes read a harvested PR corpus and fixed area groups",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-11-17",
   "REFERENCES": [
    "0124-release-notes-automation"
   ],
@@ -7155,6 +7407,7 @@
   "title": "Changelog entries arrive as .changes/ fragments",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-11-19",
   "REFERENCES": [
    "0580-post-release-workspace-versioning",
    "0618-release-notes-corpus-and-area-groups"
@@ -7165,6 +7418,7 @@
   "title": "The plan wire conversion does not ride the value-nesting depth cap",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-19",
   "REFERENCES": [
    "0257-query-input-limits",
    "0345-plan-surface-alignment-cli-bolt-http",
@@ -7176,6 +7430,7 @@
   "title": "Maven Central publishes automatically from the release run",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-11-20",
   "REFERENCES": [
    "0560-crates-io-and-pypi-distribution",
    "0490-java-bundled-natives",
@@ -7187,6 +7442,7 @@
   "title": "Dynamic list- and string-slice bounds saturate into the int32 range",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-20",
   "REFERENCES": [
    "0175-list-and-string-form-conversions",
    "0559-runtime-argument-value-error-variant"
@@ -7197,6 +7453,7 @@
   "title": "Post-upgrade skill refresh is scoped to installed agents",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-11-20",
   "REFERENCES": [
    "0261-upgrade-skill-refresh-ownership",
    "0262-skill-install-adopts-recognizable-bundle"
@@ -7207,6 +7464,7 @@
   "title": "Bolt `NEO4J_URI`s resolve through ordered Query API origin candidates",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-11-20",
   "REFERENCES": [
    "0080-cli-pull-command",
    "0122-pull-auth-hardening",
@@ -7218,6 +7476,7 @@
   "title": "Wire JSON objects serialize in construction order; row keys follow the column order",
   "status": "proposed",
   "area": "surface",
+  "date": "2026-11-20",
   "REFERENCES": [
    "0195-result-envelope-mode",
    "0223-wire-entity-kind-tags",
@@ -7230,6 +7489,7 @@
   "title": "The never-sealed seal floor adapts: a chunk whose length held across a checkpoint interval seals at 8",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-20",
   "REFERENCES": [
    "0551-sealed-delta-adjacency-store",
    "0608-seal-restored-adjacency",
@@ -7241,6 +7501,7 @@
   "title": "Fulltext: the index's analyzer analyzes stored tokens and the default query",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-20",
   "REFERENCES": [
    "0578-fulltext-fuzzy-and-boost",
    "0583-fulltext-accent-folding-and-wildcards"
@@ -7251,6 +7512,7 @@
   "title": "Path values: PATH [ ... ] construction and path || concatenation behind preview gates",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-20",
   "REFERENCES": [
    "0371-preview-feature-gating",
    "0756-hidden-preview-rows"
@@ -7261,6 +7523,7 @@
   "title": "SHOW CURRENT GRAPH TYPE display variants (consolidated, flattened) as pre-render transforms behind a preview gate",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0371-preview-feature-gating",
    "0388-graph-type-trio-optional-properties-default-values-implied-labels",
@@ -7272,6 +7535,7 @@
   "title": "A registered call failing its own signature carries the ProcedureCallFailed class",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0565-argument-and-procedure-error-classes",
    "0502-typed-c-abi-v2",
@@ -7283,6 +7547,7 @@
   "title": "Executor expression memo tiers, break-even rule, and the xxhash-rust dependency",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0463-expression-allocation-budget"
   ],
@@ -7292,6 +7557,7 @@
   "title": "A generator seeding a per-row-independent tail runs batch-major inside one transaction, never holding the tail's cross product",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0013-tuple-mvcc",
    "0016-write-overlay",
@@ -7306,6 +7572,7 @@
   "title": "One commit per pipelined Bolt write batch",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0019-group-commit-shared-fsync",
    "0209-batched-global-bulk-writes",
@@ -7319,6 +7586,7 @@
   "title": "The checkpoint cuts before its dump; commits never wait for it",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0020-segmented-wal-concurrent-checkpoint",
    "0038-lock-free-snapshot-pins",
@@ -7336,6 +7604,7 @@
   "title": "Checkpoint back-pressure is bounded by the closed-segment backlog",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0020-segmented-wal-concurrent-checkpoint",
    "0643-checkpoint-cuts-before-the-dump"
@@ -7346,6 +7615,7 @@
   "title": "A checkpoint with nothing to publish writes nothing: persist-on-drop and close paths skip the dump over a clean WAL and a published snapshot",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0406-markdown-vault-snapshot-codec",
    "0105-optional-parquet-codec"
@@ -7356,6 +7626,7 @@
   "title": "The vault identity fold composes to NFC: a decomposed filename is its composed spelling, and the checkpoint heals to the composed canonical form",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0406-markdown-vault-snapshot-codec"
   ],
@@ -7365,6 +7636,7 @@
   "title": "The markdown sidecar rides its own metadata bound: 256 MiB on native targets, the ADR-0086 ceiling on wasm",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0406-markdown-vault-snapshot-codec",
    "0086-bounded-persistence-input"
@@ -7375,6 +7647,7 @@
   "title": "A vault-committed ontology file: a reserved root document declares the vault's schema, and its declarations travel with version control",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0406-markdown-vault-snapshot-codec",
    "0226-ontology-mappings",
@@ -7388,6 +7661,7 @@
   "title": "The per-commit WAL payload cap is 256 MiB by default and configurable at open",
   "status": "proposed",
   "area": "storage",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0086-bounded-persistence-input",
    "0452-workspace-limit-enables-admission",
@@ -7400,6 +7674,7 @@
   "title": "A plan-cache hit verifies eagerly and retries on type errors, never re-running the front",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0462-value-nesting-depth",
    "0503-template-keyed-plan-cache",
@@ -7411,6 +7686,7 @@
   "title": "The .NET client publishes to nuget.org through a trusted-publishing policy",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0560-crates-io-and-pypi-distribution",
    "0625-adopt-the-dotnet-client",
@@ -7422,6 +7698,7 @@
   "title": "Executor function-dispatch resolve-once and row-invariant sub-expression hoist",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0245-query-latency-baseline-environment-and-gate",
    "0463-expression-allocation-budget",
@@ -7434,6 +7711,7 @@
   "title": "PROFILE surfaces expression-memo counters and table bytes",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0245-query-latency-baseline-environment-and-gate",
    "0344-query-plan-node-tree-and-per-operator-metrics",
@@ -7448,6 +7726,7 @@
   "title": "The stability seal floor is the seal's break-even (4), and a chunk seals only after holding its length across two fold passes",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-21",
   "REFERENCES": [
    "0551-sealed-delta-adjacency-store",
    "0599-adjacency-floor-arena",
@@ -7460,6 +7739,7 @@
   "title": "The shortest-path search reads a node's hops in batches resolved in one pass",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-22",
   "REFERENCES": [
    "0111-engine-bounded-execution",
    "0186-match-clause-shortest-path-bfs",
@@ -7471,6 +7751,7 @@
   "title": "One open-time setting for the executor memo budget",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-22",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0640-executor-expression-memo-tiers"
@@ -7481,6 +7762,7 @@
   "title": "Delta hop vectors reserve at a 256-hop quantum above the power-of-two ladder band",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-22",
   "REFERENCES": [
    "0551-sealed-delta-adjacency-store",
    "0599-adjacency-floor-arena",
@@ -7492,6 +7774,7 @@
   "title": "The CLI distributes through six package-manager channels and defers upgrades to them",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-11-22",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0115-sshsig-release-signing",
@@ -7505,6 +7788,7 @@
   "title": "The inter-clause boundary is one batch stream, and every clause arm declares its disposition",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-22",
   "REFERENCES": [
    "0243-query-latency-suite",
    "0463-expression-allocation-budget",
@@ -7530,6 +7814,7 @@
   "title": "Preview registry rows declare their gate sites; the front derives its checks from them",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-22",
   "REFERENCES": [
    "0371-preview-feature-gating",
    "0378-ontology-procedures-preview-gate",
@@ -7542,6 +7827,7 @@
   "title": "A cache hit on a shallow bounded plan runs inline on the caller's thread, no worker handoff",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-22",
   "REFERENCES": [
    "0259-query-execution-stack-provisioning",
    "0504-bolt-connection-thread-fast-path",
@@ -7553,6 +7839,7 @@
   "title": "A load thread setting and a reported peak for opening a store",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-22",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0137-wal-follow",
@@ -7566,6 +7853,7 @@
   "title": "Vortex columnar property store: node-major nullable columns behind the existing seams, an experimental codec option",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-23",
   "REFERENCES": [
    "0033-compact-live-records-typed-csr",
    "0050-snapshot-codecs",
@@ -7593,6 +7881,7 @@
   "title": "`db.ontology.*` procedure contract revision",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-24",
   "REFERENCES": [
    "0121-ontology-procedures",
    "0226-ontology-mappings",
@@ -7606,6 +7895,7 @@
   "title": "Ontology relationship types declared across several endpoint pairs define no graph type: the mapping stays narrow, the type stays writable",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-23",
   "REFERENCES": [
    "0226-ontology-mappings",
    "0649-vault-committed-ontology-file",
@@ -7617,6 +7907,7 @@
   "title": "CALL { … } IN TRANSACTIONS runs one clause-engine pass per batch for write-only bodies",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-23",
   "REFERENCES": [
    "0210-call-in-transactions-batching",
    "0395-nested-evaluation-budget",
@@ -7629,6 +7920,7 @@
   "title": "The nested-evaluation budget is 1 000 000 passes per statement",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-23",
   "REFERENCES": [
    "0382-local-callables",
    "0395-nested-evaluation-budget",
@@ -7654,6 +7946,7 @@
   "title": "Fulltext: UAX #29 CJK tokenization, real cjk bigrams, and a strict query syntax",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-24",
   "REFERENCES": [
    "0578-fulltext-fuzzy-and-boost",
    "0583-fulltext-accent-folding-and-wildcards",
@@ -7665,6 +7958,7 @@
   "title": "Mapped-store memory accounting: logical bytes in the cap, resident pages outside it",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-24",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0072-virtual-filesystem",
@@ -7708,6 +8002,7 @@
   "title": "The Vortex experiment leaves the publish closure: two vortex-free seams and a workspace-excluded lab crate",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-24",
   "REFERENCES": [
    "0033-compact-live-records-typed-csr",
    "0105-optional-parquet-codec",
@@ -7721,6 +8016,7 @@
   "title": "The SEARCH clause's complex patterns and entity-constrained window join the dialect",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-24",
   "REFERENCES": [
    "0371-preview-feature-gating",
    "0467-preview-gates-chronological-and-complex-search",
@@ -7734,6 +8030,7 @@
   "title": "The BINDINGS spellings of the match modes join the dialect",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-24",
   "REFERENCES": [],
   "SUPERSEDES": []
  },
@@ -7741,6 +8038,7 @@
   "title": "Fulltext search procedures: the await refresh call and the\neventually-consistent rejection",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-24",
   "REFERENCES": [
    "0497-catalogue-corpus-alignment",
    "0678-search-complex-patterns-and-entity-constrained-window",
@@ -7766,6 +8064,7 @@
   "title": "the final RETURN hands its batches to the surface as they are produced",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-25",
   "REFERENCES": [
    "0386-http-chunked-streaming",
    "0555-operators-stream-rows-never-accumulate",
@@ -7778,6 +8077,7 @@
   "title": "Far-year zoned datetimes carry a civil representation",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-25",
   "REFERENCES": [],
   "SUPERSEDES": []
  },
@@ -7785,6 +8085,7 @@
   "title": "A single-database detach is a full checkpoint, then lease release",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-25",
   "REFERENCES": [
    "0136-read-only-open",
    "0137-wal-follow",
@@ -7797,6 +8098,7 @@
   "title": "A pattern comprehension lowers to the collect subquery that is its meaning",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-25",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0555-operators-stream-rows-never-accumulate"
@@ -7820,6 +8122,7 @@
   "title": "A cached plan survives the commits it does not touch, judged by token footprint, cardinality drift and plan grade",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-25",
   "REFERENCES": [
    "0218-stats-based-match-orientation",
    "0503-template-keyed-plan-cache",
@@ -7832,6 +8135,7 @@
   "title": "toString() renders every list value — the static homogeneous-LIST<T> rejection retires",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-25",
   "REFERENCES": [
    "0002-cypher-25-semantic-target",
    "0056-opencypher-tck-language-contract",
@@ -7849,6 +8153,7 @@
   "title": "A seeded count-only body resolves dynamic names and answers from the counts",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-25",
   "REFERENCES": [
    "0387-statistics-backed-counting-operator",
    "0351-cheapest-element-start-for-unbound-patterns"
@@ -7859,6 +8164,7 @@
   "title": "A shortest fan lists its scan-territory far side so the shared sweep applies",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-25",
   "REFERENCES": [
    "0567-shortest-route-endpoint-listing-is-capped",
    "0612-batch-the-shortest-fan-with-a-multi-source-sweep"
@@ -7880,6 +8186,7 @@
   "title": "a statement deadline, defaulted on the network surfaces, overridable per request",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-25",
   "REFERENCES": [
    "0110-bolt-connection-query-governance",
    "0111-engine-bounded-execution",
@@ -7918,6 +8225,7 @@
   "title": "MERGE ON CREATE SET labels(n) = keeps the merge pattern's own labels",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-26",
   "REFERENCES": [
    "0309-bolt-summary-metadata-neo4j-4-4"
   ],
@@ -7942,6 +8250,7 @@
   "title": "The element id's entity segment sorts in id order",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-26",
   "REFERENCES": [
    "0116-fixed-namespaces-community-edition-semantics",
    "0555-operators-stream-rows-never-accumulate",
@@ -7953,6 +8262,7 @@
   "title": "Compat callables — foreign procedure names re-implemented as Cypher bodies",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-26",
   "REFERENCES": [
    "0116-fixed-namespaces-community-edition-semantics",
    "0371-preview-feature-gating",
@@ -7986,6 +8296,7 @@
  "0703-vortex-store-preview-gate": {
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-26",
   "REFERENCES": [],
   "SUPERSEDES": []
  },
@@ -7993,6 +8304,7 @@
   "title": "The Java client publishes with every release",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-11-27",
   "REFERENCES": [
    "0630-maven-central-automatic-publish",
    "0652-publish-the-dotnet-client-to-nuget-via-trusted-publishing"
@@ -8042,6 +8354,7 @@
   "title": "PyPI publishes inline in the release workflow",
   "status": "proposed",
   "area": "infra",
+  "date": "2026-11-27",
   "REFERENCES": [
    "0560-crates-io-and-pypi-distribution",
    "0652-publish-the-dotnet-client-to-nuget-via-trusted-publishing",
@@ -8053,6 +8366,7 @@
   "title": "IN's non-list right operand answers as the one-element list holding it",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-27",
   "REFERENCES": [
    "0566-compile-time-static-rejections-are-syntax-errors"
   ],
@@ -8062,6 +8376,7 @@
   "title": "A range bound priced from its value, with a per-hit check that the cached plan's price still holds",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-27",
   "REFERENCES": [
    "0503-template-keyed-plan-cache",
    "0508-planner-stats-consult-memo",
@@ -8076,6 +8391,7 @@
   "title": "A semi-join that carries multiplicity answers a filter-only pattern without expanding it per row",
   "status": "superseded",
   "area": "engine",
+  "date": "2026-11-27",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0555-operators-stream-rows-never-accumulate",
@@ -8088,6 +8404,7 @@
   "title": "A fulltext SEARCH window's inner WHERE is the match filter only",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-27",
   "REFERENCES": [
    "0678-search-complex-patterns-and-entity-constrained-window",
    "0680-search-match-filter-semantics"
@@ -8098,6 +8415,7 @@
   "title": "A builtin's list result in a boolean position is a type error",
   "status": "proposed",
   "area": "cypher",
+  "date": "2026-11-27",
   "REFERENCES": [
    "0566-compile-time-static-rejections-are-syntax-errors",
    "0711-in-non-list-operand-is-one-element"
@@ -8108,6 +8426,7 @@
   "title": "The authored column spelling rides the normalization output; the result epilogue never re-parses",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-28",
   "REFERENCES": [
    "0503-template-keyed-plan-cache",
    "0651-plan-cache-hit-verification-without-front-reparse",
@@ -8119,6 +8438,7 @@
   "title": "A store-committed config file: relate.yaml carries the store's client contract — preview opt-in, schema locator, capability floor",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-28",
   "REFERENCES": [
    "0074-single-file-bundle-vfs",
    "0116-fixed-namespaces-community-edition-semantics",
@@ -8147,6 +8467,7 @@
   "title": "Composable ExpandInto for bound-both-ends hops",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-28",
   "REFERENCES": [
    "0350-bound-node-pivot-for-pattern-expansion",
    "0720-flat-bytecode-node-predicate-evaluator"
@@ -8157,6 +8478,7 @@
   "title": "Remote LOAD CSV through a host-supplied fetcher, off by default",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-28",
   "REFERENCES": [
    "0081-opt-in-load-csv-file-capability",
    "0103-engine-surfaces-testing-layout",
@@ -8172,6 +8494,7 @@
   "title": "relate import builds a store from CSV and Parquet in one streaming pass",
   "status": "proposed",
   "area": "cli",
+  "date": "2026-11-28",
   "REFERENCES": [
    "0069-cli-lifecycle-commands",
    "0194-cli-error-envelope-and-exit-codes",
@@ -8184,6 +8507,7 @@
   "title": "Composable HashJoin and SemiMasker SIP",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-29",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0555-operators-stream-rows-never-accumulate",
@@ -8271,6 +8595,7 @@
   "title": "Cross-Clause and Junction-Split HashJoin with Retirement of HubStar",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-29",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0473-contracted-traversal-kernels",
@@ -8313,6 +8638,7 @@
   "title": "Planner-Owned Cost-Based MatchStrategy Selection and EXPLAIN Parity",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-30",
   "REFERENCES": [
    "0218-stats-based-match-orientation",
    "0344-query-plan-node-tree-and-per-operator-metrics",
@@ -8340,6 +8666,7 @@
   "title": "O(1) Adjacency Endpoint-Label Homogeneity and Terminal-Hop Degree-Count",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-11-30",
   "REFERENCES": [
    "0387-statistics-backed-counting-operator",
    "0551-sealed-delta-adjacency-store",
@@ -8354,6 +8681,7 @@
   "title": "One shared body-descent skeleton carries the nested-body projects-rows classification",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-30",
   "REFERENCES": [
    "0210-call-in-transactions-batching",
    "0287-catalog-ddl-unit-output-in-next-chains",
@@ -8378,6 +8706,7 @@
   "title": "READ access mode refuses writes at the engine's plan gate",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-11-30",
   "REFERENCES": [
    "0110-bolt-connection-query-governance",
    "0162-query-type-on-result-and-bolt",
@@ -8406,6 +8735,7 @@
   "title": "Read-range Ontology Graph Spec gate over the released versions",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-01",
   "REFERENCES": [
    "0120-ontology-document-persistence",
    "0121-ontology-procedures",
@@ -8423,6 +8753,7 @@
   "title": "In-process embedders carry the engine's error message and a machine kind; ADR-0260's genericization is the remote boundaries' policy",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-12-01",
   "REFERENCES": [
    "0260-trust-boundary-error-sanitization",
    "0307-bolt-failure-carries-neo4j-status-codes",
@@ -8434,6 +8765,7 @@
   "title": "The markdown vault open refuses a file whose frontmatter does not parse",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-01",
   "REFERENCES": [
    "0406-markdown-vault-snapshot-codec",
    "0460-markdown-body-properties",
@@ -8446,6 +8778,7 @@
   "title": "CypherValue carries the UUID kind — the reserved column-type name goes live",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-01",
   "REFERENCES": [
    "0120-ontology-document-persistence",
    "0181-typed-query-api-wire-for-pull",
@@ -8460,6 +8793,7 @@
   "title": "CALL { … } IN TRANSACTIONS — a body mixing graph reads and writes runs per row",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-01",
   "REFERENCES": [
    "0210-call-in-transactions-batching",
    "0395-nested-evaluation-budget",
@@ -8473,6 +8807,7 @@
   "title": "Composable WCOJ Multi-Way CSR Intersect for Cyclic Patterns",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-01",
   "REFERENCES": [
    "0218-stats-based-match-orientation",
    "0344-query-plan-node-tree-and-per-operator-metrics",
@@ -8489,6 +8824,7 @@
   "title": "Android ships as a second Maven Central artifact, an AAR of 64-bit natives",
   "status": "accepted",
   "area": "ecosystem",
+  "date": "2026-12-02",
   "REFERENCES": [
    "0490-java-bundled-natives",
    "0704-maven-central-publishes-with-every-release",
@@ -8500,6 +8836,7 @@
   "title": "relate import --graph-type derives the store's graph type from the import headers and installs it without re-validating rows",
   "status": "accepted",
   "area": "cli",
+  "date": "2026-12-01",
   "REFERENCES": [
    "0388-graph-type-trio-optional-properties-default-values-implied-labels",
    "0724-bulk-import-command"
@@ -8510,6 +8847,7 @@
   "title": "Multi-Source Bit-Parallel BFS for Flat FrontierNfa Traversals",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-02",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0478-frontier-nfa-qpp-kernel",
@@ -8523,6 +8861,7 @@
   "title": "A quantified predicate over a later-declared singleton reads its final binding",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-02",
   "REFERENCES": [
    "0335-unbound-variable-fails-not-null"
   ],
@@ -8532,6 +8871,7 @@
   "title": "Morsel-Batch Cross-Slot Anti-Join and Both-End Degree-Count Folding in MorselPipeline",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-02",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0473-contracted-traversal-kernels",
@@ -8560,6 +8900,7 @@
   "title": "The shortest-path reader samples cancellation per relationship through one batched tick add",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-02",
   "REFERENCES": [
    "0111-engine-bounded-execution",
    "0656-batched-hop-read-for-shortest-search"
@@ -8570,6 +8911,7 @@
   "title": "The GPM walk is one explicit-stack machine; traversal depth never rides the native stack",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-02",
   "REFERENCES": [
    "0259-query-execution-stack-provisioning",
    "0466-traversal-depth-admission-limit",
@@ -8591,6 +8933,7 @@
   "title": "A non-DETACH DELETE checks connected nodes at the write boundary, not at the delete",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-02",
   "REFERENCES": [
    "0209-batched-global-bulk-writes",
    "0676-delete-holds-its-input-whole",
@@ -8604,6 +8947,7 @@
   "title": "AND and OR stop once the left operand decides the result",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0720-flat-bytecode-node-predicate-evaluator"
   ],
@@ -8613,6 +8957,7 @@
   "title": "The Python binding exposes the logical memory charge as Connection.memory_usage()",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0042-graph-memory-limit",
    "0706-vector-packed-coordinates"
@@ -8632,6 +8977,7 @@
   "title": "A property value whose range-index key exceeds the 8175-byte cap is rejected at the write boundary",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0040-create-drop-index",
    "0172-incremental-constraint-validation",
@@ -8647,6 +8993,7 @@
   "title": "A uniqueness constraint is checked at each write, not at the end of the statement",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0172-incremental-constraint-validation",
    "0173-overlay-owned-redo-log-and-scratch-index",
@@ -8673,6 +9020,7 @@
   "title": "A map value is a tiered small map, not a BTreeMap",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0170-shared-value-payloads",
    "0555-operators-stream-rows-never-accumulate"
@@ -8683,6 +9031,7 @@
   "title": "A closed expression is evaluated once per run and shared across rows",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0503-template-keyed-plan-cache",
@@ -8696,6 +9045,7 @@
   "title": "General N-Arm Star Degree-Product Folding and Streaming OPTIONAL MATCH",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0555-operators-stream-rows-never-accumulate",
    "0720-flat-bytecode-node-predicate-evaluator",
@@ -8708,6 +9058,7 @@
   "title": "Zero-Row MS-BFS Popcount Distinct Fold",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0478-frontier-nfa-qpp-kernel",
@@ -8720,6 +9071,7 @@
   "title": "A zero-row standalone CALL answers its signature columns",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0195-result-envelope-mode",
    "0210-call-in-transactions-batching",
@@ -8732,6 +9084,7 @@
   "title": "FLOAT16 is the stored precision for a vector that declares no kind — the ADR-0736 gate becomes a measured rollback",
   "status": "accepted",
   "area": "storage",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0705-vector-search-packed-matrix",
    "0706-vector-packed-coordinates",
@@ -8745,6 +9098,7 @@
   "title": "Classify the statement as sent for access gates",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0162-query-type-on-result-and-bolt",
    "0259-query-execution-stack-provisioning",
@@ -8759,6 +9113,7 @@
   "title": "Expose statement classification on every client surface",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0162-query-type-on-result-and-bolt",
    "0502-typed-c-abi-v2",
@@ -8770,6 +9125,7 @@
   "title": "The wasm surface exposes the connection's explicit transactions",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-12-03",
   "REFERENCES": [
    "0028-user-visible-transactions",
    "0084-reinstate-wasm-distribution",
@@ -8784,6 +9140,7 @@
   "title": "Relationship predicates ride the shortest-route search",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-04",
   "REFERENCES": [
    "0186-match-clause-shortest-path-bfs",
    "0189-shared-shortest-path-search",
@@ -8798,6 +9155,7 @@
   "title": "The fulltext corpus becomes an inverted index — scans read posting lists, not documents",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-04",
   "REFERENCES": [
    "0256-vector-search-flat-scan-rewrite",
    "0463-expression-allocation-budget",
@@ -8818,6 +9176,7 @@
   "title": "A product of number literals regroups the reference engine's way before it evaluates",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-04",
   "REFERENCES": [
    "0046-cypherlite-parser-memorydb-runtime",
    "0503-template-keyed-plan-cache"
@@ -8839,6 +9198,7 @@
   "title": "Cache fulltext corpora across statements on the graph with selective write-dirt invalidation",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-04",
   "REFERENCES": [
    "0018-concurrent-snapshot-reads",
    "0042-graph-memory-limit",
@@ -8855,6 +9215,7 @@
   "title": "A product chain the regroup rewrites is re-folded, so a negated number constant joins the constant product",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-04",
   "REFERENCES": [
    "0503-template-keyed-plan-cache",
    "0779-number-literal-chain-regroup"
@@ -8865,6 +9226,7 @@
   "title": "A regrouped product evaluates its literal pair before the other operand",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-04",
   "REFERENCES": [
    "0779-number-literal-chain-regroup",
    "0782-rewritten-product-refolds-negated-constants"
@@ -8875,6 +9237,7 @@
   "title": "The vector companion's rerank is sound up to its stated error bound, and its recall contract is distribution-scoped",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-04",
   "REFERENCES": [
    "0424-vector-binary-companion",
    "0780-companion-default-on"
@@ -8885,6 +9248,7 @@
   "title": "NuGet publishes inline in the release workflow",
   "status": "accepted",
   "area": "infra",
+  "date": "2026-12-05",
   "REFERENCES": [
    "0652-publish-the-dotnet-client-to-nuget-via-trusted-publishing",
    "0710-pypi-publishes-inline-in-the-release-workflow"
@@ -8908,6 +9272,7 @@
   "title": "An aggregate's return type is a projection item's compile-time boolean-operand fact",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-05",
   "REFERENCES": [
    "0566-compile-time-static-rejections-are-syntax-errors",
    "0715-builtin-list-result-in-boolean-position-is-an-error",
@@ -8919,6 +9284,7 @@
   "title": "Duration scaling divides each lane and names its overflow; arithmetic operands are typed wherever written",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-05",
   "REFERENCES": [
    "0566-compile-time-static-rejections-are-syntax-errors",
    "0715-builtin-list-result-in-boolean-position-is-an-error",
@@ -8931,6 +9297,7 @@
   "title": "A list element and a projection item's aggregate are typed arithmetic operands",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-05",
   "REFERENCES": [
    "0503-template-keyed-plan-cache",
    "0651-plan-cache-hit-verification-without-front-reparse",
@@ -8943,6 +9310,7 @@
   "title": "Duration overflows name what failed and report as ArgumentError; an integer factor scales exactly",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-05",
   "REFERENCES": [
    "0779-number-literal-chain-regroup",
    "0788-duration-scaling-divides-lanes-and-arithmetic-typed-everywhere"
@@ -8953,6 +9321,7 @@
   "title": "Parallel Morsel-Driven Execution across Read-Only MVCC Snapshots",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-05",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0555-operators-stream-rows-never-accumulate",
@@ -8966,6 +9335,7 @@
   "title": "ALL after RETURN or WITH is a variable when no return item can follow",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-06",
   "REFERENCES": [
    "0191-keywords-as-symbolic-names"
   ],
@@ -8975,6 +9345,7 @@
   "title": "Pending writes complete before a graph-reading clause — the eager clause boundary",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-06",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0555-operators-stream-rows-never-accumulate",
@@ -8988,6 +9359,7 @@
   "title": "Relationship patterns accept the openCypher Unicode dash and arrowhead spellings; every operator stays ASCII",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-06",
   "REFERENCES": [
    "0056-opencypher-tck-language-contract",
    "0182-unicode-identifiers",
@@ -8999,6 +9371,7 @@
   "title": "Scoped Thread-Safe TokenLedger and Parallel MorselAgg Execution",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-06",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0555-operators-stream-rows-never-accumulate",
@@ -9010,6 +9383,7 @@
   "title": "An explicit transaction checks property-existence constraints at its commit",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-06",
   "REFERENCES": [
    "0028-user-visible-transactions",
    "0172-incremental-constraint-validation"
@@ -9020,6 +9394,7 @@
   "title": "General O(|E|) Parallel Acyclic-Chain Count DP",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-06",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0555-operators-stream-rows-never-accumulate",
@@ -9035,6 +9410,7 @@
   "title": "Per-Clause-Group Multi-MATCH WCOJ Fusion",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-06",
   "REFERENCES": [
    "0218-stats-based-match-orientation",
    "0344-query-plan-node-tree-and-per-operator-metrics",
@@ -9050,6 +9426,7 @@
   "title": "Semantic errors carry an optional source span, rendered per surface",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-06",
   "REFERENCES": [
    "0003-tck-named-error-kinds",
    "0290-syntax-error-position",
@@ -9063,6 +9440,7 @@
   "title": "The vector companion defaults to overfetch plus exact rerank, and its recall is approximate and distribution-dependent",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-06",
   "REFERENCES": [
    "0256-vector-search-flat-scan-rewrite",
    "0424-vector-binary-companion",
@@ -9075,6 +9453,7 @@
   "title": "A graph may hand the checkpoint writer its promoted-column statistics",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-12-07",
   "REFERENCES": [
    "0553-wide-columns-are-the-parquet-checkpoint-format",
    "0555-operators-stream-rows-never-accumulate",
@@ -9086,6 +9465,7 @@
   "title": "Fulltext: exact phrase terms, positional inverted postings, query escaping, and character-naming syntax errors",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-07",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0578-fulltext-fuzzy-and-boost",
@@ -9101,6 +9481,7 @@
   "title": "Vault label keys — a file that carries a keyed label mirrors that label's key",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-07",
   "REFERENCES": [
    "0406-markdown-vault-snapshot-codec",
    "0647-vault-identity-fold-composes-to-nfc",
@@ -9112,6 +9493,7 @@
   "title": "Read-only and ephemeral opens load unbootstrapped markdown vaults directly into memory with zero disk mutations",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-07",
   "REFERENCES": [
    "0137-wal-follow",
    "0406-markdown-vault-snapshot-codec",
@@ -9155,6 +9537,7 @@
   "title": "Expression-bodied local functions expand into the call site",
   "status": "accepted",
   "area": "cypher",
+  "date": "2026-12-07",
   "REFERENCES": [
    "0382-local-callables",
    "0395-nested-evaluation-budget",
@@ -9177,6 +9560,7 @@
   "title": "a clock-polled statement deadline for the browser build",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-08",
   "REFERENCES": [
    "0111-engine-bounded-execution",
    "0692-statement-timeout"
@@ -9187,6 +9571,7 @@
   "title": "The WASM execute takes per-call options, and readOnly arms the read access mode for one statement",
   "status": "accepted",
   "area": "surface",
+  "date": "2026-12-08",
   "REFERENCES": [
    "0028-user-visible-transactions",
    "0742-bolt-read-access-mode"
@@ -9207,6 +9592,7 @@
   "title": "Promote vectors to typed FixedSizeList Parquet columns in wide checkpoints",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-08",
   "REFERENCES": [
    "0086-bounded-persistence-input",
    "0127-store-version-compatibility",
@@ -9245,6 +9631,7 @@
   "title": "Native weighted shortest-path procedure apoc.algo.dijkstra",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-08",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0699-compat-callables"
@@ -9255,6 +9642,7 @@
   "title": "Formal verification of query-engine operator invariants",
   "status": "proposed",
   "area": "engine",
+  "date": "2026-12-08",
   "REFERENCES": [
    "0463-expression-allocation-budget",
    "0555-operators-stream-rows-never-accumulate",
@@ -9267,6 +9655,7 @@
   "title": "`db.ontology.apply` answers each skipped part as a structured map",
   "status": "accepted",
   "area": "engine",
+  "date": "2026-12-08",
   "REFERENCES": [
    "0667-ontology-procedure-parity",
    "0668-ontology-multi-pair-relationship-types-define-no-graph-type"

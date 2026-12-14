@@ -3,6 +3,8 @@ MATCH (n:Decision)-[:SUPERSEDES]->(old:Decision)
 WHERE n.status = 'accepted' AND old.status = 'superseded'
 OPTIONAL MATCH (n)-[:REFERENCES]->(r:Requirement)
 OPTIONAL MATCH (r)<-[:VERIFIES]-(t:Test)
-RETURN c.name AS component, n.name AS decision, n.body AS guidance,
-       r.body AS requirement, t.name AS test, t.body AS check
+RETURN c.name AS component, old.name AS predecessor,
+       n.name AS decision, n.body AS guidance,
+       r.name AS requirement, r.body AS description,
+       t.name AS test, t.body AS check
 LIMIT 10

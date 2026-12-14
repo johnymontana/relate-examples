@@ -27,11 +27,16 @@
         role="group"
         aria-label="Citation filter"
       ></div>
+      <section id="chronology" hidden>
+        <label for="timing">Replacement date relative to the citing ADR</label>
+        <select id="timing"></select>
+        <p id="comparison"></p>
+      </section>
       <p id="summary" role="status"></p>
       <p class="hint">
-        Try <b>Difference</b>. ADR-0155 cites ADR-0158, which changed how the
-        suite pulls data. The other replacement, ADR-0176, changed how it
-        reports failures.
+        Choose <b>Difference</b>. ADR-0155 cites the change to data retrieval.
+        The missing replacement, ADR-0176, changed nightly reporting six days
+        after the date on ADR-0155.
       </p>
       <div
         id="paths"

@@ -43,6 +43,24 @@ assert.deepEqual(
   run("mixed").map((r) => r.target),
   ["queu", "queue", null],
 );
+const audit = samples.mixed.files;
+const extra = "Runbook/reconciliation.md";
+const clean = audit[extra];
+audit[extra] = clean.replace(
+  '  - "[[Decision/outbox]]"',
+  '  - "[[Decision/outbox]]"\n  - "[[Note/other]]"',
+);
+assert.equal(
+  run("mixed").find((r) => r.runbook === "reconciliation").label,
+  "Note",
+);
+audit["Note/other.md"] = "---\ntype: Note\nstatus: accepted\n---\nOther.";
+assert.equal(
+  run("mixed").find((r) => r.runbook === "reconciliation").status,
+  "accepted",
+);
+audit[extra] = clean;
+delete audit["Note/other.md"];
 edit("mixed", "Remove the typo");
 assert.deepEqual(
   run("mixed").map((r) => r.runbook),
@@ -72,7 +90,16 @@ assert.deepEqual(
   ["0155", "0144", "0176"],
 );
 assert.equal(run("search", "Missing all").length, 0);
+assert.deepEqual(run("search", "Replacement dates"), [
+  {
+    ...citation,
+    citingDate: "2026-10-01",
+    replacementDate: "2026-10-07",
+    timing: "later",
+  },
+]);
 edit("search", "Cite ADR-0176");
+assert.equal(run("search", "Replacement dates").length, 0);
 assert.equal(run("search").length, 0);
 assert.equal(run("search", "ADR-0155 citations").length, 3);
 assert(run("search", "Title index").some((r) => r.decision.startsWith("0163")));

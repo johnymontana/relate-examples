@@ -1448,6 +1448,1168 @@
    "replacement": "0590-administration-command-composition-boundary"
   }
  ],
+ "chronology": [
+  {
+   "reader": "0010-label-property-indexes",
+   "retired": "0005-lpg-parquet-layout",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-08-28",
+   "replacementDate": "2026-09-17",
+   "timing": "later"
+  },
+  {
+   "reader": "0014-single-wal-write-path",
+   "retired": "0005-lpg-parquet-layout",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-08-28",
+   "replacementDate": "2026-09-17",
+   "timing": "later"
+  },
+  {
+   "reader": "0014-single-wal-write-path",
+   "retired": "0015-optimistic-wal-commits",
+   "replacement": "0017-client-conflict",
+   "citingDate": "2026-08-28",
+   "replacementDate": "2026-08-28",
+   "timing": "same"
+  },
+  {
+   "reader": "0020-segmented-wal-concurrent-checkpoint",
+   "retired": "0012-wal-and-parquet-checkpoints",
+   "replacement": "0014-single-wal-write-path",
+   "citingDate": "2026-08-28",
+   "replacementDate": "2026-08-28",
+   "timing": "same"
+  },
+  {
+   "reader": "0021-opencypher-temporal-values",
+   "retired": "0005-lpg-parquet-layout",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-08-29",
+   "replacementDate": "2026-09-17",
+   "timing": "later"
+  },
+  {
+   "reader": "0022-id-window-checkpoint-shards",
+   "retired": "0004-memory-first-parquet-object-store",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-08-30",
+   "replacementDate": "2026-09-17",
+   "timing": "later"
+  },
+  {
+   "reader": "0022-id-window-checkpoint-shards",
+   "retired": "0005-lpg-parquet-layout",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-08-30",
+   "replacementDate": "2026-09-17",
+   "timing": "later"
+  },
+  {
+   "reader": "0022-id-window-checkpoint-shards",
+   "retired": "0012-wal-and-parquet-checkpoints",
+   "replacement": "0014-single-wal-write-path",
+   "citingDate": "2026-08-30",
+   "replacementDate": "2026-08-28",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0022-id-window-checkpoint-shards",
+   "retired": "0120-ontology-document-persistence",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-08-30",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0028-user-visible-transactions",
+   "retired": "0012-wal-and-parquet-checkpoints",
+   "replacement": "0014-single-wal-write-path",
+   "citingDate": "2026-08-31",
+   "replacementDate": "2026-08-28",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0030-string-prefix-trigram-indexes",
+   "retired": "0018-concurrent-snapshot-reads",
+   "replacement": "0023-incremental-version-gc",
+   "citingDate": "2026-09-01",
+   "replacementDate": "2026-08-30",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0033-compact-live-records-typed-csr",
+   "retired": "0005-lpg-parquet-layout",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-09-01",
+   "replacementDate": "2026-09-17",
+   "timing": "later"
+  },
+  {
+   "reader": "0040-create-drop-index",
+   "retired": "0005-lpg-parquet-layout",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-09-02",
+   "replacementDate": "2026-09-17",
+   "timing": "later"
+  },
+  {
+   "reader": "0040-create-drop-index",
+   "retired": "0015-optimistic-wal-commits",
+   "replacement": "0017-client-conflict",
+   "citingDate": "2026-09-02",
+   "replacementDate": "2026-08-28",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0042-graph-memory-limit",
+   "retired": "0004-memory-first-parquet-object-store",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-09-04",
+   "replacementDate": "2026-09-17",
+   "timing": "later"
+  },
+  {
+   "reader": "0044-withdraw-engine-s3",
+   "retired": "0004-memory-first-parquet-object-store",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-09-07",
+   "replacementDate": "2026-09-17",
+   "timing": "later"
+  },
+  {
+   "reader": "0049-in-tree-merged-product-gate",
+   "retired": "0047-memorydb-cip-parity",
+   "replacement": "0119-cip-eval-drops-enterprise-database-scenarios",
+   "citingDate": "2026-09-16",
+   "replacementDate": "2026-09-27",
+   "timing": "later"
+  },
+  {
+   "reader": "0050-snapshot-codecs",
+   "retired": "0120-ontology-document-persistence",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-17",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0052-graphstore-withdrawn",
+   "retired": "0080-cli-pull-command",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0063-lazy-string-index-postings",
+   "retired": "0018-concurrent-snapshot-reads",
+   "replacement": "0023-incremental-version-gc",
+   "citingDate": "2026-09-18",
+   "replacementDate": "2026-08-30",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0063-lazy-string-index-postings",
+   "retired": "0046-cypherlite-parser-memorydb-runtime",
+   "replacement": "0070-docker-baseline-loadtest-environment",
+   "citingDate": "2026-09-18",
+   "replacementDate": "2026-09-20",
+   "timing": "later"
+  },
+  {
+   "reader": "0065-withdraw-wasm-swift-surfaces",
+   "retired": "0084-reinstate-wasm-distribution",
+   "replacement": "0145-wasm-opfs-vfs",
+   "citingDate": "2026-09-19",
+   "replacementDate": "2026-09-30",
+   "timing": "later"
+  },
+  {
+   "reader": "0066-retire-memorydb-naming",
+   "retired": "0046-cypherlite-parser-memorydb-runtime",
+   "replacement": "0070-docker-baseline-loadtest-environment",
+   "citingDate": "2026-09-19",
+   "replacementDate": "2026-09-20",
+   "timing": "later"
+  },
+  {
+   "reader": "0077-embedded-durability-boundary",
+   "retired": "0051-wasm-memory-database",
+   "replacement": "0065-withdraw-wasm-swift-surfaces",
+   "citingDate": "2026-09-19",
+   "replacementDate": "2026-09-19",
+   "timing": "same"
+  },
+  {
+   "reader": "0085-wasm32-build-split",
+   "retired": "0051-wasm-memory-database",
+   "replacement": "0065-withdraw-wasm-swift-surfaces",
+   "citingDate": "2026-09-24",
+   "replacementDate": "2026-09-19",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0085-wasm32-build-split",
+   "retired": "0084-reinstate-wasm-distribution",
+   "replacement": "0145-wasm-opfs-vfs",
+   "citingDate": "2026-09-24",
+   "replacementDate": "2026-09-30",
+   "timing": "later"
+  },
+  {
+   "reader": "0086-bounded-persistence-input",
+   "retired": "0080-cli-pull-command",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-09-23",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0086-bounded-persistence-input",
+   "retired": "0120-ontology-document-persistence",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-23",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0090-native-reset-role-and-durability",
+   "retired": "0120-ontology-document-persistence",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-23",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0094-preflight-wal-acceptance",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-24",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0094-preflight-wal-acceptance",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": "2026-09-24",
+   "replacementDate": "2026-09-28",
+   "timing": "later"
+  },
+  {
+   "reader": "0094-preflight-wal-acceptance",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": "2026-09-24",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0094-preflight-wal-acceptance",
+   "retired": "0558-encode-commit-redo-once-at-admission",
+   "replacement": "0564-charge-the-workspace-as-the-commit-redo-is-encoded",
+   "citingDate": "2026-09-24",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0095-durable-checkpoint-schema-theater",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-24",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0095-durable-checkpoint-schema-theater",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": "2026-09-24",
+   "replacementDate": "2026-09-28",
+   "timing": "later"
+  },
+  {
+   "reader": "0095-durable-checkpoint-schema-theater",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": "2026-09-24",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0100-wasm-size-optimized-build",
+   "retired": "0084-reinstate-wasm-distribution",
+   "replacement": "0145-wasm-opfs-vfs",
+   "citingDate": "2026-09-25",
+   "replacementDate": "2026-09-30",
+   "timing": "later"
+  },
+  {
+   "reader": "0104-cargo-feature-bundles",
+   "retired": "0080-cli-pull-command",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-09-25",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0105-optional-parquet-codec",
+   "retired": "0080-cli-pull-command",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-09-25",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0106-json-snapshot-pull-identity",
+   "retired": "0080-cli-pull-command",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-09-25",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0112-inferred-schema-procedures",
+   "retired": "0058-interactive-shell-surface-reduction",
+   "replacement": "0073-interactive-cli-line-editing",
+   "citingDate": "2026-09-26",
+   "replacementDate": "2026-09-21",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0112-inferred-schema-procedures",
+   "retired": "0153-db-schema-visualization-semantics",
+   "replacement": "0187-viz-relationship-name-property",
+   "citingDate": "2026-09-26",
+   "replacementDate": "2026-10-08",
+   "timing": "later"
+  },
+  {
+   "reader": "0113-no-tls-revocation-checking",
+   "retired": "0080-cli-pull-command",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-09-26",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0114-wal-recovery-rejects-undecodable-records",
+   "retired": "0059-wal-redo-typed-payloads",
+   "replacement": "0078-typed-redo-in-process",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-09-19",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0114-wal-recovery-rejects-undecodable-records",
+   "retired": "0059-wal-redo-typed-payloads",
+   "replacement": "0127-store-version-compatibility",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-09-28",
+   "timing": "later"
+  },
+  {
+   "reader": "0114-wal-recovery-rejects-undecodable-records",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0114-wal-recovery-rejects-undecodable-records",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-09-28",
+   "timing": "later"
+  },
+  {
+   "reader": "0114-wal-recovery-rejects-undecodable-records",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": "2026-09-27",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0114-wal-recovery-rejects-undecodable-records",
+   "retired": "0120-ontology-document-persistence",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0118-cli-namespace-flag",
+   "retired": "0058-interactive-shell-surface-reduction",
+   "replacement": "0073-interactive-cli-line-editing",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-09-21",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0118-cli-namespace-flag",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0118-cli-namespace-flag",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-09-28",
+   "timing": "later"
+  },
+  {
+   "reader": "0118-cli-namespace-flag",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": "2026-09-27",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0118-cli-namespace-flag",
+   "retired": "0200-query-command-and-database-flag",
+   "replacement": "0231-bare-invocation-opens-shell-on-tty",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-10-14",
+   "timing": "later"
+  },
+  {
+   "reader": "0119-cip-eval-drops-enterprise-database-scenarios",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0119-cip-eval-drops-enterprise-database-scenarios",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": "2026-09-27",
+   "replacementDate": "2026-09-28",
+   "timing": "later"
+  },
+  {
+   "reader": "0119-cip-eval-drops-enterprise-database-scenarios",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": "2026-09-27",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0127-store-version-compatibility",
+   "retired": "0005-lpg-parquet-layout",
+   "replacement": "0050-snapshot-codecs",
+   "citingDate": "2026-09-28",
+   "replacementDate": "2026-09-17",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0127-store-version-compatibility",
+   "retired": "0120-ontology-document-persistence",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-28",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0130-cookbook-tested-recipes",
+   "retired": "0084-reinstate-wasm-distribution",
+   "replacement": "0145-wasm-opfs-vfs",
+   "citingDate": "2026-09-25",
+   "replacementDate": "2026-09-30",
+   "timing": "later"
+  },
+  {
+   "reader": "0131-wasm-script-execution",
+   "retired": "0084-reinstate-wasm-distribution",
+   "replacement": "0145-wasm-opfs-vfs",
+   "citingDate": "2026-09-25",
+   "replacementDate": "2026-09-30",
+   "timing": "later"
+  },
+  {
+   "reader": "0140-bolt-route-advertises-dialed-address",
+   "retired": "0128-docker-bolt-server-image",
+   "replacement": "0249-docker-unified-serve-image",
+   "citingDate": "2026-09-29",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0145-wasm-opfs-vfs",
+   "retired": "0051-wasm-memory-database",
+   "replacement": "0065-withdraw-wasm-swift-surfaces",
+   "citingDate": "2026-09-30",
+   "replacementDate": "2026-09-19",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0147-typed-namespace-values",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-28",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0147-typed-namespace-values",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": "2026-09-28",
+   "replacementDate": "2026-09-28",
+   "timing": "same"
+  },
+  {
+   "reader": "0147-typed-namespace-values",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": "2026-09-28",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0149-ce-kind-tokens-from-typed-error-model",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-09-28",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0149-ce-kind-tokens-from-typed-error-model",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": "2026-09-28",
+   "replacementDate": "2026-09-28",
+   "timing": "same"
+  },
+  {
+   "reader": "0149-ce-kind-tokens-from-typed-error-model",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": "2026-09-28",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0152-neo4j-kernel-version-reporting-policy",
+   "retired": "0143-browser-dbms-procedures",
+   "replacement": "0273-adr-session-plumbing",
+   "citingDate": "2026-09-30",
+   "replacementDate": "2026-09-30",
+   "timing": "same"
+  },
+  {
+   "reader": "0154-value-clone-cost",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-10-01",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0154-value-clone-cost",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0176-graph-examples-report-only-nightly",
+   "citingDate": "2026-10-01",
+   "replacementDate": "2026-10-07",
+   "timing": "later"
+  },
+  {
+   "reader": "0155-bulk-writes-batched-unwind",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0176-graph-examples-report-only-nightly",
+   "citingDate": "2026-10-01",
+   "replacementDate": "2026-10-07",
+   "timing": "later"
+  },
+  {
+   "reader": "0161-exclusive-destination-creation",
+   "retired": "0159-snapshot-round-trip",
+   "replacement": "0282-clone-covers-dir-bundle-matrix",
+   "citingDate": "2026-10-03",
+   "replacementDate": "2026-10-04",
+   "timing": "later"
+  },
+  {
+   "reader": "0165-info-command",
+   "retired": "0200-query-command-and-database-flag",
+   "replacement": "0231-bare-invocation-opens-shell-on-tty",
+   "citingDate": "2026-10-05",
+   "replacementDate": "2026-10-14",
+   "timing": "later"
+  },
+  {
+   "reader": "0169-keywords-as-label-and-type-names",
+   "retired": "0046-cypherlite-parser-memorydb-runtime",
+   "replacement": "0070-docker-baseline-loadtest-environment",
+   "citingDate": "2026-10-06",
+   "replacementDate": "2026-09-20",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0169-keywords-as-label-and-type-names",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-10-06",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0169-keywords-as-label-and-type-names",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0176-graph-examples-report-only-nightly",
+   "citingDate": "2026-10-06",
+   "replacementDate": "2026-10-07",
+   "timing": "later"
+  },
+  {
+   "reader": "0170-shared-value-payloads",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-10-06",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0170-shared-value-payloads",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0176-graph-examples-report-only-nightly",
+   "citingDate": "2026-10-06",
+   "replacementDate": "2026-10-07",
+   "timing": "later"
+  },
+  {
+   "reader": "0174-committed-catalog-constraint-rechecks",
+   "retired": "0015-optimistic-wal-commits",
+   "replacement": "0017-client-conflict",
+   "citingDate": "2026-10-06",
+   "replacementDate": "2026-08-28",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0187-viz-relationship-name-property",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-10-08",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0187-viz-relationship-name-property",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0176-graph-examples-report-only-nightly",
+   "citingDate": "2026-10-08",
+   "replacementDate": "2026-10-07",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0190-scoped-cli-help",
+   "retired": "0200-query-command-and-database-flag",
+   "replacement": "0231-bare-invocation-opens-shell-on-tty",
+   "citingDate": "2026-10-08",
+   "replacementDate": "2026-10-14",
+   "timing": "later"
+  },
+  {
+   "reader": "0191-keywords-as-symbolic-names",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-10-08",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0191-keywords-as-symbolic-names",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0176-graph-examples-report-only-nightly",
+   "citingDate": "2026-10-08",
+   "replacementDate": "2026-10-07",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0207-packed-text-trigrams",
+   "retired": "0018-concurrent-snapshot-reads",
+   "replacement": "0023-incremental-version-gc",
+   "citingDate": "2026-10-11",
+   "replacementDate": "2026-08-30",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0215-python-result-summary",
+   "retired": "0213-python-driver-result-ergonomics",
+   "replacement": "0214-python-result-graph",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0218-stats-based-match-orientation",
+   "retired": "0046-cypherlite-parser-memorydb-runtime",
+   "replacement": "0070-docker-baseline-loadtest-environment",
+   "citingDate": "2026-10-13",
+   "replacementDate": "2026-09-20",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0218-stats-based-match-orientation",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-10-13",
+   "replacementDate": "2026-10-13",
+   "timing": "same"
+  },
+  {
+   "reader": "0218-stats-based-match-orientation",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": "2026-10-13",
+   "replacementDate": "2026-09-28",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0218-stats-based-match-orientation",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": "2026-10-13",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0230-command-did-you-mean-on-parse-errors",
+   "retired": "0200-query-command-and-database-flag",
+   "replacement": "0231-bare-invocation-opens-shell-on-tty",
+   "citingDate": null,
+   "replacementDate": "2026-10-14",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0235-db-ping-procedure",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": null,
+   "replacementDate": "2026-10-13",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0235-db-ping-procedure",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": null,
+   "replacementDate": "2026-09-28",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0235-db-ping-procedure",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0243-query-latency-suite",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0158-streaming-single-process-pull",
+   "citingDate": "2026-10-13",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0243-query-latency-suite",
+   "retired": "0144-graph-examples-differential-suite",
+   "replacement": "0176-graph-examples-report-only-nightly",
+   "citingDate": "2026-10-13",
+   "replacementDate": "2026-10-07",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0244-in-process-query-sampling-profiler",
+   "retired": "0212-tck-release-in-ci",
+   "replacement": "0252-corpus-family-single-job",
+   "citingDate": "2026-10-13",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0251-test-architecture",
+   "retired": "0254-cargo-nextest-test-execution",
+   "replacement": "0294-tck-gate-under-nextest",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0266-bolt-websocket-transport",
+   "retired": "0142-browser-compat-record-shapes",
+   "replacement": "0152-neo4j-kernel-version-reporting-policy",
+   "citingDate": "2026-09-29",
+   "replacementDate": "2026-09-30",
+   "timing": "later"
+  },
+  {
+   "reader": "0273-adr-session-plumbing",
+   "retired": "0142-browser-compat-record-shapes",
+   "replacement": "0152-neo4j-kernel-version-reporting-policy",
+   "citingDate": "2026-09-30",
+   "replacementDate": "2026-09-30",
+   "timing": "same"
+  },
+  {
+   "reader": "0277-one-cypher-parser",
+   "retired": "0046-cypherlite-parser-memorydb-runtime",
+   "replacement": "0070-docker-baseline-loadtest-environment",
+   "citingDate": "2026-09-30",
+   "replacementDate": "2026-09-20",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0279-lab-command-namespace",
+   "retired": "0157-fs-to-graph-import",
+   "replacement": "0383-lab-database-flag",
+   "citingDate": "2026-10-01",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0285-c-abi-result-metadata-accessors",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-10-05",
+   "replacementDate": "2026-10-13",
+   "timing": "later"
+  },
+  {
+   "reader": "0285-c-abi-result-metadata-accessors",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": "2026-10-05",
+   "replacementDate": "2026-09-28",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0285-c-abi-result-metadata-accessors",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": "2026-10-05",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0348-profile-metric-fields-db-hits-memory-bytes",
+   "retired": "0344-query-plan-node-tree-and-per-operator-metrics",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0349-speedscope-export-mode-for-profile-plan-trees",
+   "retired": "0344-query-plan-node-tree-and-per-operator-metrics",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0349-speedscope-export-mode-for-profile-plan-trees",
+   "retired": "0345-plan-surface-alignment-cli-bolt-http",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0353-bolt-plan-depth-truncation-marker",
+   "retired": "0344-query-plan-node-tree-and-per-operator-metrics",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0353-bolt-plan-depth-truncation-marker",
+   "retired": "0345-plan-surface-alignment-cli-bolt-http",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0383-lab-database-flag",
+   "retired": "0200-query-command-and-database-flag",
+   "replacement": "0231-bare-invocation-opens-shell-on-tty",
+   "citingDate": null,
+   "replacementDate": "2026-10-14",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0391-gql-for-clause",
+   "retired": "0046-cypherlite-parser-memorydb-runtime",
+   "replacement": "0070-docker-baseline-loadtest-environment",
+   "citingDate": null,
+   "replacementDate": "2026-09-20",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0396-profile-cumulative-time-column",
+   "retired": "0344-query-plan-node-tree-and-per-operator-metrics",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0396-profile-cumulative-time-column",
+   "retired": "0375-profile-walk-start-and-store-read-kinds",
+   "replacement": "0397-reads-cell-legibility",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0402-zero-effect-write-notes",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": null,
+   "replacementDate": "2026-10-13",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0402-zero-effect-write-notes",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": null,
+   "replacementDate": "2026-09-28",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0402-zero-effect-write-notes",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0402-zero-effect-write-notes",
+   "retired": "0200-query-command-and-database-flag",
+   "replacement": "0231-bare-invocation-opens-shell-on-tty",
+   "citingDate": null,
+   "replacementDate": "2026-10-14",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0497-catalogue-corpus-alignment",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": null,
+   "replacementDate": "2026-10-13",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0497-catalogue-corpus-alignment",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": null,
+   "replacementDate": "2026-09-28",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0497-catalogue-corpus-alignment",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0654-profile-expression-memo-counters-and-bytes",
+   "retired": "0344-query-plan-node-tree-and-per-operator-metrics",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": "2026-11-21",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0654-profile-expression-memo-counters-and-bytes",
+   "retired": "0345-plan-surface-alignment-cli-bolt-http",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": "2026-11-21",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0667-ontology-procedure-parity",
+   "retired": "0364-ontology-spec-main-gate",
+   "replacement": "0487-ontology-graph-spec-1-1-0-bump",
+   "citingDate": "2026-11-24",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0681-in-transactions-plan-observability",
+   "retired": "0344-query-plan-node-tree-and-per-operator-metrics",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0681-in-transactions-plan-observability",
+   "retired": "0345-plan-surface-alignment-cli-bolt-http",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0729-show-databases-advertised-address",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": null,
+   "replacementDate": "2026-10-13",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0729-show-databases-advertised-address",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": null,
+   "replacementDate": "2026-09-28",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0729-show-databases-advertised-address",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0729-show-databases-advertised-address",
+   "retired": "0142-browser-compat-record-shapes",
+   "replacement": "0152-neo4j-kernel-version-reporting-policy",
+   "citingDate": null,
+   "replacementDate": "2026-09-30",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0744-ontology-spec-read-range-gate",
+   "retired": "0120-ontology-document-persistence",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-12-01",
+   "replacementDate": "2026-10-13",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0747-cyphervalue-uuid-variant",
+   "retired": "0120-ontology-document-persistence",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": "2026-12-01",
+   "replacementDate": "2026-10-13",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0749-wcoj-multi-way-csr-intersect",
+   "retired": "0344-query-plan-node-tree-and-per-operator-metrics",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": "2026-12-01",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0760-delete-connected-node-check-at-write-boundary",
+   "retired": "0172-incremental-constraint-validation",
+   "replacement": "0173-overlay-owned-redo-log-and-scratch-index",
+   "citingDate": "2026-12-02",
+   "replacementDate": "2026-10-06",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0764-range-index-key-size-limit",
+   "retired": "0172-incremental-constraint-validation",
+   "replacement": "0173-overlay-owned-redo-log-and-scratch-index",
+   "citingDate": "2026-12-03",
+   "replacementDate": "2026-10-06",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0779-number-literal-chain-regroup",
+   "retired": "0046-cypherlite-parser-memorydb-runtime",
+   "replacement": "0070-docker-baseline-loadtest-environment",
+   "citingDate": "2026-12-04",
+   "replacementDate": "2026-09-20",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0781-fulltext-corpus-graph-cache",
+   "retired": "0018-concurrent-snapshot-reads",
+   "replacement": "0023-incremental-version-gc",
+   "citingDate": "2026-12-04",
+   "replacementDate": "2026-08-30",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0797-existence-constraints-are-checked-at-commit",
+   "retired": "0172-incremental-constraint-validation",
+   "replacement": "0173-overlay-owned-redo-log-and-scratch-index",
+   "citingDate": "2026-12-06",
+   "replacementDate": "2026-10-06",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0799-per-clause-group-multi-match-wcoj-fusion",
+   "retired": "0344-query-plan-node-tree-and-per-operator-metrics",
+   "replacement": "0400-plan-table-presentation-lives-with-consumer",
+   "citingDate": "2026-12-06",
+   "replacementDate": null,
+   "timing": "unknown"
+  },
+  {
+   "reader": "0800-semantic-error-source-spans",
+   "retired": "0046-cypherlite-parser-memorydb-runtime",
+   "replacement": "0070-docker-baseline-loadtest-environment",
+   "citingDate": "2026-12-06",
+   "replacementDate": "2026-09-20",
+   "timing": "earlier"
+  },
+  {
+   "reader": "0820-call-subquery-classified-by-body",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0229-remove-system-ontologies-cypher-surface",
+   "citingDate": null,
+   "replacementDate": "2026-10-13",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0820-call-subquery-classified-by-body",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0276-store-level-databases-catalog",
+   "citingDate": null,
+   "replacementDate": "2026-09-28",
+   "timing": "unknown"
+  },
+  {
+   "reader": "0820-call-subquery-classified-by-body",
+   "retired": "0116-fixed-namespaces-community-edition-semantics",
+   "replacement": "0590-administration-command-composition-boundary",
+   "citingDate": null,
+   "replacementDate": null,
+   "timing": "unknown"
+  }
+ ],
  "counts": [
   {
    "area": "cli",

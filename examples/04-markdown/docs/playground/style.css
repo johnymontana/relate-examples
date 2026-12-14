@@ -314,7 +314,7 @@ td {
 @media (max-width: 830px), (pointer: coarse) {
   textarea, select { font-size: 16px; }
 }
-@media (max-width: 720px) {
+@media (max-width: 840px) {
   #results { max-height: 19rem; }
   table, tbody, tr { display: block; }
   thead {
@@ -426,4 +426,13 @@ summary {
 .flow button.edge:hover { text-decoration: underline; }
 @media (max-width: 490px) {
   .flow button.edge { font-size: 10px; }
+}
+
+#toggle-query, #back { color: var(--blue); font-size: 13px; margin-top: 6px; }
+#toggle-query { display: none; }
+@media (max-width: 720px) {
+  #toggle-query { display: inline-block; }
+  .columns textarea { height: 9rem; }
+  .columns #note { height: 10rem; }
+  #results { max-height: 23rem; }
 }

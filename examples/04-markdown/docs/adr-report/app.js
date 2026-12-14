@@ -59,6 +59,7 @@ async function load() {
       el(
         "p",
         n.status +
+          (n.date ? " · " + n.date : "") +
           " · " +
           n.area +
           " · " +
@@ -96,48 +97,116 @@ async function load() {
   }
   $("decision").onchange = (e) => display(e.target.value);
   $("search").oninput = () => filter();
+  const labels = {
+    reader: "Citing ADR",
+    retired: "Superseded ADR",
+    replacement: "Missing replacement",
+    timing: "Relative date",
+    latest: "Latest",
+    middle: "Middle",
+    earliest: "Earliest",
+  };
+  const periods = {
+    later: "Later",
+    earlier: "Earlier",
+    same: "Same day",
+    unknown: "Date missing",
+  };
   function table(rows) {
-    const t = el("table", ""),
-      head = t.createTHead().insertRow(),
+    if (!rows.length) return el("p", "No paths match this filter.");
+    const t = el("table", "");
+    t.setAttribute("role", "table");
+    const header = t.createTHead(),
       body = t.createTBody();
-    for (const key of Object.keys(rows[0])) head.append(el("th", key));
+    header.setAttribute("role", "rowgroup");
+    body.setAttribute("role", "rowgroup");
+    const head = header.insertRow();
+    head.setAttribute("role", "row");
+    const columns = Object.keys(rows[0]).filter(
+      (k) => !["citingDate", "replacementDate"].includes(k),
+    );
+    for (const key of columns) {
+      const th = el("th", labels[key] || key);
+      th.scope = "col";
+      th.setAttribute("role", "columnheader");
+      head.append(th);
+    }
     for (const row of rows) {
       const tr = body.insertRow();
-      for (const v of Object.values(row)) {
-        const cell = tr.insertCell();
-        if (Object.hasOwn(nodes, v)) cell.append(button(v));
-        else cell.textContent = v;
+      tr.setAttribute("role", "row");
+      for (const key of columns) {
+        const cell = tr.insertCell(),
+          value = row[key];
+        cell.setAttribute("role", "cell");
+        const field = el("span", labels[key] || key);
+        field.className = "field";
+        field.setAttribute("aria-hidden", "true");
+        const content = el("span", "");
+        if (Object.hasOwn(nodes, value)) {
+          content.append(button(value));
+          const date = { reader: "citingDate", replacement: "replacementDate" }[
+            key
+          ];
+          if (date && Object.hasOwn(row, date))
+            content.append(el("small", row[date] || "No date"));
+        } else content.textContent = key === "timing" ? periods[value] : value;
+        cell.append(field, content);
       }
     }
     return t;
   }
   const keys = new Set(data.none.map((r) => JSON.stringify(r)));
   const difference = data.omitted.filter((r) => !keys.has(JSON.stringify(r)));
+  function show(rows) {
+    const count = new Set(rows.map((r) => r.reader)).size;
+    $("summary").textContent =
+      rows.length +
+      (rows.length === 1 ? " path" : " paths") +
+      " across " +
+      count +
+      (count === 1 ? " accepted decision" : " accepted decisions") +
+      ". Select an ID to inspect the links.";
+    $("paths").replaceChildren(table(rows));
+    $("paths").scrollTop = 0;
+    if (rows.length === 1) {
+      $("search").value = "";
+      filter(rows[0].reader);
+    }
+  }
+  const dated = data.chronology;
+  const count = (period) => dated.filter((row) => row.timing === period).length;
+  $("comparison").textContent =
+    "Of the " +
+    (dated.length - count("unknown")) +
+    " paths with both dates, " +
+    count("later") +
+    " have a later replacement. Document dates cannot tell us when a link was added.";
+  for (const [key, label] of Object.entries({ all: "All paths", ...periods })) {
+    const total = key === "all" ? dated.length : count(key);
+    $("timing").append(new Option(label + " (" + total + ")", key));
+  }
+  function showDates() {
+    show(
+      dated.filter(
+        (row) =>
+          $("timing").value === "all" || row.timing === $("timing").value,
+      ),
+    );
+  }
+  $("timing").onchange = showDates;
   for (const [title, rows] of [
     ["Omits at least one replacement", data.omitted],
     ["Cites no replacement", data.none],
     ["Difference", difference],
+    ["Replacement dates", dated],
   ]) {
     const b = el("button", title);
     b.onclick = () => {
       for (const other of $("filters").children)
         other.setAttribute("aria-pressed", other === b);
-      const count = new Set(rows.map((r) => r.reader)).size;
-      $("summary").textContent =
-        rows.length +
-        " " +
-        (rows.length === 1 ? "path" : "paths") +
-        " across " +
-        count +
-        " accepted " +
-        (count === 1 ? "decision" : "decisions") +
-        ". Select an ID to inspect the links.";
-      $("paths").replaceChildren(table(rows));
-      $("paths").scrollTop = 0;
-      if (rows.length === 1) {
-        $("search").value = "";
-        filter(rows[0].reader);
-      }
+      $("chronology").hidden = rows !== dated;
+      if (rows === dated) showDates();
+      else show(rows);
     };
     $("filters").append(b);
   }

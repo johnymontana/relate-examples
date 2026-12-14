@@ -38,6 +38,21 @@ def test_coverage(tmp_path):
     assert not (vault / ".relate").exists()
 
 
+@pytest.mark.parametrize("exists", [False, True])
+def test_audit_rejects_other_labels(tmp_path, exists):
+    vault = shutil.copytree(folder(1) / "vault", tmp_path / "vault")
+    path = vault / "Runbook/retry.md"
+    path.write_text(path.read_text().replace(
+        '  - "[[Decision/queue]]"', '  - "[[Decision/outbox]]"\n  - "[[Note/other]]"'
+    ))
+    if exists:
+        (vault / "Note").mkdir()
+        (vault / "Note/other.md").write_text("---\ntype: Note\nstatus: accepted\n---\nOther.")
+    (row,) = run(vault, query(1, "targets"))
+    assert row == {"runbook":"retry", "target":"other", "label":"Note",
+                   "status":"accepted" if exists else None}
+
+
 def test_context(tmp_path):
     data = example(2, tmp_path)
     assert [(r["decision"], r["test"]) for r in data["context"]] == [
@@ -50,7 +65,8 @@ def test_context(tmp_path):
     test.write_text(test.read_text().replace('VERIFIES: ["[[Requirement/Offline]]"]\n', ''))
     (row,) = run(vault, query(2, "context"), params={"component": "Exporter"})
     assert row["test"] is None and row["check"] is None
-    assert row["requirement"] == data["context"][0]["requirement"]
+    assert row["predecessor"] == "ADR-07" and row["requirement"] == "Offline"
+    assert row["description"] == data["context"][0]["description"]
     assert run(vault, query(2, "untested"))[0]["requirement"] == "Offline"
     assert {r["decision"] for r in data["alternatives"]} == {"ADR-05", "ADR-19"}
 
@@ -61,7 +77,14 @@ def test_adr_report():
     assert adr.summary(data) == {
         "omitted": {"paths": 145, "readers": 86},
         "none": {"paths": 144, "readers": 85},
+        "chronology": {"later": 47, "earlier": 29, "same": 8, "unknown": 61},
     }
+    keys = ("reader", "retired", "replacement")
+    assert [{k: r[k] for k in keys} for r in data["chronology"]] == data["omitted"]
+    (example_row,) = [r for r in data["chronology"] if r["reader"].startswith("0155-")]
+    assert (example_row["citingDate"], example_row["replacementDate"], example_row["timing"]) == (
+        "2026-10-01", "2026-10-07", "later"
+    )
     (row,) = [r for r in data["omitted"] if r not in data["none"]]
     assert [row[k][:4] for k in ("reader", "retired", "replacement")] == [
         "0155",
@@ -210,6 +233,23 @@ def test_hybrid(tmp_path):
     assert run(tmp_path / "events.rl", "MATCH (e:Event) RETURN count(e) AS total") == [
         {"total": 3}
     ]
+
+
+@pytest.mark.parametrize("original, changed", [
+    ("action:'export'", "action:'import'"),
+    ("action:'preview'", "action:'log'"),
+    ("outcome:'fixed'", "outcome:'ignored'"),
+    ("b:Event {session:$session", "b:Event {session:'other'"),
+    ("c:Event {session:$session", "c:Event {session:'other'"),
+    ("action:'export',outcome:'ok'", "action:'preview',outcome:'ok'"),
+])
+def test_hybrid_rejects_unrelated_events(tmp_path, original, changed):
+    graph = tmp_path / "trace.rl"
+    params = {"session": "sample"}
+    events = query(9, "simulate")
+    assert original in events
+    run(graph, events.replace(original, changed, 1), write=True, params=params)
+    assert run(graph, query(9, "events"), params=params) == []
 
 
 def test_playground():

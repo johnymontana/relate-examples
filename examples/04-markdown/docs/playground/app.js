@@ -56,6 +56,7 @@ function file() {
   if (links) draw();
 }
 function preset() {
+  showQuery(true);
   $("cypher").value = active.queries[$("example").value];
   clear();
 }
@@ -69,12 +70,21 @@ function updateChanges() {
       (after.includes(before) && files[path].includes(after));
   }
 }
+function focusEditor() {
+  const editor = $("note");
+  editor.focus({ preventScroll: true });
+  // The embedded document is as tall as its contents. The parent scrolls.
+  if (embed) {
+    const { top, height } = editor.getBoundingClientRect();
+    parent.postMessage({ vaultEditor: top + height / 2 }, location.origin);
+  } else editor.scrollIntoView({ block: "center" });
+}
 function showText(path, start, length) {
   $("path").value = path;
   file();
   const editor = $("note");
   editor.setSelectionRange(start, start + length);
-  editor.focus();
+  focusEditor();
 }
 function changeNote({ path, before, after }) {
   const start = files[path].indexOf(before);
@@ -147,7 +157,7 @@ function node(path, title) {
   button.onclick = () => {
     $("path").value = path;
     file();
-    $("note").focus();
+    focusEditor();
   };
   return button;
 }
@@ -203,7 +213,17 @@ function trace(rows) {
     if (link) matched.add(link);
   }
   for (const r of rows) {
-    if (r.runbook && r.replacement) {
+    if (r.component && r.predecessor && r.decision) {
+      const previous = "Decision/" + r.predecessor + ".md";
+      const current = "Decision/" + r.decision + ".md";
+      include(previous, "GOVERNS", "Component/" + r.component + ".md");
+      include(current, "SUPERSEDES", previous);
+      if (r.requirement) {
+        const requirement = "Requirement/" + r.requirement + ".md";
+        include(current, "REFERENCES", requirement);
+        if (r.test) include("Test/" + r.test + ".md", "VERIFIES", requirement);
+      }
+    } else if (r.runbook && r.replacement) {
       include(
         "Runbook/" + r.runbook + ".md",
         "USES",
@@ -339,6 +359,17 @@ function render(data) {
   }
   // Keep edits in the frame, release idle WASM heaps across multiple exercises.
   if (embed) idle = setTimeout(stop, 60000);
+  if (
+    active.id === "memory" &&
+    key === "Recall" &&
+    data.rows.some((r) => r.memory === "draft") &&
+    !data.rows.some((r) => r.memory === "pnpm") &&
+    files["Memory/pnpm.md"].includes("status: proposed")
+  ) {
+    $("status").append(
+      " · Bun is active. Accept pnpm too, then run Conflicts.",
+    );
+  }
   links = data.links;
   trace(data.rows);
   draw();
@@ -388,6 +419,11 @@ function run() {
     render({ error: e.message });
   }
 }
+function showQuery(visible) {
+  $("cypher").hidden = !visible;
+  $("toggle-query").setAttribute("aria-expanded", visible);
+  $("toggle-query").textContent = visible ? "Hide Cypher" : "Show Cypher";
+}
 async function start() {
   const exercise = new URLSearchParams(location.search).get("exercise");
   if (exercise) {
@@ -423,6 +459,11 @@ async function start() {
     clear();
   };
   $("cypher").oninput = clear;
+  $("back").onclick = focusEditor;
+  $("toggle-query").onclick = () => showQuery($("cypher").hidden);
+  matchMedia("(max-width: 720px)").addEventListener("change", () =>
+    showQuery(true),
+  );
   $("path").onchange = file;
   $("example").onchange = preset;
   $("run").onclick = run;

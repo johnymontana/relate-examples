@@ -8,7 +8,7 @@ uv run demo --example okf
 
 ## Original bundle · Browser or CLI
 
-Relate reads the [Acme Retail files](acme_retail/) as nine nodes with no edges. [sources.cypher](sources.cypher) joins the `sources` list on each `:metrics` node to the relative path of a `:policies` node.
+Relate reads the [Acme Retail files](acme_retail/) as nine nodes with no edges. The 17 Markdown files include seven indexes and one log. Only the nine concept files become nodes. [sources.cypher](sources.cypher) joins the `sources` list on each `:metrics` node to the relative path of a `:policies` node.
 
 ```sh
 relate query -d examples/06-open-knowledge-format/acme_retail --read-only --mode table \

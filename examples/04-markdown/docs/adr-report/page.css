@@ -90,3 +90,17 @@ main {
           padding: 4px;
         }
       }
+
+#chronology {
+  padding: 14px;
+  background: var(--wash);
+  border-left: 3px solid var(--accent);
+}
+#timing { max-width: 20rem; }
+#comparison { margin-top: 8px; }
+td small { display: block; margin-top: 4px; color: var(--muted); }
+@media (max-width: 840px) {
+  td { grid-template-columns: minmax(0, 46%) minmax(0, 1fr); align-items: center; }
+  td .field { overflow-wrap: anywhere; }
+  #paths { max-height: 22rem; }
+}

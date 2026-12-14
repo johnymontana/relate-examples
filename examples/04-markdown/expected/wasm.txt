@@ -35,6 +35,7 @@ rename Stale runbooks 1
 rename Possible stubs 1
 search Missing at least one 1
 search Missing all 0
+search Replacement dates 1
 search ADR-0155 citations 2
 search Title index 10
 search All titles 14

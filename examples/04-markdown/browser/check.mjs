@@ -28,6 +28,39 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 860 } });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(server.base + "adr-report/");
+    await page.getByRole("button", { name: "Difference" }).click();
+    assert.deepEqual(await page.locator("#paths button").allTextContents(), [
+      "ADR-0155",
+      "ADR-0144",
+      "ADR-0176",
+    ]);
+    const headings = page.locator(
+      width < 840 ? "#paths td .field" : "#paths th",
+    );
+    assert.deepEqual(await headings.allTextContents(), [
+      "Citing ADR",
+      "Superseded ADR",
+      "Missing replacement",
+    ]);
+    for (const field of await headings.all()) assert(await field.isVisible());
+    await page.getByRole("button", { name: "Replacement dates" }).click();
+    assert.match(await page.locator("#comparison").innerText(), /84 paths.*47/);
+    for (const [key, n] of Object.entries({
+      later: 47,
+      earlier: 29,
+      same: 8,
+      unknown: 61,
+      all: 145,
+    })) {
+      await page.locator("#timing").selectOption(key);
+      assert.equal(await page.locator("#paths tbody tr").count(), n);
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
     for (const [suffix, answer] of cases) {
       await page.goto(server.base + "playground/" + suffix);
       await page.locator("#run").click();
@@ -125,6 +158,32 @@ try {
           "[[Decision/queue]]",
         );
       }
+      if (suffix === "#context") {
+        assert.deepEqual(
+          await page.locator("#routes .edge").allTextContents(),
+          ["GOVERNS", "SUPERSEDES", "REFERENCES", "VERIFIES"],
+        );
+        await page.locator("#matches summary").click();
+      }
+      if (suffix === "#runbook") {
+        assert.ok(
+          await page.locator("#note").evaluate((e) => {
+            const { top, bottom } = e.getBoundingClientRect();
+            return top >= 0 && bottom <= innerHeight;
+          }),
+        );
+        if (width < 400) {
+          await page.locator("#toggle-query").click();
+          assert.ok(await page.locator("#cypher").isHidden());
+          await page.locator("#toggle-query").click();
+        }
+        await page.locator("#back").click();
+        assert.ok(
+          await page
+            .locator("#note")
+            .evaluate((e) => e === document.activeElement),
+        );
+      }
       if (suffix === "#okf") {
         await page.locator("#original").click();
         await run("Metric policies", 3);
@@ -172,11 +231,27 @@ try {
       }
       if (suffix === "#memory") await run("Conflicts", 1);
       if (suffix === "#runbook") await run("Check every target", 1);
-      if (suffix === "#context") await run("Requirements without tests", 1);
+      if (suffix === "#context") {
+        assert.deepEqual(
+          await page.locator("#routes .edge").allTextContents(),
+          ["GOVERNS", "SUPERSEDES", "REFERENCES"],
+        );
+        await run("Requirements without tests", 1);
+      }
       if (suffix.includes("aspect")) await run("Delivery guidance", 0);
       if (suffix.includes("chain")) await run("Check every step", 0);
       await page.locator("#reset").click();
       assert.ok(await changes.first().isEnabled());
+      if (suffix === "#memory") {
+        await changes.last().click();
+        await run("Recall", 1);
+        assert.match(
+          await page.locator("#status").innerText(),
+          /Bun is active/,
+        );
+        await changes.first().click();
+        await run("Conflicts", 1);
+      }
     }
     // A second deep link in the same tab only changes the fragment.
     await page.goto(server.base + "playground/#runbook");

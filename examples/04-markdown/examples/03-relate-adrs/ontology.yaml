@@ -7,6 +7,7 @@ nodes:
     properties:
       name: { type: STRING, key: true }
       title: { type: STRING }
+      date: { type: STRING }
       area: { type: STRING }
       status: { type: STRING }
     extensions:

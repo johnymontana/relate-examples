@@ -59,6 +59,8 @@ RETURN d.name AS candidate ORDER BY candidate LIMIT 20""",
     for name, props in nodes.items():
         if name in sample:
             header = {"type": "adr", "title": props["title"], "status": props["status"]}
+            if "date" in props:
+                header["date"] = props["date"]
             for kind in ("REFERENCES", "SUPERSEDES"):
                 links = [f"[[adr/{n}]]" for n in props[kind] if n in sample]
                 if links:
@@ -69,10 +71,11 @@ RETURN d.name AS candidate ORDER BY candidate LIMIT 20""",
     titles["ontology.yaml"] = (folder(3) / "ontology.yaml").read_text()
     reader = next(k for k in titles if k.startswith("adr/0155"))
     add("search", "The missing citation",
-        "Compare Missing at least one with Missing all on 14 ADRs. Add the citation to ADR-0176 and rerun the first query. The release report stays unchanged.",
+        "Compare Missing at least one with Missing all on 14 ADRs. Check Replacement dates, then cite ADR-0176 and repeat the first query.",
         titles, reader, {
             "Missing at least one": query(3, "omitted"),
             "Missing all": query(3, "none"),
+            "Replacement dates": query(3, "chronology"),
             "ADR-0155 citations": """MATCH (a:adr)-[:REFERENCES]->(b:adr)
 WHERE a.name STARTS WITH '0155-'
 RETURN b.name AS citation, b.title AS title
@@ -88,7 +91,7 @@ ORDER BY citation LIMIT 20""",
     middle = "Decision/ADR-12.md"
     chain[last] = chain[last].replace("proposed", "accepted")
     add("chain", "Follow replacements",
-        "Compare Applicable decision with Up to eight hops. Reject ADR-12, then compare the longer traversal with Check every step.",
+        "Compare one hop with up to eight. After rejecting ADR-12, does Check every step still find a path? Both traversals stop at eight links.",
         chain, middle, {
             "Up to eight hops": query(2, "chain"),
             "Applicable decision": query(2, "context").replace("$component", "'Exporter'"),
@@ -128,7 +131,7 @@ ORDER BY decision LIMIT 10""",
         obs = files(output)
     notice = next(k for k, path in paths.items() if path == "Notices/Winter-closure.md")
     add("obsidian", "Which trips need review?",
-        "Run Trips to review. Open the route again and rerun. Backlinks still lists both notes pointing to Trails.",
+        "Run Trips to review, then reopen the route. The browser reads a Python projection. Rebuild it locally to resolve edits to the original wikilinks.",
         obs, notice, {
             "Trips to review": query(7, "closures"),
             "Backlinks": query(7, "backlinks"),

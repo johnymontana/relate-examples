@@ -1,6 +1,7 @@
 """Rebuild the bounded ADR review queue from Relate v1.6.0 or its metadata snapshot."""
 
 import argparse
+from collections import Counter
 import json
 import shutil
 import tempfile
@@ -20,6 +21,8 @@ def extract(root):
         if not meta or meta.get("type") != "adr":
             continue
         entry = {k: meta[k] for k in ("title", "status", "area") if k in meta}
+        if meta.get("date"):
+            entry["date"] = str(meta["date"])
         for field in ("REFERENCES", "SUPERSEDES"):
             entry[field] = [link[6:-2] for link in meta.get(field, [])]
         result[path.stem] = entry
@@ -48,17 +51,19 @@ def materialize(nodes, path):
 def metrics(root):
     data = {
         k: run(root, query(3, k))
-        for k in ("omitted", "none", "counts", "chains", "popular", "unreferenced")
+        for k in ("omitted", "none", "chronology", "counts", "chains", "popular", "unreferenced")
     }
     data["search"] = run(root, query(3, "search"), params={"term": "checkpoint"})
     return data
 
 
 def summary(data):
-    return {
+    result = {
         k: {"paths": len(data[k]), "readers": len({v["reader"] for v in data[k]})}
         for k in ("omitted", "none")
     }
+    result["chronology"] = dict(Counter(row["timing"] for row in data["chronology"]))
+    return result
 
 
 def analyze(root=None, save=False):

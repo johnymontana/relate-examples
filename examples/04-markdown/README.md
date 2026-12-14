@@ -55,7 +55,7 @@ Run `uv run demo` for a menu, or choose a recipe by name or number below. With N
 | --- | --- | --- |
 | [1. Fix a stale runbook](examples/01-fundamentals/) | `fundamentals` | One stale instruction becomes zero |
 | [2. Give an agent project context](examples/02-coding-agent-context/) | `context` | ADR-12 and the Coverage test |
-| [3. Investigate Relate’s own ADRs](examples/03-relate-adrs/) | `adrs` | 145 paths vs. 144 |
+| [3. Investigate Relate’s own ADRs](examples/03-relate-adrs/) | `adrs` | 145 paths vs. 144, with 47 later replacements among 84 dated paths |
 | [4. Review an agent memory](examples/04-reviewable-memory/) | `memory` | npm until approval, then pnpm |
 | [5. Read existing memory layouts](examples/05-memory-adapters/) | `adapters` | Three synthetic layouts, one recovered link each |
 | [6. Read an Open Knowledge Format bundle](examples/06-open-knowledge-format/) | `okf` | 9 concepts, 14 links and 8 source edges |
@@ -66,7 +66,7 @@ Run `uv run demo` for a menu, or choose a recipe by name or number below. With N
 
 ## Try the browser exercises
 
-Start with [Stale runbooks](https://johnymontana.github.io/relate-examples/04-markdown/playground/#runbook). Run the query, expand **Trace matching links** and click **SUPERSEDES** to select its wikilink. Choose **Use outbox** and run again. The row disappears. Each shortcut edits the Markdown. You can also type directly. **Reset** restores the current example or OKF view.
+Start with [Stale runbooks](https://johnymontana.github.io/relate-examples/04-markdown/playground/#runbook). Run the query, expand **Trace matching links** and click **SUPERSEDES** to select its wikilink. Choose **Use outbox** and run again. The row disappears. Each shortcut edits the Markdown. On a phone, **Hide Cypher** makes room for the results and **Back to editor** returns to the selected file. You can also type directly. **Reset** restores the current example or OKF view.
 
 | Experiment | Change to try | What to check |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Start with [Stale runbooks](https://johnymontana.github.io/relate-examples/04-ma
 | [Memory](https://johnymontana.github.io/relate-examples/04-markdown/playground/#memory) | Accept pnpm, then Bun | Two accepted replacements compete for one job |
 | [Audit](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=mixed) | Remove the typo | Only retry and settlement still fail |
 | [Rename](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=rename) | Fix retry first, then outbox | The stub survives the first edit |
-| [Citation](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=search) | Cite ADR-0176 | The two citation queries now agree |
+| [Citation](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=search) | Inspect Replacement dates, then cite ADR-0176 | The two citation queries now agree |
 | [Chain](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=chain) | Reject ADR-12 | Only the endpoint query still returns ADR-19 |
 | [Partial replacement](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=aspect) | Move ADR-20 to storage | No decision covers delivery |
 | [Obsidian](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=obsidian) | Reopen the route | The winter trip clears review and both backlinks remain |

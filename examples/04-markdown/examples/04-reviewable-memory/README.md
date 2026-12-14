@@ -40,9 +40,9 @@ relate query -d working/memory --read-only --mode table \
   --param 'scope="shop"' "$(cat examples/04-reviewable-memory/recall.cypher)"
 ```
 
-The query checks scope and acceptance on both ends. The Python wrapper also checks for conflicting accepted replacements and cycles before recall. History is bounded at eight hops. Check malformed links separately.
+The query checks scope and acceptance on both ends. The Python wrapper also checks for conflicting accepted replacements and cycles before recall. History is bounded at eight hops. Validation follows well-formed `[[Memory/id]]` entries between accepted memories in this project. It skips unknown IDs, out-of-scope targets and unaccepted notes. Check those references separately before using the vault.
 
-In the browser, accept pnpm and run **History** to compare the new evidence with the previous instruction. Then accept the competing Bun proposal. That shortcut redirects `draft.md` to replace `cli` and sets its status to accepted. **Recall** returns both proposals. [Conflicts](conflicts.cypher) identifies the common predecessor. The Python CLI refuses recall in that state.
+In the browser, accept pnpm and run **History** to compare the new evidence with the previous instruction. Then accept the competing Bun proposal. That shortcut redirects `draft.md` to replace `cli` and sets its status to accepted. **Recall** returns both proposals. [Conflicts](conflicts.cypher) identifies the common predecessor. The Python CLI refuses recall in that state. If you approve Bun first, it becomes the only active instruction. Approve pnpm as well to see the conflict.
 
 ## A project instruction for a coding agent
 

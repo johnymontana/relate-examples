@@ -33,7 +33,7 @@ RETURN count(DISTINCT n) AS notes, count(r) AS links"""
     cases = [
         data(
             "runbook", "Runbook",
-            "Run Stale runbooks. Select Decision/queue.md to see both incoming links. Point retry at outbox and run again. What if a second link has a typo?",
+            "Run Stale runbooks. Under Trace matching links, select SUPERSEDES to see the source. Then try Use outbox and run again.",
             files(folder(1) / "vault"), retry,
             {
                 "Stale runbooks": query(1, "stale"),
@@ -47,7 +47,7 @@ RETURN count(DISTINCT n) AS notes, count(r) AS links"""
         ),
         data(
             "links", "Link syntax",
-            "Run Inspect links. Which of the four references becomes an edge? Make RELATED a list, rerun and compare with Inspect properties.",
+            "Inspect links counts only the list. Change RELATED from a single value to a list and compare Inspect links with Inspect properties.",
             {
                 example: f'---\ntype: Note\nLINKS: ["[[Note/Guide]]"]\n{scalar}\n---\nSee [[Note/Guide]] and [the guide](Guide.md).\n',
                 "Note/Guide.md": "---\ntype: Note\n---\nOriginal guide.\n",
@@ -64,7 +64,7 @@ RETURN a.RELATED AS scalar, a.body AS body LIMIT 10""",
         ),
         data(
             "context", "Architecture",
-            "Run Applicable decision. Remove the verification link, rerun and compare with Requirements without tests. Which information survives?",
+            "Run Applicable decision and expand Trace matching links. Remove VERIFIES and rerun. Compare the remaining path with Requirements without tests.",
             files(folder(2) / "vault"), "Decision/ADR-12.md",
             {
                 "Applicable decision": query(2, "context").replace("$component", "'Exporter'"),
@@ -75,7 +75,7 @@ RETURN a.RELATED AS scalar, a.body AS body LIMIT 10""",
         ),
         data(
             "okf", "OKF",
-            "In this Python projection, run Retired metrics. Change the legacy status to stable and rerun. Compare the link count with Original. Edits stay separate.",
+            "Run Retired metrics, then mark the old formula stable. This Python projection is a separate copy. Rebuild locally to pick up changes to the original files.",
             projected, legacy,
             {
                 "Retired metrics": query(6, "retired"),
@@ -86,7 +86,7 @@ RETURN a.RELATED AS scalar, a.body AS body LIMIT 10""",
             changes=[change("Mark legacy metric stable", legacy, 'status: "deprecated"', 'status: "stable"')],
             original=data(
                 "original", "Original",
-                "Join the original sources by resource path, then count notes and links. Switch to Projected to traverse edges. The browser keeps two independent copies.",
+                "17 files include seven indexes and a log. Run Metric policies to join the nine concepts by path. Compare Count notes and links in both views.",
                 files(source), "metrics/gross-margin.md",
                 {"Metric policies": query(6, "sources"), "Count notes and links": size},
             ),

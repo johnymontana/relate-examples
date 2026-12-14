@@ -13,5 +13,7 @@ Run `./run.sh` with the matching CLI, uv and Node 22+. The Python tests verify t
 | V7 | In Architecture, remove VERIFIES and rerun Applicable decision. | Separate optional patterns retain the requirement and return null test fields. |
 | V8 | In Link syntax, make RELATED a list. | A second edge replaces a scalar even when the target already has a LINKS edge. |
 | V9 | In Memory, accept pnpm and the competing Bun proposal. | Recall returns two rows and Conflicts identifies the pair. The CLI checks before recall. |
+| V10 | Run Check every target with an accepted Decision and a link to a Note. | Testing the target label after OPTIONAL MATCH catches the Note even when it is accepted. |
+| V11 | Run Replacement dates in the citation exercise. | The two frontmatter dates compare as ISO strings. Missing values are counted separately in the full report. |
 
 The numbered records in the dataset are upstream records, distinct from this repository’s own decisions.
