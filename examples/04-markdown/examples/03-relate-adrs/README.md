@@ -12,9 +12,24 @@ uv run demo --example adrs
 
 [omitted.cypher](omitted.cypher) asks whether one particular accepted replacement was omitted (145 paths, 86 distinct readers). [none.cypher](none.cypher) asks whether the reader cites zero accepted replacements (144 paths, 85 readers). ADR-0155 cites ADR-0144 and ADR-0158 but omits ADR-0176. Inspect the reason for a citation before changing it.
 
-To independently reproduce the snapshot, run from the example 04 directory. The script compares the original results with those from the compact vault. Add `--save` to regenerate the report after a successful comparison.
+## Reproduce the results on the full release
+
+Run these commands from the [example 04 directory](../../#quick-start). The first command downloads the Relate source. Skip it if you already have v1.6.0 in `working/relate`. The analysis script compares all seven results against the compact vault. Add `--save` to regenerate the report after a successful comparison.
 
 ```sh
-git clone --depth 1 --branch v1.6.0 https://github.com/relatedb/relate.git working/relate
-uv run examples/03-relate-adrs/analyze.py --docs working/relate/docs
+git clone --depth 1 --branch v1.6.0 \
+  https://github.com/relatedb/relate.git working/relate
+docs=working/relate/docs
+queries=examples/03-relate-adrs
+uv run "$queries/analyze.py" --docs "$docs"
+relate query -d "$docs" --read-only --max-rows 0 --json \
+  "$(cat "$queries/omitted.cypher")"
+relate query -d "$docs" --read-only --mode table \
+  --param 'term="checkpoint"' "$(cat "$queries/search.cypher")"
 ```
+
+The first CLI query returns all 145 paths as JSON. The second searches the full-text title index declared in `docs/ontology.yaml`. Look for ADR-0163, which describes snapshot conversion. Try [the browser exercise](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=search) for a smaller index of 14 titles.
+
+### Timing the citation query
+
+On an Apple M4 Max, I warmed the filesystem cache with one run of `omitted.cypher` against the full `docs/` directory, then timed ten fresh CLI processes. The median was 74 ms from launch to receiving all 145 rows as JSON. Relate reported a median of 2.4 ms for the query itself.

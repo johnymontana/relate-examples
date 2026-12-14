@@ -6,25 +6,46 @@ Which runbook still follows a retired decision? Which two reports rely on the sa
 
 ## Quick start
 
-Install [Relate CLI 1.6.0](https://github.com/relatedb/relate/releases/tag/v1.6.0) on your PATH and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Python 3.11+ (uv can install it). Recipes 1–9 use Python and the CLI. Install Node.js 22+ for recipe 10 and `./run.sh`. If Node is missing or older, `demo --all` prints a browser link for recipe 10. The recipes include their data. No database service, model account or API key is required.
+Install the [Relate 1.6.0 CLI](https://github.com/relatedb/relate/releases/tag/v1.6.0) on your PATH. The first query uses only the CLI and the sample files.
+
+### Get the files
+
+[Download the ZIP](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) and unpack it, then skip to the `cd` command below. Or clone the repository. The optional checkout selects the exact code tested for the article.
 
 ```sh
-git clone https://github.com/johnymontana/relate-examples.git  # skip if you unpacked the ZIP
+git clone https://github.com/johnymontana/relate-examples.git
+git -C relate-examples checkout 631ae2365702013837114961e78bcf555f1318b0
+```
+
+### Find the stale runbook
+
+Start in the directory containing `relate-examples`. Run the rest of the commands here and in the article from `relate-examples/examples/04-markdown` unless otherwise noted.
+
+```sh
 cd relate-examples/examples/04-markdown
 relate --version
+relate query -d examples/01-fundamentals/vault \
+  --snapshot-format markdown --read-only --mode table \
+  "$(cat examples/01-fundamentals/stale.cypher)"
+```
+
+Look for `retry | queue | outbox`. The retry runbook uses the queue decision, which the outbox decision supersedes. Both links point to `queue`.
+
+`--snapshot-format markdown` selects the storage format. `--markdown` prints query results as a Markdown table.
+
+### Run the recipes
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for the Python scripts in recipes 1–9. It can install Python 3.11 or later. Recipe 10 checks WebAssembly with Node.js 22+. If Node is missing or older, `uv run demo --all` prints a link to the browser playground for that recipe.
+
+```sh
 uv sync --locked
 uv run demo --example fundamentals
 uv run demo --all
 ```
 
-In the first result look for `retry` using `queue`, with `outbox` as the replacement. Both arrows point at `queue`. The script edits a temporary copy and runs the same query again. Look for an empty `after` array. Run `uv run demo` for a menu. Use a number or name to select one recipe. All paths below assume the example 04 directory.
+The scripts use temporary directories. In `fundamentals`, the script fixes the link and repeats the query. Look for an empty `after` array.
 
-If you only want to run the Cypher, the first recipe needs just the Relate CLI.
-
-```sh
-relate query -d examples/01-fundamentals/vault --read-only --mode table \
-  "$(cat examples/01-fundamentals/stale.cypher)"
-```
+Run `uv run demo` for a menu, or choose a recipe by name or number below. With Node.js 22+ installed, `./run.sh` also runs the tests and checks WebAssembly results against the expected output.
 
 ## Choose a question
 

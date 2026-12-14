@@ -8,12 +8,32 @@ uv run demo --example fundamentals
 
 **One stale instruction becomes zero**
 
-Read [stale.cypher](stale.cypher). Change `queue` to `outbox` in a copy of [retry.md](vault/Runbook/retry.md) and re-run it. The demo also clones the edited vault to a Parquet-backed .rl and back to a new directory. Compare the two resulting links, since formatting can change.
+To try this by hand, make a temporary copy of the vault. Run both queries before editing.
 
 ```sh
-cd examples/01-fundamentals
-relate query -d vault --snapshot-format markdown --read-only --mode table "$(cat stale.cypher)"
-relate query -d vault --read-only "$(cat missing.cypher)"
+vault=$(mktemp -d)
+cp -R examples/01-fundamentals/vault/. "$vault/"
+echo "$vault/Runbook/retry.md"
+relate query -d "$vault" --snapshot-format markdown --read-only --mode table "$(cat examples/01-fundamentals/stale.cypher)"
+relate query -d "$vault" --read-only --mode table "$(cat examples/01-fundamentals/missing.cypher)"
 ```
 
-Try `queu` instead. The stale query misses this typo. The second query catches runbooks without a link to an accepted decision. A missing target can exist in the graph as a stub.
+In the file printed above, change `queue` to `outbox`. Repeat just the two `relate query` commands. Both return zero rows.
+
+Try `queu` instead. [Stale runbooks](stale.cypher) misses this typo. [Missing or inactive](missing.cypher) catches runbooks without a link to an accepted decision.
+
+## Convert the vault and back
+
+From the example 04 directory, pack the original notes into a Parquet-backed Relate file, then convert it to a fresh Markdown directory.
+
+```sh
+work=$(mktemp -d)
+relate clone --to-snapshot-format parquet \
+  examples/01-fundamentals/vault "$work/copy.rl"
+relate clone --to-snapshot-format markdown \
+  "$work/copy.rl" "$work/converted"
+relate query -d "$work/converted" --read-only --mode table \
+  "$(cat examples/01-fundamentals/stale.cypher)"
+```
+
+The original links survive the round trip. Compare the converted notes with the originals if you need to check for whitespace or frontmatter changes.
