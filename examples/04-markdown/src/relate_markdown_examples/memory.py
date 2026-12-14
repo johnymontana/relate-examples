@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import shlex
 import shutil
 from pathlib import Path
 
@@ -114,7 +115,7 @@ def lifecycle(root):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--vault", type=Path, default=Path("working/memory"))
+    cli.add_argument("--vault", type=Path)
     actions = cli.add_subparsers(dest="command", required=True)
     actions.add_parser("init")
     p = actions.add_parser("propose")
@@ -128,9 +129,17 @@ def main():
     actions.add_parser("list").add_argument("--status", default="proposed")
     args = cli.parse_args()
     version()
-    root = args.vault
+    root = args.vault or Path("working/memory")
     if args.command == "init":
+        if root.exists():
+            cli.error(f"{root} already exists. Choose a new --vault path to start over.")
         print(shutil.copytree(folder(4) / "vault", root))
+    elif not root.is_dir():
+        option = f" --vault {shlex.quote(str(root))}" if args.vault else ""
+        cli.error(
+            f"No memory vault at {root}. Check the path or create a sample copy "
+            f"with: uv run vault-memory{option} init"
+        )
     elif args.command == "propose":
         print(
             propose(

@@ -6,13 +6,27 @@ From the [example 04 directory](../../) run
 uv run demo --example okf
 ```
 
-**9 concepts, 14 links and 8 source edges**
+## Original bundle · CLI
 
-The [Acme Retail Markdown](acme_retail/) is included. Run [sources.cypher](sources.cypher) directly on the bundle for a join using nested metadata. Native loading yields zero typed edges. Build a separate projection for repeated traversals.
+Relate reads the [Acme Retail files](acme_retail/) as nine nodes with no edges. [sources.cypher](sources.cypher) joins the `sources` list on each `:metrics` node to the relative path of a `:policies` node.
+
+```sh
+relate query -d examples/06-open-knowledge-format/acme_retail --read-only --mode table \
+  "$(cat examples/06-open-knowledge-format/sources.cypher)"
+```
+
+Expect three rows. Gross margin cites two policies and revenue cites one.
+
+## Projected vault · Browser or CLI
+
+The [OKF playground](https://johnymontana.github.io/relate-examples/04-markdown/playground/#okf) uses `:Note` nodes. The original join returns zero rows here. Run **Retired metrics** to find two documents that cite the legacy formula, then **Shared policy** to see which metrics depend on revenue recognition.
+
+To build the same projection locally, choose a fresh output directory.
 
 ```sh
 uv run vault-project okf examples/06-open-knowledge-format/acme_retail acme-vault
-relate query -d acme-vault --read-only "$(cat examples/06-open-knowledge-format/shared.cypher)"
+relate query -d acme-vault --read-only --mode table "$(cat examples/06-open-knowledge-format/retired.cypher)"
+relate query -d acme-vault --read-only --mode table "$(cat examples/06-open-knowledge-format/shared.cypher)"
 ```
 
-Gross margin and revenue share the revenue recognition policy. [retired.cypher](retired.cypher) finds two documents citing the legacy metric. Read both before proposing edits. The adapter skips index.md and log.md, resolves local Markdown links and bundle-relative source resources, and deduplicates by endpoints and type. Trust policies and round-trip export are outside its scope.
+The adapter skips `index.md` and `log.md`, resolves local links and bundle-relative resource references, and deduplicates by endpoints and type. The result has 14 `LINKS_TO` and 8 `SOURCED_FROM` edges. The original files stay untouched.

@@ -8,10 +8,17 @@ uv run demo --example memory
 
 **npm until approval, then pnpm**
 
-Try a persistent working copy. Initialize once. Read the note before approving. The demo command above simulates that review in a temporary folder.
+## Create a working copy
+
+Both the command above and `uv run demo --all` use temporary directories. To keep edits between commands, run this once from the example 04 directory.
 
 ```sh
 uv run vault-memory init
+```
+
+This copies the sample notes to `working/memory/`. Read the proposal before approving it. The first recall should return npm and the second should return pnpm with the CI evidence.
+
+```sh
 uv run vault-memory list
 uv run vault-memory recall --project shop
 cat working/memory/Memory/pnpm.md
@@ -23,7 +30,17 @@ uv run vault-memory propose frozen --project shop --replaces pnpm \
 uv run vault-memory reject frozen
 ```
 
-[Recall](recall.cypher) checks scope and acceptance on both ends. The CLI maps sections via `--markdown-body-properties 'body;Memory=instruction,evidence'` and checks for conflicting accepted replacements and cycles before recall. History is bounded at eight hops. Review malformed links separately. This is a single-user teaching example. Use permissions, human approval and separate storage for private scopes in a real system.
+## How the query reads the note
+
+The CLI and [browser playground](https://johnymontana.github.io/relate-examples/04-markdown/playground/#memory) map the opening paragraph to `instruction` and the `## evidence` section to `evidence`. To run [recall.cypher](recall.cypher) yourself, pass that mapping to Relate.
+
+```sh
+relate query -d working/memory --read-only --mode table \
+  --markdown-body-properties 'body;Memory=instruction,evidence' \
+  --param 'scope="shop"' "$(cat examples/04-reviewable-memory/recall.cypher)"
+```
+
+The query checks scope and acceptance on both ends. The Python wrapper also checks for conflicting accepted replacements and cycles before recall. History is bounded at eight hops. Check malformed links separately.
 
 ## A project instruction for a coding agent
 

@@ -75,7 +75,7 @@ def build():
         data(
             "okf",
             "OKF",
-            "Run Retired metrics to find the two citations. Then try Shared policy to see which metrics depend on revenue recognition.",
+            "This tab uses the projected Acme vault with Note nodes. Run Retired metrics to find two citations, then Shared policy to see which metrics depend on revenue recognition.",
             first(
                 projected,
                 next(k for k, path in paths.items() if path == "metrics/gross-margin.md"),

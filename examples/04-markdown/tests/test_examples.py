@@ -60,6 +60,30 @@ def vault(tmp_path):
     return shutil.copytree(folder(4) / "vault", tmp_path / "vault")
 
 
+def test_memory_quick_start(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+
+    def cli(*args):
+        monkeypatch.setattr("sys.argv", ["vault-memory", *args])
+        memory.main()
+
+    with pytest.raises(SystemExit, match="2"):
+        cli("recall", "--project", "shop")
+    assert "uv run vault-memory init" in capsys.readouterr().err
+    assert not (tmp_path / "working").exists()
+
+    cli("init")
+    capsys.readouterr()
+    cli("recall", "--project", "shop")
+    assert json.loads(capsys.readouterr().out)[0]["instruction"] == "Use npm to run the shop tests."
+    cli("approve", "pnpm")
+    with pytest.raises(SystemExit, match="2"):
+        cli("init")
+    assert "already exists" in capsys.readouterr().err
+    cli("recall", "--project", "shop")
+    assert json.loads(capsys.readouterr().out)[0]["memory"] == "pnpm"
+
+
 def test_recall(vault):
     assert [m["memory"] for m in memory.recall(vault, "shop")] == ["cli"]
     memory.review(vault, "pnpm", "accepted")
@@ -131,6 +155,11 @@ def test_adapters(tmp_path):
 def test_acme(tmp_path):
     data = example(6, tmp_path)
     assert data["notes"] == [{"notes": 9}] and data["native"] == [{"edges": 0}]
+    assert [(row["metric"], row["policy"]) for row in data["policies"]] == [
+        ("gross-margin", "margin-standard"),
+        ("gross-margin", "revenue-recognition"),
+        ("revenue", "revenue-recognition"),
+    ]
     assert data["edges"] == [
         {"edge": "LINKS_TO", "n": 14},
         {"edge": "SOURCED_FROM", "n": 8},
