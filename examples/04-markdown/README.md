@@ -14,7 +14,7 @@ Install the [Relate 1.6.0 CLI](https://github.com/relatedb/relate/releases/tag/v
 
 ```sh
 git clone https://github.com/johnymontana/relate-examples.git
-git -C relate-examples checkout 631ae2365702013837114961e78bcf555f1318b0
+git -C relate-examples checkout 43819e14381abb54f1769af5ed43c6d2a4d7457a
 ```
 
 ### Find the stale runbook
@@ -43,7 +43,9 @@ uv run demo --example fundamentals
 uv run demo --all
 ```
 
-The scripts use temporary directories. In `fundamentals`, the script fixes the link and repeats the query. Look for an empty `after` array.
+The recipes run in temporary directories. In `fundamentals`, the script fixes the link and repeats the query. Look for an empty `after` array.
+
+For the article’s [persistent memory example](examples/04-reviewable-memory/#create-a-working-copy), run `uv run vault-memory init` once before `uv run vault-memory recall --project shop`. The demo commands leave no working vault behind.
 
 Run `uv run demo` for a menu, or choose a recipe by name or number below. With Node.js 22+ installed, `./run.sh` also runs the tests and checks WebAssembly results against the expected output.
 
