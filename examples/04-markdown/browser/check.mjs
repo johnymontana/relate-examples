@@ -43,6 +43,15 @@ try {
       });
       if (suffix === '#context') assert.deepEqual(labels.sort(), ['REFERENCES', 'SUPERSEDES', 'SUPERSEDES']);
     }
+    // A second deep link in the same tab only changes the fragment.
+    await page.goto(server.base + 'playground/#runbook');
+    await page.locator('[data-id="runbook"][aria-pressed="true"]').waitFor();
+    await page.locator('#note').fill('Keep this edit');
+    await page.goto(server.base + 'playground/#memory');
+    await page.locator('[data-id="memory"][aria-pressed="true"]').waitFor();
+    await page.locator('[data-id="runbook"]').click();
+    assert.equal(new URL(page.url()).hash, '#runbook');
+    assert.equal(await page.locator('#note').inputValue(), 'Keep this edit');
     assert.deepEqual(errors, []);
     await page.close();
     console.log(width + 'px: Architecture and all six exercises passed');

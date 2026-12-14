@@ -195,12 +195,18 @@ async function start() {
   for (const data of datasets) {
     const button = el("button", data.title);
     button.dataset.id = data.id;
-    button.onclick = () => select(data.id);
+    button.onclick = () => {
+      select(data.id);
+      if (!embed && !exercise) history.replaceState(null, "", "#" + data.id);
+    };
     $("cases").append(button);
   }
-  select(
-    datasets.find((d) => d.id === location.hash.slice(1))?.id || datasets[0].id,
-  );
+  function selectFromURL() {
+    const id = location.hash.slice(1);
+    select(datasets.find((d) => d.id === id)?.id || datasets[0].id);
+  }
+  selectFromURL();
+  if (!embed && !exercise) addEventListener("hashchange", selectFromURL);
   $("note").oninput = () => {
     files[$("path").value] = $("note").value;
     clear();
