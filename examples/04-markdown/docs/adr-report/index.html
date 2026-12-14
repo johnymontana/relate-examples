@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Architecture decisions · Relate 1.6.0</title>
+    <link rel="stylesheet" href="../playground/style.css" />
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../">Relate / Markdown</a
+      ><a href="../playground/">Playground ↗</a>
+    </header>
+    <main>
+      <h1>Architecture decisions in Relate</h1>
+      <p>
+        Which accepted decisions still cite a superseded one? Inspect the
+        replacement before suggesting an edit. Historical references can be
+        intentional.
+      </p>
+      <div id="metrics">Loading the v1.6.0 snapshot…</div>
+      <div
+        id="filters"
+        class="tabs"
+        role="group"
+        aria-label="Citation filter"
+      ></div>
+      <p id="summary" role="status"></p>
+      <p class="hint">
+        Try <b>Difference</b>. ADR-0155 cites ADR-0158, which changed how the
+        suite pulls data. The other replacement, ADR-0176, changed how it
+        reports failures.
+      </p>
+      <div
+        id="paths"
+        class="scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Review paths"
+      ></div>
+      <h2 id="explore">Explore all decisions</h2>
+      <div class="columns">
+        <div>
+          <label for="search">Filter by title, ID, status or area</label
+          ><input
+            id="search"
+            type="search"
+            placeholder="e.g. 0155 or checkpoint"
+          />
+        </div>
+        <div>
+          <label for="decision">Decision</label
+          ><select id="decision"></select>
+        </div>
+      </div>
+      <div id="detail" aria-live="polite"></div>
+      <div id="links"></div>
+      <details>
+        <summary>More queries and results</summary>
+        <div id="more"></div>
+      </details>
+      <small
+        >Precomputed with Relate v1.6.0 ·
+        <a
+          href="https://github.com/johnymontana/relate-examples/tree/main/examples/04-markdown/examples/03-relate-adrs"
+          >Cypher and reproduction steps</a
+        >
+        ·
+        <a href="https://github.com/relatedb/relate/tree/v1.6.0/docs/adr"
+          >Original Markdown</a
+        ></small
+      >
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

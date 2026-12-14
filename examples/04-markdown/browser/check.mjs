@@ -1,0 +1,53 @@
+// The gallery CI installs Playwright once, in example 01.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { start } from '../../../lib/serve.mjs';
+
+const { chromium } = createRequire(new URL('../../01-wasm-extract/package.json', import.meta.url))('playwright');
+const cases = [
+  ['#context', 'ADR-12'],
+  ['?exercise=mixed', 'queu'],
+  ['?exercise=rename', 'payment-queue'],
+  ['?exercise=search', '0163'],
+  ['?exercise=chain', 'ADR-19'],
+  ['?exercise=aspect', 'storage'],
+  ['?exercise=obsidian', 'Trails.md'],
+];
+
+const server = await start({ example: '04-markdown' });
+let browser;
+try {
+  browser = await chromium.launch();
+  for (const width of [1200, 375]) {
+    const page = await browser.newPage({ viewport: { width, height: 860 } });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    for (const [suffix, answer] of cases) {
+      await page.goto(server.base + 'playground/' + suffix);
+      await page.locator('#run').click();
+      await page.locator('#status').filter({ hasText: /row|error|failed/i }).waitFor();
+      assert.ok((await page.locator('#results').innerText()).includes(answer), suffix);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), suffix);
+      const labels = await page.locator('#network').evaluate(graph => {
+        const labels = [...graph.querySelectorAll('.edge-label')];
+        const boxes = labels.map(t => t.getBBox());
+        for (const path of graph.querySelectorAll('path[marker-end]')) {
+          const length = path.getTotalLength();
+          for (let i = 0; i <= length; i++) {
+            const { x, y } = path.getPointAtLength(i);
+            const hit = boxes.findIndex(b => x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height);
+            if (hit >= 0) throw new Error('Line crosses ' + labels[hit].textContent);
+          }
+        }
+        return labels.map(t => t.textContent);
+      });
+      if (suffix === '#context') assert.deepEqual(labels.sort(), ['REFERENCES', 'SUPERSEDES', 'SUPERSEDES']);
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+    console.log(width + 'px: Architecture and all six exercises passed');
+  }
+} finally {
+  await browser?.close();
+  await server.close();
+}

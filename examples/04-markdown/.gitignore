@@ -1,0 +1,15 @@
+/.venv/
+*.pyc
+__pycache__/
+*.egg-info/
+*.rl
+.relate*
+.DS_Store
+.pytest_cache
+.ruff_cache
+/working/
+/browser/wasm/target/
+/browser/wasm/pkg/
+/dist/
+.env*
+/out/

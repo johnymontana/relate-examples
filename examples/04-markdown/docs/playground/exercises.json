@@ -1,0 +1,105 @@
+{
+  "mixed": {
+    "id": "mixed",
+    "title": "Check every target",
+    "hint": "Run the check, then delete the line with queu and try again.",
+    "files": {
+      "Runbook/retry.md": "---\ntype: Runbook\nUSES:\n  - \"[[Decision/outbox]]\"\n  - \"[[Decision/queu]]\"\n---\nReplay failed payments using the documented delivery mechanism.\n",
+      "Decision/outbox.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES:\n  - \"[[Decision/queue]]\"\n---\nCommit the event and the payment in the same transaction.\n",
+      "Decision/queue.md": "---\ntype: Decision\nstatus: superseded\n---\nPublish a message after committing the payment.\n"
+    },
+    "queries": {
+      "Check every target": "MATCH (r:Runbook)\nOPTIONAL MATCH (r)-[:USES]->(d:Decision)\nWITH r, d\nWHERE d.status IS NULL OR d.status <> 'accepted'\nRETURN r.name AS runbook, d.name AS target, d.status AS status\nLIMIT 20",
+      "Stale runbooks": "MATCH (r:Runbook)-[:USES]->(old:Decision)\n      <-[:SUPERSEDES]-(new:Decision)\nWHERE new.status = 'accepted'\nRETURN r.name AS runbook, old.name AS uses,\n       new.name AS replacement\n",
+      "Missing or inactive": "MATCH (r:Runbook)\nWHERE NOT EXISTS {\n  MATCH (r)-[:USES]->(d:Decision) WHERE d.status = 'accepted'\n}\nRETURN r.name AS runbook LIMIT 20\n"
+    }
+  },
+  "rename": {
+    "id": "rename",
+    "title": "After a rename",
+    "hint": "Inspect the two queue nodes. Repair both links in retry.md and outbox.md, then rerun.",
+    "files": {
+      "Runbook/retry.md": "---\ntype: Runbook\nUSES:\n  - \"[[Decision/queue]]\"\n---\nReplay failed payments using the documented delivery mechanism.\n",
+      "Decision/outbox.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES:\n  - \"[[Decision/queue]]\"\n---\nCommit the event and the payment in the same transaction.\n",
+      "Decision/payment-queue.md": "---\ntype: Decision\nstatus: superseded\n---\nPublish a message after committing the payment.\n"
+    },
+    "queries": {
+      "Inspect decisions": "MATCH (d:Decision)\nRETURN d.name AS decision, d.status AS status, d.body AS body\nORDER BY decision",
+      "Stale runbooks": "MATCH (r:Runbook)-[:USES]->(old:Decision)\n      <-[:SUPERSEDES]-(new:Decision)\nWHERE new.status = 'accepted'\nRETURN r.name AS runbook, old.name AS uses,\n       new.name AS replacement\n"
+    }
+  },
+  "search": {
+    "id": "search",
+    "title": "Search ADR titles",
+    "hint": "Search a sample of the title index. Replace checkpoint with imports or change a title.",
+    "files": {
+      "adr/0163-clone-to-snapshot-format.md": "---\ntype: \"adr\"\ntitle: \"Clone `--to-snapshot-format` transcodes the checkpoint codec\"\nstatus: \"accepted\"\n---\n",
+      "adr/0020-segmented-wal-concurrent-checkpoint.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint at a frozen LSN; writers append a new WAL segment\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0041-timed-checkpoint]]\"]\n---\n",
+      "adr/0022-id-window-checkpoint-shards.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint shards are byte-budgeted id windows (copy-on-write)\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0089-immutable-checkpoint-shard-publication]]\", \"[[adr/0095-durable-checkpoint-schema-theater]]\", \"[[adr/0183-coalesce-checkpoint-shards]]\"]\n---\n",
+      "adr/0041-timed-checkpoint.md": "---\ntype: \"adr\"\ntitle: \"Time-triggered checkpoint when the WAL has work\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0020-segmented-wal-concurrent-checkpoint]]\"]\n---\n",
+      "adr/0089-immutable-checkpoint-shard-publication.md": "---\ntype: \"adr\"\ntitle: \"Publish checkpoint shards under immutable generation-unique paths\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\"]\n---\n",
+      "adr/0095-durable-checkpoint-schema-theater.md": "---\ntype: \"adr\"\ntitle: \"Persist admitted schema theater with checkpoint snapshots\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\"]\n---\n",
+      "adr/0137-wal-follow.md": "---\ntype: \"adr\"\ntitle: \"Follow a native WAL and reload across a checkpoint gap\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0020-segmented-wal-concurrent-checkpoint]]\"]\n---\n",
+      "adr/0144-graph-examples-differential-suite.md": "---\ntype: \"adr\"\ntitle: \"Graph-examples differential Cypher suite (Neo4j EE docker reference)\"\nstatus: \"superseded\"\nREFERENCES: [\"[[adr/0158-streaming-single-process-pull]]\", \"[[adr/0176-graph-examples-report-only-nightly]]\"]\n---\n",
+      "adr/0155-bulk-writes-batched-unwind.md": "---\ntype: \"adr\"\ntitle: \"Bulk writes and imports: batched UNWIND, bounded failure, idempotent MERGE mode\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\", \"[[adr/0158-streaming-single-process-pull]]\"]\n---\n",
+      "adr/0158-streaming-single-process-pull.md": "---\ntype: \"adr\"\ntitle: \"Streaming single-process pull, in-memory identity, refuse non-empty destinations\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\", \"[[adr/0155-bulk-writes-batched-unwind]]\"]\n---\n",
+      "adr/0176-graph-examples-report-only-nightly.md": "---\ntype: \"adr\"\ntitle: \"Graph-examples nightly is report-only \\u2014 diffs never fail the run\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\n---\n",
+      "adr/0180-checkpoint-shard-writes.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint shards stream, split on compact bytes, and keep clean rows\"\nstatus: \"superseded\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0183-coalesce-checkpoint-shards]]\"]\n---\n",
+      "adr/0183-coalesce-checkpoint-shards.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint rewrites coalesce neighboring shards up to the byte target\"\nstatus: \"proposed\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0089-immutable-checkpoint-shard-publication]]\", \"[[adr/0158-streaming-single-process-pull]]\", \"[[adr/0180-checkpoint-shard-writes]]\"]\n---\n",
+      "adr/0553-wide-columns-are-the-parquet-checkpoint-format.md": "---\ntype: \"adr\"\ntitle: \"Wide-column parts are the Parquet checkpoint format\"\nstatus: \"proposed\"\n---\n",
+      "ontology.yaml": "schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json\nid: adr-example\nversion: \"1\"\nnodes:\n  adr:\n    label: adr\n    properties:\n      name: { type: STRING, key: true }\n      title: { type: STRING }\n      area: { type: STRING }\n      status: { type: STRING }\n    extensions:\n      indexes:\n        adr_title:\n          type: FULLTEXT\n          labels: [adr]\n          properties: [title]\nrelationships:\n  references:\n    type: REFERENCES\n    from: { node: adr }\n    to: { node: adr }\n  supersedes:\n    type: SUPERSEDES\n    from: { node: adr }\n    to: { node: adr }\n"
+    },
+    "queries": {
+      "Title index": "CALL db.index.fulltext.queryNodes('adr_title','checkpoint') YIELD node\nRETURN node.name AS decision,node.title AS title ORDER BY decision LIMIT 10\n",
+      "All titles": "MATCH (a:adr) RETURN a.name, a.title ORDER BY a.name LIMIT 30"
+    }
+  },
+  "chain": {
+    "id": "chain",
+    "title": "Follow replacements",
+    "hint": "ADR-19 is accepted here. Compare the two queries, then set ADR-19 back to proposed.",
+    "files": {
+      "Decision/ADR-19.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES: [\"[[Decision/ADR-12]]\"]\n---\nStream maps instead of writing files.\n",
+      "Component/Exporter.md": "---\ntype: Component\nowner: maps\n---\nBuilds offline map packages for field crews.\n",
+      "Decision/ADR-05.md": "---\ntype: Decision\nstatus: rejected\nGOVERNS: [\"[[Component/Exporter]]\"]\n---\nCloud-only rendering failed without cell service.\n",
+      "Decision/ADR-07.md": "---\ntype: Decision\nstatus: superseded\nGOVERNS: [\"[[Component/Exporter]]\"]\n---\nWrite a single raster for the whole region.\n",
+      "Decision/ADR-12.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES: [\"[[Decision/ADR-07]]\"]\nREFERENCES: [\"[[Requirement/Offline]]\"]\n---\nExport only changed tiles. Preserve all untouched tiles.\n",
+      "Requirement/Offline.md": "---\ntype: Requirement\nstatus: accepted\n---\nA crew must be able to update a single area without connectivity.\n",
+      "Test/Coverage.md": "---\ntype: Test\nVERIFIES: [\"[[Requirement/Offline]]\"]\n---\nCheck that untouched tiles survive an incremental export.\n"
+    },
+    "queries": {
+      "Up to eight hops": "MATCH (c:Component {name:'Exporter'})<-[:GOVERNS]-(old:Decision)\n      <-[:SUPERSEDES*1..8]-(d:Decision)\nWHERE d.status = 'accepted'\n  AND NOT EXISTS {\n    MATCH (:Decision {status:'accepted'})-[:SUPERSEDES]->(d)\n  }\nRETURN DISTINCT d.name AS decision, d.body AS guidance\nLIMIT 10",
+      "Applicable decision": "MATCH (n:Decision)-[:SUPERSEDES]->(old:Decision)-[:GOVERNS]->(c:Component {name:'Exporter'})\nWHERE n.status = 'accepted' AND old.status = 'superseded'\nOPTIONAL MATCH (n)-[:REFERENCES]->(r:Requirement)<-[:VERIFIES]-(t:Test)\nRETURN c.name AS component, n.name AS decision, n.body AS guidance, t.name AS test\nLIMIT 10\n"
+    }
+  },
+  "aspect": {
+    "id": "aspect",
+    "title": "What changed?",
+    "hint": "Edit the aspect on the relationship and run again.",
+    "files": {
+      "Decision/ADR-12.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES:\n  - target: \"[[Decision/ADR-07]]\"\n    aspect: storage\nREFERENCES: [\"[[Requirement/Offline]]\"]\n---\nExport only changed tiles. Preserve all untouched tiles.\n",
+      "Component/Exporter.md": "---\ntype: Component\nowner: maps\n---\nBuilds offline map packages for field crews.\n",
+      "Decision/ADR-05.md": "---\ntype: Decision\nstatus: rejected\nGOVERNS: [\"[[Component/Exporter]]\"]\n---\nCloud-only rendering failed without cell service.\n",
+      "Decision/ADR-07.md": "---\ntype: Decision\nstatus: superseded\nGOVERNS: [\"[[Component/Exporter]]\"]\n---\nWrite a single raster for the whole region.\n",
+      "Decision/ADR-19.md": "---\ntype: Decision\nstatus: proposed\nSUPERSEDES: [\"[[Decision/ADR-12]]\"]\n---\nStream maps instead of writing files.\n",
+      "Requirement/Offline.md": "---\ntype: Requirement\nstatus: accepted\n---\nA crew must be able to update a single area without connectivity.\n",
+      "Test/Coverage.md": "---\ntype: Test\nVERIFIES: [\"[[Requirement/Offline]]\"]\n---\nCheck that untouched tiles survive an incremental export.\n"
+    },
+    "queries": {
+      "Relationship properties": "MATCH (d:Decision)-[r:SUPERSEDES]->(old:Decision)\nWHERE r.aspect IS NOT NULL\nRETURN d.name, old.name, r.aspect"
+    }
+  },
+  "obsidian": {
+    "id": "obsidian",
+    "title": "Obsidian backlinks",
+    "hint": "This is the adapter’s output. Inspect WIKILINK and the original paths, then edit the tags on Trails.",
+    "files": {
+      "Note/n0001.md": "---\ntype: \"Note\"\npath: \"Maps/Atlas.md\"\ntitle: \"Atlas\"\ntags: [\"maps\", \"field\"]\nWIKILINK: [\"[[Note/n0002]]\"]\n---\nSee [[Trails#Winter|Winter routes]] and [[Ridge map]]. Ignore `[[Atlas]]`.\n",
+      "Note/n0002.md": "---\ntype: \"Note\"\npath: \"Maps/Trails.md\"\ntitle: \"Trails\"\ntags: [\"routes\"]\n---\n## Winter\nCheck seasonal closures.\n"
+    },
+    "queries": {
+      "Backlinks": "MATCH (a:Note)-[:WIKILINK]->(b:Note)\nRETURN a.path AS backlink,b.path AS destination,b.tags AS tags LIMIT 20\n",
+      "Projected notes": "MATCH (n:Note) RETURN n.path, n.tags, n.body ORDER BY n.path"
+    }
+  }
+}

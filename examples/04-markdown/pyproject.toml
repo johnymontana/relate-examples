@@ -1,0 +1,17 @@
+[project]
+name = "relate-markdown-examples"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["markdown-it-py==4.0.0", "PyYAML==6.0.3"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+demo = "relate_markdown_examples.cli:main"
+vault-project = "relate_markdown_examples.project:main"
+vault-memory = "relate_markdown_examples.memory:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

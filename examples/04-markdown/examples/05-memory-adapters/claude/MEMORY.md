@@ -1,0 +1,1 @@
+- [Test command](tests.md) for the shop.

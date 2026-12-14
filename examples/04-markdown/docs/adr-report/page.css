@@ -1,0 +1,92 @@
+main {
+        display: grid;
+        gap: 18px;
+      }
+      p {
+        max-width: 760px;
+      }
+      #summary {
+        font-size: 1rem;
+      }
+      #metrics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: space-between;
+        padding: 18px;
+        background: var(--wash);
+        border-radius: 10px;
+      }
+      strong {
+        display: block;
+        font:
+          600 1.6em Georgia,
+          serif;
+        color: var(--ink);
+      }
+      .tabs {
+        margin: 0;
+      }
+      input,
+      select {
+        max-width: 100%;
+        width: 100%;
+        font-family: inherit;
+        font-size: 0.9rem;
+      }
+      #paths {
+        max-height: 300px;
+      }
+      td button,
+      #links button {
+        font: inherit;
+        text-align: left;
+        color: var(--blue);
+        padding: 4px 6px;
+      }
+      #links {
+        max-height: 340px;
+        overflow: auto;
+      }
+      #links > div {
+        display: grid;
+        grid-template-columns: minmax(120px, auto) 1fr;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      #links span {
+        font: bold 13px var(--code);
+        color: var(--blue);
+      }
+      #links .replaces {
+        color: var(--warning);
+      }
+      #detail {
+        padding: 15px;
+        background: var(--wash);
+        border-radius: 8px;
+        display: grid;
+        gap: 8px;
+      }
+      small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .hint {
+        margin: 0;
+      }
+      @media (max-width: 600px) {
+        #links > div {
+          display: block;
+        }
+        #links button {
+          display: block;
+          width: 100%;
+        }
+        td,
+        th {
+          min-width: 85px;
+          padding: 4px;
+        }
+      }

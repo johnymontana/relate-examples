@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Relate Markdown examples · William Lyon</title>
+    <link rel="stylesheet" href="playground/style.css" />
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../">← All examples</a
+      ><a href="https://github.com/johnymontana/relate-examples/tree/main/examples/04-markdown"
+        >GitHub ↗</a
+      >
+    </header>
+    <main>
+      <h1>What can you ask a folder of Markdown files?</h1>
+      <p>
+        Follow a decision across a codebase, review a proposed memory or trace
+        the source of a metric. Try these two experiments in your browser, then
+        run all ten examples locally.
+      </p>
+      <div class="columns">
+        <a href="playground/"
+          ><h2>Markdown playground →</h2>
+          <p>
+            Edit the files and run Cypher with Relate 1.6 compiled to
+            WebAssembly. Five editable datasets and six guided exercises. No API key.
+          </p></a
+        >
+        <a href="adr-report/"
+          ><h2>ADR explorer →</h2>
+          <p>
+            Explore 749 architecture decisions from the Relate project. Find the
+            one citation that changes the outcome of two review queries.
+          </p></a
+        >
+      </div>
+      <h2>Try an exercise</h2>
+      <ul class="lessons">
+        <li><a href="playground/?exercise=mixed">Find broken links</a></li>
+        <li><a href="playground/?exercise=rename">Rename a decision</a></li>
+        <li><a href="playground/?exercise=search">Search ADR titles</a></li>
+        <li><a href="playground/?exercise=chain">Follow replacements</a></li>
+        <li><a href="playground/?exercise=aspect">Inspect relationship properties</a></li>
+        <li><a href="playground/?exercise=obsidian">Explore Obsidian backlinks</a></li>
+      </ul>
+      <p>
+        <a
+          href="https://github.com/johnymontana/relate-examples/tree/main/examples/04-markdown#quick-start"
+          >Get started locally</a
+        >
+        with <code>uv run demo --all</code> or <a href="markdown.zip">download the Markdown examples</a>.
+      </p>
+    </main>
+  </body>
+</html>

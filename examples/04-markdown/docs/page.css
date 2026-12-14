@@ -1,0 +1,36 @@
+main {
+        margin: 6vh auto;
+      }
+      h1 {
+        font-size: clamp(2.4rem, 6vw, 4.7rem);
+        max-width: 800px;
+      }
+      p {
+        font-size: 1.05rem;
+        margin: 1em 0;
+        max-width: 650px;
+      }
+      .columns a {
+        display: block;
+        padding: 22px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        text-decoration: none;
+        background: var(--wash);
+      }
+      .columns a:hover {
+        border-color: var(--blue);
+      }
+      .columns p {
+        font-size: 0.96rem;
+        margin-bottom: 0;
+      }
+      code {
+        font-family: var(--code);
+        overflow-wrap: anywhere;
+      }
+
+main > h2 { margin-top: 1.6em; }
+.lessons { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr)); list-style:none; padding:0; gap:.6em; }
+.lessons a { display:block; padding:.7em; border:1px solid var(--line); border-radius:8px; text-decoration:none; font-weight:600; }
+.lessons a:hover { background:var(--tint); }
