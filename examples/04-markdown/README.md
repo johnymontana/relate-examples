@@ -1,4 +1,4 @@
-# Relate Markdown examples
+# Example 04 · Ten Markdown recipes
 
 [Edit a vault in your browser](https://johnymontana.github.io/relate-examples/04-markdown/playground/) · [Explore 749 architecture decisions](https://johnymontana.github.io/relate-examples/04-markdown/adr-report/) · [Download example 04](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip)
 
@@ -6,10 +6,10 @@ Which runbook still follows a retired decision? Which two reports rely on the sa
 
 ## Quick start
 
-Install [Relate CLI 1.6.0](https://github.com/relatedb/relate/releases/tag/v1.6.0) on your PATH and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Python 3.11+ (uv can install it). Node.js 22+ runs the optional WebAssembly check. The examples include all the data they need. No database service, model account or API key is required.
+Install [Relate CLI 1.6.0](https://github.com/relatedb/relate/releases/tag/v1.6.0) on your PATH and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Python 3.11+ (uv can install it). Recipes 1–9 use Python and the CLI. Install Node.js 22+ for recipe 10 and `./run.sh`. If Node is missing or older, `demo --all` prints a browser link for recipe 10. The recipes include their data. No database service, model account or API key is required.
 
 ```sh
-git clone https://github.com/johnymontana/relate-examples.git
+git clone https://github.com/johnymontana/relate-examples.git  # skip if you unpacked the ZIP
 cd relate-examples/examples/04-markdown
 relate --version
 uv sync --locked
@@ -17,9 +17,9 @@ uv run demo --example fundamentals
 uv run demo --all
 ```
 
-The first result should say `retry → queue → outbox`. The script edits a temporary copy and runs the same query again. Look for an empty `after` array. Run `uv run demo` for a menu. Use a number or name to select one example. All paths below assume the example 04 directory.
+In the first result look for `retry` using `queue`, with `outbox` as the replacement. Both arrows point at `queue`. The script edits a temporary copy and runs the same query again. Look for an empty `after` array. Run `uv run demo` for a menu. Use a number or name to select one recipe. All paths below assume the example 04 directory.
 
-If you only want to run the Cypher, the first example needs just the Relate CLI.
+If you only want to run the Cypher, the first recipe needs just the Relate CLI.
 
 ```sh
 relate query -d examples/01-fundamentals/vault --read-only --mode table \
@@ -28,7 +28,7 @@ relate query -d examples/01-fundamentals/vault --read-only --mode table \
 
 ## Choose a question
 
-| Example | `uv run demo --example` | Expected result |
+| Recipe | `uv run demo --example` | Expected result |
 | --- | --- | --- |
 | [1. Fix a stale runbook](examples/01-fundamentals/) | `fundamentals` | One stale instruction becomes zero |
 | [2. Give an agent project context](examples/02-coding-agent-context/) | `context` | ADR-12 and the Coverage test |
@@ -41,6 +41,14 @@ relate query -d examples/01-fundamentals/vault --read-only --mode table \
 | [9. Promote a lesson from an event trace](examples/09-hybrid-memory/) | `hybrid` | Three events become one proposal |
 | [10. Run Relate in WebAssembly](examples/10-browser-wasm/) | `browser` | Five datasets, six exercises and a read-only check |
 
+## Try the browser exercises
+
+Start with [Stale runbooks](https://johnymontana.github.io/relate-examples/04-markdown/playground/#runbook). Run the query, then select `Decision/queue.md`. Both links point to the same file. In `Runbook/retry.md`, change `queue` to `outbox`. Run again to get zero rows.
+
+- Compare [a mix of good and broken links](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=mixed) with [a renamed file](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=rename). A missing target can still match a query. See [Relate issue #1957](https://github.com/relatedb/relate/issues/1957).
+- [Search titles](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=search), [follow a replacement chain](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=chain) or [edit a relationship property](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=aspect).
+- [Inspect projected Obsidian notes](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=obsidian). The file menu pairs each original path with its generated filename. Edits affect only the in-memory copy.
+
 ## Working with your files
 
 Start with a trusted copy and `--read-only`. For new projects, put each node under `Label/key.md`. Use stable keys, YAML properties and quoted lists of wikilinks for named edges. Run queries from the directory above the label folders. For existing conventions, use `uv run vault-project --help` to build a separate disposable view. It can include sensitive note bodies. Keep it private. The `vault-memory` commands edit files in a working copy, so inspect changes before accepting an instruction.
@@ -49,7 +57,7 @@ The [agent-lab experiment](experiments/agent-lab/) includes a reproducible conta
 
 ## Verify and rebuild
 
-Run `uv run pytest -q` for the integration tests. Regenerate the five browser datasets with `uv run browser/datasets.py` and `uv run browser/exercises.py`. See [the ADR dataset](examples/03-relate-adrs/) and [browser build](examples/10-browser-wasm/) for the two other build steps. Pages serves `docs/`. [Relate documentation](https://relatedb.ai/docs/) covers installation, the CLI and storage formats.
+Run `uv run pytest -q` for the integration tests. Regenerate the five browser datasets with `uv run browser/datasets.py` and `uv run browser/exercises.py`. See [the ADR dataset](examples/03-relate-adrs/) and [browser build](examples/10-browser-wasm/) for the two other build steps. The gallery build turns `docs/` into `dist/` and adds the ZIP. You can also [serve the unbuilt playground locally](examples/10-browser-wasm/). [Relate documentation](https://relatedb.ai/docs/) covers installation, the CLI and storage formats.
 
 ## Credits
 

@@ -27,9 +27,18 @@ export function drawNetwork(target, links, focus, files) {
     pairs.get(key).types.add(row.link);
   }
   const items = [...pairs.values()];
-  const height = items.length * 56 + 18;
+  const compact = target.clientWidth < 510;
+  const width = compact ? Math.max(230, target.clientWidth) : 510;
+  // A shared vertical stem leaves room for legible labels on narrow screens.
+  let height = compact ? 46 : items.length * 56 + 18;
+  if (compact) {
+    for (const item of items) {
+      height += 52 + (item.types.size - 1) * 16;
+      item.y = height - 26;
+    }
+  }
   const svg = part(target, "svg", {
-    viewBox: "0 0 510 " + height,
+    viewBox: "0 0 " + width + " " + height,
     role: "img",
     "aria-label": "Relationships for " + focus,
   });
@@ -42,13 +51,14 @@ export function drawNetwork(target, links, focus, files) {
     orient: "auto",
   });
   part(marker, "path", { d: "M0 0 L7 3.5 L0 7Z", fill: "var(--blue)" });
-  function node(path, x, y) {
+  function node(path, x, y, size = 154) {
     const full = names.get(path).split("/").pop().replace(/\.md$/, "");
-    const short = full.length > 18 ? full.slice(0, 16) + "…" : full;
+    const limit = Math.floor((size - 12) / (compact ? 8 : 7.3));
+    const short = full.length > limit ? full.slice(0, limit - 1) + "…" : full;
     part(svg, "rect", {
       x,
       y: y - 16,
-      width: 154,
+      width: size,
       height: 32,
       rx: 7,
       fill: path === focus ? "var(--tint)" : "var(--paper)",
@@ -59,15 +69,49 @@ export function drawNetwork(target, links, focus, files) {
       svg,
       "text",
       {
-        x: x + 77,
+        x: x + size / 2,
         y: y + 4,
         "text-anchor": "middle",
         fill: "var(--ink)",
-        "font-size": 12,
-        ...(short.length > 14 && { textLength: 138, lengthAdjust: "spacingAndGlyphs" }),
+        "font-size": compact ? 13 : 12,
+        ...(short.length >= limit && { textLength: size - 12, lengthAdjust: "spacingAndGlyphs" }),
       },
       short,
     );
+  }
+  if (compact) {
+    node(focus, 6, 24, width - 12);
+    const end = Math.round(width * 0.52);
+    part(svg, "path", {
+      d: "M14 40 V" + items.at(-1).y,
+      stroke: "var(--blue)",
+      "stroke-width": 1.5,
+    });
+    for (const { from, to, types, y } of items) {
+      const outward = from === focus;
+      part(svg, "path", {
+        d: outward ? `M14 ${y} H${end - 2}` : `M${end} ${y} H16`,
+        stroke: "var(--blue)",
+        "stroke-width": 1.5,
+        "marker-end": "url(#arrow)",
+      });
+      node(outward ? to : from, end, y, width - end - 6);
+      [...types].forEach((type, i) => {
+        const label = part(svg, "text", {
+          x: (end + 14) / 2,
+          y: y - 9 - (types.size - i - 1) * 16,
+          "text-anchor": "middle",
+          "font-size": 13,
+          class: "edge-label",
+          fill: "var(--blue)",
+        }, type);
+        if (label.getComputedTextLength() > end - 26) {
+          label.setAttribute("textLength", end - 26);
+          label.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
+      });
+    }
+    return;
   }
   items.forEach(({ from, to, types }, i) => {
     const y = 37 + i * 56;

@@ -2,7 +2,7 @@
   "mixed": {
     "id": "mixed",
     "title": "Check every target",
-    "hint": "Run the check, then delete the line with queu and try again.",
+    "hint": "Run all three queries before editing. Which finds queu? Delete USES and both entries, then rerun Check every target.",
     "files": {
       "Runbook/retry.md": "---\ntype: Runbook\nUSES:\n  - \"[[Decision/outbox]]\"\n  - \"[[Decision/queu]]\"\n---\nReplay failed payments using the documented delivery mechanism.\n",
       "Decision/outbox.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES:\n  - \"[[Decision/queue]]\"\n---\nCommit the event and the payment in the same transaction.\n",
@@ -17,7 +17,7 @@
   "rename": {
     "id": "rename",
     "title": "After a rename",
-    "hint": "Inspect the two queue nodes. Repair both links in retry.md and outbox.md, then rerun.",
+    "hint": "Run Inspect decisions and Stale runbooks. Change queue to payment-queue in retry.md and outbox.md, then rerun both.",
     "files": {
       "Runbook/retry.md": "---\ntype: Runbook\nUSES:\n  - \"[[Decision/queue]]\"\n---\nReplay failed payments using the documented delivery mechanism.\n",
       "Decision/outbox.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES:\n  - \"[[Decision/queue]]\"\n---\nCommit the event and the payment in the same transaction.\n",
@@ -31,7 +31,7 @@
   "search": {
     "id": "search",
     "title": "Search ADR titles",
-    "hint": "Search a sample of the title index. Replace checkpoint with imports or change a title.",
+    "hint": "Run Title index. Replace checkpoint with imports in the query and look for ADR-0155.",
     "files": {
       "adr/0163-clone-to-snapshot-format.md": "---\ntype: \"adr\"\ntitle: \"Clone `--to-snapshot-format` transcodes the checkpoint codec\"\nstatus: \"accepted\"\n---\n",
       "adr/0020-segmented-wal-concurrent-checkpoint.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint at a frozen LSN; writers append a new WAL segment\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0041-timed-checkpoint]]\"]\n---\n",
@@ -57,7 +57,7 @@
   "chain": {
     "id": "chain",
     "title": "Follow replacements",
-    "hint": "ADR-19 is accepted here. Compare the two queries, then set ADR-19 back to proposed.",
+    "hint": "Run Up to eight hops, then Applicable decision. Switch back to Up to eight hops. Does rejecting ADR-12 change the result?",
     "files": {
       "Decision/ADR-19.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES: [\"[[Decision/ADR-12]]\"]\n---\nStream maps instead of writing files.\n",
       "Component/Exporter.md": "---\ntype: Component\nowner: maps\n---\nBuilds offline map packages for field crews.\n",
@@ -75,7 +75,7 @@
   "aspect": {
     "id": "aspect",
     "title": "What changed?",
-    "hint": "Edit the aspect on the relationship and run again.",
+    "hint": "Run Relationship properties. Change storage to file format in the note and run again.",
     "files": {
       "Decision/ADR-12.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES:\n  - target: \"[[Decision/ADR-07]]\"\n    aspect: storage\nREFERENCES: [\"[[Requirement/Offline]]\"]\n---\nExport only changed tiles. Preserve all untouched tiles.\n",
       "Component/Exporter.md": "---\ntype: Component\nowner: maps\n---\nBuilds offline map packages for field crews.\n",
@@ -92,7 +92,7 @@
   "obsidian": {
     "id": "obsidian",
     "title": "Obsidian backlinks",
-    "hint": "This is the adapter’s output. Inspect WIKILINK and the original paths, then edit the tags on Trails.",
+    "hint": "Run Backlinks. Select Maps/Trails.md, change routes to winter in tags and run again.",
     "files": {
       "Note/n0001.md": "---\ntype: \"Note\"\npath: \"Maps/Atlas.md\"\ntitle: \"Atlas\"\ntags: [\"maps\", \"field\"]\nWIKILINK: [\"[[Note/n0002]]\"]\n---\nSee [[Trails#Winter|Winter routes]] and [[Ridge map]]. Ignore `[[Atlas]]`.\n",
       "Note/n0002.md": "---\ntype: \"Note\"\npath: \"Maps/Trails.md\"\ntitle: \"Trails\"\ntags: [\"routes\"]\n---\n## Winter\nCheck seasonal closures.\n"
@@ -100,6 +100,10 @@
     "queries": {
       "Backlinks": "MATCH (a:Note)-[:WIKILINK]->(b:Note)\nRETURN a.path AS backlink,b.path AS destination,b.tags AS tags LIMIT 20\n",
       "Projected notes": "MATCH (n:Note) RETURN n.path, n.tags, n.body ORDER BY n.path"
+    },
+    "paths": {
+      "Note/n0001.md": "Maps/Atlas.md",
+      "Note/n0002.md": "Maps/Trails.md"
     }
   }
 }

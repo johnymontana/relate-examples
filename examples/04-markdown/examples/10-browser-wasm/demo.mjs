@@ -38,3 +38,30 @@ assert.equal(run("chain")[0].decision,"ADR-19");
 assert.equal(run("chain",1)[0].decision,"ADR-12");
 assert.equal(run("aspect")[0]["r.aspect"],"storage");
 assert.equal(run("obsidian")[0].destination,"Maps/Trails.md");
+
+// Follow the edits in the article, keeping the baseline fixtures above intact.
+const { mixed, rename, chain, search, aspect, obsidian } = exercises;
+assert.equal(run("mixed", 2).length, 0);
+mixed.files["Runbook/retry.md"] = mixed.files["Runbook/retry.md"].replace(
+  /USES:\n(  - [^\n]+\n)+/, "",
+);
+assert.deepEqual(run("mixed"), [{ runbook: "retry", target: null, status: null }]);
+for (const key of ["Runbook/retry.md", "Decision/outbox.md"]) {
+  rename.files[key] = rename.files[key].replace("Decision/queue", "Decision/payment-queue");
+}
+assert.equal(run("rename").length, 2);
+assert.equal(run("rename", 1)[0].uses, "payment-queue");
+search.queries["Title index"] = search.queries["Title index"].replace("checkpoint", "imports");
+assert(run("search").some(d => d.decision.startsWith("0155")));
+const middle = "Decision/ADR-12.md";
+const last = "Decision/ADR-19.md";
+chain.files[middle] = chain.files[middle].replace("accepted", "rejected");
+assert.equal(run("chain")[0].decision, "ADR-19");
+chain.files[middle] = chain.files[middle].replace("rejected", "accepted");
+chain.files[last] = chain.files[last].replace("accepted", "proposed");
+assert.equal(run("chain")[0].decision, "ADR-12");
+aspect.files[middle] = aspect.files[middle].replace("storage", "file format");
+assert.equal(run("aspect")[0]["r.aspect"], "file format");
+const trails = Object.keys(obsidian.paths).find(k => obsidian.paths[k] === "Maps/Trails.md");
+obsidian.files[trails] = obsidian.files[trails].replace("routes", "winter");
+assert.deepEqual(run("obsidian")[0].tags, ["winter"]);

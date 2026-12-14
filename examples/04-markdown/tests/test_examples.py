@@ -174,3 +174,11 @@ def test_disclosure_data():
     cases = json.loads((ROOT / "docs/playground/exercises.json").read_text())
     assert set(cases) == {"mixed", "rename", "search", "chain", "aspect", "obsidian"}
     assert build() == cases
+
+
+def test_browser_recipe_without_node(tmp_path, monkeypatch):
+    monkeypatch.setattr("shutil.which", lambda _: None)
+    assert "Node 22+" in example(10, tmp_path)
+    monkeypatch.setattr("shutil.which", lambda _: "/bin/node")
+    monkeypatch.setattr("subprocess.check_output", lambda *a, **kw: "20")
+    assert "Node 22+" in example(10, tmp_path)

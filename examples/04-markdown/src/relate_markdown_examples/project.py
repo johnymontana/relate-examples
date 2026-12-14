@@ -155,6 +155,7 @@ def project(mode, root, out):
             f"---\n{header}\n---\n{body}", encoding="utf-8"
         )
     print(f"Projected {len(notes)} notes into {out}")
+    return {f"Note/{node}.md": key for key, node in ids.items()}
 
 
 def main():

@@ -5,7 +5,11 @@ import { start } from '../../../lib/serve.mjs';
 
 const { chromium } = createRequire(new URL('../../01-wasm-extract/package.json', import.meta.url))('playwright');
 const cases = [
+  ['#runbook', 'outbox'],
   ['#context', 'ADR-12'],
+  ['#memory', 'npm'],
+  ['#links', 'Guide'],
+  ['#okf', 'gross-margin'],
   ['?exercise=mixed', 'queu'],
   ['?exercise=rename', 'payment-queue'],
   ['?exercise=search', '0163'],
@@ -18,7 +22,7 @@ const server = await start({ example: '04-markdown' });
 let browser;
 try {
   browser = await chromium.launch();
-  for (const width of [1200, 375]) {
+  for (const width of [1200, 375, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 860 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -28,8 +32,21 @@ try {
       await page.locator('#status').filter({ hasText: /row|error|failed/i }).waitFor();
       assert.ok((await page.locator('#results').innerText()).includes(answer), suffix);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), suffix);
+      assert.ok(await page.locator('#results').evaluate(e => e.scrollWidth <= e.clientWidth), suffix);
+      if (width < 400) {
+        assert.ok(await page.locator('#note').evaluate(e => parseFloat(getComputedStyle(e).fontSize) >= 16));
+        assert.ok(await page.locator('td .field').first().isVisible());
+      }
+      if (suffix.includes('obsidian')) {
+        const option = page.locator('#path option[value="Note/n0002.md"]');
+        assert.match(await option.textContent(), /Maps\/Trails.md/);
+      }
       const labels = await page.locator('#network').evaluate(graph => {
         const labels = [...graph.querySelectorAll('.edge-label')];
+        for (const t of labels) {
+          const font = parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a;
+          if (graph.clientWidth < 510 && font < 12) throw new Error('Small label ' + font);
+        }
         const boxes = labels.map(t => t.getBBox());
         for (const path of graph.querySelectorAll('path[marker-end]')) {
           const length = path.getTotalLength();
@@ -54,7 +71,7 @@ try {
     assert.equal(await page.locator('#note').inputValue(), 'Keep this edit');
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(width + 'px: Architecture and all six exercises passed');
+    console.log(width + 'px: five datasets and six exercises passed');
   }
 } finally {
   await browser?.close();

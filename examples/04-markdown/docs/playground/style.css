@@ -309,15 +309,44 @@ td {
     height: 11rem;
   }
 }
+#selection strong { color: var(--ink); }
+.field { display: none; }
+@media (max-width: 830px), (pointer: coarse) {
+  textarea, select { font-size: 16px; }
+}
+@media (max-width: 540px) {
+  #results { max-height: 19rem; }
+  table, tbody, tr { display: block; }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  tbody tr {
+    border-top: 1px solid var(--line);
+    padding: 6px 0;
+  }
+  td {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr);
+    gap: 8px;
+    min-width: 0;
+    border: 0;
+    padding: 4px 2px;
+    font-size: 14px;
+  }
+  .field {
+    display: block;
+    color: var(--muted);
+    font: 600 13px/1.6 system-ui, sans-serif;
+  }
+  .field::before { content: attr(data-column); }
+}
 @media (max-width: 490px) {
   .bar h1 {
     font-size: clamp(1rem, 5.6vw, 1.42rem);
-  }
-  #network text {
-    font: 600 17px system-ui, sans-serif;
-  }
-  #network text[font-size="11"] {
-    font-size: 14px;
   }
   .flow {
     padding: 7px;
@@ -341,8 +370,7 @@ td {
     font-size: 12px;
   }
   textarea {
-    height: 13rem;
-    font-size: 13px;
+    height: 12rem;
   }
   #note {
     height: 11rem;

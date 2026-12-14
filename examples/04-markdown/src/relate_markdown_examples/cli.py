@@ -1,4 +1,4 @@
-"""Run one or all of the ten examples. Uses only disposable working directories."""
+"""Run one or all of the ten Markdown recipes. Uses only disposable working directories."""
 
 import argparse
 import json
@@ -92,7 +92,9 @@ def example(n, work):
     if n == 9:
         return hybrid.lifecycle(work)
     if n == 10:
-        if not shutil.which("node"):
+        if not shutil.which("node") or int(subprocess.check_output(
+            ["node", "-p", "process.versions.node.split('.')[0]"], text=True
+        )) < 22:
             return "Use Node 22+ for this check, or open https://johnymontana.github.io/relate-examples/04-markdown/playground/"
         return subprocess.check_output(
             ["node", str(home / "demo.mjs")], text=True

@@ -45,6 +45,10 @@ function clear() {
   $("results").replaceChildren();
   status("");
 }
+function filename(key) {
+  const original = active.paths?.[key];
+  return original ? original + " · " + key : key;
+}
 function file() {
   $("note").value = files[$("path").value];
   if (links) draw();
@@ -61,7 +65,7 @@ function select(id, reset = false) {
   for (const button of $("cases").children)
     button.setAttribute("aria-pressed", button.dataset.id === active.id);
   $("hint").textContent = active.hint;
-  $("path").replaceChildren(...Object.keys(files).map((k) => new Option(k, k)));
+  $("path").replaceChildren(...Object.keys(files).map((k) => new Option(filename(k), k)));
   $("example").replaceChildren(
     ...Object.keys(active.queries).map((k) => new Option(k, k)),
   );
@@ -91,7 +95,7 @@ function draw() {
     links.length + (links.length === 1 ? " link in vault" : " links in vault");
   const selected = $("path").value;
   drawNetwork($("network"), links, selected, files);
-  $("selection").textContent = "Showing direct connections for " + selected + ".";
+  $("selection").replaceChildren("Selected file ", el("strong", filename(selected)), ".");
   const score = (r) => Number(r.a === selected || r.b === selected);
   for (const row of [...links].sort((a, b) => score(b) - score(a))) {
     const line = el("div", "");
@@ -104,6 +108,16 @@ function draw() {
     $("connections").append(line);
   }
 }
+// The article can resize its frame without a window orientation change.
+let graphWidth;
+new ResizeObserver(([entry]) => {
+  const width = Math.floor(entry.contentRect.width);
+  if (links && width && width !== graphWidth) {
+    graphWidth = width;
+    drawNetwork($("network"), links, $("path").value, files);
+  }
+}).observe($("network"));
+
 function render(data) {
   setBusy(false);
   if (data.error) {
@@ -118,15 +132,32 @@ function render(data) {
   );
   if (data.total) {
     const table = el("table", "");
-    const head = table.createTHead().insertRow();
-    for (const column of data.columns) head.append(el("th", column));
+    // Explicit roles preserve the header associations when small screens stack cells.
+    table.setAttribute("role", "table");
+    const header = table.createTHead();
+    header.setAttribute("role", "rowgroup");
+    const head = header.insertRow();
+    head.setAttribute("role", "row");
+    for (const column of data.columns) {
+      const th = el("th", column);
+      th.scope = "col";
+      th.setAttribute("role", "columnheader");
+      head.append(th);
+    }
     const body = table.createTBody();
+    body.setAttribute("role", "rowgroup");
     for (const row of data.rows) {
       const tr = body.insertRow();
+      tr.setAttribute("role", "row");
       for (const col of data.columns) {
         const value = row[col];
-        tr.insertCell().textContent =
-          typeof value === "string" ? value : JSON.stringify(value);
+        const cell = tr.insertCell();
+        cell.setAttribute("role", "cell");
+        const label = el("span", "");
+        label.className = "field";
+        label.setAttribute("aria-hidden", "true");
+        label.dataset.column = col;
+        cell.append(label, el("span", typeof value === "string" ? value : JSON.stringify(value)));
       }
     }
     $("results").append(table);

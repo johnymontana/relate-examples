@@ -3,7 +3,7 @@
   "title": "Query a Markdown vault",
   "summary": "Fix a stale runbook, follow the history of a decision or change what an agent remembers. Edit the Markdown and rerun Cypher.",
   "description": "Open five small vaults in a Web Worker or try six guided exercises. The separate ADR explorer compares two queries over 749 decisions from Relate’s own documentation.",
-  "browser": "The first query loads 4.6 MiB of compressed WebAssembly. Edits stay in the tab. The CLI examples also run offline.",
+  "browser": "The first query loads 4.6 MiB of compressed WebAssembly. Edits stay in the tab. Download ten Markdown recipes to run locally.",
   "screenshot": "screenshot.png",
   "build": "python3 browser/site.py",
   "dist": "dist",

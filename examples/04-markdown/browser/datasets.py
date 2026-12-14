@@ -11,7 +11,7 @@ from relate_markdown_examples.store import ROOT, files, folder, query
 def build():
     with TemporaryDirectory() as tmp:
         projection = Path(tmp) / "okf"
-        project("okf", folder(6) / "acme_retail", projection)
+        paths = project("okf", folder(6) / "acme_retail", projection)
         projected = files(projection)
 
     def data(key, title, hint, notes, queries):
@@ -31,7 +31,7 @@ def build():
         data(
             "runbook",
             "Runbook",
-            "Change queue to outbox in the USES link, then run the query again.",
+            "Run Stale runbooks first. Select Decision/queue.md to see both incoming links. Then edit Runbook/retry.md to use outbox and run again.",
             first(notes, "Runbook/retry.md"),
             {
                 "Stale runbooks": query(1, "stale"),
@@ -41,7 +41,7 @@ def build():
         data(
             "context",
             "Architecture",
-            "Which decision applies to Exporter? Make ADR-19 accepted and inspect the assumptions in this one-hop replacement query.",
+            "Run Applicable decision. Follow ADR-12 to the requirement and test. Which alternative is still a proposal?",
             first(files(folder(2) / "vault"), "Decision/ADR-12.md"),
             {
                 "Applicable decision": query(2, "context").replace(
@@ -53,7 +53,7 @@ def build():
         data(
             "memory",
             "Memory",
-            "Change the pnpm note from proposed to accepted. Run again to see the new command and evidence.",
+            "Run Recall before changing anything. Then accept pnpm by changing proposed to accepted and run Recall again.",
             first(files(folder(4) / "vault"), "Memory/pnpm.md"),
             {
                 "Recall": query(4, "recall").replace("$scope", "'shop'"),
@@ -63,7 +63,7 @@ def build():
         data(
             "links",
             "Link syntax",
-            "Compare a list, a scalar and a body link. Change Guide to a missing name to make a stub.",
+            "Run Inspect to compare the three links. Change Guide to Missing in the LINKS list only and run again.",
             {
                 "Note/Example.md": '---\ntype: Note\nLINKS: ["[[Note/Guide]]"]\nscalar: "[[Note/Guide]]"\n---\nSee [[Note/Guide]].\n',
                 "Note/Guide.md": "---\ntype: Note\n---\nOriginal guide.\n",
@@ -75,14 +75,10 @@ def build():
         data(
             "okf",
             "OKF",
-            "These are projected Acme Retail notes. Which documents cite a retired metric? Inspect their source paths.",
+            "Run Retired metrics to find the two citations. Then try Shared policy to see which metrics depend on revenue recognition.",
             first(
                 projected,
-                next(
-                    k
-                    for k, v in projected.items()
-                    if 'path: "metrics/gross-margin.md"' in v
-                ),
+                next(k for k, path in paths.items() if path == "metrics/gross-margin.md"),
             ),
             {
                 "Retired metrics": query(6, "retired"),
@@ -91,6 +87,8 @@ def build():
         ),
     ]
     for case in cases:
+        if case["id"] == "okf":
+            case["paths"] = paths
         case["queries"]["All links"] = (
             "MATCH (a)-[r]->(b)\nRETURN coalesce(a.path,a.name) AS source, type(r) AS link,\n       coalesce(b.path,b.name) AS target ORDER BY source,link,target LIMIT 30"
         )

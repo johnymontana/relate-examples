@@ -24,7 +24,7 @@ def build():
         '  - "[[Decision/queue]]"', '  - "[[Decision/outbox]]"\n  - "[[Decision/queu]]"'
     )
     add("mixed", "Check every target",
-        "Run the check, then delete the line with queu and try again.",
+        "Run all three queries before editing. Which finds queu? Delete USES and both entries, then rerun Check every target.",
         mixed, retry, {
             "Check every target": """MATCH (r:Runbook)
 OPTIONAL MATCH (r)-[:USES]->(d:Decision)
@@ -39,7 +39,7 @@ LIMIT 20""",
     renamed = files(folder(1) / "vault")
     renamed["Decision/payment-queue.md"] = renamed.pop("Decision/queue.md")
     add("rename", "After a rename",
-        "Inspect the two queue nodes. Repair both links in retry.md and outbox.md, then rerun.",
+        "Run Inspect decisions and Stale runbooks. Change queue to payment-queue in retry.md and outbox.md, then rerun both.",
         renamed, retry, {
             "Inspect decisions": """MATCH (d:Decision)
 RETURN d.name AS decision, d.status AS status, d.body AS body
@@ -63,7 +63,7 @@ ORDER BY decision""",
             ) + "---\n"
     titles["ontology.yaml"] = (folder(3) / "ontology.yaml").read_text()
     add("search", "Search ADR titles",
-        "Search a sample of the title index. Replace checkpoint with imports or change a title.",
+        "Run Title index. Replace checkpoint with imports in the query and look for ADR-0155.",
         titles, next(k for k in titles if k.startswith("adr/0163")), {
             "Title index": query(3, "search").replace("$term", "'checkpoint'"),
             "All titles": "MATCH (a:adr) RETURN a.name, a.title ORDER BY a.name LIMIT 30",
@@ -73,7 +73,7 @@ ORDER BY decision""",
     last = "Decision/ADR-19.md"
     chain[last] = chain[last].replace("proposed", "accepted")
     add("chain", "Follow replacements",
-        "ADR-19 is accepted here. Compare the two queries, then set ADR-19 back to proposed.",
+        "Run Up to eight hops, then Applicable decision. Switch back to Up to eight hops. Does rejecting ADR-12 change the result?",
         chain, last, {
             "Up to eight hops": """MATCH (c:Component {name:'Exporter'})<-[:GOVERNS]-(old:Decision)
       <-[:SUPERSEDES*1..8]-(d:Decision)
@@ -92,7 +92,7 @@ LIMIT 10""",
         'SUPERSEDES:\n  - target: "[[Decision/ADR-07]]"\n    aspect: storage',
     )
     add("aspect", "What changed?",
-        "Edit the aspect on the relationship and run again.",
+        "Run Relationship properties. Change storage to file format in the note and run again.",
         aspect, middle, {
             "Relationship properties": """MATCH (d:Decision)-[r:SUPERSEDES]->(old:Decision)
 WHERE r.aspect IS NOT NULL
@@ -100,14 +100,15 @@ RETURN d.name, old.name, r.aspect""",
         })
     with TemporaryDirectory() as tmp:
         output = Path(tmp) / "projection"
-        project("obsidian", folder(7) / "notes", output)
+        paths = project("obsidian", folder(7) / "notes", output)
         obs = files(output)
     add("obsidian", "Obsidian backlinks",
-        "This is the adapter’s output. Inspect WIKILINK and the original paths, then edit the tags on Trails.",
-        obs, next(k for k,v in obs.items() if "Maps/Atlas.md" in v), {
+        "Run Backlinks. Select Maps/Trails.md, change routes to winter in tags and run again.",
+        obs, next(k for k, path in paths.items() if path == "Maps/Atlas.md"), {
             "Backlinks": query(7, "backlinks"),
             "Projected notes": "MATCH (n:Note) RETURN n.path, n.tags, n.body ORDER BY n.path",
         })
+    exercises["obsidian"]["paths"] = paths
     return exercises
 
 

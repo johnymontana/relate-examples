@@ -1,9 +1,9 @@
 # Relate examples
 
-[Open the gallery](https://johnymontana.github.io/relate-examples/) · [Download the Markdown examples](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) · [Relate](https://github.com/relatedb/relate)
+[Open the gallery](https://johnymontana.github.io/relate-examples/) · [Download the ten Markdown recipes](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) · [Relate](https://github.com/relatedb/relate)
 
 Run Cypher in your browser with **Relate 1.6.0**. Each example starts without an API key.
-For a quick first query, open **04**, change a decision in the editor and see which guidance comes back.
+For a quick first query, open [04 · Runbook](https://johnymontana.github.io/relate-examples/04-markdown/playground/#runbook) and run **Stale runbooks** before editing.
 
 | Demo | Try it | Code and setup |
 | --- | --- | --- |
@@ -16,9 +16,10 @@ The exercises use WebAssembly. Example 01 also fetches model weights. Example 02
 model replies and 03 includes precomputed vectors. Their optional live models have separate requirements.
 The evaluation in 02 records the original 1.3.0 prompts. The replay executes the saved Cypher on 1.6.0.
 
-## Run just the Markdown examples
+## Run the ten recipes in example 04
 
 Install [uv](https://docs.astral.sh/uv/) and the [Relate 1.6.0 CLI](https://github.com/relatedb/relate/releases/tag/v1.6.0).
+The first nine recipes use Python and the CLI. Recipe 10 and `./run.sh` need Node.js 22+. With an older or missing Node, `demo --all` gives you a browser link for recipe 10.
 Start in this repository or in the `relate-examples` directory from the ZIP.
 
 ```bash

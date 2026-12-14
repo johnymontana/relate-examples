@@ -9,6 +9,12 @@ dist = root / "dist"
 if dist.exists():
     shutil.rmtree(dist)
 shutil.copytree(root / "docs", dist)
+# The unbuilt docs also work inside the ZIP, without the gallery or a nested ZIP.
+index = dist / "index.html"
+gallery = "https://johnymontana.github.io/relate-examples/"
+index.write_text(index.read_text()
+                 .replace(gallery + "04-markdown/markdown.zip", "markdown.zip")
+                 .replace(f'href="{gallery}"', 'href="../"'))
 # Keep one versioned runtime per build, including its notices.
 play = dist / "playground"
 runtime = dist / "assets" / "relate-1.6.0"
