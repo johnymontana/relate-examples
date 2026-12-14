@@ -10,11 +10,11 @@ Install the [Relate 1.6.0 CLI](https://github.com/relatedb/relate/releases/tag/v
 
 ### Get the files
 
-[Download the ZIP](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) and unpack it, then skip to the `cd` command below. Or clone the repository. The optional checkout selects the exact code tested for the article.
+[Download the ZIP](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) and unpack it, then skip to the `cd` command below. Or clone the repository. The optional checkout selects the code tested for the article. The article links to the following revision, which updates only this README to record the tested commit.
 
 ```sh
 git clone https://github.com/johnymontana/relate-examples.git
-git -C relate-examples checkout 520f2664943e248dcc3c0f9ae13342054c253166
+git -C relate-examples checkout f7a3eb9a0771e637df2e2570d35916de5b55453a
 ```
 
 ### Find the stale runbook
