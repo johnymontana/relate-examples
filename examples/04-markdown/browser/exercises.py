@@ -18,34 +18,38 @@ def build():
             files={focus: notes[focus], **notes}, queries=queries,
         )
 
+    def change(key, label, path, before, after):
+        exercises[key].setdefault("changes", []).append(
+            dict(label=label, path=path, before=before, after=after)
+        )
+
     retry = "Runbook/retry.md"
-    mixed = files(folder(1) / "vault")
-    mixed[retry] = mixed[retry].replace(
-        '  - "[[Decision/queue]]"', '  - "[[Decision/outbox]]"\n  - "[[Decision/queu]]"'
-    )
-    add("mixed", "Check every target",
-        "Run all three queries before editing. Which finds queu? Delete USES and both entries, then rerun Check every target.",
-        mixed, retry, {
-            "Check every target": """MATCH (r:Runbook)
-OPTIONAL MATCH (r)-[:USES]->(d:Decision)
-WITH r, d
-WHERE d.status IS NULL OR d.status <> 'accepted'
-RETURN r.name AS runbook, d.name AS target, d.status AS status
-LIMIT 20""",
+    refund = "Runbook/refund.md"
+    mixed = {**files(folder(1) / "vault"), **files(folder(1) / "audit")}
+    add("mixed", "Audit four runbooks",
+        "Compare all three checks. Which one flags refund even though it already links to outbox? Remove the typo and check again.",
+        mixed, refund, {
+            "Check every target": query(1, "targets"),
             "Stale runbooks": query(1, "stale"),
             "Missing or inactive": query(1, "missing"),
         })
+    change("mixed", "Remove the typo", refund, '  - "[[Decision/queu]]"\n', "")
 
     renamed = files(folder(1) / "vault")
     renamed["Decision/payment-queue.md"] = renamed.pop("Decision/queue.md")
     add("rename", "After a rename",
-        "Run Inspect decisions and Stale runbooks. Change queue to payment-queue in retry.md and outbox.md, then rerun both.",
+        "Fix retry first. Why does Stale runbooks go quiet while Possible stubs still finds queue? Fix outbox next.",
         renamed, retry, {
             "Inspect decisions": """MATCH (d:Decision)
 RETURN d.name AS decision, d.status AS status, d.body AS body
 ORDER BY decision""",
             "Stale runbooks": query(1, "stale"),
+            "Possible stubs": """MATCH (d:Decision)
+WHERE d.status IS NULL AND d.body IS NULL
+RETURN d.name AS candidate ORDER BY candidate LIMIT 20""",
         })
+    for label, path in [("Fix retry", retry), ("Fix outbox", "Decision/outbox.md")]:
+        change("rename", label, path, "[[Decision/queue]]", "[[Decision/payment-queue]]")
 
     # A real full-text index, recreated by Relate when opening the vault.
     nodes = json.loads((REPORT / "nodes.json").read_text())
@@ -54,60 +58,83 @@ ORDER BY decision""",
     titles = {}
     for name, props in nodes.items():
         if name in sample:
-            links = [f"[[adr/{n}]]" for n in props["REFERENCES"] if n in sample]
             header = {"type": "adr", "title": props["title"], "status": props["status"]}
-            if links:
-                header["REFERENCES"] = links
+            for kind in ("REFERENCES", "SUPERSEDES"):
+                links = [f"[[adr/{n}]]" for n in props[kind] if n in sample]
+                if links:
+                    header[kind] = links
             titles[f"adr/{name}.md"] = "---\n" + "".join(
                 f"{key}: {json.dumps(val)}\n" for key, val in header.items()
             ) + "---\n"
     titles["ontology.yaml"] = (folder(3) / "ontology.yaml").read_text()
-    add("search", "Search ADR titles",
-        "Run Title index. Replace checkpoint with imports in the query and look for ADR-0155.",
-        titles, next(k for k in titles if k.startswith("adr/0163")), {
+    reader = next(k for k in titles if k.startswith("adr/0155"))
+    add("search", "The missing citation",
+        "Compare Missing at least one with Missing all on 14 ADRs. Add the citation to ADR-0176 and rerun the first query. The release report stays unchanged.",
+        titles, reader, {
+            "Missing at least one": query(3, "omitted"),
+            "Missing all": query(3, "none"),
+            "ADR-0155 citations": """MATCH (a:adr)-[:REFERENCES]->(b:adr)
+WHERE a.name STARTS WITH '0155-'
+RETURN b.name AS citation, b.title AS title
+ORDER BY citation LIMIT 20""",
             "Title index": query(3, "search").replace("$term", "'checkpoint'"),
-            "All titles": "MATCH (a:adr) RETURN a.name, a.title ORDER BY a.name LIMIT 30",
+            "All titles": "MATCH (a:adr) RETURN a.name AS decision, a.title AS title ORDER BY decision LIMIT 30",
         })
+    change("search", "Cite ADR-0176", reader, 'REFERENCES: [',
+           'REFERENCES: ["[[adr/0176-graph-examples-report-only-nightly]]", ')
 
     chain = files(folder(2) / "vault")
     last = "Decision/ADR-19.md"
+    middle = "Decision/ADR-12.md"
     chain[last] = chain[last].replace("proposed", "accepted")
     add("chain", "Follow replacements",
-        "Run Up to eight hops, then Applicable decision. Switch back to Up to eight hops. Does rejecting ADR-12 change the result?",
-        chain, last, {
-            "Up to eight hops": """MATCH (c:Component {name:'Exporter'})<-[:GOVERNS]-(old:Decision)
-      <-[:SUPERSEDES*1..8]-(d:Decision)
-WHERE d.status = 'accepted'
-  AND NOT EXISTS {
-    MATCH (:Decision {status:'accepted'})-[:SUPERSEDES]->(d)
-  }
-RETURN DISTINCT d.name AS decision, d.body AS guidance
-LIMIT 10""",
+        "Compare Applicable decision with Up to eight hops. Reject ADR-12, then compare the longer traversal with Check every step.",
+        chain, middle, {
+            "Up to eight hops": query(2, "chain"),
             "Applicable decision": query(2, "context").replace("$component", "'Exporter'"),
+            "Check every step": query(2, "strict"),
         })
+    change("chain", "Reject ADR-12", middle, "status: accepted", "status: rejected")
+
     aspect = files(folder(2) / "vault")
-    middle = "Decision/ADR-12.md"
+    aspect["Decision/ADR-07.md"] += "Deliver the whole region on a USB drive.\n"
     aspect[middle] = aspect[middle].replace(
         'SUPERSEDES: ["[[Decision/ADR-07]]"]',
         'SUPERSEDES:\n  - target: "[[Decision/ADR-07]]"\n    aspect: storage',
     )
-    add("aspect", "What changed?",
-        "Run Relationship properties. Change storage to file format in the note and run again.",
-        aspect, middle, {
+    delivery = "Decision/ADR-20.md"
+    aspect[delivery] = """---
+type: Decision
+status: accepted
+SUPERSEDES:
+  - target: "[[Decision/ADR-07]]"
+    aspect: delivery
+---
+Send the update over the field office network before departure.
+"""
+    add("aspect", "Two parts of one decision",
+        "Both decisions replace ADR-07. Which one governs delivery? Change ADR-20’s aspect to storage and rerun both queries.",
+        aspect, delivery, {
             "Relationship properties": """MATCH (d:Decision)-[r:SUPERSEDES]->(old:Decision)
 WHERE r.aspect IS NOT NULL
-RETURN d.name, old.name, r.aspect""",
+RETURN d.name AS decision, old.name AS original, r.aspect AS aspect
+ORDER BY decision LIMIT 10""",
+            "Delivery guidance": query(2, "delivery"),
         })
+    change("aspect", "Move ADR-20 to storage", delivery, "aspect: delivery", "aspect: storage")
     with TemporaryDirectory() as tmp:
         output = Path(tmp) / "projection"
         paths = project("obsidian", folder(7) / "notes", output)
         obs = files(output)
-    add("obsidian", "Obsidian backlinks",
-        "Run Backlinks. Select Maps/Trails.md, change routes to winter in tags and run again.",
-        obs, next(k for k, path in paths.items() if path == "Maps/Atlas.md"), {
+    notice = next(k for k, path in paths.items() if path == "Notices/Winter-closure.md")
+    add("obsidian", "Which trips need review?",
+        "Run Trips to review. Open the route again and rerun. Backlinks still lists both notes pointing to Trails.",
+        obs, notice, {
+            "Trips to review": query(7, "closures"),
             "Backlinks": query(7, "backlinks"),
-            "Projected notes": "MATCH (n:Note) RETURN n.path, n.tags, n.body ORDER BY n.path",
+            "Projected notes": "MATCH (n:Note) RETURN n.path AS path, n.tags AS tags, n.body AS body ORDER BY path LIMIT 20",
         })
+    change("obsidian", "Reopen the route", notice, 'status: "closed"', 'status: "open"')
     exercises["obsidian"]["paths"] = paths
     return exercises
 

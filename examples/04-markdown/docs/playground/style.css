@@ -314,7 +314,7 @@ td {
 @media (max-width: 830px), (pointer: coarse) {
   textarea, select { font-size: 16px; }
 }
-@media (max-width: 540px) {
+@media (max-width: 720px) {
   #results { max-height: 19rem; }
   table, tbody, tr { display: block; }
   thead {
@@ -408,4 +408,22 @@ summary {
   .exercise .bar { gap: 6px; }
   .exercise .bar span { font-size: 11px; }
   .exercise #network { margin-inline: -4px; }
+}
+
+#changes { margin: 8px 0 0; }
+#changes:empty { display: none; }
+#changes button { color: var(--blue); }
+#changes button:disabled { cursor: default; }
+#routes { max-height: 275px; background: var(--wash); border-radius: 10px; }
+.flow button.edge {
+  font: bold 12px var(--code);
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid currentColor;
+  padding: 6px 0;
+  background: none;
+}
+.flow button.edge:hover { text-decoration: underline; }
+@media (max-width: 490px) {
+  .flow button.edge { font-size: 10px; }
 }

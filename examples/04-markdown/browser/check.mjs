@@ -1,77 +1,195 @@
 // The gallery CI installs Playwright once, in example 01.
-import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { start } from '../../../lib/serve.mjs';
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { start } from "../../../lib/serve.mjs";
 
-const { chromium } = createRequire(new URL('../../01-wasm-extract/package.json', import.meta.url))('playwright');
+const { chromium } = createRequire(
+  new URL("../../01-wasm-extract/package.json", import.meta.url),
+)("playwright");
 const cases = [
-  ['#runbook', 'outbox'],
-  ['#context', 'ADR-12'],
-  ['#memory', 'npm'],
-  ['#links', 'Guide'],
-  ['#okf', 'gross-margin'],
-  ['?exercise=mixed', 'queu'],
-  ['?exercise=rename', 'payment-queue'],
-  ['?exercise=search', '0163'],
-  ['?exercise=chain', 'ADR-19'],
-  ['?exercise=aspect', 'storage'],
-  ['?exercise=obsidian', 'Trails.md'],
+  ["#runbook", "outbox"],
+  ["#context", "ADR-12"],
+  ["#memory", "npm"],
+  ["#links", "Guide"],
+  ["#okf", "gross-margin"],
+  ["?exercise=mixed", "queu"],
+  ["?exercise=rename", "payment-queue"],
+  ["?exercise=search", "0155"],
+  ["?exercise=chain", "ADR-19"],
+  ["?exercise=aspect", "storage"],
+  ["?exercise=obsidian", "Trails.md"],
 ];
 
-const server = await start({ example: '04-markdown' });
+const server = await start({ example: "04-markdown" });
 let browser;
 try {
   browser = await chromium.launch();
   for (const width of [1200, 375, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 860 } });
     const errors = [];
-    page.on('pageerror', e => errors.push(e.message));
+    page.on("pageerror", (e) => errors.push(e.message));
     for (const [suffix, answer] of cases) {
-      await page.goto(server.base + 'playground/' + suffix);
-      await page.locator('#run').click();
-      await page.locator('#status').filter({ hasText: /row|error|failed/i }).waitFor();
-      assert.ok((await page.locator('#results').innerText()).includes(answer), suffix);
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), suffix);
-      assert.ok(await page.locator('#results').evaluate(e => e.scrollWidth <= e.clientWidth), suffix);
+      await page.goto(server.base + "playground/" + suffix);
+      await page.locator("#run").click();
+      await page
+        .locator("#status")
+        .filter({ hasText: /row|error|failed/i })
+        .waitFor();
+      assert.ok(
+        (await page.locator("#results").innerText()).includes(answer),
+        suffix,
+      );
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        suffix,
+      );
+      assert.ok(
+        await page
+          .locator("#results")
+          .evaluate((e) => e.scrollWidth <= e.clientWidth),
+        suffix,
+      );
       if (width < 400) {
-        assert.ok(await page.locator('#note').evaluate(e => parseFloat(getComputedStyle(e).fontSize) >= 16));
-        assert.ok(await page.locator('td .field').first().isVisible());
+        assert.ok(
+          await page
+            .locator("#note")
+            .evaluate((e) => parseFloat(getComputedStyle(e).fontSize) >= 16),
+        );
+        assert.ok(await page.locator("td .field").first().isVisible());
       }
-      if (suffix.includes('obsidian')) {
+      if (suffix.includes("obsidian")) {
         const option = page.locator('#path option[value="Note/n0002.md"]');
         assert.match(await option.textContent(), /Maps\/Trails.md/);
       }
-      const labels = await page.locator('#network').evaluate(graph => {
-        const labels = [...graph.querySelectorAll('.edge-label')];
+      const labels = await page.locator("#network").evaluate((graph) => {
+        const labels = [...graph.querySelectorAll(".edge-label")];
         for (const t of labels) {
-          const font = parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a;
-          if (graph.clientWidth < 510 && font < 12) throw new Error('Small label ' + font);
+          const font =
+            parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a;
+          if (graph.clientWidth < 510 && font < 12)
+            throw new Error("Small label " + font);
         }
-        const boxes = labels.map(t => t.getBBox());
-        for (const path of graph.querySelectorAll('path[marker-end]')) {
+        const boxes = labels.map((t) => t.getBBox());
+        for (const path of graph.querySelectorAll("path[marker-end]")) {
           const length = path.getTotalLength();
           for (let i = 0; i <= length; i++) {
             const { x, y } = path.getPointAtLength(i);
-            const hit = boxes.findIndex(b => x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height);
-            if (hit >= 0) throw new Error('Line crosses ' + labels[hit].textContent);
+            const hit = boxes.findIndex(
+              (b) =>
+                x >= b.x &&
+                x <= b.x + b.width &&
+                y >= b.y &&
+                y <= b.y + b.height,
+            );
+            if (hit >= 0)
+              throw new Error("Line crosses " + labels[hit].textContent);
           }
         }
-        return labels.map(t => t.textContent);
+        return labels.map((t) => t.textContent);
       });
-      if (suffix === '#context') assert.deepEqual(labels.sort(), ['REFERENCES', 'SUPERSEDES', 'SUPERSEDES']);
+      if (suffix === "#context")
+        assert.deepEqual(labels.sort(), [
+          "REFERENCES",
+          "SUPERSEDES",
+          "SUPERSEDES",
+        ]);
+      const run = async (name, rows) => {
+        if (name) await page.locator("#example").selectOption(name);
+        await page.locator("#run").click();
+        await page
+          .locator("#status")
+          .filter({ hasText: /row|error|failed/i })
+          .waitFor();
+        assert.match(
+          await page.locator("#status").innerText(),
+          new RegExp("^" + rows + " row"),
+          suffix,
+        );
+      };
+      if (suffix === "#runbook") {
+        await page.locator("#matches summary").click();
+        await page
+          .locator("#routes button.edge")
+          .filter({ hasText: "SUPERSEDES" })
+          .click();
+        assert.equal(
+          await page.locator("#path").inputValue(),
+          "Decision/outbox.md",
+        );
+        assert.equal(
+          await page
+            .locator("#note")
+            .evaluate((e) => e.value.slice(e.selectionStart, e.selectionEnd)),
+          "[[Decision/queue]]",
+        );
+      }
+      if (suffix === "#okf") {
+        await page.locator("#original").click();
+        await run("Metric policies", 3);
+        await run("Count notes and links", 1);
+        assert.deepEqual(await page.locator("tbody td").allTextContents(), [
+          "9",
+          "0",
+        ]);
+        await page.locator("#projected").click();
+        await run("Count notes and links", 1);
+        assert.deepEqual(await page.locator("tbody td").allTextContents(), [
+          "9",
+          "22",
+        ]);
+        await page.locator("#example").selectOption("Retired metrics");
+      }
+      const expected = {
+        "#runbook": [0, 0],
+        "#context": [1],
+        "#memory": [1, 2],
+        "#links": [2],
+        "#okf": [0],
+        "?exercise=mixed": [2],
+        "?exercise=rename": [3, 2],
+        "?exercise=search": [0],
+        "?exercise=chain": [1],
+        "?exercise=aspect": [2],
+        "?exercise=obsidian": [0],
+      }[suffix];
+      const changes = page.locator("#changes button");
+      assert.equal(await changes.count(), expected.length);
+      for (const [index, count] of expected.entries()) {
+        await changes.nth(index).click();
+        assert.ok(await changes.nth(index).isDisabled());
+        await run(null, count);
+        assert.match(
+          await page.locator("#status").innerText(),
+          /Previously|Values changed|Same rows/,
+        );
+      }
+      if (suffix === "#okf") {
+        await page.locator("#original").click();
+        await page.locator("#projected").click();
+        await run(null, 0);
+      }
+      if (suffix === "#memory") await run("Conflicts", 1);
+      if (suffix === "#runbook") await run("Check every target", 1);
+      if (suffix === "#context") await run("Requirements without tests", 1);
+      if (suffix.includes("aspect")) await run("Delivery guidance", 0);
+      if (suffix.includes("chain")) await run("Check every step", 0);
+      await page.locator("#reset").click();
+      assert.ok(await changes.first().isEnabled());
     }
     // A second deep link in the same tab only changes the fragment.
-    await page.goto(server.base + 'playground/#runbook');
+    await page.goto(server.base + "playground/#runbook");
     await page.locator('[data-id="runbook"][aria-pressed="true"]').waitFor();
-    await page.locator('#note').fill('Keep this edit');
-    await page.goto(server.base + 'playground/#memory');
+    await page.locator("#note").fill("Keep this edit");
+    await page.goto(server.base + "playground/#memory");
     await page.locator('[data-id="memory"][aria-pressed="true"]').waitFor();
     await page.locator('[data-id="runbook"]').click();
-    assert.equal(new URL(page.url()).hash, '#runbook');
-    assert.equal(await page.locator('#note').inputValue(), 'Keep this edit');
+    assert.equal(new URL(page.url()).hash, "#runbook");
+    assert.equal(await page.locator("#note").inputValue(), "Keep this edit");
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(width + 'px: five datasets and six exercises passed');
+    console.log(width + "px: five datasets and six exercises passed");
   }
 } finally {
   await browser?.close();

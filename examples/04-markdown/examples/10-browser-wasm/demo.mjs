@@ -5,63 +5,146 @@ import assert from "node:assert/strict";
 const read = (file) =>
   readFileSync(new URL("../../docs/playground/" + file, import.meta.url));
 await init({ module_or_path: gunzipSync(read("vault.wasm.gz")) });
-for (const data of JSON.parse(read("datasets.json"))) {
-  for (const [label, text] of Object.entries(data.queries)) {
-    const result = JSON.parse(query(JSON.stringify(data.files), text));
-    assert.equal(result.error, null);
-    console.log(data.id, label, result.rows.length);
+const tabs = JSON.parse(read("datasets.json"));
+const samples = Object.fromEntries(tabs.map((d) => [d.id, d]));
+samples.original = samples.okf.original;
+Object.assign(samples, JSON.parse(read("exercises.json")));
+
+function run(id, preset) {
+  const { files, queries } = samples[id];
+  const text = queries[preset || Object.keys(queries)[0]];
+  assert(text, id + " " + preset);
+  const { rows, error } = JSON.parse(query(JSON.stringify(files), text));
+  assert.equal(error, null);
+  return rows;
+}
+function edit(id, label) {
+  const { files, changes } = samples[id];
+  const { path, before, after } = changes.find((c) => c.label === label);
+  assert(files[path].includes(before), label);
+  files[path] = files[path].replace(before, after);
+}
+for (const [id, sample] of Object.entries(samples)) {
+  for (const name of Object.keys(sample.queries)) {
+    console.log(id, name, run(id, name).length);
   }
 }
 assert.match(
   JSON.parse(query('{"Note/example.md":"hello"}', "CREATE (:Test)")).error,
   /read.only/i,
 );
-
-const exercises = JSON.parse(read("exercises.json"));
-const run = (id, index=0) => {
-  const {files, queries} = exercises[id];
-  const {rows, error} = JSON.parse(query(JSON.stringify(files), Object.values(queries)[index]));
-  assert.equal(error, null);
-  return rows;
-};
-for (const [id, sample] of Object.entries(exercises)) {
-  for (const [i, name] of Object.keys(sample.queries).entries()) {
-    console.log(id, name, run(id, i).length);
-  }
-}
-assert.equal(run("mixed")[0].target,"queu");
-assert.equal(run("mixed",1).length,0);
-assert.equal(run("rename").find(d=>d.decision==="queue").body,null);
-assert.equal(run("rename",1)[0].uses,"queue");
-assert(run("search").some(d=>d.decision.startsWith("0163")));
-assert.equal(run("chain")[0].decision,"ADR-19");
-assert.equal(run("chain",1)[0].decision,"ADR-12");
-assert.equal(run("aspect")[0]["r.aspect"],"storage");
-assert.equal(run("obsidian")[0].destination,"Maps/Trails.md");
-
-// Follow the edits in the article, keeping the baseline fixtures above intact.
-const { mixed, rename, chain, search, aspect, obsidian } = exercises;
-assert.equal(run("mixed", 2).length, 0);
-mixed.files["Runbook/retry.md"] = mixed.files["Runbook/retry.md"].replace(
-  /USES:\n(  - [^\n]+\n)+/, "",
+assert.match(run("runbook")[0].guidance, /same transaction/);
+edit("runbook", "Use outbox");
+assert.equal(run("runbook").length, 0);
+edit("runbook", "Add a broken link");
+assert.equal(run("runbook", "Missing or inactive").length, 0);
+assert.equal(run("runbook", "Check every target")[0].target, "queu");
+assert.deepEqual(
+  run("mixed").map((r) => r.target),
+  ["queu", "queue", null],
 );
-assert.deepEqual(run("mixed"), [{ runbook: "retry", target: null, status: null }]);
-for (const key of ["Runbook/retry.md", "Decision/outbox.md"]) {
-  rename.files[key] = rename.files[key].replace("Decision/queue", "Decision/payment-queue");
-}
-assert.equal(run("rename").length, 2);
-assert.equal(run("rename", 1)[0].uses, "payment-queue");
-search.queries["Title index"] = search.queries["Title index"].replace("checkpoint", "imports");
-assert(run("search").some(d => d.decision.startsWith("0155")));
-const middle = "Decision/ADR-12.md";
-const last = "Decision/ADR-19.md";
-chain.files[middle] = chain.files[middle].replace("accepted", "rejected");
+edit("mixed", "Remove the typo");
+assert.deepEqual(
+  run("mixed").map((r) => r.runbook),
+  ["retry", "settlement"],
+);
+assert.equal(run("rename").find((d) => d.decision === "queue").body, null);
+assert.equal(run("rename", "Stale runbooks")[0].uses, "queue");
+edit("rename", "Fix retry");
+assert.equal(run("rename", "Stale runbooks").length, 0);
+assert.equal(run("rename", "Possible stubs")[0].candidate, "queue");
+edit("rename", "Fix outbox");
+assert.equal(run("rename", "Possible stubs").length, 0);
+assert.equal(run("rename", "Stale runbooks")[0].uses, "payment-queue");
+assert.equal(run("links", "Inspect properties")[0].scalar, "[[Note/Guide]]");
+edit("links", "Make RELATED a list");
+assert.deepEqual(
+  run("links").map((d) => d.relationship),
+  ["LINKS", "RELATED"],
+);
+assert.equal(run("links", "Inspect properties")[0].scalar, null);
+
+const [citation] = run("search");
+assert.deepEqual(
+  [citation.reader, citation.retired, citation.replacement].map((s) =>
+    s.slice(0, 4),
+  ),
+  ["0155", "0144", "0176"],
+);
+assert.equal(run("search", "Missing all").length, 0);
+edit("search", "Cite ADR-0176");
+assert.equal(run("search").length, 0);
+assert.equal(run("search", "ADR-0155 citations").length, 3);
+assert(run("search", "Title index").some((r) => r.decision.startsWith("0163")));
+const index = samples.search.queries;
+index["Title index"] = index["Title index"].replace("checkpoint", "imports");
+assert(run("search", "Title index").some((r) => r.decision.startsWith("0155")));
+
+const [context] = run("context");
+assert.match(context.check, /untouched tiles/);
+edit("context", "Remove VERIFIES");
+assert.deepEqual(run("context"), [{ ...context, test: null, check: null }]);
+assert.equal(
+  run("context", "Requirements without tests")[0].requirement,
+  "Offline",
+);
+assert.equal(run("chain", "Applicable decision")[0].decision, "ADR-12");
+assert.deepEqual(run("chain")[0].route, ["ADR-19", "ADR-12", "ADR-07"]);
+assert.deepEqual(run("chain", "Check every step"), run("chain"));
+edit("chain", "Reject ADR-12");
 assert.equal(run("chain")[0].decision, "ADR-19");
-chain.files[middle] = chain.files[middle].replace("rejected", "accepted");
-chain.files[last] = chain.files[last].replace("accepted", "proposed");
-assert.equal(run("chain")[0].decision, "ADR-12");
-aspect.files[middle] = aspect.files[middle].replace("storage", "file format");
-assert.equal(run("aspect")[0]["r.aspect"], "file format");
-const trails = Object.keys(obsidian.paths).find(k => obsidian.paths[k] === "Maps/Trails.md");
-obsidian.files[trails] = obsidian.files[trails].replace("routes", "winter");
-assert.deepEqual(run("obsidian")[0].tags, ["winter"]);
+assert.equal(run("chain", "Check every step").length, 0);
+assert.equal(run("aspect", "Delivery guidance")[0].decision, "ADR-20");
+edit("aspect", "Move ADR-20 to storage");
+assert.deepEqual(
+  run("aspect").map((r) => r.aspect),
+  ["storage", "storage"],
+);
+assert.equal(run("aspect", "Delivery guidance").length, 0);
+
+assert.deepEqual(run("original", "Count notes and links"), [
+  { notes: 9, links: 0 },
+]);
+assert.deepEqual(
+  run("original").map((r) => r.policy),
+  ["margin-standard", "revenue-recognition", "revenue-recognition"],
+);
+assert.deepEqual(run("okf", "Count notes and links"), [
+  { notes: 9, links: 22 },
+]);
+assert.equal(
+  run("okf", "Shared policy")[0].policy,
+  "policies/revenue-recognition.md",
+);
+edit("okf", "Mark legacy metric stable");
+assert.equal(run("okf").length, 0);
+assert.match(
+  samples.original.files["metrics/gross-margin-legacy.md"],
+  /status: deprecated/,
+);
+assert.equal(run("obsidian")[0].plan, "Trips/Winter.md");
+edit("obsidian", "Reopen the route");
+assert.equal(run("obsidian").length, 0);
+assert.deepEqual(
+  run("obsidian", "Backlinks").map((r) => r.backlink),
+  ["Maps/Atlas.md", "Trips/Winter.md"],
+);
+assert.equal(run("memory")[0].memory, "cli");
+edit("memory", "Accept pnpm");
+assert.equal(run("memory")[0].source, "ci");
+assert.equal(run("memory", "History")[0].priorStatus, "accepted");
+const scoped = samples.memory.queries.Recall;
+samples.memory.queries.Recall = scoped.replace(
+  "MATCH (:Memory {scope:'shop',",
+  "MATCH (:Memory {",
+);
+assert.equal(run("memory").length, 0);
+samples.memory.queries.Recall = scoped;
+edit("memory", "Accept Bun for the same job");
+assert.deepEqual(
+  run("memory").map((r) => r.memory),
+  ["draft", "pnpm"],
+);
+assert.deepEqual(run("memory", "Conflicts"), [
+  { original: "cli", first: "draft", second: "pnpm" },
+]);

@@ -8,7 +8,7 @@ Install Docker and clone [agent-lab](https://github.com/johnymontana/agent-lab) 
 bash experiments/agent-lab/lab.sh ../../../agent-lab/agent-lab
 ```
 
-This builds a minimal Linux image with a checksum-verified Relate 1.6.0 CLI. It sends the three runbook notes through stdin and runs the query with `agent-lab shell`. On arm64 the first container returned `{"runbook":"retry","uses":"queue","replacement":"outbox"}`. A second invocation printed `Fresh workspace verified`. This checks reproducibility and isolation. Neither invocation uses a model or a provider key.
+This builds a minimal Linux image with a checksum-verified Relate 1.6.0 CLI. It sends the three runbook notes through stdin and runs the query with `agent-lab shell`. On arm64 the first container returned `{"runbook":"retry","uses":"queue","replacement":"outbox","guidance":"Commit the event and the payment in the same transaction."}`. A second invocation printed `Fresh workspace verified`. This checks reproducibility and isolation. Neither invocation uses a model or a provider key.
 
 ## Optional controlled comparison
 

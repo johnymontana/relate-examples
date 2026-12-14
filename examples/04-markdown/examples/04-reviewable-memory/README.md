@@ -42,6 +42,8 @@ relate query -d working/memory --read-only --mode table \
 
 The query checks scope and acceptance on both ends. The Python wrapper also checks for conflicting accepted replacements and cycles before recall. History is bounded at eight hops. Check malformed links separately.
 
+In the browser, accept pnpm and run **History** to compare the new evidence with the previous instruction. Then accept the competing Bun proposal. That shortcut redirects `draft.md` to replace `cli` and sets its status to accepted. **Recall** returns both proposals. [Conflicts](conflicts.cypher) identifies the common predecessor. The Python CLI refuses recall in that state.
+
 ## A project instruction for a coding agent
 
 After initializing the working copy, try this in an `AGENTS.md` for a disposable checkout. Run from the example 04 directory.

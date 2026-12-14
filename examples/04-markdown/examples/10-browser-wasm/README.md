@@ -19,3 +19,5 @@ Visit http://127.0.0.1:8000/playground/ and run a query. Each run opens a fresh 
 Serving `docs/` runs the playground and ADR report offline. The gallery and ZIP links go to the public site. In a full Git checkout, run `python3 browser/site.py` and serve `dist/` instead to test the generated ZIP.
 
 Regenerate data with `uv run browser/datasets.py` and `uv run browser/exercises.py`. To rebuild the checked-in runtime install Rust 1.100.1 with rustup and wasm-pack, then run `bash browser/build.sh`. The script installs the WebAssembly target and builds against Cargo.lock.
+
+The 48 presets cover both OKF views. The Node check also applies each guided edit and checks the changed answers. The Python test writes each fixture to disk and checks native query counts against the same expected output. **Trace matching links** appears on supported presets with matching paths. Click a relationship to select its wikilink. Custom Cypher still shows the selected file’s neighbors. The previous result summary compares runs of the selected preset in the current view.

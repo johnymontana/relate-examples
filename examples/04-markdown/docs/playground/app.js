@@ -35,6 +35,7 @@ let datasets,
   busy = false;
 let idle;
 const edits = new Map();
+const previous = new Map();
 function status(text, error = false) {
   $("status").textContent = text;
   $("status").className = error ? "error" : "";
@@ -42,6 +43,7 @@ function status(text, error = false) {
 function clear() {
   links = null;
   $("graph").hidden = true;
+  $("matches").hidden = true;
   $("results").replaceChildren();
   status("");
 }
@@ -57,18 +59,78 @@ function preset() {
   $("cypher").value = active.queries[$("example").value];
   clear();
 }
+// Apply only the specified snippet, keeping unrelated edits in the same note.
+function updateChanges() {
+  for (const [i, button] of [...$("changes").children].entries()) {
+    const { path, before, after } = active.changes[i];
+    button.disabled =
+      busy ||
+      !files[path].includes(before) ||
+      (after.includes(before) && files[path].includes(after));
+  }
+}
+function showText(path, start, length) {
+  $("path").value = path;
+  file();
+  const editor = $("note");
+  editor.setSelectionRange(start, start + length);
+  editor.focus();
+}
+function changeNote({ path, before, after }) {
+  const start = files[path].indexOf(before);
+  if (start < 0) return;
+  files[path] = files[path].replace(before, () => after);
+  clear();
+  showText(path, start, after.length);
+  updateChanges();
+  status("Edited " + filename(path) + ". Run the query again.");
+}
 function select(id, reset = false) {
   if (busy) stop();
-  active = datasets.find((d) => d.id === id) || datasets[0];
-  if (reset || !edits.has(id)) edits.set(id, { ...active.files });
-  files = edits.get(id);
+  const tab =
+    datasets.find((d) => d.id === id || d.original?.id === id) || datasets[0];
+  active = tab.original?.id === id ? tab.original : tab;
+  $("views").hidden = !tab.original;
+  $("original").setAttribute("aria-pressed", active === tab.original);
+  $("projected").setAttribute("aria-pressed", active === tab);
+  if (reset || !edits.has(active.id)) {
+    edits.set(active.id, { ...active.files });
+    previous.set(active.id, new Map());
+  }
+  files = edits.get(active.id);
   for (const button of $("cases").children)
-    button.setAttribute("aria-pressed", button.dataset.id === active.id);
+    button.setAttribute("aria-pressed", button.dataset.id === tab.id);
   $("hint").textContent = active.hint;
-  $("path").replaceChildren(...Object.keys(files).map((k) => new Option(filename(k), k)));
-  $("example").replaceChildren(
-    ...Object.keys(active.queries).map((k) => new Option(k, k)),
+  $("path").replaceChildren(
+    ...Object.keys(files).map((k) => new Option(filename(k), k)),
   );
+  $("changes").replaceChildren(
+    ...(active.changes || []).map((change) => {
+      const button = el("button", change.label);
+      button.title = filename(change.path);
+      button.onclick = () => changeNote(change);
+      return button;
+    }),
+  );
+  updateChanges();
+  $("example").replaceChildren();
+  const guided = el("optgroup", ""),
+    explore = el("optgroup", "");
+  guided.label = "Guided queries";
+  explore.label = "Explore the vault";
+  for (const name of Object.keys(active.queries)) {
+    const group = [
+      "All links",
+      "Note contents",
+      "All titles",
+      "Projected notes",
+    ].includes(name)
+      ? explore
+      : guided;
+    group.append(new Option(name, name));
+  }
+  $("example").append(guided);
+  if (explore.children.length) $("example").append(explore);
   preset();
   file();
 }
@@ -80,6 +142,7 @@ function node(path, title) {
   button.prepend(el("small", path.split("/")[0]));
   button.disabled = !Object.hasOwn(files, path);
   button.title = title || path;
+  button.dataset.path = path;
   button.setAttribute("aria-pressed", path === $("path").value);
   button.onclick = () => {
     $("path").value = path;
@@ -88,24 +151,120 @@ function node(path, title) {
   };
   return button;
 }
+function relationship(row) {
+  // Restrict lookup to the matching YAML field. A note can link to the
+  // same target under two keys, or repeat the same wikilink in prose.
+  const text = files[row.a] || "";
+  const key = "\n" + row.link + ":";
+  const start = text.indexOf(key);
+  const field = text.slice(start + key.length).split(/\n(?=\S)/)[0];
+  const link = "[[" + row.b.replace(/\.md$/, "") + "]]";
+  const found = field.indexOf(link);
+  const canSelect = start >= 0 && found >= 0;
+  const edge = el(canSelect ? "button" : "span", row.link);
+  edge.className =
+    "edge" +
+    (["REPLACES", "SUPERSEDES"].includes(row.link) ? " replacement" : "");
+  if (canSelect) {
+    edge.title = "Select " + row.link + " in " + filename(row.a);
+    edge.setAttribute(
+      "aria-label",
+      edge.title + " pointing to " + filename(row.b),
+    );
+    edge.onclick = () =>
+      showText(row.a, start + key.length + found, link.length);
+  }
+  return edge;
+}
+function connection(row) {
+  const line = el("div", "");
+  line.className = "flow";
+  line.append(
+    node(row.a, row.source),
+    relationship(row),
+    node(row.b, row.target),
+  );
+  return line;
+}
+// Only trace unmodified presets that return the actual endpoints. Verify
+// each hop against the worker's links rather than inferring arbitrary paths.
+function trace(rows) {
+  $("routes").replaceChildren();
+  if ($("cypher").value.trim() !== active.queries[$("example").value].trim())
+    return;
+  const matched = new Set();
+  function include(a, type, b) {
+    const link = links.find(
+      (e) =>
+        (e.a === a || e.source === a) &&
+        e.link === type &&
+        (e.b === b || e.target === b),
+    );
+    if (link) matched.add(link);
+  }
+  for (const r of rows) {
+    if (r.runbook && r.replacement) {
+      include(
+        "Runbook/" + r.runbook + ".md",
+        "USES",
+        "Decision/" + r.uses + ".md",
+      );
+      include(
+        "Decision/" + r.replacement + ".md",
+        "SUPERSEDES",
+        "Decision/" + r.uses + ".md",
+      );
+    } else if (r.reader && r.replacement) {
+      include(
+        "adr/" + r.reader + ".md",
+        "REFERENCES",
+        "adr/" + r.retired + ".md",
+      );
+      include(
+        "adr/" + r.replacement + ".md",
+        "SUPERSEDES",
+        "adr/" + r.retired + ".md",
+      );
+    } else if (Array.isArray(r.route)) {
+      r.route
+        .slice(1)
+        .forEach((name, i) =>
+          include(
+            "Decision/" + r.route[i] + ".md",
+            "SUPERSEDES",
+            "Decision/" + name + ".md",
+          ),
+        );
+    } else if (r.plan && r.notice) {
+      include(r.plan, "WIKILINK", r.route);
+      include(r.route, "WIKILINK", r.notice);
+    } else if (r.reader && r.retired) {
+      include(r.reader, "LINKS_TO", r.retired);
+    } else if (r.policy && r.first) {
+      include(r.first, "SOURCED_FROM", r.policy);
+      include(r.second, "SOURCED_FROM", r.policy);
+    }
+  }
+  $("matches").hidden = !matched.size;
+  $("routes").append(...Array.from(matched, connection));
+}
 function draw() {
   $("graph").hidden = false;
   $("connections").replaceChildren();
   $("count").textContent =
     links.length + (links.length === 1 ? " link in vault" : " links in vault");
   const selected = $("path").value;
+  for (const button of $("routes").querySelectorAll("[data-path]"))
+    button.setAttribute("aria-pressed", button.dataset.path === selected);
   drawNetwork($("network"), links, selected, files);
-  $("selection").replaceChildren("Selected file ", el("strong", filename(selected)), ".");
+  $("selection").replaceChildren(
+    "Selected file ",
+    el("strong", filename(selected)),
+    ".",
+  );
   const score = (r) => Number(r.a === selected || r.b === selected);
   for (const row of [...links].sort((a, b) => score(b) - score(a))) {
-    const line = el("div", "");
-    line.className = "flow";
-    const edge = el("span", row.link);
-    edge.className =
-      "edge" +
-      (["REPLACES", "SUPERSEDES"].includes(row.link) ? " replacement" : "");
-    line.append(node(row.a, row.source), edge, node(row.b, row.target));
-    $("connections").append(line);
+    $("connections").append(connection(row));
   }
 }
 // The article can resize its frame without a window orientation change.
@@ -125,11 +284,24 @@ function render(data) {
     status(data.error, true);
     return;
   }
+  const history = previous.get(active.id);
+  const key = $("example").value;
+  const earlier = history.get(key);
+  const result = JSON.stringify(data.rows);
+  const count = (n) => n + (n === 1 ? " row" : " rows");
+  let comparison = "";
+  if (earlier) {
+    comparison =
+      earlier.total !== data.total
+        ? " · Previously " + count(earlier.total)
+        : earlier.result !== result
+          ? " · Values changed"
+          : " · Same rows shown";
+  }
   status(
-    (data.total > 30 ? "First 30 of " : "") +
-      data.total +
-      (data.total === 1 ? " row" : " rows"),
+    (data.total > 30 ? "First 30 of " : "") + count(data.total) + comparison,
   );
+  history.set(key, { total: data.total, result });
   if (data.total) {
     const table = el("table", "");
     // Explicit roles preserve the header associations when small screens stack cells.
@@ -157,7 +329,10 @@ function render(data) {
         label.className = "field";
         label.setAttribute("aria-hidden", "true");
         label.dataset.column = col;
-        cell.append(label, el("span", typeof value === "string" ? value : JSON.stringify(value)));
+        cell.append(
+          label,
+          el("span", typeof value === "string" ? value : JSON.stringify(value)),
+        );
       }
     }
     $("results").append(table);
@@ -165,10 +340,12 @@ function render(data) {
   // Keep edits in the frame, release idle WASM heaps across multiple exercises.
   if (embed) idle = setTimeout(stop, 60000);
   links = data.links;
+  trace(data.rows);
   draw();
 }
 function setBusy(value) {
   busy = value;
+  updateChanges();
   $("run").disabled = value;
   $("reset").textContent = value ? "Cancel" : "Reset";
   for (const id of ["note", "cypher"]) $(id).readOnly = value;
@@ -238,8 +415,11 @@ async function start() {
   }
   selectFromURL();
   if (!embed && !exercise) addEventListener("hashchange", selectFromURL);
+  $("original").onclick = () => select("original");
+  $("projected").onclick = () => select("okf");
   $("note").oninput = () => {
     files[$("path").value] = $("note").value;
+    updateChanges();
     clear();
   };
   $("cypher").oninput = clear;

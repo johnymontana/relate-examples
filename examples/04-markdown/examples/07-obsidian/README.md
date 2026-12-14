@@ -6,6 +6,15 @@ From the [example 04 directory](../../) run
 uv run demo --example obsidian
 ```
 
-**One backlink to Trails**
+**Which trip needs review?**
 
-The Atlas links to a section in Trails and to the same file by alias. The adapter deduplicates the pair, retains frontmatter tags and skips inline code. Run `uv run vault-project obsidian examples/07-obsidian/notes maps-vault` and query [backlinks.cypher](backlinks.cypher). This handles a small subset of Obsidian syntax. Ambiguous aliases are skipped.
+The winter trip links to Trails, which links to a closed route notice. The summer trip follows Valley. [Trips to review](closures.cypher) follows both hops and checks the tags and notice status.
+
+```sh
+dir=examples/07-obsidian
+uv run vault-project obsidian "$dir/notes" maps-vault
+relate query -d maps-vault --read-only --mode table "$(cat "$dir/closures.cypher")"
+relate query -d maps-vault --read-only --mode table "$(cat "$dir/backlinks.cypher")"
+```
+
+Choose a fresh output directory. In the [playground](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=obsidian), reopen the route and repeat the first query. No trip qualifies. The [backlinks](backlinks.cypher) to Trails still include Winter and Atlas. Atlas mentions Trails twice, by section and alias. The adapter deduplicates the pair, retains tags and skips inline code and ambiguous aliases. It supports a subset of Obsidian syntax. Compare projected notes by their original path because generated IDs can change.

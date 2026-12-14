@@ -1,31 +1,48 @@
 runbook Stale runbooks 1
 runbook Missing or inactive 1
+runbook Check every target 1
 runbook All links 2
 runbook Note contents 3
+links Inspect links 1
+links Inspect properties 1
+links Count notes and links 1
+links All links 1
+links Note contents 2
 context Applicable decision 1
+context Requirements without tests 0
 context Alternatives 2
 context All links 6
 context Note contents 7
-memory Recall 1
-memory History 1
-memory All links 4
-memory Note contents 5
-links Inspect 1
-links All links 1
-links Note contents 2
 okf Retired metrics 2
 okf Shared policy 1
+okf Count notes and links 1
 okf All links 22
 okf Note contents 9
-mixed Check every target 1
-mixed Stale runbooks 0
-mixed Missing or inactive 0
+memory Recall 1
+memory History 1
+memory Conflicts 0
+memory All links 4
+memory Note contents 5
+original Metric policies 3
+original Count notes and links 1
+original All links 0
+original Note contents 9
+mixed Check every target 3
+mixed Stale runbooks 1
+mixed Missing or inactive 2
 rename Inspect decisions 3
 rename Stale runbooks 1
+rename Possible stubs 1
+search Missing at least one 1
+search Missing all 0
+search ADR-0155 citations 2
 search Title index 10
 search All titles 14
 chain Up to eight hops 1
 chain Applicable decision 1
-aspect Relationship properties 1
-obsidian Backlinks 1
-obsidian Projected notes 2
+chain Check every step 1
+aspect Relationship properties 2
+aspect Delivery guidance 1
+obsidian Trips to review 1
+obsidian Backlinks 2
+obsidian Projected notes 6

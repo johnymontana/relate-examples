@@ -27,6 +27,9 @@ def example(n, work):
         path = out / "Runbook/retry.md"
         path.write_text(path.read_text().replace("Decision/queue", "Decision/outbox"))
         after = stale()
+        audit = shutil.copytree(vault, work / "audit")
+        shutil.copytree(home / "audit", audit, dirs_exist_ok=True)
+        checks = {name: run(audit, query(1, name)) for name in ("stale", "missing", "targets")}
         bundle = work / "copy.rl"
         converted = work / "converted"
         for src, dest, codec in [
@@ -40,12 +43,13 @@ def example(n, work):
                 text=True,
             )
         edges = "MATCH (a)-[r]->(b) RETURN a.name AS src,type(r) AS edge,b.name AS dest ORDER BY src LIMIT 10"
-        return {"before": before, "after": after, "roundtrip": run(converted, edges)}
+        return {"before": before, "after": after, "audit": checks, "roundtrip": run(converted, edges)}
     if n == 2:
         return {
             "context": run(
                 vault, query(n, "context"), params={"component": "Exporter"}
             ),
+            "untested": run(vault, query(n, "untested")),
             "alternatives": run(vault, query(n, "alternatives")),
         }
     if n == 3:
@@ -86,7 +90,7 @@ def example(n, work):
         }
     if n == 7:
         project("obsidian", home / "notes", out)
-        return run(out, query(7, "backlinks"))
+        return {name: run(out, query(7, name)) for name in ("closures", "backlinks")}
     if n == 8:
         return run(vault, query(n, "sources"))
     if n == 9:

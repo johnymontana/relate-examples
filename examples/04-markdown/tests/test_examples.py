@@ -13,9 +13,15 @@ from relate_markdown_examples.store import ROOT, files, folder, query, run
 def test_roundtrip(tmp_path):
     data = example(1, tmp_path)
     assert data["before"] == [
-        {"runbook": "retry", "uses": "queue", "replacement": "outbox"}
+        {"runbook": "retry", "uses": "queue", "replacement": "outbox",
+         "guidance": "Commit the event and the payment in the same transaction."}
     ]
     assert not data["after"]
+    assert data["audit"]["stale"] == data["before"]
+    assert [r["runbook"] for r in data["audit"]["missing"]] == ["retry", "settlement"]
+    assert [(r["runbook"], r["target"]) for r in data["audit"]["targets"]] == [
+        ("refund", "queu"), ("retry", "queue"), ("settlement", None)
+    ]
     assert data["roundtrip"] == [
         {"src": "outbox", "edge": "SUPERSEDES", "dest": "queue"},
         {"src": "retry", "edge": "USES", "dest": "outbox"},
@@ -37,6 +43,15 @@ def test_context(tmp_path):
     assert [(r["decision"], r["test"]) for r in data["context"]] == [
         ("ADR-12", "Coverage")
     ]
+    assert not data["untested"]
+    assert "untouched tiles" in data["context"][0]["check"]
+    vault = shutil.copytree(folder(2) / "vault", tmp_path / "vault")
+    test = vault / "Test/Coverage.md"
+    test.write_text(test.read_text().replace('VERIFIES: ["[[Requirement/Offline]]"]\n', ''))
+    (row,) = run(vault, query(2, "context"), params={"component": "Exporter"})
+    assert row["test"] is None and row["check"] is None
+    assert row["requirement"] == data["context"][0]["requirement"]
+    assert run(vault, query(2, "untested"))[0]["requirement"] == "Offline"
     assert {r["decision"] for r in data["alternatives"]} == {"ADR-05", "ADR-19"}
 
 
@@ -130,6 +145,9 @@ def test_competing(vault):
     memory.propose(vault, "other", "shop", "x", "y", "cli")
     for name in ["pnpm", "other"]:
         memory.review(vault, name, "accepted")
+    assert run(vault, query(4, "conflicts"), params={"scope": "shop"}) == [
+        {"original": "cli", "first": "other", "second": "pnpm"}
+    ]
     with pytest.raises(ValueError, match="Competing"):
         memory.recall(vault, "shop")
 
@@ -169,12 +187,13 @@ def test_acme(tmp_path):
 
 
 def test_alias(tmp_path):
-    assert example(7, tmp_path) == [
-        {
-            "backlink": "Maps/Atlas.md",
-            "destination": "Maps/Trails.md",
-            "tags": ["routes"],
-        }
+    result = example(7, tmp_path)
+    assert result["closures"] == [
+        {"plan": "Trips/Winter.md", "route": "Maps/Trails.md", "notice": "Notices/Winter-closure.md"}
+    ]
+    assert result["backlinks"] == [
+        {"backlink": name, "destination": "Maps/Trails.md", "tags": ["routes"]}
+        for name in ("Maps/Atlas.md", "Trips/Winter.md")
     ]
 
 
@@ -211,3 +230,22 @@ def test_browser_recipe_without_node(tmp_path, monkeypatch):
     monkeypatch.setattr("shutil.which", lambda _: "/bin/node")
     monkeypatch.setattr("subprocess.check_output", lambda *a, **kw: "20")
     assert "Node 22+" in example(10, tmp_path)
+
+
+def test_browser_queries_on_disk(tmp_path):
+    """Run the same presets against real Markdown directories with the native CLI."""
+    play = ROOT / "docs/playground"
+    tabs = json.loads((play / "datasets.json").read_text())
+    cases = tabs + [c["original"] for c in tabs if "original" in c]
+    cases.extend(json.loads((play / "exercises.json").read_text()).values())
+    counts = []
+    for case in cases:
+        vault = tmp_path / case["id"]
+        for key, content in case["files"].items():
+            path = vault / key
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+        for name, statement in case["queries"].items():
+            rows = run(vault, statement, sections=True)
+            counts.append(f"{case['id']} {name} {len(rows)}")
+    assert counts == (ROOT / "expected/wasm.txt").read_text().splitlines()

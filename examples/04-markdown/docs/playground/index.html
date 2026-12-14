@@ -18,6 +18,10 @@
         <button id="reset">Reset</button>
       </div>
       <div class="tabs" role="group" aria-label="Example" id="cases"></div>
+      <div id="views" class="tabs" role="group" aria-label="OKF files" hidden>
+        <button id="original">Original</button>
+        <button id="projected">Projected</button>
+      </div>
       <p id="hint" class="hint">Loading example files…</p>
       <div class="columns">
         <section>
@@ -30,6 +34,7 @@
             maxlength="24000"
             spellcheck="false"
           ></textarea>
+          <div id="changes" class="tabs" role="group" aria-label="Try a Markdown edit"></div>
         </section>
         <section>
           <label for="example">Cypher query</label>
@@ -55,6 +60,10 @@
         role="region"
         aria-label="Query results"
       ></div>
+      <details id="matches" hidden>
+        <summary>Trace matching links</summary>
+        <div id="routes" class="scroll"></div>
+      </details>
       <section id="graph" hidden>
         <div class="bar">
           <h2>Note connections</h2>
@@ -62,7 +71,7 @@
         </div>
         <p>
           <span id="selection"></span> Dashed outlines
-          indicate missing files.
+          indicate missing files. Choose a relationship in the list to find its wikilink.
         </p>
         <div class="scroll" id="network"></div>
         <details>

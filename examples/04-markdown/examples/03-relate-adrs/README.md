@@ -28,7 +28,7 @@ relate query -d "$docs" --read-only --mode table \
   --param 'term="checkpoint"' "$(cat "$queries/search.cypher")"
 ```
 
-The first CLI query returns all 145 paths as JSON. The second searches the full-text title index declared in `docs/ontology.yaml`. Look for ADR-0163, which describes snapshot conversion. Try [the browser exercise](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=search) for a smaller index of 14 titles.
+The first CLI query returns all 145 paths as JSON. The second searches the full-text title index declared in `docs/ontology.yaml`. Look for ADR-0163, which describes snapshot conversion. Try [the browser exercise](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=search) to run both citation queries against 14 records with the links between them. **Missing at least one** finds 0155 → 0144 ← 0176. **Missing all** returns zero. Choose **Cite ADR-0176** and rerun the first query. Both now return zero. For a title search, switch to **Title index** and change `checkpoint` to `imports`.
 
 ### Timing the citation query
 

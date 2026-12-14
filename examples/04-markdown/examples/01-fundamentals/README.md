@@ -22,6 +22,22 @@ In the file printed above, change `queue` to `outbox`. Repeat just the two `rela
 
 Try `queu` instead. [Stale runbooks](stale.cypher) misses this typo. [Missing or inactive](missing.cypher) catches runbooks without a link to an accepted decision.
 
+## Audit four runbooks
+
+The demo also layers [three more runbooks](audit/Runbook/) over the original vault. Start from a fresh copy for this check.
+
+```sh
+audit=$(mktemp -d)
+dir=examples/01-fundamentals
+cp -R "$dir/vault/." "$audit/"
+cp -R "$dir/audit/Runbook/." "$audit/Runbook/"
+for check in stale missing targets; do
+  relate query -d "$audit" --read-only --mode table "$(cat "$dir/$check.cypher")"
+done
+```
+
+Only retry cites a superseded decision. Settlement has no link. Refund cites outbox **and** a typo, so only [targets.cypher](targets.cypher) flags it. Reconciliation passes all three. The [rename exercise](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=rename) shows why checking for empty status and body can help locate a stub. A real sparse note can match too. See [Relate issue #1957](https://github.com/relatedb/relate/issues/1957).
+
 ## Convert the vault and back
 
 From the example 04 directory, pack the original notes into a Parquet-backed Relate file, then convert it to a fresh Markdown directory.
