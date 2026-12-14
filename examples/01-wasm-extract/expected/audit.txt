@@ -256,7 +256,7 @@ is read-only (R15).
 Outcome: rows (1 or more), empty (0 rows), or error (the first line of the engine's message). Beside it, what the
 page's note on the tool (web/console.js toolCompat, which never runs the query) predicted: rows, empty, error, an error if
 reached (a clause before a call on a missing index can leave no rows) or checked at run (an index named by a parameter).
-SHOW PROCEDURES lists 31 procedures; SHOW INDEXES on each store equals the page's list of a store's 20 indexes: 40 of 40 stores
+SHOW PROCEDURES lists 36 procedures; SHOW INDEXES on each store equals the page's list of a store's 20 indexes: 40 of 40 stores
 
 domain                 tools  rows empty error   predicted rows/empty/error/if reached/at run
 agent-memory              15    11     4     0   14/1/0/0/0
@@ -281,7 +281,7 @@ hospitality               15    12     3     0   13/2/0/0/0
 identity-validation        8     3     5     0   1/7/0/0/0
 insurance-claims-fraud     6     4     2     0   6/0/0/0/0
 legal                     15    10     5     0   14/1/0/0/0
-loans-and-mortgages       12     2     9     1   1/11/0/0/0
+loans-and-mortgages       12     2    10     0   1/11/0/0/0
 manufacturing             15     9     6     0   8/7/0/0/0
 multi-omics               13     1    12     0   1/12/0/0/0
 oil-gas                   14    12     2     0   11/3/0/0/0
@@ -299,12 +299,12 @@ software-engineering      13    11     2     0   8/5/0/0/0
 trip-planning             15    11     4     0   11/4/0/0/0
 vacation-industry         14     9     5     0   12/2/0/0/0
 wildlife-management       13    11     2     0   10/3/0/0/0
-all                      519   320   198     1   362/157/0/0/0
+all                      519   320   199     0   362/157/0/0/0
 
 the note's prediction against the outcome ("rows" only says a query can return rows, so "rows, got empty" is no miss;
 "an error if reached" allows error or empty; "checked at run" allows any):
   predicted rows             (362): rows 242, empty 120, error 0
-  predicted empty            (157): rows 78, empty 78, error 1
+  predicted empty            (157): rows 78, empty 79, error 0
   predicted error            (  0): rows 0, empty 0, error 0
   predicted error if reached (  0): rows 0, empty 0, error 0
   predicted checked at run   (  0): rows 0, empty 0, error 0
@@ -353,7 +353,6 @@ the note's prediction against the outcome ("rows" only says a query can return r
     legal claims-waiting-about-a-name: predicted empty, got rows
     loans-and-mortgages total-exposure-per-person: predicted empty, got rows
     loans-and-mortgages delinquency-by-servicer: predicted empty, got rows
-    loans-and-mortgages default-contagion-through-borrowers-and-guarantors: predicted empty, got error
     manufacturing machine-by-asset-number: predicted empty, got rows
     manufacturing lot-genealogy: predicted empty, got rows
     manufacturing find-a-nonconformance: predicted empty, got rows
@@ -393,8 +392,7 @@ the note's prediction against the outcome ("rows" only says a query can return r
     wildlife-management claims-waiting-about-a-name: predicted empty, got rows
 not run, requiring GDS, APOC or a write (42): attack-path-analysis node-key-constraints (write), attack-path-analysis node-key-constraints-2 (write), attack-path-analysis node-key-constraints-3 (write), attack-path-analysis node-key-constraints-4 (write), attack-path-analysis node-key-constraints-5 (write), attack-path-analysis node-key-constraints-6 (write), attack-path-analysis node-key-constraints-7 (write), business-entities node-key-constraints (write), competitive-intelligence node-key-constraints (write), configurable-bom resolve-a-variant-against-constraints (write), configurable-bom remove-resolved-links-detached-from-the-product (write), configurable-bom clear-a-resolved-variant (write), configurable-bom node-key-constraints (write), configurable-bom prune-undecided-decisions-by-scoring (write), ev-route-planning node-key-constraints (write), identity-validation descriptor-similarity-near-miss-name-spelling-requires-apoc (apoc), identity-validation weighted-composite-match-score-requires-apoc (apoc), identity-validation node-key-constraints (write), identity-validation placeholder-phone-detection (write), identity-validation placeholder-email-detection (write), identity-validation near-duplicate-ssn-synthetic-identity-signal (index), identity-validation near-duplicate-ssn-as-a-graph (index), insurance-claims-fraud project-the-fraud-graph (gds), insurance-claims-fraud louvain-communities-in-the-fraud-graph (gds), insurance-claims-fraud pagerank-centrality-in-the-fraud-graph (gds), insurance-claims-fraud drop-the-fraud-graph-projection (gds), insurance-claims-fraud node-key-constraints (write), loans-and-mortgages node-key-constraints (write), multi-omics node-keys (write), patient-journey node-key-constraints (write), regulatory-dependency-mapping gds-project-the-section-cross-reference-graph (gds), regulatory-dependency-mapping gds-rank-section-influence-with-pagerank (gds), regulatory-dependency-mapping gds-group-cross-referencing-sections-into-communities (gds), regulatory-dependency-mapping gds-drop-the-section-projection (gds), regulatory-dependency-mapping node-key-constraints (write), retail-banking project-identity-links-requires-gds (gds), retail-banking identity-clusters-with-wcc-requires-gds (gds), retail-banking drop-identity-links-projection-requires-gds (gds), retail-banking node-key-constraints (write), retail-banking directed-ring-with-distinct-accounts-requires-apoc (apoc), retail-banking chronological-and-amount-decay-ring-requires-apoc (apoc), securities-reference-data node-key-constraints (write)
 refused by the page's checks before running: none
-errors, by category: type 1
-  type: loans-and-mortgages default-contagion-through-borrowers-and-guarantors: type error: InvalidArgumentType: IN requires a list on the right-hand side
+errors, by category: none
 the tools that returned rows, with their row counts:
   agent-memory: what-the-documents-say-about 2, claims-waiting-about-a-name 1, find-a-user 3, staff-workload 1, session-overview 1, where-a-memory-came-from 1, what-replaced-what 1, memory-facts-and-their-sentences 13, facts-in-more-than-one-document 2, where-an-item-comes-up 2, tool-usage 6
   attack-path-analysis: none

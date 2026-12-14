@@ -560,8 +560,9 @@ first `MATCH` (67) (`web/convert.js` `toolAnchor`).
 
 On the stores of the 49 documents (`audit.txt`), each tool runs with its parameters' examples (a
 tool that needs GDS, APOC or a write, as some packages' do, is not run): of 519, 320 return rows,
-198 none and 1 errors. The error is loans-and-mortgages' `default-contagion-through-borrowers-and-guarantors`,
-whose verbatim query applies `IN` to a value that is not a list on an extracted graph. The packages'
+199 return no rows and none fail on 1.6.0. The loans-and-mortgages query
+`default-contagion-through-borrowers-and-guarantors` now returns no rows. On 1.3.0 it raised
+an `IN` type error against the same extracted graph. The packages'
 queries were written for their CSV sample data, so most find nothing on an extracted graph, as
 their notes say (28 of 133 return rows); the curated tools, written for it, return rows for 292 of
 386. No tool wrote.
