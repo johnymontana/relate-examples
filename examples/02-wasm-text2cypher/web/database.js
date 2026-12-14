@@ -85,7 +85,7 @@ export function openCommands(questions) {
   if (!q) throw new Error(`database.js: data/questions.json has no ${EXAMPLE_QUESTION}`);
   const query = q.gold.split('\n').map((l) => l.trim()).filter(Boolean).join(' ');
   return [
-    { id: 'version', text: 'relate --version', does: 'Its first line should say Relate v1.3.0.' },
+    { id: 'version', text: 'relate --version', does: 'Its first line should say Relate v1.6.0.' },
     { id: 'info', text: `relate info -d ${FILE}`, does: 'What the file holds: its nodes, relationships, indexes and constraints, read without opening the database.' },
     { id: 'query', text: `relate --read-only -d ${FILE} ${quoted(query)}`, does: `The reference query of one of this page's questions, “${q.question}”. The read-only flag leaves the file as it was downloaded.`, question: q.id },
   ];

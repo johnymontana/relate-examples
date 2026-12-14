@@ -306,8 +306,8 @@ MERGE (a)-[x:${type}]->(b)
 RETURN count(x) AS n`;
 
 /**
- * Write the schema and the elements into a fresh store. Idempotent MERGEs (the engine's WASM build
- * has no transactions: R2). An element whose vector is null is stored without one and found by its
+ * Write the schema and the elements into a fresh store. Idempotent MERGEs (this loader uses the
+ * default autocommit mode: R2). An element whose vector is null is stored without one and found by its
  * words only.
  * @param {(statement: string, params?: Record<string, any>) => {rows: Array<Record<string, any>>}} exec
  * @param {Element[]} els

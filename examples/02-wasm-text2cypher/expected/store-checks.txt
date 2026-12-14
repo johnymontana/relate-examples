@@ -1,4 +1,4 @@
-# The companies store against data/companies.ontology.yaml (harness/store-checks.mjs, Relate 1.3.0 WASM)
+# The companies store against data/companies.ontology.yaml (harness/store-checks.mjs, Relate 1.6.0 WASM)
 
 the store: 15176 nodes, 38984 relationships, loaded by web/load.js from the document's tables
 
@@ -448,8 +448,8 @@ ok  P13  SHOW CURRENT GRAPH TYPE: node types by bare label, properties by their 
       [{"s":"{   (:`A` => {`foundingDatePrecision` :: INTEGER, `foundingDate` :: DATE, `k` :: STRING, `u` :: STRING}),   (:`AB` => {`x` :: STRING}),   (:`A_` => {`x` :: STRING}),   CONSTRAINT `mm_key` FOR (`n`:`A` =>) REQUIRE (`n`.`k`) IS KEY,   CONSTRAINT `aa_uniq` FOR (`n`:`A` =>) REQUIRE (`n`.`u`) IS UNIQUE,   CONSTRAINT `zz_key` FOR (`n`:`A_` =>) REQUIRE (`n`.`x`) IS KEY }"}]
 ok  P14  a KEY owns a RANGE index of its own name; a RANGE index on the same property is skipped without a word under IF NOT EXISTS and refused without it
       [] (constraints_added 1) | [{"name":"a_k_key","owningConstraint":"a_k_key"}] | [] | [{"named":0}] | refused: semantic error: EquivalentSchemaRuleAlreadyExists
-ok  P15  toString(): a list is refused; a vector, a float, a datetime and a point print as the engine writes them
-      refused: syntax error: InvalidArgumentValue: toString() | refused: syntax error: InvalidArgumentValue: toString() | [{"v":"vector([0.10000000149011612, 0.20000000298023224], 2, FLOAT32)","f":"0.100000000000001","t":"2020-01-01T00:00:00.5Z","p":"point({x: 8.5, y: 45.0, crs: 'wgs-84'})","n":null}]
+ok  P15  toString(): lists print in brackets; a vector, a float, a datetime and a point print as the engine writes them
+      [{"x":"[a, b]"}] | [{"x":"[1, 2]"}] | [{"v":"vector([0.10000000149011612, 0.20000000298023224], 2, FLOAT32)","f":"0.100000000000001","t":"2020-01-01T00:00:00.5Z","p":"point({x: 8.5, y: 45.0, crs: 'wgs-84'})","n":null}]
 ok  P16  labels(n) lists labels in the order they were added, not sorted
       [{"l":["B","A","Zed","Aa"]}] (nodes_created 1, labels_added 4)
 ok  P17  an UNWIND batch in which one row's MATCH finds no node is no error: the other rows are written, and only the stats tell

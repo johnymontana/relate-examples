@@ -8,7 +8,7 @@ Shipped in `dist/` (what the GitHub Pages site serves for this example):
 
 | Path in `dist/` | Component | Licence |
 |---|---|---|
-| `assets/relate-1.3.0/`: `relate.js`, `relate_bg.wasm`, `trap.js`, `snippets/relate-wasm-19215b5d5f97ddd6/js/opfs.js`, `LICENSE.txt` | Relate 1.3.0, WASM build (npm `@relate/relate-wasm`) | Apache-2.0 (`LICENSE.txt`: Relate's `LICENSE` at tag v1.3.0, sha256-pinned) |
+| `assets/relate-1.6.0/`: `relate.js`, `relate_bg.wasm`, `trap.js`, `snippets/relate-wasm-19215b5d5f97ddd6/js/opfs.js`, `LICENSE.txt` | Relate 1.6.0, WASM build (npm `@relate/relate-wasm`) | Apache-2.0 (`LICENSE.txt`: Relate's `LICENSE` at tag v1.6.0, sha256-pinned) |
 | `assets/nvl-2.0.0/`: `nvl.js`, `HierarchicalLayout.worker.js`, their `.LEGAL.txt`, the files those refer to (`base.mjs.LICENSE.txt`, `dagre.esm.js.LEGAL.txt`), `NVL-LICENSE.txt`, `THIRD_PARTY-npm.txt` and one `LICENSE-<package>-<version>.txt` per bundled npm package | NVL 2.0.0, the Neo4j Visualization Library, bundled from the same entry examples 01 and 02 use (only packages that put bytes into the bundle are shipped and listed) | proprietary, used with Neo4j's permission (confirmed by the repository owner on 2026-10-08); the dependencies MIT, ISC, Unlicense |
 | `assets/transformers-4.3.2/`: `transformers.js`, `ort-wasm-simd-threaded.mjs`, `ort-wasm-simd-threaded.wasm`, `LICENSE.txt`, `LICENSE-onnxruntime.txt`, `LICENSE-huggingface-tokenizers-0.2.0.txt`, `LICENSE-huggingface-jinja-0.5.13.txt`, `THIRD_PARTY-npm.txt` | Transformers.js 4.3.2 (npm `@huggingface/transformers`), minified into one module with the onnxruntime-web glue it imports (onnxruntime-web 1.31.0-dev.20260914-8d85527a0 and onnxruntime-common, the versions Transformers.js pins) and the tokenizer and template libraries its own build inlines; and onnxruntime-web's WebAssembly build, unmodified. Loaded only when the visitor types a text the page has no vector for | Transformers.js, `@huggingface/tokenizers` and `@huggingface/jinja`: Apache-2.0 and MIT, each package's own `LICENSE`. onnxruntime: MIT. Its npm packages ship no licence file, so `LICENSE-onnxruntime.txt` is the MIT License with the copyright line of the packages' source headers (NOTES.md T4) |
 | `assets/web-llm-0.2.89/`: `web-llm.js`, `LICENSE.txt` | WebLLM 0.2.89 (npm `@mlc-ai/web-llm`), minified into one module by `build.mjs`, with the runtimes it inlines (Apache TVM's WebGPU runtime, XGrammar, tokenizers-cpp), as example 02 ships it. Loaded only when the visitor loads the model that writes Cypher from English (`?nl=live`) | Apache-2.0 |
@@ -55,5 +55,5 @@ None of these is shipped:
   the model's replies on a real GPU;
 - onnxruntime-node and sharp, which npm installs as dependencies of Transformers.js: nothing here
   loads them;
-- the native Relate 1.3.0 `relate-db` Python binding (Apache-2.0), the repository's engine: the
+- the native Relate 1.6.0 `relate-db` Python binding (Apache-2.0), the repository's engine: the
   native section.

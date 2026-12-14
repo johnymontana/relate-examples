@@ -599,9 +599,9 @@ function renderIndex(template, examples) {
     lines.push(
       `          <h2><a href="${href}">${esc(site.title)}</a></h2>`,
       `          <p class="summary">${esc(site.summary ?? site.description)}</p>`,
-      `          <p class="open"><a href="${href}">Open the example</a></p>`,
+      `          <p class="open"><a href="${href}">Launch example <span aria-hidden="true">→</span></a> <a class="source" href="https://github.com/johnymontana/relate-examples/tree/main/examples/${esc(site.path)}">Source ↗</a></p>`,
       '          <details class="more">',
-      '            <summary>What it does, and what it needs</summary>',
+      '            <summary>Requirements and credits</summary>',
     );
     if (site.summary) lines.push(`            <p>${esc(site.description)}</p>`);
     lines.push(`            <p class="needs">${site.browser ? `${esc(site.browser)} ` : ''}${net}</p>`);

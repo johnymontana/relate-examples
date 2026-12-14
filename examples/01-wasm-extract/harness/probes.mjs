@@ -182,14 +182,24 @@ section('version (R1)');
   db.free();
 }
 
-section('no transaction control (R2)');
+section('transaction methods and Cypher autocommit (R2)');
 {
   const db = new RelateDb();
   for (const q of ['BEGIN', 'START TRANSACTION', 'COMMIT', 'ROLLBACK']) {
     const r = show(db, q, q);
-    pin('R2 (no transaction control)', r instanceof cl.RelateWasmError && r.category === 'syntax',
+    pin('R2 (no Cypher transaction commands)', r instanceof cl.RelateWasmError && r.category === 'syntax',
       `${q} to be a syntax error`, errText(r));
   }
+  db.begin();
+  cl.exec(db, 'CREATE (:Trial)');
+  db.rollback();
+  const count = () => one(show(db, '  trial count', 'MATCH (t:Trial) RETURN count(t) AS c'), 'c');
+  pin('R2 (WASM rollback)', count() === 0, 'rolled back', 'trial still present');
+  db.begin();
+  cl.exec(db, 'CREATE (:Trial)');
+  db.commit();
+  pin('R2 (WASM commit)', count() === 1, 'committed', 'trial missing');
+  say('  begin()/rollback() discarded a write, begin()/commit() kept it');
   const text = 'CREATE (:S {i: 1}); CREATE (:S {i: nosuch}); CREATE (:S {i: 3})';
   say(`executeScript '${text}':`);
   let ran = [];
@@ -344,8 +354,8 @@ section('compiled out of wasm32, or not callable (R8, R12)');
     show(db, "LOAD CSV FROM 'file:///x.csv'", "LOAD CSV FROM 'file:///x.csv' AS r RETURN r"),
     show(db, "LOAD CSV WITH HEADERS FROM 'https://example.com/x.csv'", "LOAD CSV WITH HEADERS FROM 'https://example.com/x.csv' AS r RETURN r"),
   ];
-  pin('R8 (LOAD CSV unavailable on WASM)', csv.every((r) => r instanceof cl.RelateWasmError && /^LOAD CSV file unavailable/.test(r.message)),
-    'LOAD CSV file unavailable', csv.map(errText).join('; '));
+  pin('R8 (LOAD CSV unavailable on WASM)', csv.every((r) => r instanceof cl.RelateWasmError) && /^LOAD CSV file unavailable/.test(csv[0].message) && /^LOAD CSV remote sources are not enabled/.test(csv[1].message),
+    'file unavailable and remote sources disabled', csv.map(errText).join('; '));
   const cp = show(db, 'CALL db.checkpoint() (no checkpoint procedure: free() is the only checkpoint)', 'CALL db.checkpoint()');
   pin('R12 (no checkpoint procedure)', cp instanceof cl.RelateWasmError && /ProcedureNotFound: db\.checkpoint/.test(cp.message),
     'ProcedureNotFound: db.checkpoint', errText(cp));

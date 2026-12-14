@@ -1,6 +1,6 @@
 # The companies store, introspected (harness/introspect.mjs): data/companies.schema.json
 
-the store: built from data/companies.ontology.yaml on Relate 1.3.0 WASM; the schema document is read from the engine's catalogue alone
+the store: built from data/companies.ontology.yaml on Relate 1.6.0 WASM; the schema document is read from the engine's catalogue alone
 
 ## The catalogue
 SHOW CURRENT GRAPH TYPE: 17 node types, 26 relationship types

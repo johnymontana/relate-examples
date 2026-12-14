@@ -54,7 +54,7 @@ import { chromium } from 'playwright';
 import { start } from '../../../lib/serve.mjs';
 import { OPENAI_TIMEOUT_MS } from '../web/page-providers.js';
 import { layersFor } from '../web/anatomy.js';
-import { REPLY_SCHEMA, REPLY_SCHEMA_NAME, groundedPrompt } from '../web/prompts.js';
+import { REPLY_SCHEMA, REPLY_SCHEMA_NAME, schemaOnlyPrompt, groundedPrompt } from '../web/prompts.js';
 import { openDocument } from './companies.mjs';
 import { costOf } from './prices.mjs';
 
@@ -96,6 +96,7 @@ const clip = (/** @type {string} */ s, n = 150) => (s.length > n ? `${s.slice(0,
 const sha = (/** @type {string} */ t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
 
 const questions = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'questions.json'), 'utf8')).questions;
+const currentSchemaHash = sha(schemaOnlyPrompt(JSON.parse(fs.readFileSync(path.join(EX, 'data', 'companies.schema.json'), 'utf8'))).text);
 const recording = JSON.parse(fs.readFileSync(path.join(EX, 'data', 'recorded', 'gpt-6.2-sol.json'), 'utf8'));
 const qById = (/** @type {string} */ id) => questions.find((/** @type {any} */ q) => q.id === id);
 const qByText = (/** @type {string} */ t) => questions.find((/** @type {any} */ q) => q.question === t);
@@ -173,7 +174,7 @@ function serveMock(req, res) {
     /** @type {any} */ let body = null;
     try { body = text ? JSON.parse(text) : null; } catch { body = text; }
     const system = body?.messages?.[0]?.content;
-    const variant = u.pathname !== '/v1/chat/completions' ? null : typeof system === 'string' && sha(system) === recording.prompts.schema ? 'schema' : 'grounded';
+    const variant = u.pathname !== '/v1/chat/completions' ? null : typeof system === 'string' && sha(system) === currentSchemaHash ? 'schema' : 'grounded';
     // the header's value is compared, never kept
     calls.push({ mode: u.pathname === '/v1/models' ? mode.models : mode.chat, method: String(req.method), url: `${API}${u.pathname}${u.search}`, path: u.pathname, variant, auth: h.authorization === `Bearer ${FAKE}`, hasAuth: 'authorization' in h,
       contentType: typeof h['content-type'] === 'string' ? h['content-type'] : null, cookie: 'cookie' in h, referer: typeof h.referer === 'string' ? h.referer : null, origin: typeof h.origin === 'string' ? h.origin : null, body });

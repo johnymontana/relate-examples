@@ -1,5 +1,8 @@
 # Example 02: the behaviours it depends on
 
+The offline suite now runs against Relate 1.6.0 (2026-12-13). P15 changed. The saved model replies and
+their prompt hashes retain their original 1.3.0 provenance. The historical measurements follow.
+
 Every engine and library behaviour this example depends on or pins, one row each. The ids are what
 the code, the harnesses and `expected/` cite. **Pinned by** names the file whose run fails when the
 behaviour changes (a `PIN:` line on stderr, or a diff against `expected/`). Every row was checked
@@ -14,7 +17,7 @@ on 2026-11-26 (P3 and P6 again, and W6, T2, B1 and O6 first, on 2026-11-27; P36,
 - NVL 2.0.0, for how the Ontology view's picture is labelled (V1, V2).
 
 Example 01's `NOTES.md` rows (R1…R24) hold for this example too, where it touches the same engine
-surface: no transactions in WASM (R2), the JSON envelope (R4), an integral number binding as
+surface: default autocommit in WASM (R2), the JSON envelope (R4), an integral number binding as
 INTEGER (R5), dynamic labels and types (R7), and a trap leaving the handle unusable (R14). The rows
 below are this example's own.
 
@@ -28,7 +31,7 @@ its guard, the session, the providers (OpenAI with the visitor's key among them)
 (D36 to D40: the Ontology view's Explore section; D41 to D46: the Ask view's prompt anatomy and result graph, and what the pictures and the figures are careful about; D47 to D49: the Evidence view; D50 to D53: the Ontology view's Checks section; D54 to D56: its Document section; D58: the database file the site's build makes). Ids are never reused; the ones that lost their last
 user are listed under "Retired ids" at the end.
 
-## Engine behaviours (Relate 1.3.0)
+## Engine behaviours (Relate 1.6.0)
 
 | id | behaviour | minimal repro | how the example copes | pinned by |
 |---|---|---|---|---|
@@ -45,7 +48,7 @@ user are listed under "Retired ids" at the end.
 | P12 | A constraint the graph type already carries: `IS :: <its type>` is refused (`EquivalentConstraintAlreadyExists`); with `IF NOT EXISTS` it is a no-op that creates no constraint of that name; another type gives `ConstraintConflict`. On a relationship, `IF NOT EXISTS … IS NOT NULL` on a property the graph type has NOT NULL is a no-op, on another property it is `IncompatibleGraphTypeDependence` (P1), and a write without the NOT NULL property is refused (`requires properties`). | graph type `(:A => {d :: DATE NOT NULL}), (:A =>)-[:T => {w :: FLOAT NOT NULL, v :: STRING}]->(:A =>)`, then `CREATE CONSTRAINT c FOR (n:A) REQUIRE n.d IS :: DATE` | `storeSchema` emits the document's EXISTS and PROPERTY_TYPE constraints with `IF NOT EXISTS`, each expecting `constraints_added` 0, so each is the engine's own check that the graph type carries it (D13). | store-checks.txt, store.txt |
 | P13 | Refines P9. The readback lists node types by bare label and relationship types by bare type, but properties by their printed, back-ticked text, so `` `foundingDatePrecision` `` comes before `` `foundingDate` `` (`P` sorts before the closing backtick). The `CONSTRAINT` items come after every element, grouped by label in label order, and each label's ordered by their properties (the UNIQUE on `name` before the KEY on `uri`), not in the order they were created. | `ALTER CURRENT GRAPH TYPE SET { (:A => {foundingDate :: DATE, foundingDatePrecision :: INTEGER, k :: STRING, u :: STRING}) }`, then `CREATE CONSTRAINT a_u FOR (n:A) REQUIRE n.u IS UNIQUE` and `CREATE CONSTRAINT a_k FOR (n:A) REQUIRE n.k IS KEY`, then `SHOW CURRENT GRAPH TYPE`: `a_k` before `a_u` | `storeSchema` writes elements and items in that order, so the readback compares as text (`readbackDiff`). | store-checks.txt, store.txt |
 | P14 | A KEY constraint owns a RANGE index of its own name (`owningConstraint`). A RANGE index on the same property is skipped without a word under `IF NOT EXISTS` (no index of the new name exists after it), and refused without it (`EquivalentSchemaRuleAlreadyExists`). | `CREATE CONSTRAINT a_k_key FOR (n:A) REQUIRE n.k IS KEY`, then `CREATE RANGE INDEX a_k_range IF NOT EXISTS FOR (n:A) ON (n.k)` | KEY constraints and indexes are created with plain `CREATE` on a fresh store, so an equivalent one is refused aloud (D13), and `storeSchema` refuses a RANGE index on a KEY property (01's R9). `harness/introspect.mjs` leaves a KEY's own index to the KEY. | store-checks.txt, introspect.txt |
-| P15 | `toString()` refuses any list, of strings or of numbers (`InvalidArgumentValue: toString()`). A vector prints as `vector([0.10000000149011612, …], 2, FLOAT32)`, a float as its shortest round trip, a datetime's fraction without trailing zeros (`.5Z`), a point as `point({x: 8.5, y: 45.0, crs: 'wgs-84'})`. | `RETURN toString(['a', 'b'])` | The digest returns STRING and `LIST<STRING>` values as they are and every other value as `toString()` (D12). `web/conformance.js` shows a list found where a scalar belongs by its `valueType()`. | store-checks.txt |
+| P15 | On 1.6.0 `toString()` renders lists in brackets. The earlier version rejected them. Large floats can print in scientific notation. `toString(40175000000.0)` returns `4.0175E10`. This affects the string-based digest for monetary fields. A vector prints as `vector([0.10000000149011612, …], 2, FLOAT32)`, a float as its shortest round trip, a datetime's fraction without trailing zeros (`.5Z`), a point as `point({x: 8.5, y: 45.0, crs: 'wgs-84'})`. | `RETURN toString(['a', 'b'])` | The digest returns STRING and `LIST<STRING>` values as they are and every other value as `toString()` (D12). `web/conformance.js` shows a list found where a scalar belongs by its `valueType()`. | store-checks.txt |
 | P16 | `labels(n)` lists labels in the order they were added, not sorted. | `CREATE (n:B:A:Zed) SET n:Aa RETURN labels(n)`: `[B, A, Zed, Aa]` | The digest sorts `labels()` and `keys()` on the host (D12). | store-checks.txt |
 | P17 | An `UNWIND` batch in which one row's `MATCH` finds no node is no error: the batch's other rows are written, and only the stats show it. | `UNWIND $rows AS r MATCH (a:N {k: r.f}), (b:N {k: r.t}) CREATE (a)-[:R]->(b)` with one row naming a missing node: `relationships_created` 1 for 2 rows | `web/load.js` `runPlan` compares every batch's stats with its row count and stops the load; the store is then thrown away (D10). | store-checks.txt; store.txt ("A load that repeats, or stops partway") |
 | P18 | Value-type predicates: `IS ::` is true for null; FLOAT is strict (2 is `INTEGER NOT NULL`); `LIST<STRING>` and `LIST<ANY>` test the value; `VECTOR<FLOAT32>(n)` tests the dimension and is false for a plain list; `FLOAT32` alone does not parse; `UUID` is never true of a string; `DATETIME` means ZONED DATETIME. `valueType()` gives the engine's spelling (`VECTOR<FLOAT32 NOT NULL>(2) NOT NULL`). | `RETURN null IS :: DATE, 2 IS :: FLOAT, [1.0, 2.0] IS :: VECTOR<FLOAT32>(2)`: true, false, false | `web/conformance.js`'s type check is `n.p IS NOT NULL AND NOT (n.p IS :: T)`, with `valueType(n.p)` as the detail; it skips UUID and ANY. | store-checks.txt, conformance.txt |

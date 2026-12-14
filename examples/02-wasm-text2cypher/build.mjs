@@ -72,9 +72,9 @@ import { FILE as DATABASE_FILE, MANIFEST as DATABASE_MANIFEST, databaseDir, mani
 
 export const EX = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(EX, '../..');
-export const RELATE = '1.3.0';
+export const RELATE = '1.6.0';
 const MODULES = path.join(EX, 'node_modules');
-/** Relate's LICENSE at tag v<RELATE> (https://github.com/relatedb/relate/blob/v1.3.0/LICENSE): its sha256 (as example 01 pins it). */
+/** Relate's LICENSE at tag v<RELATE> (https://github.com/relatedb/relate/blob/v1.6.0/LICENSE): its sha256 (as example 01 pins it). */
 const RELATE_LICENSE_SHA256 = 'ac87d12e27d69f09130a7b4178e48e995ab131e4b476aa188e58ffac7ed7fab3';
 /** The MIT License text with onnxruntime-web's copyright line (its npm package ships no licence file: 03's T4), as example 03 pins it. */
 const ORT_LICENSE_SHA256 = '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c';

@@ -82,7 +82,7 @@
 import { compareRuns } from './compare.js';
 import { engineFinding, lint } from './lint.js';
 import { textKey, vectorsFor } from './ontograph.js';
-import { FOCUSED_LAYERS, LAYERS, REPLY_SCHEMA, REPLY_SCHEMA_NAME, SEARCH_PARAMETER, focusedPrompt, groundedPrompt, replyIssues, schemaOnlyPrompt } from './prompts.js';
+import { promptForRecording, FOCUSED_LAYERS, LAYERS, REPLY_SCHEMA, REPLY_SCHEMA_NAME, SEARCH_PARAMETER, focusedPrompt, groundedPrompt, replyIssues, schemaOnlyPrompt } from './prompts.js';
 import { readCompare, score } from './score.js';
 
 export const VARIANTS = Object.freeze(['grounded', 'schema']);
@@ -246,6 +246,9 @@ export function createSession({ doc, schemaDoc, questions = null, engine, embed,
    */
   async function side(variant, prompt, { question, id, q, provider }, emit) {
     /** @type {any} */
+    if (provider.kind === 'recorded') {
+      prompt = { ...prompt, text: promptForRecording(prompt.text, provider.promptVersion) };
+    }
     const s = { variant, prompt: promptInfo(prompt), reply: null, findings: [], vector: null, run: null, score: null };
     emit({ type: 'prompt', variant, prompt: s.prompt });
 

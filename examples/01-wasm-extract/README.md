@@ -15,7 +15,7 @@ The model, the database and the page all live in one browser tab.
 - **Cutoffs you own** sort each answer into keep, review or drop. The approach (an ontology, a
   probability for every answer, keep/review/drop cutoffs), the sentence splitter and the name rules
   come from [edgextract](https://github.com/raphaelmansuy/edgextract), ported to JavaScript.
-- **Relate 1.3.0**, compiled to WebAssembly (npm `@relate/relate-wasm`) and persisted in the
+- **Relate 1.6.0**, compiled to WebAssembly (npm `@relate/relate-wasm`) and persisted in the
   browser's OPFS, holds all of it: the ontology with a graph type derived from it that the engine
   enforces, the inference cache, every candidate with its score, the gate and its review queue, and
   the extracted knowledge graph, accumulated across documents.
@@ -25,7 +25,7 @@ The model, the database and the page all live in one browser tab.
 
 Live: <https://johnymontana.github.io/relate-examples/01-wasm-extract/>.
 
-The ids cited below are defined in [NOTES.md](NOTES.md): `R1`… are the Relate 1.3.0 behaviours the
+The ids cited below are defined in [NOTES.md](NOTES.md): `R1`… are the Relate 1.6.0 behaviours the
 example depends on or pins (each with a minimal repro), and the D, E, G, O, V and X ids are the
 example's design decisions and findings. The larger decisions are ADRs in
 [`docs/adr/`](../../docs/adr/README.md). ADR-0010 covers this example's architecture: GLiNER2.5 in
@@ -72,13 +72,13 @@ console's 10 s watchdog), `?recycle=<n>` (recycle the engine after n extractions
 From the repository root:
 
 ```bash
-curl -sSfL https://relatedb.ai/install.sh | bash   # the relate CLI (native section); `relate --version` must say v1.3.0
-uv sync                                             # the project env: relate-db 1.3.0 (the Python binding) and pytest
+curl -sSfL https://relatedb.ai/install.sh | bash   # the relate CLI (native section); `relate --version` must say v1.6.0
+uv sync                                             # the project env: relate-db 1.6.0 (the Python binding) and pytest
 rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
 scripts/build-gliner-wasm.sh                        # gliner-rs v0.3.1 (4fa741e) built to WASM into .cache/gliner-wasm/
 scripts/fetch-gliner.sh small                       # GLiNER2.5-small-v1 @ 7132dc4 into .cache/gliner/, checked against ci/gliner2.5-small-v1.sha256
 cd examples/01-wasm-extract
-npm ci --omit=peer                                  # exact pins, @relate/relate-wasm 1.3.0 among them; --omit=peer skips NVL's unused neo4j-driver peer
+npm ci --omit=peer                                  # exact pins, @relate/relate-wasm 1.6.0 among them; --omit=peer skips NVL's unused neo4j-driver peer
 npm run vendor                                      # esbuild: NVL into web/vendor/ (gitignored), with the metafiles build.mjs reads for licence notices
 npx playwright install chromium                     # Playwright 1.63.0's Chromium, for the browser section
 ./run.sh
@@ -90,7 +90,7 @@ npx playwright install chromium                     # Playwright 1.63.0's Chromi
 - `fetch-gliner.sh base` fetches base-v1 (for `--model base`); `--check` verifies the cache offline.
 - **Pins.** The Relate WASM bundle is pinned by its npm integrity in `package-lock.json`, and
   `lib/relate_wasm.mjs` also refuses a bundle whose `dbms.components()` does not report Relate
-  1.3.0 (R1). The weights are pinned by sha256. The gliner-rs `.wasm` differs by build host, so its
+  1.6.0 (R1). The weights are pinned by sha256. The gliner-rs `.wasm` differs by build host, so its
   behaviour is pinned instead (`model.txt`).
 - **A new Relate release.** It moves with the repository's other pins (ADR-0005; AGENTS.md,
   "Engine pins move together"); then re-run the probes and re-check every NOTES.md row.
@@ -119,12 +119,12 @@ when `EXAMPLES_REQUIRE` names the key it fails (CI names all three).
 
 | Key | Needs | Without it |
 |---|---|---|
-| `wasm` | Node 20+, the Relate bundle in `node_modules` reporting 1.3.0, `node_modules` at `package.json`'s pins, the NVL vendor bundle, a verified gliner-rs build | the whole example SKIPs |
+| `wasm` | Node 20+, the Relate bundle in `node_modules` reporting 1.6.0, `node_modules` at `package.json`'s pins, the NVL vendor bundle, a verified gliner-rs build | the whole example SKIPs |
 | `gliner` | the small-v1 weights (`fetch-gliner.sh small --check`) | the whole example SKIPs |
 | `browser` | Playwright's Chromium launches headless | only the browser section is skipped (a note on stderr) |
 
-The native section has no key: it needs `relate` 1.3.0 on `PATH` and the project env's `relate-db`
-1.3.0 (another version fails the run at once; no `relate` skips the section with a note).
+The native section has no key: it needs `relate` 1.6.0 on `PATH` and the project env's `relate-db`
+1.6.0 (another version fails the run at once; no `relate` skips the section with a note).
 
 ### What the run checks
 
@@ -135,7 +135,7 @@ that section was skipped, so `native.txt` is the same either way.
 
 | File | From | What it checks |
 |---|---|---|
-| `probes.txt` | `harness/probes.mjs` | The Relate WASM surface the example relies on, one section per NOTES.md row R1-R19: the version, no transaction control, null and missing parameters, the result envelope, number binding, column names, dynamic labels, what is compiled out, indexes and plans, traps, read-only refusals, `timestamp()`. |
+| `probes.txt` | `harness/probes.mjs` | The Relate WASM surface the example relies on, one section per NOTES.md row R1-R19: the version, transaction methods and default autocommit, null and missing parameters, the result envelope, number binding, column names, dynamic labels, what is compiled out, indexes and plans, traps, read-only refusals, `timestamp()`. |
 | `model.txt` | `harness/model.mjs` | gliner-rs against the Python reference on 8 cases (same span and edge sets, scores within 1e-5, G7), a repeated call byte-identical, code-point offsets and one span under two labels (G11), and the long-input collapse (24 of 64 at 736 tokens, G10: a pin that fails once fixed). |
 | `ontology.txt` | `harness/ontology.mjs` | The Ontology Graph Spec 1.1 reader against ajv and the SDK on the 40 bundled documents, create-context-graph's 27 converted and 46 tampered or edge-case ones; the vendored packages against their manifest, each overlay stripping back to its package and each conversion fresh; each bundled ontology's bar (D23); the relate-examples extension and the schema budget on tampered documents (D22, D25-D27); the SDK's YAML decoder findings (Y1, Y2); the draft format converted (`fromDraft`) and a draft build's store migrated on open; create-context-graph's conversion lossless; where each of the 220 tools lands; what each domain is asked; graph types and their refusals (R16); a generic document end to end; the example's 17 limits; the `db.ontology.*` canary (R17); the ported splitter (79 of 79 documents) and names (5,019 of 5,019) against edgextract's own WASM. |
 | `extract.txt` | `harness/run.mjs` | Every mention and claim with its band, rule and score: the 12 edge-case fixtures (`harness/fixtures.mjs`) and the 49 documents, each ontology in its own store; the published graphs; a second pass with 0 inferences; stop, crash and resume (D9). |
@@ -145,7 +145,7 @@ that section was skipped, so `native.txt` is the same either way.
 | `score.txt` | `harness/run.mjs` | Precision, recall and F1 against the samples' gold and the held-out set, computed in Cypher, with per-domain rows, the distractors, ablations and the grids that set the defaults. |
 | `graph.cypher` | `harness/run.mjs` | Two stores' typed graphs exported as Cypher (`store.exportCypher`). |
 | `browser.txt` | `harness/drive.mjs` | Headless Chromium against the built `dist/` served as Pages serves it: the first visit, the model from page-routed Hub URLs and then from Cache Storage, extraction equal to Node's, reload, download and restore (also of a natively made tar), the console's read-only lease (the lent store's 65 OPFS files byte-identical) and watchdog, NVL, review from the graph, the ontology's tools, two tabs and the handover, re-applying a bundled ontology, a crash mid-section, the pasted-document flow, `reset()`. Fails on any CSP violation, console error or request to another origin. |
-| `native.txt` | `harness/native.py` | Native Relate 1.3.0: the page's `dump.json` through `lib/replay.py` (equal digest, graph type, and Python's dump byte for byte the JS dump); `queries/*.cypher` giving the same rows on WASM and natively; the download route exactly as the page prints it; R22's adoption rules; the native-to-browser route (X4); a generic document's store. |
+| `native.txt` | `harness/native.py` | Native Relate 1.6.0: the page's `dump.json` through `lib/replay.py` (equal digest, graph type, and Python's dump byte for byte the JS dump); `queries/*.cypher` giving the same rows on WASM and natively; the download route exactly as the page prints it; R22's adoption rules; the native-to-browser route (X4); a generic document's store. |
 
 `uv run pytest -q` (from the root) adds `lib/tests/`: the format guard on good and tampered tars
 (`test_opfsfmt.py`), JS and Python dumps in both directions (`test_replay_js.py`, `test_replay.py`)
@@ -188,7 +188,7 @@ console worker: console.js                     RelateDb.open(uri, readOnly = tru
   WAL into memory and the recycle gives back little.
 - **Crashes.** A dead engine worker is restarted at most three times per page load. A section a crash
   cut short stays `complete = false`, and **Continue** re-applies it: writes are idempotent `MERGE`s
-  with a completion marker written last, because WASM has no transactions (R2, D9).
+  with a completion marker written last, because the pipeline uses autocommit (R2, D9).
 - **NVL** (D16). `graphview.js` is the only module that imports it: one reused instance per view,
   new elements added with existing nodes pinned, the canvas renderer (WebGL above 300 nodes),
   telemetry off. It draws node and relationship labels itself as HTML over the canvas, because NVL
@@ -204,7 +204,7 @@ console worker: console.js                     RelateDb.open(uri, readOnly = tru
   of 01's names carry its prefix: stores `ex01-kg-…`, the cache `ex01-models-v1`, `localStorage`
   keys `ex01.*`, the channel `ex01-stores`.
 - **The build** (`build.mjs`, D13). `dist/` is deterministic, uses relative URLs only, and serves
-  fixed bytes under versioned directories: `assets/relate-1.3.0/`, `assets/gliner-rs-4fa741e/`,
+  fixed bytes under versioned directories: `assets/relate-1.6.0/`, `assets/gliner-rs-4fa741e/`,
   `assets/nvl-2.0.0/`, `assets/js-yaml-4.3.2/`, `assets/ontology-graph-spec-0.13.0/` and
   `assets/lib-<sha8>/` (`lib/replay.mjs`, `lib/relate_wasm.mjs`, `lib/ogs.mjs`). The modules keep
   Node-style import specifiers, which `build.mjs` rewrites to those paths; an import map is not an
@@ -510,7 +510,7 @@ and the worker applies the published document in its place. Its sha256 changes, 
 gated and published again once, and the inference cache's keys (D7) change with it: the next
 extraction of a section asks the model again (O7).
 
-**Where it lives** (D15). Relate 1.3.0 has no `system_ontologies` database, and its `db.ontology.*`
+**Where it lives** (D15). Relate 1.6.0 has no `system_ontologies` database, and its `db.ontology.*`
 procedures are a preview feature the WASM build cannot enable (R17). So the document lives in `neo4j`:
 `(:_Ontology)` holds it as canonical JSON with its sha256, the `_Kind`/`_LinkType`/`_Alias` layer is
 derived from it, and the graph type is applied with `ALTER CURRENT GRAPH TYPE SET` and read back from
@@ -581,7 +581,7 @@ capped after the filter.
 holding `graph.json` and `manifest.json` only, refused if the WAL still held a record past the
 checkpoint (it never does right after `free()`); and reopens the store.
 
-Native Relate 1.3.0 opens it as a directory database. The first writable open adopts the directory
+Native Relate 1.6.0 opens it as a directory database. The first writable open adopts the directory
 (writes the engine's own side files and a WAL); a read-only open or `relate clone` refuses it until
 then (R22):
 
@@ -617,7 +617,7 @@ included). `lib/replay.py` loads it natively and `lib/replay.mjs` into WASM. Nev
 through `JSON.parse`, `JSON.stringify` or `postMessage`: integers above 2^53 and floats would not
 survive (R4, R5); send `canon(d)` text and `parse()` it on the other side.
 
-**The formats are internal** and pinned to Relate 1.3.0 (X5): the catalog `MDBOPF01` v1 with its
+**The formats are internal** and pinned to Relate 1.6.0 (X5): the catalog `MDBOPF01` v1 with its
 CRC32, at most 64 slots, the JSON codec, `value_encoding` 2, `MDBWAL01`. Both guards refuse any
 other version, integers written with a fraction or exponent, `-0`, JSON naming one key twice (which
 `JSON.parse` and Python's `json` would silently accept, keeping the last value), a crc-valid WAL
@@ -723,9 +723,9 @@ not the model's or the engine's.
 
 ## Relate behaviours
 
-[NOTES.md](NOTES.md) lists every Relate 1.3.0 behaviour this example depends on or pins (R1-R24),
+[NOTES.md](NOTES.md) lists every Relate 1.6.0 behaviour this example depends on or pins (R1-R24),
 each with a minimal reproduction, how the example copes and which output pins it. The ones that
-shape the design most: no transactions in WASM (R2), one opener per OPFS store (R11), `free()` as the
+shape the design most: autocommit in WASM (R2), one opener per OPFS store (R11), `free()` as the
 only checkpoint (R12), memory that never shrinks (R13), graph types dropping other constraints and
 allowing one endpoint pair per type (R16), and snapshot adoption (R22).
 
@@ -740,7 +740,7 @@ of site storage; it checks these before starting and says what is missing. It is
 [THIRD_PARTY.md](THIRD_PARTY.md) lists every component with its version, licence and where it ships;
 the site ships it too, linked from the page's footer, with each licence beside what it covers.
 
-- Relate 1.3.0's WASM build (Apache-2.0), npm `@relate/relate-wasm`, served as a pinned copy.
+- Relate 1.6.0's WASM build (Apache-2.0), npm `@relate/relate-wasm`, served as a pinned copy.
 - Neo4j's 13 solution packages (neo4j/studio-agent-use-cases at `b76f767`, verbatim in
   `data/ontologies/studio/`), used with Neo4j's permission (ADR-0025); their FIBO-derived parts are
   MIT, from the EDM Council, with each `NOTICE.md`. The overlays beside them are this repository's.
@@ -763,7 +763,7 @@ the site ships it too, linked from the page's footer, with each licence beside w
 | Path | Role |
 |---|---|
 | `run.sh` | the sections, modes and diffs |
-| `NOTES.md` | the Relate 1.3.0 behaviours (R1-R24) and the design ids |
+| `NOTES.md` | the Relate 1.6.0 behaviours (R1-R24) and the design ids |
 | `web/` | the page: `index.html`, `style.css`, `app.js`; `worker.js` (engine worker); `console.js` (console worker, and the tools' checks and the bookkeeping filter); `pipeline.js`, `store.js` (the gate), `ontology.js`, `ogs.js` (the reader and writer, on lib/ogs.mjs and the SDK), `convert.js` (create-context-graph to the spec's format, tool placement), `studio.js` (a solution package and its overlay to a document), `values.js` (property values read from text, parsed by type), `markdown.js` (the About drawer's markdown), `split.js` and `names.js` (edgextract's rules), `gliner.js`, `models.js`, `graphview.js`, `tonvl.js`, `export.js`, `opfs.js`, `tar.js`; `vendor-entry.mjs` (the NVL bundle's entry) |
 | `build.mjs`, `site.json` | `npm run build` → `dist/`; the site contract |
 | `harness/` | `probes.mjs`, `model.mjs`, `ontology.mjs`, `run.mjs` (the Node sections), `infer.mjs` (the model pool), `fixtures.mjs` (edge-case documents and the generic document; `fixtures/`: two draft-format documents of the last draft build); `convert.mjs` (writes `data/ontologies/ogs/studio/`, `--check`, `--only <package>`); `vendor-studio.mjs` (vendors the solution packages, `--check`); `corpus.mjs` (the corpus: gold v2, lint, scoring, the bar; `--merge`); `domain.mjs` (one ontology end to end: `--lint`, `--show`); `drive.mjs` (Chromium, `--smoke`; with `--screenshot screenshot.png` against a local `./run.sh --site` it retakes the picture on the Pages index); `native.py`; `serve.mjs` (`--dev`; `--site` is lib/serve.mjs); `reference.py` (`--reference`) |

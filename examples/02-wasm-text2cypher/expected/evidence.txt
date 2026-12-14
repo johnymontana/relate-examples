@@ -7,32 +7,32 @@ every cell's counts by tag equal results.json's: yes
 every cell answers all 43 questions once: yes
 each prompt's tokens per question are the same in every hosted cell, and in every browser cell (one count per kind of model): yes
 replies to the prompt built today, per cell (by its hash; by its size, for a reply recorded without a hash; to an earlier prompt):
-  gpt-6.2-sol schema                           43 by hash, 0 by size, 0 earlier
-  gpt-6.2-sol grounded                         43 by hash, 0 by size, 0 earlier
-  gpt-6.2-sol grounded-minus-aliases           43 by hash, 0 by size, 0 earlier
-  gpt-6.2-sol grounded-minus-cookbook          43 by hash, 0 by size, 0 earlier
-  gpt-6.2-sol grounded-minus-descriptions      43 by hash, 0 by size, 0 earlier
-  gpt-6.2-sol grounded-minus-guidance          43 by hash, 0 by size, 0 earlier
-  gpt-6.2-sol grounded-minus-labels            43 by hash, 0 by size, 0 earlier
-  gpt-6.2-sol grounded-minus-vocabularies      43 by hash, 0 by size, 0 earlier
-  gpt-6.2-sol focused                          43 by hash, 0 by size, 0 earlier
-  gpt-6.2-astra schema                         43 by hash, 0 by size, 0 earlier
-  gpt-6.2-astra grounded                       43 by hash, 0 by size, 0 earlier
-  gpt-6.1-terra schema                         43 by hash, 0 by size, 0 earlier
-  gpt-6.1-terra grounded                       43 by hash, 0 by size, 0 earlier
-  gpt-6-luna schema                            43 by hash, 0 by size, 0 earlier
-  gpt-6-luna grounded                          43 by hash, 0 by size, 0 earlier
-  gpt-6-luna grounded-minus-aliases            43 by hash, 0 by size, 0 earlier
-  gpt-6-luna grounded-minus-cookbook           43 by hash, 0 by size, 0 earlier
-  gpt-6-luna grounded-minus-descriptions       43 by hash, 0 by size, 0 earlier
-  gpt-6-luna grounded-minus-guidance           43 by hash, 0 by size, 0 earlier
-  gpt-6-luna grounded-minus-labels             43 by hash, 0 by size, 0 earlier
-  gpt-6-luna grounded-minus-vocabularies       43 by hash, 0 by size, 0 earlier
-  gpt-6-luna focused                           43 by hash, 0 by size, 0 earlier
+  gpt-6.2-sol schema                           0 by hash, 0 by size, 43 earlier
+  gpt-6.2-sol grounded                         0 by hash, 0 by size, 43 earlier
+  gpt-6.2-sol grounded-minus-aliases           0 by hash, 0 by size, 43 earlier
+  gpt-6.2-sol grounded-minus-cookbook          0 by hash, 0 by size, 43 earlier
+  gpt-6.2-sol grounded-minus-descriptions      0 by hash, 0 by size, 43 earlier
+  gpt-6.2-sol grounded-minus-guidance          0 by hash, 0 by size, 43 earlier
+  gpt-6.2-sol grounded-minus-labels            0 by hash, 0 by size, 43 earlier
+  gpt-6.2-sol grounded-minus-vocabularies      0 by hash, 0 by size, 43 earlier
+  gpt-6.2-sol focused                          0 by hash, 0 by size, 43 earlier
+  gpt-6.2-astra schema                         0 by hash, 0 by size, 43 earlier
+  gpt-6.2-astra grounded                       0 by hash, 0 by size, 43 earlier
+  gpt-6.1-terra schema                         0 by hash, 0 by size, 43 earlier
+  gpt-6.1-terra grounded                       0 by hash, 0 by size, 43 earlier
+  gpt-6-luna schema                            0 by hash, 0 by size, 43 earlier
+  gpt-6-luna grounded                          0 by hash, 0 by size, 43 earlier
+  gpt-6-luna grounded-minus-aliases            0 by hash, 0 by size, 43 earlier
+  gpt-6-luna grounded-minus-cookbook           0 by hash, 0 by size, 43 earlier
+  gpt-6-luna grounded-minus-descriptions       0 by hash, 0 by size, 43 earlier
+  gpt-6-luna grounded-minus-guidance           0 by hash, 0 by size, 43 earlier
+  gpt-6-luna grounded-minus-labels             0 by hash, 0 by size, 43 earlier
+  gpt-6-luna grounded-minus-vocabularies       0 by hash, 0 by size, 43 earlier
+  gpt-6-luna focused                           0 by hash, 0 by size, 43 earlier
   Qwen3.5-4B-q4f16_1-MLC schema                0 by hash, 43 by size, 0 earlier
-  Qwen3.5-4B-q4f16_1-MLC focused               43 by hash, 0 by size, 0 earlier
+  Qwen3.5-4B-q4f16_1-MLC focused               0 by hash, 0 by size, 43 earlier
   Qwen3.5-2B-q4f16_1-MLC schema                0 by hash, 43 by size, 0 earlier
-  Qwen3.5-2B-q4f16_1-MLC focused               43 by hash, 0 by size, 0 earlier
+  Qwen3.5-2B-q4f16_1-MLC focused               0 by hash, 0 by size, 43 earlier
 every question has today's focused prompt from retrieval.mjs: yes
 the notes read from the replies name questions that exist: yes
 
@@ -288,7 +288,7 @@ gpt-6-luna: 41 of 43 with the whole prompt; 34 to 41 without one layer. Leaving 
     Words alone (names and aliases)          20 of 49 · 41%; every one of them for 1 of 10 questions; 11.0 elements a question
     Meaning alone (the vector search)        46 of 49 · 94%; every one of them for 9 of 10 questions; 22.4 elements a question
     Both, as the focused prompt uses them    46 of 49 · 94%; every one of them for 9 of 10 questions; 24.6 elements a question
-  Every focused reply in this view answered the prompt retrieval builds today (each checked by its prompt's hash), so these are the figures those prompts rested on.
+  When the focused rows above were measured, retrieval's selection held 216 of the 217 elements the reference queries use, every one of them for 42 of 43 questions.
 
 ### 6. What are the limits? (each is also shown beside the section it qualifies)
   [accuracy] One run per cell: Each model was asked each question once under each prompt it was given. The hosted models were asked without a seed; the in-browser models decode greedily with seed 0, so asking again on the same machine repeats their replies, and a difference for them shows how much the prompt matters, not chance. A difference of one or two questions between two cells is within noise; 43 questions is a small number.
@@ -297,6 +297,7 @@ gpt-6-luna: 41 of 43 with the whole prompt; 34 to 41 without one layer. Leaving 
   [where] What the schema-only prompt leaves out: The schema-only prompt has names and types only, with no sampled values. A schema that listed each property's common values would likely close several coded-value and other-word traps; this evaluation does not say how many.
   [grid] Not every trap bites: 12 of the 28 traps were answered right by all 4 hosted models with the schema alone (listed above), so for those models they cannot show what grounding adds. And a miss is not always the prompt's doing: where the replies were read, the marks of that question say what they show (4 questions).
   [ablations] Two models, one run each: The ablations were run for gpt-6.2-sol and gpt-6-luna only, once each. gpt-6.2-sol answered 42 of 43 with the whole prompt, so a layer it can do without shows as a change of one or none, in either direction.
+  [accuracy] Some replies answered an earlier prompt: gpt-6.2-sol with the schema only prompt (43 of 43 replies), gpt-6.2-sol with the whole ontology prompt (43 of 43 replies), gpt-6.2-sol with the focused prompt (43 of 43 replies), gpt-6.2-astra with the schema only prompt (43 of 43 replies), gpt-6.2-astra with the whole ontology prompt (43 of 43 replies), gpt-6.1-terra with the schema only prompt (43 of 43 replies), gpt-6.1-terra with the whole ontology prompt (43 of 43 replies), gpt-6-luna with the schema only prompt (43 of 43 replies), gpt-6-luna with the whole ontology prompt (43 of 43 replies), gpt-6-luna with the focused prompt (43 of 43 replies), Qwen3.5 4B with the focused prompt (43 of 43 replies) and Qwen3.5 2B with the focused prompt (43 of 43 replies): the prompt changed after those replies were measured, and they were not asked again, so those scores are partly of the earlier prompt.
   [cost] Tokens, not dollars: The prompt sizes are the count each model's own tokenizer or API reported. The dollar figures are what OpenAI's reported usage cost at the prices of the day of the evaluation (harness/prices.mjs): the whole-ontology prompt is the same for every question, so OpenAI served most of it from its cache, at a tenth to a twentieth of the price, by model; the focused prompt changes with the question, and none of it was cached.
 
 every mark of the grid is its reply's verdict in results.json: yes

@@ -1,4 +1,4 @@
-# The scored questions, data/questions.json (harness/questions.mjs, Relate 1.3.0 WASM)
+# The scored questions, data/questions.json (harness/questions.mjs, Relate 1.6.0 WASM)
 
 ## The file
 

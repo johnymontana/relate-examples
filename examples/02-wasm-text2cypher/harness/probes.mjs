@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @ts-check
 /**
- * harness/probes.mjs: the Relate 1.3.0 behaviours example 02's code depends on, each a minimal repro on
+ * harness/probes.mjs: the Relate 1.6.0 behaviours example 02's code depends on, each a minimal repro on
  * Relate's WASM build in memory (NOTES.md has one row per probe). Writes <out>/probes.txt (byte-stable):
  *
  *   node harness/probes.mjs [--out out]

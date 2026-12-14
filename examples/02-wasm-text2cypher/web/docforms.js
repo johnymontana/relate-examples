@@ -329,13 +329,13 @@ export function outline(text, format, doc) {
 /**
  * The Relate script the store is built with: the graph type, then the constraints and the indexes, each
  * statement ending in a semicolon, under comments (web/ddl.js schemaLines, which harness/store.mjs writes its
- * ddl.cypher from too; P40). Run on an empty Relate 1.3.0 database, it gives the same graph type.
+ * ddl.cypher from too; P40). Run on an empty Relate 1.6.0 database, it gives the same graph type.
  * @param {Record<string, any>} doc
  */
 export function relateSchemaScript(doc) {
   return `${[
     '// The Relate graph type, constraints and indexes of the companies store, as web/ddl.js derives them from the curated document (data/companies.ontology.yaml).',
-    '// The page builds its store with these statements, in this order. Run the script on an empty Relate 1.3.0 database: relate query -d companies.rl < companies.relate-schema.cypher',
+    '// The page builds its store with these statements, in this order. Run the script on an empty Relate 1.6.0 database: relate query -d companies.rl < companies.relate-schema.cypher',
     ...schemaLines(storeSchema(doc)),
   ].join('\n')}\n`;
 }

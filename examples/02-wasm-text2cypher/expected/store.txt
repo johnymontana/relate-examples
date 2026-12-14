@@ -1,4 +1,4 @@
-# The companies store on Relate 1.3.0 WASM (harness/store.mjs)
+# The companies store on Relate 1.6.0 WASM (harness/store.mjs)
 
 document: data/companies.ontology.yaml (id companies, version "1.0.0"); SDK 0.13.0 core issues: 0
 plan: 172 steps (schema 80, load 45, deferred 2, verify 45); batches of 500 rows; tables from data/tables/
@@ -138,18 +138,18 @@ every Region is a Place (implied): yes
 
 ## The content digest (harness/store.py computes the same natively)
 
-sha256 8299adca56d8be68e788916b374f1122b58837a88b60df8eb0eba964186479b4
-  N AnnualRevenue          2412 rows  9cca6ec9a9c2d424
+sha256 d3fbbc19969b31c3df2cb1e6f7e0682f79bc0db7c81ca4cd6b0702ea0117becf
+  N AnnualRevenue          2412 rows  cd5e8d56f58cf476
   N Article                1012 rows  084d5b654999c3dd
   N CPCClass               1530 rows  791cd2f322283087
   N Chunk                  1845 rows  14d2cf9ab99e9e93
   N City                    650 rows  10d43a78aea2b4ce
   N Country                  59 rows  a3ab3253c51c1c30
   N IndustryCategory        203 rows  800dc629b97d4840
-  N Investment              456 rows  0ec262f27014a7a1
+  N Investment              456 rows  0c7c7329f56ac680
   N Investor                301 rows  9dd9e7975aa1224f
   N NAICSCode               713 rows  95ac19daa899c6de
-  N Organization            398 rows  a85a73e7d9b0db0d
+  N Organization            398 rows  5f4a5b9d124194ea
   N Patent                 1464 rows  f464203e09239e41
   N Person                 2905 rows  3054ad4c1eb0c036
   N Place                   910 rows  66639f54ea70dc1d
@@ -190,19 +190,19 @@ sha256 8299adca56d8be68e788916b374f1122b58837a88b60df8eb0eba964186479b4
 
 ## The digest sees every kind of change, and only where it is
 
-ok  STRING: Organization.name, changed on the first: changes N Organization  d6713160cb1dc1e1
-ok  INTEGER: Organization.nbEmployees, changed on the first: changes N Organization  f0996dc823342cc5
-ok  FLOAT: Organization.importance, swapped between the first two: changes N Organization  9098feef6c4f6f38
-ok  BOOLEAN: Organization.isPublic, changed on the first: changes N Organization  fbc73f7dbc095561
-ok  DATE: Organization.foundingDate, changed on the first: changes N Organization  4cc52fd2c06b511f
-ok  ZONED DATETIME: Article.date, changed on the first: changes N Article  47a0c8678445d2ba
-ok  POINT: City.location, swapped between the first two: changes N City  aaa6613489ee215b
-ok  LIST<STRING>: Technology.categories, changed on the first: changes N Technology  93d66f1f21e7e750
-ok  VECTOR<FLOAT32>: Chunk.embedding, swapped between the first two: changes N Chunk  fd81ddc355c498ea
-ok  a relationship property: IN_CITY.isPrimary: changes R IN_CITY  c11001c5f89150a8
-ok  a relationship added: HAS_SUBSIDIARY: changes R HAS_SUBSIDIARY, RELATIONSHIPS  3db4ec5d8ef1f872
-ok  a label added: AnnualRevenue: changes N AnnualRevenue  3991e2730b6b786d
-ok  a property the document does not declare: AnnualRevenue: changes N AnnualRevenue  34f37d4a573b8f1b
+ok  STRING: Organization.name, changed on the first: changes N Organization  10b693b9924562c7
+ok  INTEGER: Organization.nbEmployees, changed on the first: changes N Organization  b21f5e36f36626a6
+ok  FLOAT: Organization.importance, swapped between the first two: changes N Organization  01a2ecfa3fbd152d
+ok  BOOLEAN: Organization.isPublic, changed on the first: changes N Organization  59d3579cedec4419
+ok  DATE: Organization.foundingDate, changed on the first: changes N Organization  4cfb784a1d71fce2
+ok  ZONED DATETIME: Article.date, changed on the first: changes N Article  2a477cf2390d7e27
+ok  POINT: City.location, swapped between the first two: changes N City  f39583ae2ff10ff2
+ok  LIST<STRING>: Technology.categories, changed on the first: changes N Technology  bbb337548cd4dd21
+ok  VECTOR<FLOAT32>: Chunk.embedding, swapped between the first two: changes N Chunk  5d0f399df7f556af
+ok  a relationship property: IN_CITY.isPrimary: changes R IN_CITY  0755252fb0e85740
+ok  a relationship added: HAS_SUBSIDIARY: changes R HAS_SUBSIDIARY, RELATIONSHIPS  57ea1f6ffc9d12ba
+ok  a label added: AnnualRevenue: changes N AnnualRevenue  4363f38e3a9a6d9e
+ok  a property the document does not declare: AnnualRevenue: changes N AnnualRevenue  c5fa2e992d2623e5
 ok  one coordinate of the first Chunk's embedding, one float32 step up: changes N Chunk
 every change undone: the digest is the loaded store's again: yes
 

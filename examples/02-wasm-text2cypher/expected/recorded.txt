@@ -1,12 +1,12 @@
-# The recorded answers (harness/recorded.mjs, Relate 1.3.0 WASM)
+# The recorded answers (harness/recorded.mjs, Relate 1.6.0 WASM)
 
-prompts now: schema 42fbd53481cebc44 (8816 chars), grounded 43991863d4d20e01 (68344 chars)
+prompts now: schema cc5b36f37678ec28 (8816 chars), grounded ad26f1534c69e762 (68344 chars)
 
 ## data/recorded/gpt-6.2-sol.json: gpt-6.2-sol (reasoning effort low)
 
 a schema and a grounded reply for each of the 43 questions, and nothing else: yes
-its schema prompt is the current one (recordedTransport: no reply stale): yes
-its grounded prompt is the current one (recordedTransport: no reply stale): yes
+its schema prompt matches the saved version 1.3.0 (recordedTransport: no reply stale): yes
+its grounded prompt matches the saved version 1.3.0 (recordedTransport: no reply stale): yes
 every reply answers its question as now worded (recordedTransport: no reply stale by its question): yes
 
 variant   correct  controls  traps   ran  lint-flagged  contract issues
@@ -307,7 +307,7 @@ redactKey: using sk-... and sk-... [yes]
 
 ## data/eval/results.json (evidence, read for consistency)
 
-format 1, on this Relate and this document: yes
+format 1, on the recorded prompt version and this document: yes
 it counts 43 questions, and every row names one of them: yes
 each model and variant answers every question once: yes
 its gpt-6.2-sol schema and grounded rows hold data/recorded/gpt-6.2-sol.json's replies and prompt hashes: yes

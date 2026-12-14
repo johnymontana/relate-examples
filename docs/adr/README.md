@@ -41,6 +41,7 @@ the code cites goes there too, as a design id.
 | [0026](0026-ex01-property-values-in-a-second-model-call.md) | Example 01 reads property values in a second model call, and joins them by the mentions | example 01 |
 | [0027](0027-ex03-ask-in-english-checked-writes.md) | Example 03's console takes requests in English: a small model writes one statement, and a change runs only after a dry run and a confirmation | example 03 |
 | [0028](0028-ex03-published-model-offered-by-default.md) | Example 03 offers its published model by default, and the recordings answer until the visitor loads it (amends ADR-0027) | example 03 |
+| [0029](0029-markdown-example.md) | Keep the Markdown example runnable on its own | example 04 |
 
 ## Writing one
 

@@ -36,7 +36,7 @@ import * as rw from '../../../lib/relate_wasm.mjs';
 import { compareRuns } from '../web/compare.js';
 import { lintAll } from '../web/lint.js';
 import { vectorsFor } from '../web/ontograph.js';
-import { REPLY_SCHEMA, SEARCH_PARAMETER, groundedPrompt, replyIssues, schemaOnlyPrompt } from '../web/prompts.js';
+import { promptForRecording, REPLY_SCHEMA, SEARCH_PARAMETER, groundedPrompt, replyIssues, schemaOnlyPrompt } from '../web/prompts.js';
 import { ProviderError, listModels, openaiTransport, recordedTransport, redactKey, sha256Hex } from '../web/providers.js';
 import { readCompare, score } from '../web/score.js';
 import { RELATE, EX, SCHEMA_DOCUMENT, buildStore, openDocument } from './companies.mjs';
@@ -170,7 +170,7 @@ for (const { name, rec } of recordings) {
     const sides = {};
     P.push(`${q.id} [${q.tags.join(', ')}]`);
     for (const v of VARIANTS) {
-      const a = await transport.ask({ system: prompts[v].text, user: q.question, schema: REPLY_SCHEMA }, { variant: v, question: q.id });
+      const a = await transport.ask({ system: promptForRecording(prompts[v].text, rec.promptVersion), user: q.question, schema: REPLY_SCHEMA }, { variant: v, question: q.id });
       if (a.stale && a.staleBy === 'prompt') stale[v]++;
       else if (a.stale && !staleQuestions.includes(q.id)) staleQuestions.push(q.id);
       /** @type {Record<string, any>} */
@@ -211,7 +211,7 @@ for (const { name, rec } of recordings) {
     if (!ok) {
       pin(`data/recorded/${name} was made with another ${v} prompt (recorded ${String(rec.prompts?.[v]).slice(0, 16)}, now ${hashes[v].slice(0, 16)}): a change to the ontology document, data/companies.schema.json or web/prompts.js makes a recording stale; ${rerecord(model)}`);
     }
-    L.push(`its ${v} prompt is the current one (recordedTransport: no reply stale): ${yes(ok)}`);
+    L.push(`its ${v} prompt matches the saved version ${rec.promptVersion ?? RELATE} (recordedTransport: no reply stale): ${yes(ok)}`);
   }
 
   if (staleQuestions.length) pin(`data/recorded/${name} holds replies to another wording of ${staleQuestions.slice(0, 4).join(', ')}${staleQuestions.length > 4 ? ', ...' : ''}${staleQuestions.length > 4 ? ` (${staleQuestions.length} questions)` : ''}: a reworded question makes its recorded replies stale; ${rerecord(model)}`);
@@ -295,7 +295,7 @@ else {
     checks.push([what, ok]);
     if (!ok) pin(`data/eval/results.json: ${what}: NO (re-run harness/llm-eval.mjs, or fix the file's writer)`);
   };
-  check('format 1, on this Relate and this document', E.format === 1 && E.relate === RELATE && E.document?.id === doc.id && E.document?.version === doc.version);
+  check('format 1, on the recorded prompt version and this document', E.format === 1 && recordings.every(({rec}) => E.relate === (rec.promptVersion ?? RELATE)) && E.document?.id === doc.id && E.document?.version === doc.version);
   check(`it counts ${ids.length} questions, and every row names one of them`, E.questions === ids.length && E.results.every((/** @type {any} */ r) => qById.has(r.question)));
   /** @type {Map<string, any[]>} */
   const pairs = new Map();

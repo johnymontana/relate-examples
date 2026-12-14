@@ -3,7 +3,7 @@
 The page's "Ask in English" (web/ask.js) gives a small fine-tuned model a card of what the store holds and
 the visitor's words (web/nl.js), and gets one Cypher statement or a refusal back. The model never runs
 here: this report holds its recorded replies (data/nl-canned.json), and everything the page does to a
-reply (web/nl-check.js), on Relate 1.3.0 WASM. A change's time is 2026-01-01T00:00:00Z, as with ?test=1.
+reply (web/nl-check.js), on Relate 1.6.0 WASM. A change's time is 2026-01-01T00:00:00Z, as with ?test=1.
 
 ## The prompt (web/nl.js)
 web/nl.js, sha256 60129d3320536a114c43064c4dd27760684268cd54854871156d767eb147edd5: the one file the model was trained and scored with, copied byte for byte.
@@ -155,7 +155,7 @@ SET m.n = TIMESTAMP (): calls TIMESTAMP()
 an engine id (readsEngineIds): toString(id(m)) id(); elementId(m) elementId(); m.id none
 what is logged for a replay is what could write, by its text (mayWrite): a MERGE yes; a read no; a read with a subquery no; a procedure call yes
 
-## The Relate 1.3.0 behaviours the checks depend on (NOTES.md has one row per probe)
+## The Relate 1.6.0 behaviours the checks depend on (NOTES.md has one row per probe)
 
 M9 EXPLAIN plans a statement without running it, and warns about the names it does not know
   a label, a relationship type and a property the store has none of: Label Decision, PropertyKey summary, RelationshipType CONCERNS

@@ -34,7 +34,7 @@ import { schemaLines, storeSchema } from '../web/ddl.js';
 import { LoadError, loadPlan, runPlan } from '../web/load.js';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RELATE = '1.3.0';
+const RELATE = '1.6.0';
 
 let failed = false;
 /** @param {string} what */
@@ -110,7 +110,7 @@ function csvSection() {
 // Twin of harness/store.py's digest(): change both together. Each section is one query (built here
 // from the document, carried to the twin in store-plan.json). Every value is compared as the
 // engine's own text: toString() for everything but STRING and LIST<STRING>, which come back as they
-// are (toString() refuses a list). Columns named in `sorted` are lists sorted here (labels(),
+// are (preserving list structure). Columns named in `sorted` are lists sorted here (labels(),
 // keys()). A row is the JSON array of its columns; the rows are sorted by their UTF-8 bytes, joined
 // with '\n' and hashed (sha256); the digest is the sha256 of every `<tag>\n<section sha256>\n`.
 // Rows carry business keys, never internal ids, so two stores with equal content agree (NOTES D12;
@@ -384,7 +384,7 @@ async function main() {
   const sections = digestSections(doc, schema);
   const muts = mutations(doc, schema);
 
-  const L = ['# The companies store on Relate 1.3.0 WASM (harness/store.mjs)', ''];
+  const L = ['# The companies store on Relate 1.6.0 WASM (harness/store.mjs)', ''];
   L.push(`document: ${shown} (id ${doc.id}, version ${JSON.stringify(doc.version)}); SDK ${ogs.sdkVersion} core issues: ${core.issues.length}`);
   /** @type {Record<string, number>} */
   const byPhase = {};

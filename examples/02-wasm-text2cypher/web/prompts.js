@@ -5,7 +5,7 @@
  * NOTES D16 (the variants, layers and format) and D17 (the focused prompt, the reply).
  *
  *   INSTRUCTIONS                  the system instructions, identical in every variant: the task, the
- *                                 reply contract and Relate 1.3.0's Cypher as a query writer needs it
+ *                                 reply contract and Relate 1.6.0's Cypher as a query writer needs it
  *   schemaOnlyPrompt(schemaDoc)   from data/companies.schema.json: labels, relationship signatures,
  *                                 property names and types, keys and indexes. Nothing else.
  *   groundedPrompt(doc, {layers}) from data/companies.ontology.yaml, in LAYERS that switch on and off
@@ -79,7 +79,15 @@ export class PromptError extends Error {
 }
 
 /** The engine the instructions describe. */
-export const RELATE_VERSION = '1.3.0';
+export const RELATE_VERSION = '1.6.0';
+
+// Recreate the historical system instruction for saved replies. Its full SHA-256
+// still has to match. Fresh requests always use the current runtime.
+/** @param {string} text @param {string} [version] */
+export function promptForRecording(text, version = RELATE_VERSION) {
+  return text.replace(`You write Cypher for Relate ${RELATE_VERSION},`, `You write Cypher for Relate ${version},`)
+    .replace(`cookbook of worked Cypher queries for Relate ${RELATE_VERSION}.`, `cookbook of worked Cypher queries for Relate ${version}.`);
+}
 /** The one parameter a generated query may use: the embedded search_text. */
 export const SEARCH_PARAMETER = 'search_vector';
 

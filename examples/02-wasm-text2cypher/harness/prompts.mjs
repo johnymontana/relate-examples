@@ -9,7 +9,7 @@
  *     DIR/prompt-focused.txt       the focused prompt for the 10-element selection in prompts.txt
  *     DIR/prompts.txt              sizes per variant and per layer, the 8k budget, what the focused
  *                                  prompt costs, the checks below, the reply schema, and the dialect
- *                                  the instructions state, each statement run on Relate 1.3.0 WASM
+ *                                  the instructions state, each statement run on Relate 1.6.0 WASM
  *
  * Every file is byte-stable: the documents and the engine decide everything in them. The checks,
  * each a `PIN: the prompts: <what>` line on stderr and exit 1 (after writing the files):

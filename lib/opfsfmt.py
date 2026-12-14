@@ -29,7 +29,7 @@ The virtual tree, in every input: graph.json, manifest.json and any number of
 wal/NNNNNNNN.log segments, and nothing else, except dot entries (below). manifest.json
 is a JSON object with "codec": "json" (Parquet is compiled out of WASM), an integer
 "checkpoint_lsn" and, if present, an integer "commit_ts". graph.json starts with
-{"value_encoding":2,. Each WAL segment starts with "MDBWAL01", followed by frames of
+{"value_encoding":4, (also accepts legacy encoding 2). Each WAL segment starts with "MDBWAL03" (legacy "MDBWAL01"), followed by frames of
 crc32 | length | JSON {lsn, commit_ts, ops}. A final frame that is cut short or fails its
 crc32 is a torn append, which the engine trims, so reading stops there; a bad frame before
 it is refused. A frame whose crc32 matches is never torn: the engine refuses it unless it
@@ -49,8 +49,7 @@ for repeated keys.
 Dot entries. A path with any part that starts with "." is the engine's own side file: the
 role markers and writer leases a native directory database carries, and the
 .relate/schema/ mirror both builds derive from the snapshot: written at a checkpoint and,
-from Relate 1.3.0, in an adopted snapshot only with its first statement that changes the
-graph. An edited or foreign mirror refuses the open, so a copy must never carry one
+on Relate 1.6.0, also when a writable open adopts a snapshot. An edited or foreign mirror refuses the open, so a copy must never carry one
 (NOTES.md R10, R22). They are skipped by that one rule, never by name, and reported as
 ignored; nothing here writes one. In an extracted directory, a skipped file that a running
 process holds locked (a writer lease) refuses the input with exit 1: close that process
@@ -106,13 +105,14 @@ try:
 except ImportError:  # not POSIX: a held lease cannot be detected, only its emptiness
     fcntl = None
 
-VERIFIED = "1.3.0"
+VERIFIED = "1.6.0"
 CATALOG_MAGIC = b"MDBOPF01"
 CATALOG_VERSION = 1
 CATALOG_MAX = 1024 * 1024
 SLOTS = 64
-WAL_MAGIC = b"MDBWAL01"
-GRAPH_HEAD = b'{"value_encoding":2,'
+WAL_MAGIC = b"MDBWAL03"
+GRAPH_HEAD = b'{"value_encoding":4,'
+LEGACY_HEAD = b'{"value_encoding":2,'
 CODEC = "json"
 SNAPSHOT = ("graph.json", "manifest.json")  # what the download, to-dir and to-tar carry
 MAX_INT = 2 ** 53 - 1  # lsn, commit_ts, checkpoint_lsn: the engine reads u64; the browser checks safe integers
@@ -296,7 +296,7 @@ def _wal_frames(where: str, data: bytes) -> list[int]:
             if end == len(data):
                 break  # a torn final append: the engine trims it
             raise _unsupported(where, f"a WAL frame at byte {pos} that fails its crc32, before the last frame",
-                               "whole MDBWAL01 frames")
+                               "whole WAL frames")
         try:
             rec = _json(payload)
         except _DuplicateKey as e:  # the engine: `undecodable WAL record ... (duplicate field `lsn` ...)`
@@ -348,12 +348,12 @@ def check_tree(files: dict[str, bytes], where: object = "store") -> dict:
         raise _unsupported(f"{where}/manifest.json", f"commit_ts {manifest['commit_ts']!r}",
                            f"an integer from 0 to {MAX_INT} (no fraction or exponent), or no commit_ts")
     head = files["graph.json"][:len(GRAPH_HEAD)]
-    if head != GRAPH_HEAD:
-        raise _unsupported(f"{where}/graph.json", f"a snapshot starting {head!r}", f"{GRAPH_HEAD!r} (3 = an ontology store)")
+    if head not in (GRAPH_HEAD, LEGACY_HEAD):
+        raise _unsupported(f"{where}/graph.json", f"a snapshot starting {head!r}", f"{GRAPH_HEAD!r} or legacy {LEGACY_HEAD!r}")
     _graph_top_level(f"{where}/graph.json", files["graph.json"])
     frames = []
     for seg in segments:
-        if files[seg][:len(WAL_MAGIC)] != WAL_MAGIC:
+        if files[seg][:len(WAL_MAGIC)] not in (WAL_MAGIC, b"MDBWAL01"):
             raise _unsupported(f"{where}/{seg}", f"WAL magic {files[seg][:8]!r}", f"{WAL_MAGIC!r}")
         frames += _wal_frames(f"{where}/{seg}", files[seg])
     return {"files": {p: len(files[p]) for p in sorted(files)}, "checkpoint_lsn": lsn,

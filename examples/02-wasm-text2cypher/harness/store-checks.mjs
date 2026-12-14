@@ -300,13 +300,14 @@ const PROBES = [
     want: '[] (constraints_added 1) | [{"name":"a_k_key","owningConstraint":"a_k_key"}] | [] | [{"named":0}] | refused: semantic error: EquivalentSchemaRuleAlreadyExists',
   },
   {
-    row: 'P15', what: 'toString(): a list is refused; a vector, a float, a datetime and a point print as the engine writes them',
+    row: 'P15', what: 'toString(): lists print in brackets; a vector, a float, a datetime and a point print as the engine writes them',
     run: (q) => [
       q("RETURN toString(['a', 'b']) AS x"),
       q('RETURN toString([1, 2]) AS x'),
+      q('RETURN toString(40175000000.0) AS x'),
       q("RETURN toString(vector([0.1, 0.2], 2, FLOAT32)) AS v, toString(0.1 + 1e-15) AS f, toString(datetime('2020-01-01T00:00:00.500Z')) AS t, toString(point({latitude: 45, longitude: 8.5})) AS p, toString(null) AS n"),
     ].join(' | '),
-    want: 'refused: syntax error: InvalidArgumentValue: toString() | refused: syntax error: InvalidArgumentValue: toString() | [{"v":"vector([0.10000000149011612, 0.20000000298023224], 2, FLOAT32)","f":"0.100000000000001","t":"2020-01-01T00:00:00.5Z","p":"point({x: 8.5, y: 45.0, crs: \'wgs-84\'})","n":null}]',
+    want: '[{"x":"[a, b]"}] | [{"x":"[1, 2]"}] | [{"x":"4.0175E10"}] | [{"v":"vector([0.10000000149011612, 0.20000000298023224], 2, FLOAT32)","f":"0.100000000000001","t":"2020-01-01T00:00:00.5Z","p":"point({x: 8.5, y: 45.0, crs: \'wgs-84\'})","n":null}]',
   },
   {
     row: 'P16', what: 'labels(n) lists labels in the order they were added, not sorted',

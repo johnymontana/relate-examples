@@ -1,17 +1,20 @@
-# Relate WASM 1.3.0: the surface example 01 relies on (harness/probes.mjs; NOTES.md has a row per R-id)
-bundle: npm's @relate/relate-wasm 1.3.0, installed from package-lock.json (lib/relate_wasm.check)
+# Relate WASM 1.6.0: the surface example 01 relies on (harness/probes.mjs; NOTES.md has a row per R-id)
+bundle: npm's @relate/relate-wasm 1.6.0, installed from package-lock.json (lib/relate_wasm.check)
 
 ## version (R1)
 dbms.components: Cypher 5, 25
 dbms.components: Neo4j Kernel 2026.10-relate
-dbms.components: Relate 1.3.0
-relate_wasm.version(db) -> 1.3.0
+dbms.components: Relate 1.6.0
+relate_wasm.version(db) -> 1.6.0
 
-## no transaction control (R2)
+## transaction methods and Cypher autocommit (R2)
 BEGIN -> syntax: syntax error: parse error: unexpected token "BEGIN"
 START TRANSACTION -> syntax: syntax error: parse error: unexpected token "START"
 COMMIT -> syntax: syntax error: parse error: unexpected token "COMMIT"
 ROLLBACK -> syntax: syntax error: parse error: unexpected token "ROLLBACK"
+  trial count -> [{"c":0}]
+  trial count -> [{"c":1}]
+  begin()/rollback() discarded a write, begin()/commit() kept it
 executeScript 'CREATE (:S {i: 1}); CREATE (:S {i: nosuch}); CREATE (:S {i: 3})':
   statement 1: ok, nodes_created 1
   statement 2: syntax: syntax error: UndefinedVariable: variable 'nosuch' not defined
@@ -38,35 +41,35 @@ relate_wasm.exec refuses before the engine sees it (a forgotten argument is an e
 a fresh store already has 2 indexes: index_1b9dcc97 LOOKUP RELATIONSHIP token-lookup-1.0; index_460996c0 LOOKUP NODE token-lookup-1.0
 Each case: a fresh store, the DDL, then 10 :N nodes; SHOW INDEXES on :N (the built-in LOOKUP indexes left
 out); and the leaf operator of EXPLAIN MATCH (a:N {id: $k}) RETURN a.id AS id (the envelope's plan document).
-Timing it: node harness/probes.mjs 1.3.0 --index-timing (stderr only; never part of this file).
+Timing it: node harness/probes.mjs 1.6.0 --index-timing (stderr only; never part of this file).
 - no index on :N(id)
     DDL: (none)
     SHOW INDEXES: (none on :N)
-    EXPLAIN: NodeByLabelScan (a:N) (notifications: Relate.Notification.Statement.MissingIndex)
+    EXPLAIN: NodeByLabelScan (a:N), strategy: MorselPipeline (notifications: Relate.Notification.Statement.MissingIndex)
 - CREATE INDEX n_id FOR (n:N) ON (n.id)
     DDL: ok
     SHOW INDEXES: n_id RANGE range-1.0, owningConstraint null, createStatement "CREATE RANGE INDEX `n_id` FOR (n:`N`) ON (n.`id`)"
-    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k
+    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k, strategy: MorselPipeline
 - CREATE CONSTRAINT n_uq ... IS UNIQUE
     DDL: ok
     SHOW INDEXES: n_uq RANGE range-1.0, owningConstraint n_uq, createStatement "CREATE CONSTRAINT `n_uq` FOR (n:`N`) REQUIRE (n.`id`) IS UNIQUE"
-    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k
+    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k, strategy: MorselPipeline
 - the UNIQUE, then CREATE INDEX on its key (the index refused)
     DDL: ok; semantic: semantic error: EquivalentSchemaRuleAlreadyExists
     SHOW INDEXES: n_uq RANGE range-1.0, owningConstraint n_uq, createStatement "CREATE CONSTRAINT `n_uq` FOR (n:`N`) REQUIRE (n.`id`) IS UNIQUE"
-    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k
+    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k, strategy: MorselPipeline
 - CREATE INDEX, then the UNIQUE on its key (the UNIQUE refused)
     DDL: ok; semantic: semantic error: AlreadyExists: there already exists an index (:N {id}). A constraint cannot be created until the index has been dropped.
     SHOW INDEXES: n_id RANGE range-1.0, owningConstraint null, createStatement "CREATE RANGE INDEX `n_id` FOR (n:`N`) ON (n.`id`)"
-    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k
+    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k, strategy: MorselPipeline
 - CREATE INDEX n_id ... OPTIONS {indexProvider: 'range-1.0'} (refused: only indexConfig is an option)
     DDL: syntax: syntax error: Invalid input 'indexProvider' for 'OPTIONS'. Expected 'indexConfig'.
     SHOW INDEXES: (none on :N)
-    EXPLAIN: NodeByLabelScan (a:N) (notifications: Relate.Notification.Statement.MissingIndex)
+    EXPLAIN: NodeByLabelScan (a:N), strategy: MorselPipeline (notifications: Relate.Notification.Statement.MissingIndex)
 - CREATE INDEX $name FOR (n:N) ON (n.id), name as a parameter
     DDL: ok
     SHOW INDEXES: n_id RANGE range-1.0, owningConstraint null, createStatement "CREATE RANGE INDEX `n_id` FOR (n:`N`) ON (n.`id`)"
-    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k
+    EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k, strategy: MorselPipeline
 The second of an equivalent index and UNIQUE is refused in either order (IF NOT EXISTS would skip it silently).
 
 ## 0 and 0.0 (R5)
@@ -94,7 +97,7 @@ CREATE (n:$($l)), $l = "" -> syntax: syntax error: invalid name. A label name ca
 
 ## compiled out of wasm32, or not callable (R8, R12)
 LOAD CSV FROM 'file:///x.csv' -> other: LOAD CSV file unavailable
-LOAD CSV WITH HEADERS FROM 'https://example.com/x.csv' -> other: LOAD CSV file unavailable
+LOAD CSV WITH HEADERS FROM 'https://example.com/x.csv' -> other: LOAD CSV remote sources are not enabled
 CALL db.checkpoint() (no checkpoint procedure: free() is the only checkpoint) -> syntax: syntax error: ProcedureNotFound: db.checkpoint
 
 ## cdc (R18)

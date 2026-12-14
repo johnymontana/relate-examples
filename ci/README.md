@@ -1,9 +1,10 @@
 # CI
 
 Two workflows, both on `ubuntu-24.04`, with every action pinned by commit SHA (its version in a
-comment). Both have run on GitHub since the first push (2026-11-23). `examples.yml` passed in 24–27
-minutes, and `pages.yml` deployed example 01. Examples 02's and 03's steps run for the first time on
-the push that adds them, and so do `pages.yml`'s uv steps and `examples.yml`'s site build. The regression test they run is ADR-0004, and the pins are ADR-0005.
+comment). The examples workflow tests the pinned engines and builds the gallery. Pages deploys the
+tested revision after a successful push to `main`. See ADR-0004 and ADR-0005 for the regression
+policy and pins. Example 04 uses its own locked Python environment, the shared CLI and Node.js.
+Its browser engine is checked in and tested directly, so no Rust build is needed for 04.
 
 ## `examples.yml`: tests and the examples
 
@@ -18,7 +19,7 @@ the CLI for its native section).
 |---|---|---|
 | a push to `main`, or by hand (`workflow_dispatch`, on any branch) | every example | over an hour (19 minutes before example 01's curated corpus; below) |
 | a pull request that changes example 01, or anything shared | every example | over an hour |
-| a pull request that changes only example 02 or 03 | that example | 3 to 7 minutes (02's run is 3 to 7 minutes, 03's a few seconds) |
+| a pull request that changes only example 02, 03 or 04 | that example | 3 to 7 minutes (02's run is 3 to 7 minutes, 03's a few seconds) |
 | a pull request that changes only docs, the site's page or `lib/tests/` | none; `pytest` only | 2 minutes |
 
 The 19 minutes was measured, before the curated corpus; the last two are estimates from the steps
@@ -48,8 +49,8 @@ The workflow also sets `RELATE_TELEMETRY=off`, `RELATE_MAX_ROWS=0` and
 `RELATE_AGENT_MODE=0` (as `scripts/env.sh` does), so the CLI's output never depends on who started
 the run. No `.env` and no network beyond the downloads below.
 
-1. **The relate CLI.** `relate-linux-amd64` from the public `v1.3.0` release, checked against
-   `ci/relate-1.3.0.sha256`, installed on `PATH`, and its `--version` first line checked.
+1. **The relate CLI.** `relate-linux-amd64` from the public `v1.6.0` release, checked against
+   `ci/relate-1.6.0.sha256`, installed on `PATH`, and its `--version` first line checked.
 2. **The Python env.** `astral-sh/setup-uv` (uv 0.11.29, the version that wrote `uv.lock`; Python
    3.12), `uv sync --locked`, then a check that `relate.__version__` matches the CLI.
 3. **Node 22** with npm's cache keyed on every example's `package-lock.json`
@@ -68,7 +69,7 @@ the run. No `.env` and no network beyond the downloads below.
 6. **Example 01's npm packages** (`npm ci --omit=peer`, which installs `@relate/relate-wasm`
    pinned with its integrity in `package-lock.json`) and the NVL vendor bundle (`npm run vendor`).
 7. **Playwright's Chromium**, the download cached, its system libraries installed on every run.
-   All three examples pin the same Playwright (1.63.0), so one Chromium serves them all.
+   Examples 01–03 pin the same Playwright (1.63.0), so one Chromium serves them all.
 8. **Example 02's npm packages** (`npm ci --omit=peer`: `@relate/relate-wasm`, `@mlc-ai/web-llm`,
    `@neo4j/ontology-graph-spec`, NVL, Transformers.js, js-yaml, the Public Sans and IBM Plex Mono font packages, esbuild and Playwright, each pinned
    with its integrity in its own `package-lock.json`). Its build bundles them itself. Its models never
@@ -108,7 +109,7 @@ conclusion is `success`, whose event is `push` and whose branch is `main`; it ch
 commit (`workflow_run.head_sha`), never a newer one. `workflow_dispatch` runs it by hand on the commit
 it is started on. It builds gliner-rs (the same cache keys as `examples.yml`, so either workflow's build
 serves the other), sets up uv as `examples.yml` does (`astral-sh/setup-uv`, uv 0.11.29, Python 3.12),
-runs `uv sync --locked` and checks the binding is 1.3.0, runs example 01's `npm ci --omit=peer` and
+runs `uv sync --locked` and checks the binding is 1.6.0, runs example 01's `npm ci --omit=peer` and
 `npm run vendor`, example 02's `npm ci --omit=peer` and example 03's `npm ci --omit=peer`, then
 `node site/build.mjs` with `EXAMPLES_REQUIRE=native`: example 02's build makes its database file with
 the binding (about half a minute) and fails rather than ship the page without it. It sets
@@ -121,7 +122,7 @@ GitHub Actions. See [site/README.md](../site/README.md).
 
 | File | What it pins |
 |---|---|
-| `relate-1.3.0.sha256` | The v1.3.0 release's own SHA256SUMS, copied verbatim: every platform's CLI (CI uses `relate-linux-amd64`) and the release's `assets.json`, after a `# relate-release-version` comment line. |
+| `relate-1.6.0.sha256` | The v1.6.0 release's own SHA256SUMS, copied verbatim: every platform's CLI (CI uses `relate-linux-amd64`) and the release's `assets.json`, after a `# relate-release-version` comment line. |
 | `changed-examples.sh` | Not a pin: which examples a pull request's changes need run (above). |
 | `gliner2.5-small-v1.sha256`, `gliner2.5-base-v1.sha256` | Every file of the GLiNER2.5 weights at the pinned Hugging Face revisions, read by `scripts/fetch-gliner.sh` and embedded into example 01's page by its build. |
 

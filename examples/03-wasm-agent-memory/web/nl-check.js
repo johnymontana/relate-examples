@@ -4,8 +4,8 @@
  * the log of the store's statements that makes those checks possible (ADR-0027; NOTES.md D12 to
  * D14, M9 to M15).
  *
- * Relate's WASM build has no transactions (example 01's R2), so a write cannot be tried and rolled
- * back. A generated statement is therefore never run on the store first. The engine worker keeps a
+ * The demo uses autocommit (example 01's R2). A generated statement is tried on a separate
+ * database so that even the engine ids it spends stay isolated. The engine worker keeps a
  * log of every statement that wrote to the store or could have, with its raw parameters and
  * whether the engine refused it; a scratch copy is a second database in the same WASM instance,
  * rebuilt by replaying that log (M11). A refused statement is in the log too, and must be refused

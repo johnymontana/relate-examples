@@ -3,11 +3,10 @@
 One static GitHub Pages project site serves this repository's browser examples: an index page at
 <https://johnymontana.github.io/relate-examples/> and each example under its own path (example 01
 at `/relate-examples/01-wasm-extract/`, example 02 at `/relate-examples/02-wasm-text2cypher/`,
-example 03 at `/relate-examples/03-wasm-agent-memory/`).
+example 03 at `/relate-examples/03-wasm-agent-memory/` and example 04 at `/relate-examples/04-markdown/`).
 There is no server code: pages, WASM and data run in the visitor's browser (ADR-0002). Pages is set
 to "GitHub Actions" as its source (Settings > Pages), and `pages.yml` deploys after every push to
-`main` that passes CI. Example 01 is live. Examples 02 and 03 go live with the first push that
-contains them.
+`main` that passes CI.
 
 | File | Role |
 |---|---|

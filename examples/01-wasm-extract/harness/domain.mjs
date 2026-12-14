@@ -30,7 +30,7 @@ import {
 import { studioConversions } from './convert.mjs';
 import { cachedModel } from './infer.mjs';
 
-const VER = '1.3.0';
+const VER = '1.6.0';
 const argv = process.argv.slice(2);
 const id = argv.find((a) => !a.startsWith('--'));
 const flag = (f) => argv.includes(f);

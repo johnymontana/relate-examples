@@ -50,7 +50,7 @@
  *   ends      `MATCH (a)-[r:T]->(b) WHERE NOT a:From OR NOT b:To`
  *
  * NOTES.md: D14 (how a pattern, one_of and an end's count are read), D50 (ranges and extents), P18
- * (value-type predicates), P19 (`=~`), P15 (toString() refuses a list), P39 (what a range compares).
+ * (value-type predicates), P19 (`=~`), P15 (list stringification), P39 (what a range compares).
  */
 
 /** A label, relationship type or property name that may enter a statement (it is back-ticked anyway). */
@@ -271,7 +271,7 @@ export function plan(doc) {
       if (p.one_of !== undefined) {
         if (!Array.isArray(p.one_of) || p.one_of.some((/** @type {any} */ x) => typeof x !== 'string')) throw new ConformanceError(`${element}: one_of is not a list of strings`);
         const list = String(p.type).startsWith('LIST<');
-        // toString() refuses a list (NOTES P15): a list where a scalar belongs is a violation, shown by its type
+        // Even with list stringification (NOTES P15), a list where a scalar belongs is a violation, shown by its type
         const bad = list ? `any(x IN ${ref} WHERE NOT toString(x) IN $values)` : `CASE WHEN ${ref} IS :: LIST<ANY> THEN true ELSE NOT toString(${ref}) IN $values END`;
         const shown = list ? `[x IN ${ref} WHERE NOT toString(x) IN $values]` : `CASE WHEN ${ref} IS :: LIST<ANY> THEN valueType(${ref}) ELSE toString(${ref}) END`;
         out.push(make(`${element}#one_of`, element, 'one_of', `${label} is one of: ${p.one_of.join(', ')}`, where(`${ref} IS NOT NULL AND ${bad}`), H.id, shown, { values: p.one_of }, H.name));

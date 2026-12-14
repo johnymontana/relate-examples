@@ -14,7 +14,7 @@ concurrency:
   group: examples-${{ github.ref }}
   cancel-in-progress: true
 env:
-  RELATE_VERSION: v1.3.0
+  RELATE_VERSION: v1.6.0
   RELATE_TELEMETRY: "off"   # examples run offline; no CLI call phones home from CI
   # Under an agent harness the relate CLI turns agent mode on for piped output (toon, 100-row cap).
   # CI sets none of its variables, so this changes nothing here; it keeps a run started by an agent
@@ -43,7 +43,7 @@ jobs:
 
       # Which examples this run needs (ADR-0018). For a pull request: those whose inputs it changed,
       # every one of them if it touched anything shared. Otherwise every example. The outputs are
-      # ex01, ex02, ex03 (true or false, by the directory's number), any, and list.
+      # ex01, ex02, ex03, ex04 (true or false, by the directory's number), any, and list.
       - name: Which examples to run
         id: plan
         env:
@@ -224,6 +224,10 @@ jobs:
         run: npm ci --omit=peer --prefix examples/03-wasm-agent-memory
 
       # No .env in CI: offline runs.
+      - name: Install the Markdown example’s isolated CLI and test tools
+        if: steps.plan.outputs.ex04 == 'true'
+        working-directory: examples/04-markdown
+        run: uv sync --locked
       - run: uv run pytest -q
       - name: The bundled ontologies match their originals
         run: node examples/01-wasm-extract/harness/convert.mjs --check
@@ -253,6 +257,9 @@ jobs:
             echo "| $name | $result | $((SECONDS - start)) |" >> "$GITHUB_STEP_SUMMARY"
           done
           if (( ${#failed[@]} > 0 )); then echo "failed: ${failed[*]}"; exit 1; fi
+      - name: Check the Markdown playground and six exercises in Chromium
+        if: steps.plan.outputs.ex04 == 'true'
+        run: node examples/04-markdown/browser/check.mjs
       - name: Save example 01's inference cache
         if: always() && steps.plan.outputs.ex01 == 'true' && steps.ex01-infer.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
@@ -263,9 +270,10 @@ jobs:
       # every page's CSP <meta>, relative URLs, the cards; example 02's database download among the files), so a
       # site that would not build fails here, before main, instead of in the deploy. Only when every example ran.
       - name: The site as the pages workflow builds it
-        if: steps.plan.outputs.ex01 == 'true' && steps.plan.outputs.ex02 == 'true' && steps.plan.outputs.ex03 == 'true'
+        if: steps.plan.outputs.ex01 == 'true' && steps.plan.outputs.ex02 == 'true' && steps.plan.outputs.ex03 == 'true' && steps.plan.outputs.ex04 == 'true'
         env:
           SITE_PREBUILT: "1"
         run: |
           node site/build.mjs --out "$RUNNER_TEMP/site"
           test -f "$RUNNER_TEMP/site/02-wasm-text2cypher/database.json"
+          test -f "$RUNNER_TEMP/site/04-markdown/markdown.zip"

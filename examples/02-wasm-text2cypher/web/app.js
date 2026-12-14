@@ -54,7 +54,7 @@ import * as ontologyView from './view-ontology.js';
 import { createBrowserModel } from './webllm.js';
 
 /** Relate's version: lib/relate_wasm.mjs and the worker refuse any other (ADR-0005). */
-export const RELATE = '1.3.0';
+export const RELATE = '1.6.0';
 /** The Ontology Graph Spec SDK the page checks the document with (package.json pins it). */
 export const SDK_VERSION = '0.13.0';
 /** Where build.mjs put the companies data: a directory named by its content, so a new export is a new URL. */
@@ -543,6 +543,7 @@ async function boot() {
   const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: { model: String(recording?.model ?? ''), schema: billed('schema'), grounded: billed('grounded') } };
   ctx = {
     store, actions, doc, schemaDoc, docText, schemaText, questions, manifest, providers, evalSummary,
+    promptVersion: recording?.promptVersion,
     counts: rowCounts,
     promptSizes,
     brand: (/** @type {string} */ f) => `${BRAND}${f}`,

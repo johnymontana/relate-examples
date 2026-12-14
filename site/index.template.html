@@ -11,46 +11,41 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
   <title>Relate browser examples</title>
-  <meta name="description" content="Runnable Relate examples that run entirely in your browser: an embedded openCypher graph database compiled to WebAssembly.">
+  <meta name="description" content="Try four interactive Relate demos in your browser. Extract a graph, ask questions in English, trace agent memory or query Markdown files with Cypher.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <main>
-    <header>
+    <nav aria-label="Resources">
       <a class="logo" href="https://relatedb.ai/">
         <img class="on-light" src="relate-logo-navy.svg" alt="Relate" width="142" height="30">
         <img class="on-dark" src="relate-logo-white.svg" alt="Relate" width="142" height="30">
       </a>
-      <h1>Browser examples</h1>
-      <p>
-        Relate is an embedded openCypher graph database. On these pages it runs as WebAssembly
-        inside your browser tab: no server holds your data, and nothing you type is sent anywhere
-        except the downloads each example lists.
-      </p>
+      <a href="https://relatedb.ai/docs/">Docs</a>
+      <a href="https://github.com/johnymontana/relate-examples">GitHub ↗</a>
+    </nav>
+    <header>
+      <div>
+        <p class="eyebrow">Relate 1.6.0 &nbsp; / &nbsp; WebAssembly</p>
+        <h1>Explore Relate in your browser</h1>
+        <p>Each example runs an embedded graph database in your tab. Start with the sample data, change a query and inspect the results.</p>
+      </div>
+      <svg viewBox="0 0 220 120" aria-hidden="true" focusable="false">
+        <path d="M14 72 60 26 106 60 157 16 207 72 145 100 106 60 60 103 14 72 M60 26 60 103 M157 16 145 100 M106 60 207 72"/>
+        <g><circle cx="14" cy="72" r="7"/><circle cx="60" cy="26" r="12"/><circle cx="157" cy="16" r="9"/><circle cx="207" cy="72" r="8"/><circle cx="145" cy="100" r="11"/><circle cx="60" cy="103" r="7"/></g>
+        <circle cx="106" cy="60" r="17"/>
+      </svg>
     </header>
-
     <ul class="cards">
 {{EXAMPLES}}
     </ul>
-
-    <section class="browser">
-      <h2>What your browser needs</h2>
-      <ul>
-        <li>WebAssembly, ES module workers and the Origin Private File System, with
-          synchronous access handles in workers. Current Chrome and Edge are tested; Firefox
-          should work; Safari is untested.</li>
-        <li>Storage. Each example keeps its databases and any downloaded model files in this
-          site's storage, under names prefixed with the example's number, so examples never
-          share or overwrite each other's data. Clear them from the example's own page or
-          from your browser's site settings.</li>
-        <li>A desktop-sized window. The pages are not designed for phones.</li>
-      </ul>
-      <p>
-        Every page states what it is about to download, and how large it is, before it
-        downloads it. Pages that cannot run in your browser say why instead of failing midway.
-      </p>
-    </section>
+    <footer>
+      <h2>Before you run a demo</h2>
+      <p>Use a recent desktop version of Chrome or Edge for the full collection. Extraction needs private browser storage and a model download. The Markdown playground also works on a phone.</p>
+      <p>Start with the included answers and conversations. If you choose a hosted model, its provider receives your prompt. Open each example’s requirements for download sizes, storage and network details.</p>
+      <a href="https://github.com/johnymontana/relate-examples#set-up-all-four-examples">Run the examples locally ↗</a>
+    </footer>
   </main>
 </body>
 </html>

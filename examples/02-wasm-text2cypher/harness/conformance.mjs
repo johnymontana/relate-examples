@@ -7,7 +7,7 @@
  *
  * harness/fixtures/conformance.ontology.yaml has rules of every kind the module checks (type, EXISTS,
  * KEY, UNIQUE, one_of, pattern, range, count, ends); some the rows below keep and some they break. A scratch
- * store in Relate 1.3.0 WASM, without a graph type (the engine would refuse the rows that break the
+ * store in Relate 1.6.0 WASM, without a graph type (the engine would refuse the rows that break the
  * types), is given the rows, and every check runs against it. Each check's violations are compared with the number the
  * rows were written to produce: a broken rule that is not caught, or a holding rule that is
  * reported, prints `PIN: the conformance checks: <id>` on stderr and the run exits 1, after writing
@@ -25,7 +25,7 @@ import * as rw from '../../../lib/relate_wasm.mjs';
 import { checks, ConformanceError, KINDS, run, skipped, summary } from '../web/conformance.js';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RELATE = '1.3.0';
+const RELATE = '1.6.0';
 
 let failed = false;
 const pin = (/** @type {string} */ what) => {

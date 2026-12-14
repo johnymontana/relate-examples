@@ -40,7 +40,7 @@ export function promptModel(ctx) {
   const refs = mode === 'focused' && a?.retrieval && a.retrieval.mode !== 'failed' ? a.retrieval.refs : null;
   const shown = mode === 'focused' && !refs ? 'full' : mode;
   const layers = layersFor({ grounded: shown }, off);
-  const anatomy = promptAnatomy({ doc: ctx.doc, schemaDoc: ctx.schemaDoc, grounded: shown, layers, refs });
+  const anatomy = promptAnatomy({ doc: ctx.doc, schemaDoc: ctx.schemaDoc, grounded: shown, layers, refs, version: live ? undefined : ctx.promptVersion });
   // whether this is what the last ask sent: the same prompt, the same layers
   const sent = a?.sides?.grounded?.prompt ?? null;
   const asSent = !!sent && sent.text === anatomy.grounded.prompt.text;

@@ -391,6 +391,7 @@ export function recordedTransport(file) {
   return {
     id: file.model,
     kind: 'recorded',
+    promptVersion: file.promptVersion,
     /** @param {ModelRequest} request @param {{variant: string, question: string}} meta @returns {Promise<Answer & {stale: boolean, staleBy: 'prompt' | 'question' | null, recorded: true}>} */
     async ask(request, meta) {
       const r = file.replies[meta?.question]?.[meta?.variant];

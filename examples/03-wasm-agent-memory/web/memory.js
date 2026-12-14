@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * memory.js: an agent's memory as a graph in Relate 1.3.0, and the statements that write and read it.
+ * memory.js: an agent's memory as a graph in Relate 1.6.0, and the statements that write and read it.
  *
  * The engine worker (the page) and harness/run.mjs (Node) both call createMemory(db, exec), so the
  * page runs exactly the statements the regression run checks. Nothing here touches the DOM.
@@ -36,7 +36,7 @@
  */
 import { DIMS, terms, words } from './embed.js';
 
-export const RELATE = '1.3.0';
+export const RELATE = '1.6.0';
 
 /** The entity key for a name: its folded words ("Tomás" -> "tomas"), so a name matches however it is typed. @param {string} name */
 export const entityKey = (name) => words(name).join(' ');

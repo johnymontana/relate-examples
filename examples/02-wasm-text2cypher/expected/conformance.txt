@@ -1,7 +1,7 @@
 # Example 02: the conformance checks (web/conformance.js) on a fixture
 
 harness/fixtures/conformance.ontology.yaml has rules of every kind; the rows this harness writes into a scratch store
-(Relate 1.3.0 WASM, no graph type) keep some and break others. Each check must find the violations the rows were written to hold, no more and no fewer.
+(Relate 1.6.0 WASM, no graph type) keep some and break others. Each check must find the violations the rows were written to hold, no more and no fewer.
 
 fixture document: conformance-fixture, 3 nodes, 4 relationships; SDK issues: 0
 

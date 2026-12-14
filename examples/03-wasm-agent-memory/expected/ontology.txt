@@ -25,7 +25,7 @@ fields of the document that the SDK's encoding of it does not have:
 every other field is one the specification has: yes
 every label, property and relationship type has a description: yes (31; the longest is 488 characters of the 1024 allowed)
 
-## The document and the engine (Relate 1.3.0 WASM, after web/memory.js SCHEMA)
+## The document and the engine (Relate 1.6.0 WASM, after web/memory.js SCHEMA)
 property types (PROPERTY_TYPE): 22 in the document, 22 in the engine, the same: yes
 required properties (must_exist): 19 in the document, 19 in the engine, the same: yes
 uniqueness constraints (UNIQUE), with their names: 4 in the document, 4 in the engine, the same: yes

@@ -5,8 +5,8 @@
  *
  * Shared by the engine worker (web/worker.js) and the Node harness (harness/run.mjs). Like
  * ontology.js it never imports lib/relate_wasm.mjs: every function takes the database handle `db` (a
- * RelateDb) and that module as `cl`. Everything is synchronous (WASM has no transaction
- * control, R2: each statement autocommits and a script keeps what ran before a failure, so
+ * RelateDb) and that module as `cl`. Everything is synchronous (this store uses autocommit,
+ * R2: each statement autocommits and a script keeps what ran before a failure, so
  * every write here is an idempotent MERGE and D9's completion markers are written last). Float
  * parameters go through toFloat() (R5: an integral JS number binds as INTEGER). No property map
  * reads a variable bound by another part of the same MATCH (older engines planned such a map

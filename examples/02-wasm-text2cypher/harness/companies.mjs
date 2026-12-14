@@ -20,7 +20,7 @@ import * as rw from '../../../lib/relate_wasm.mjs';
 import { loadPlan, runPlan } from '../web/load.js';
 
 export const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const RELATE = '1.3.0';
+export const RELATE = '1.6.0';
 export const DOCUMENT = path.join(EX, 'data/companies.ontology.yaml');
 export const SCHEMA_DOCUMENT = path.join(EX, 'data/companies.schema.json');
 

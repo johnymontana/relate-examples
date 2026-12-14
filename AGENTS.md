@@ -6,13 +6,13 @@ which imports this file. Keep the guidance here, not in `CLAUDE.md`.
 ## What this repo is
 
 Runnable examples for Relate, an embedded openCypher graph database (one binary; a database is a
-directory, a single `.rl` file or `:memory:`). Everything targets **Relate 1.3.0**: the `relate` CLI
-on `PATH` (`relate --version`'s first line is `Relate v1.3.0`), the `relate-db==1.3.0` Python binding
-(root `pyproject.toml`, `uv.lock`; `import relate`), and the npm package `@relate/relate-wasm@1.3.0`
+directory, a single `.rl` file or `:memory:`). Everything targets **Relate 1.6.0**: the `relate` CLI
+on `PATH` (`relate --version`'s first line is `Relate v1.6.0`), the `relate-db==1.6.0` Python binding
+(root `pyproject.toml`, `uv.lock`; `import relate`), and the npm package `@relate/relate-wasm@1.6.0`
 (pinned in each browser example's `package.json` and `package-lock.json`). Browser examples are
 published as a static GitHub Pages project site, `https://johnymontana.github.io/relate-examples/`.
 
-There are three examples, each with a `README.md` that describes it as built and a `NOTES.md` that
+There are four examples, each with a `README.md` that describes it as built and a `NOTES.md` that
 lists every behaviour it depends on or pins (each row with a minimal repro) plus the design ids the
 code cites. Read both before changing an example.
 - `examples/01-wasm-extract/`: markdown to a knowledge graph in a browser tab. GLiNER2.5 through
@@ -67,6 +67,9 @@ code cites. Read both before changing an example.
   Hugging Face Hub, pinned at a commit and loaded only when the visitor asks (ADR-0028); until
   then the page replays the model's recorded replies (`data/nl-canned.json`).
   Rows `M1`…`M15`, `N1`…`N8`, `T1`…`T5`, `L1`…`L4` and `S1`…`S3`; ids D.
+- `examples/04-markdown/`: standalone Python experiments, six browser exercises and a Markdown
+  vault playground (ADR-0029). Run `uv sync --locked` then `./run.sh` inside the example. Keep the
+  CLI and `browser/wasm/Cargo.toml` pins in sync and regenerate the browser assets on upgrades.
 
 Examples 01 and 02 read Ontology Graph Spec 1.1 documents through the official SDK (npm
 `@neo4j/ontology-graph-spec` 0.13.0) via `lib/ogs.mjs`. Example 03's document describes its own
@@ -100,8 +103,8 @@ browser-site contract is in `site/README.md`, and CI's steps and pins are in `ci
 ## Setup and commands
 
 ```bash
-curl -sSfL https://relatedb.ai/install.sh | bash   # relate CLI (installs the latest release: check it says v1.3.0)
-uv sync                                             # relate-db 1.3.0 + pytest
+curl -sSfL https://relatedb.ai/install.sh | bash   # relate CLI (installs the latest release: check it says v1.6.0)
+uv sync                                             # relate-db 1.6.0 + pytest
 rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
 scripts/build-gliner-wasm.sh [--check|--force]      # gliner-rs v0.3.1 (4fa741e) → .cache/gliner-wasm/; prints GLINER_WASM_DIR
 scripts/fetch-gliner.sh small|base [--check|--pin]  # GLiNER2.5 weights → .cache/gliner/, checked against ci/gliner2.5-*.sha256
@@ -138,8 +141,8 @@ python3 -I lib/opfsfmt.py check|to-dir|to-tar ...   # strict guard for a store e
 ```
 
 While iterating on 01, run one section's harness directly from the example's directory, after
-`source ../../scripts/env.sh` (`node harness/probes.mjs 1.3.0 > out/probes.txt`,
-`node harness/run.mjs 1.3.0 --out out`, `node harness/drive.mjs --out out/browser.txt`,
+`source ../../scripts/env.sh` (`node harness/probes.mjs 1.6.0 > out/probes.txt`,
+`node harness/run.mjs 1.6.0 --out out`, `node harness/drive.mjs --out out/browser.txt`,
 `uv run --project ../.. python -I harness/native.py`) instead of the whole `run.sh`. Example 03's
 run is quick enough to run whole; one Node section alone is `node harness/run.mjs --only scenarios`
 (or `statements`, `typed`, `probes`, `ontology`, `nl`). Each of 02's sections runs alone the same way,
@@ -183,7 +186,7 @@ Each section builds its own store, so iterate on one, not the whole run.
   vendor bundle, gliner-rs build), `gliner` (small-v1 weights), `browser` (Playwright's Chromium;
   only that section skips). 02's keys: `wasm` (Node 20+, the pinned bundle, npm pins), `browser`
   (Chromium, and a build that shipped the database file) and `native` (uv with the binding, and the
-  relate CLI). 03's keys: `wasm` and `browser`. 01's and 02's native sections need `relate` 1.3.0 on
+  relate CLI). 03's keys: `wasm` and `browser`. 01's and 02's native sections need `relate` 1.6.0 on
   `PATH` and the matching binding, 03's the binding; a different version fails at once. 02's build
   (`npm run build`) ships its database file only with the binding, and fails without it when
   `EXAMPLES_REQUIRE` names `native` (the Pages workflow does). 02's models never run in `run.sh` (no GPU in
@@ -213,7 +216,7 @@ Each section builds its own store, so iterate on one, not the whole run.
   that both write byte for byte alike, graph types included. The JS side has its own parser: never
   pass a dump through `JSON.parse`/`JSON.stringify`/`postMessage` (send `canon(d)` text).
 - `lib/opfsfmt.py` (stdlib) and its browser twin `examples/01-wasm-extract/web/opfs.js`: the strict
-  format guard, pinned by `VERIFIED = "1.3.0"`; exit 3 on anything else.
+  format guard, pinned by `VERIFIED = "1.6.0"`; exit 3 on anything else.
 - `lib/tests/`: `test_changed_examples.py`, `test_opfsfmt.py`, `test_replay.py`, `test_replay_js.py`,
   `test_site_build.py`
   (`conftest.py` puts `lib/` on `sys.path`; `lib/` is a plain directory, not a package).
@@ -225,14 +228,14 @@ Each section builds its own store, so iterate on one, not the whole run.
 - **Names.** The engine had an earlier product name; it must never appear in any tracked file (code,
   identifiers, comments, file names, outputs, sample documents, docs, package names). Check before
   finishing: `git ls-files -co --exclude-standard | xargs grep -il <that name>` and
-  `git ls-files -co --exclude-standard | grep -i <that name>` both empty. Native directory databases
+  `git ls-files -co --exclude-standard | grep -i <that name>` both empty outside the two upstream metadata files in ADR-0029. Native directory databases
   still contain role-marker and lease dot files spelled with it, so code never names them: dot
   entries are skipped by one generic rule (any path part starting with `.`), and nothing here writes
   one into a store, a download or a restore (R10, R22).
 - **Citations.** Cite engine behaviours by the example's `NOTES.md` row ids (`R1`…), and decisions
   by this repository's ADRs (`ADR-0002`). `ADR-NNNN` always means `docs/adr/`. Never cite another
   repository's issue rows, ADRs (Relate's own included) or plan documents, and never cite a plan
-  document of this repository either. Add a `NOTES.md` row instead, re-verified on 1.3.0, with a
+  document of this repository either. Add a `NOTES.md` row instead, re-verified on 1.6.0, with a
   minimal repro, or an ADR.
 - **Hosting is GitHub Pages only** (ADR-0002). No custom headers: every HTML page carries one CSP
   `<meta http-equiv>` in `<head>` before any script (no `frame-ancestors`, `report-uri`,
@@ -334,13 +337,13 @@ Each section builds its own store, so iterate on one, not the whole run.
   exempt a path, add it to the script and to `lib/tests/test_changed_examples.py`.
 - Every change must pass offline. Don't commit or push unless asked.
 
-## Relate 1.3.0 rules for code here (details and repros in 01's NOTES.md)
+## Relate 1.6.0 rules for code here (details and repros in 01's NOTES.md)
 
 - **CLI grammar:** `relate [flags] -d DB 'Q'`; a piped script needs the verb,
   `relate query [flags] -d DB < script`; read-only is `relate --read-only -d DB 'Q'`; also
   `relate info -d DB`, `relate clone SRC DEST`. Pass the output mode explicitly (`--mode jsonl`,
   `--json`). Single-file bundles end in `.rl`.
-- **WASM has no transactions** (R2, ADR-0006): every `execute` autocommits; write idempotent `MERGE`s and a
+- **The demos use autocommit** (R2, ADR-0006). WASM 1.6 exposes `begin()`, `commit()` and `rollback()`. Outside an explicit transaction, write idempotent `MERGE`s and a
   completion marker last.
 - **Parameters** (R3): a null parameter in a property map now matches nothing and a missing one is
   `ParameterMissing`, but keep refusing null/missing arguments (`relate_wasm.exec`) and guard on the
@@ -363,15 +366,15 @@ Each section builds its own store, so iterate on one, not the whole run.
 - **Search** (03's M3, M4): `SEARCH n IN (VECTOR INDEX … FOR $v LIMIT k) SCORE AS s` needs the
   `LIMIT`, scores `(1 + cosine) / 2` and returns k rows however poor the match, so filter on the
   score. A full-text `SEARCH` ORs whole words with no stemming, and its text is a query: an empty
-  text, a `-`, `+` or `!` modifier, grouping parentheses and a quoted phrase are refused, `*` matches everything, so
-  pass content words only (03's `NO_WORDS` when there are none). A `WHERE` inside it takes the vector
-  filter's rules: `AND`-joined comparisons filter, a bare boolean is refused.
+  text, a `-`, `+` or `!` modifier, grouping parentheses are refused. Quoted phrases are accepted. `*` matches everything, so
+  pass content words only (03's `NO_WORDS` when there are none). On the memory index both `WHERE m.current` and
+  `WHERE m.current = true` are refused inside full-text search.
 - **Paths** (03's M7): a returned path carries every node whole, vectors included. Return
   `[n IN nodes(p) | id(n)]` when ids are all the caller needs.
 - **Snapshots** (R22): a directory with only `graph.json` + `manifest.json` is adopted by a plain
   writable open (`mkdir db && tar -xf <store>.relate.tar -C db && relate -d db 'Q'`); a read-only
   open or `relate clone` refuses it until then; a directory with `wal/` but no markers is refused.
-  Adoption writes markers, leases and a WAL; the `.relate/schema/` mirror appears only with the
-  first statement that changes the graph (R10), natively and in OPFS. Nothing here needs the mirror.
+  Adoption writes markers, leases and a WAL; adopting a legacy snapshot can also create the
+  `.relate/schema/` mirror (R10). Nothing here needs the mirror.
 - Set `RELATE_MAX_ROWS=0` and `RELATE_AGENT_MODE=0` for any script that pipes CLI output: under an
   agent harness the CLI otherwise switches piped output to toon and caps it at 100 rows.

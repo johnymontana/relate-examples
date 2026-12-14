@@ -172,7 +172,7 @@ L.push(`the schema-only document is the committed file: ${expect(by.schema.text 
   const body = lines.join('\n');
   L.push(`the Relate script: ${schema.constraints.length} constraints and ${schema.indexes.length} indexes after the graph type of ${schema.elements.length} elements; ${script.split('\n').filter((l) => l.startsWith('//')).length} comment lines`);
   L.push(`  its statements are, line for line, those harness/store.mjs writes at the top of ddl.cypher: ${expect(ddl.includes(body) && script.includes(body) && script.endsWith('\n'), 'the Relate script is not the statements of ddl.cypher')}`);
-  const engine = await rw.loadNode('1.3.0');
+  const engine = await rw.loadNode('1.6.0');
   engine.initSync();
   const db = new engine.RelateDb();
   try {
@@ -199,7 +199,7 @@ L.push('', '## The database file the site\'s build makes (web/database.js)', '')
   // the manifest the page trusts: what build.mjs writes reads back, and what it must refuse it refuses
   const wasm = JSON.parse(fs.readFileSync(path.join(out, 'store-wasm.json'), 'utf8'));
   const tables = JSON.parse(fs.readFileSync(path.join(EX, 'data/tables/manifest.json'), 'utf8'));
-  const good = manifestOf({ bytes: 1, contentDigest: wasm.digest.sha256, relate: '1.3.0', snapshot: String(tables.source.fetchedAt).slice(0, 10),
+  const good = manifestOf({ bytes: 1, contentDigest: wasm.digest.sha256, relate: '1.6.0', snapshot: String(tables.source.fetchedAt).slice(0, 10),
     nodes: tables.totals.nodeCount, relationships: tables.totals.relationshipCount, source: { name: tables.source.name, description: tables.source.description } });
   L.push(`a manifest for this run's store: ${good.file}, snapshot ${good.snapshot}, ${good.nodes} nodes, ${good.relationships} relationships, notes ${good.source.notes}`);
   L.push(`  it reads back as it was written: ${expect(canon(readManifest(JSON.parse(JSON.stringify(good)))) === canon(good), 'the manifest does not read back')}`);

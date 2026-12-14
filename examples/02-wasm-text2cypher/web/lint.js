@@ -663,7 +663,7 @@ export function shape(query) {
  * READ_PROCEDURES; `CALL { ... }` is a subquery and is left alone.
  */
 export const WRITE_CLAUSE = /(?<![\p{L}\p{N}_.$])(CREATE|MERGE|DELETE|DETACH|DROP|SET|REMOVE|LOAD\s+CSV)(?![\p{L}\p{N}_])(?!\s*:(?!:))/giu;
-/** The procedures whose SHOW PROCEDURES mode is READ on Relate 1.3.0 (web/engine.js reads the modes itself for the guard). */
+/** The procedures whose SHOW PROCEDURES mode is READ on Relate 1.6.0 (web/engine.js reads the modes itself for the guard). */
 export const READ_PROCEDURES = Object.freeze(['db.awaitIndex', 'db.awaitIndexes', 'db.index.fulltext.awaitEventuallyConsistentIndexRefresh', 'db.index.fulltext.listAvailableAnalyzers',
   'db.index.fulltext.queryNodes', 'db.index.fulltext.queryRelationships', 'db.index.vector.queryNodes', 'db.index.vector.queryRelationships', 'db.info', 'db.labels', 'db.ping',
   'db.prepareForReplanning', 'db.propertyKeys', 'db.relationshipTypes', 'db.schema.nodeTypeProperties', 'db.schema.relTypeProperties', 'db.schema.visualization', 'db.stats.retrieve']);

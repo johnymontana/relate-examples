@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * opfs.js: Relate 1.3.0's OPFS store layout, read and written outside the engine, and the strict
+ * opfs.js: Relate 1.6.0's OPFS store layout, read and written outside the engine, and the strict
  * format guard of lib/opfsfmt.py ported to JavaScript. WASM has no export or import call
  * (NOTES.md R12), so the page handles the files: export.js builds the download and the restore on
  * it; app.js lists the stores with it.
@@ -13,8 +13,8 @@
  * NUL). Freed slots keep stale bytes, so only the catalog-listed slots are read.
  *
  * The virtual tree is a JSON-codec directory database: graph.json (starting
- * {"value_encoding":2,), manifest.json ({"codec": "json", "checkpoint_lsn": n, ...}), any number
- * of wal/NNNNNNNN.log segments (MDBWAL01, then frames crc32 | length | JSON {lsn, commit_ts,
+ * {"value_encoding":4,), manifest.json ({"codec": "json", "checkpoint_lsn": n, ...}), any number
+ * of wal/NNNNNNNN.log segments (MDBWAL03 or legacy MDBWAL01, then frames crc32 | length | JSON {lsn, commit_ts,
  * ops}), and dot entries: any path with a part that starts with "." is the engine's own side file
  * (the .relate/schema/ mirror the engine derives from the snapshot, when R10 says; in a
  * native tree also its role markers and writer leases). Dot entries are skipped by that one rule,
@@ -40,7 +40,7 @@
  * {"lsn":7.0,"lsn":7} would read as the integer 7 while the engine refuses it (`duplicate field`).
  * Checked in manifest.json and in every WAL record at any depth (both small), so the guard is
  * stricter than the engine inside ops (a property map with a key twice, which the engine accepts,
- * is refused too). graph.json, which can be large, starts with {"value_encoding":2, and must be one
+ * is refused too). graph.json, which can be large, starts with {"value_encoding":4, and must be one
  * strict JSON object whose top-level keys are all different; scanJson walks it without building
  * it, and nested repeats are left to the engine.
  *
@@ -50,20 +50,20 @@
  * listStores, readStore, writeStore, storeExists, removeStore.
  */
 
-export const VERIFIED = '1.3.0';
+export const VERIFIED = '1.6.0';
 export const CATALOG_MAGIC = 'MDBOPF01';
 export const CATALOG_VERSION = 1;
 export const CATALOG_MAX = 1024 * 1024;
 export const SLOTS = 64;
 export const OPFS_DIR = 'relate';
-const WAL_MAGIC = 'MDBWAL01';
-const GRAPH_HEAD = '{"value_encoding":2,';
+const WAL_MAGIC = 'MDBWAL03';
+const GRAPH_HEAD = '{"value_encoding":4,';
 /** What a snapshot (the download) holds: the files a checkpoint wrote, nothing else. */
 export const SNAPSHOT = Object.freeze(['graph.json', 'manifest.json']);
 const SEGMENT = /^wal\/\d{8}\.log$/;
 const te = new TextEncoder();
 
-/** A tree or catalog that is not exactly Relate 1.3.0's formats; nothing was written. */
+/** A tree or catalog that is not exactly Relate 1.6.0's formats; nothing was written. */
 export class FormatError extends Error {
   /** @param {string} where @param {string} found @param {string} expected @param {string} [tail] */
   constructor(where, found, expected, tail) {
@@ -430,7 +430,7 @@ function walFrames(where, data) {
     const payload = data.subarray(pos + 8, end);
     if (crc32(payload) !== crc) {
       if (end === data.length) break; // a torn final append: the engine trims it
-      throw new FormatError(where, `a WAL frame at byte ${pos} that fails its crc32, before the last frame`, 'whole MDBWAL01 frames');
+      throw new FormatError(where, `a WAL frame at byte ${pos} that fails its crc32, before the last frame`, 'whole WAL frames');
     }
     // A matching crc32 is a whole frame, never a torn one: it must decode (the engine refuses it otherwise).
     let ok = false;
@@ -528,13 +528,13 @@ export function checkTree(files, where = 'store') {
   }
   const graph = /** @type {Uint8Array} */ (files.get('graph.json'));
   const head = new TextDecoder('latin1').decode(graph.subarray(0, GRAPH_HEAD.length));
-  if (head !== GRAPH_HEAD) throw new FormatError(`${where}/graph.json`, `a snapshot starting ${JSON.stringify(head)}`, `${JSON.stringify(GRAPH_HEAD)} (3 would be an ontology store)`);
+  if (head !== GRAPH_HEAD && head !== '{"value_encoding":2,') throw new FormatError(`${where}/graph.json`, `a snapshot starting ${JSON.stringify(head)}`, `${JSON.stringify(GRAPH_HEAD)} or legacy encoding 2`);
   checkGraph(`${where}/graph.json`, graph);
   let frames = [];
   for (const seg of segments) {
     const data = /** @type {Uint8Array} */ (files.get(seg));
     const magic = new TextDecoder('latin1').decode(data.subarray(0, 8));
-    if (magic !== WAL_MAGIC) throw new FormatError(`${where}/${seg}`, `WAL magic ${JSON.stringify(magic)}`, `"${WAL_MAGIC}"`);
+    if (magic !== WAL_MAGIC && magic !== 'MDBWAL01') throw new FormatError(`${where}/${seg}`, `WAL magic ${JSON.stringify(magic)}`, `"${WAL_MAGIC}"`);
     frames = frames.concat(walFrames(`${where}/${seg}`, data));
   }
   /** @type {Record<string, number>} */
