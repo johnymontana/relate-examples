@@ -14,7 +14,7 @@ Install the [Relate 1.6.0 CLI](https://github.com/relatedb/relate/releases/tag/v
 
 ```sh
 git clone https://github.com/johnymontana/relate-examples.git
-git -C relate-examples checkout 2dc8b37a0234dd73f8bfbfc6a822c35b8cbe174b
+git -C relate-examples checkout 520f2664943e248dcc3c0f9ae13342054c253166
 ```
 
 ### Find the stale runbook
