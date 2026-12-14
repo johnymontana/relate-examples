@@ -29,7 +29,9 @@ The query compares ISO dates from the frontmatter. Only 84 paths have both dates
 
 [Replay the correction](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=history) or inspect `december_1` in `uv run demo --example adrs`. The offline sample keeps the metadata and internal links of four decisions. ADR-0144 starts as proposed. Two accepted decisions already supersede it. Run **Missing at least one**, choose **Correct ADR-0144** and rerun. Changing only its status reveals the path from ADR-0155 through ADR-0144 to ADR-0176.
 
-The [earliest public version](https://github.com/relatedb/relate/blob/eb2e7a3a1b528c7103f20db3095fdc34b49e29ff/docs/adr/0155-bulk-writes-batched-unwind.md) already mentioned the test suite. The November migration turned that prose reference into a graph edge. The December commit updated 86 statuses, including 63 accepted and 23 proposed decisions. It also changed other records. The totals below reflect every change between snapshots.
+The [earliest public version](https://github.com/relatedb/relate/blob/eb2e7a3a1b528c7103f20db3095fdc34b49e29ff/docs/adr/0155-bulk-writes-batched-unwind.md) already mentioned the test suite. The November migration turned that prose reference into a graph edge. The December commit marked 63 accepted and 23 proposed decisions as superseded. These 86 records are distinct from the 86 citing ADRs in the release query. None of the IDs overlap.
+
+Of the 145 paths in the release, **139 pass through one of 29 decisions corrected on December 1**. See `corrections` in the history script’s output. It compares the status change with the middle node of each path. The totals below reflect every change between snapshots.
 
 | Relate snapshot | Missing at least one | Replacement dated later |
 | --- | ---: | ---: |

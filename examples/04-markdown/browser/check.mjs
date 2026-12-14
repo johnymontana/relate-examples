@@ -223,6 +223,16 @@ try {
         ]);
         await page.locator("#example").selectOption("Retired metrics");
       }
+      if (suffix.includes("history") || suffix.includes("search")) {
+        await page.locator("#matches summary").click();
+        await page.locator("#routes button.edge").filter({hasText: "SUPERSEDES"}).last().click();
+        const selection = await page.locator("#note").evaluate((note) => ({
+          text: note.value.slice(note.selectionStart, note.selectionEnd),
+          scroll: note.scrollTop,
+        }));
+        assert.equal(selection.text, "[[adr/0144-graph-examples-differential-suite]]");
+        assert(selection.scroll > 0, "Scroll to the link below the wrapped title");
+      }
       if (suffix.includes("history")) {
         await run("Missing at least one", 0);
       }
@@ -249,6 +259,15 @@ try {
       assert.equal(await changes.count(), expected.length);
       for (const [index, count] of expected.entries()) {
         await changes.nth(index).click();
+        if (suffix.includes("history") && width < 400) {
+          assert(await page.locator("#note").evaluate((e) => e.scrollTop > 0));
+        }
+        if (suffix.includes("conflict") || (suffix === "#memory" && index === 1)) {
+          assert.match(await page.locator("#status").innerText(), /cli.*instead of pnpm/);
+        }
+        if (suffix.includes("aspect")) {
+          assert.match(await page.locator("#status").innerText(), /still describes delivery/);
+        }
         assert.ok(await changes.nth(index).isDisabled());
         await run(null, count);
         assert.match(

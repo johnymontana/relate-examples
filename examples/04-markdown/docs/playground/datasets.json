@@ -71,8 +71,8 @@
       "Decision/ADR-05.md": "---\ntype: Decision\nstatus: rejected\nGOVERNS: [\"[[Component/Exporter]]\"]\n---\nCloud-only rendering failed without cell service.\n",
       "Decision/ADR-07.md": "---\ntype: Decision\nstatus: superseded\nGOVERNS: [\"[[Component/Exporter]]\"]\n---\nWrite a single raster for the whole region.\n",
       "Decision/ADR-19.md": "---\ntype: Decision\nstatus: proposed\nSUPERSEDES: [\"[[Decision/ADR-12]]\"]\n---\nStream maps instead of writing files.\n",
-      "Requirement/Offline.md": "---\ntype: Requirement\nstatus: accepted\n---\nA crew must be able to update a single area without connectivity.\n",
-      "Test/Coverage.md": "---\ntype: Test\nVERIFIES: [\"[[Requirement/Offline]]\"]\n---\nCheck that untouched tiles survive an incremental export.\n"
+      "Requirement/Offline.md": "---\ntype: Requirement\nstatus: accepted\n---\nA field crew must be able to update one area offline and keep all previously downloaded tiles outside it.\n",
+      "Test/Coverage.md": "---\ntype: Test\nVERIFIES: [\"[[Requirement/Offline]]\"]\n---\nDownload tiles A and B. Disconnect the device, update tile A and verify that the new A and unchanged B both open offline.\n"
     },
     "queries": {
       "Applicable decision": "MATCH (n:Decision)-[:SUPERSEDES]->(old:Decision)\n      -[:GOVERNS]->(c:Component {name:'Exporter'})\nWHERE n.status = 'accepted' AND old.status = 'superseded'\nOPTIONAL MATCH (n)-[:REFERENCES]->(r:Requirement)\nOPTIONAL MATCH (r)<-[:VERIFIES]-(t:Test)\nRETURN c.name AS component, old.name AS predecessor,\n       n.name AS decision, n.body AS guidance,\n       r.name AS requirement, r.body AS description,\n       t.name AS test, t.body AS check\nLIMIT 10\n",
@@ -165,7 +165,7 @@
   {
     "id": "memory",
     "title": "Memory",
-    "hint": "Run Recall before and after accepting pnpm. Inspect History, then accept a competing Bun proposal and compare Recall with Conflicts.",
+    "hint": "Run Recall before and after accepting pnpm. The Bun shortcut approves Bun and redirects it from pnpm to cli (npm). Compare Recall with Conflicts.",
     "files": {
       "Memory/pnpm.md": "---\ntype: Memory\nscope: shop\nstatus: proposed\nREPLACES:\n  - \"[[Memory/cli]]\"\nEVIDENCE:\n  - \"[[Source/ci]]\"\n---\nUse pnpm test in the shop repository.\n\n## evidence\n\nCI uses the pnpm lockfile. Use the same dependencies locally.\n",
       "Memory/cli.md": "---\ntype: Memory\nscope: shop\nstatus: accepted\n---\nUse npm to run the shop tests.\n",
@@ -190,6 +190,7 @@
       {
         "label": "Accept Bun for the same job",
         "path": "Memory/draft.md",
+        "explanation": "Bun now replaces cli (npm) instead of pnpm. Its status is accepted.",
         "before": "status: proposed\nREPLACES:\n  - \"[[Memory/pnpm]]\"",
         "after": "status: accepted\nREPLACES:\n  - \"[[Memory/cli]]\""
       }

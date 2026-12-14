@@ -2,4 +2,4 @@
 type: Test
 VERIFIES: ["[[Requirement/Offline]]"]
 ---
-Check that untouched tiles survive an incremental export.
+Download tiles A and B. Disconnect the device, update tile A and verify that the new A and unchanged B both open offline.

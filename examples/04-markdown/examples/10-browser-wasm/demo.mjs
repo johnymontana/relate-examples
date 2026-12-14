@@ -123,12 +123,21 @@ assert.deepEqual(run("history", "Missing at least one"), [citation]);
 assert.equal(run("history", "Missing all").length, 0);
 assert.equal(run("conflict")[0].memory, "pnpm");
 assert.equal(run("conflict", "Omit inner scope").length, 0);
+// Approving the original draft makes a chain. The shortcut also redirects
+// its target to cli, so both instructions compete for the same predecessor.
+const conflict = samples.conflict.files;
+const draft = conflict["Memory/draft.md"];
+conflict["Memory/draft.md"] = draft.replace("status: proposed", "status: accepted");
+assert.deepEqual(run("conflict").map((r) => r.memory), ["draft"]);
+assert.equal(run("conflict", "Conflicts").length, 0);
+conflict["Memory/draft.md"] = draft;
 edit("conflict", "Accept Bun for the same job");
 assert.deepEqual(run("conflict").map((r) => r.memory), ["draft", "pnpm"]);
 assert.equal(run("conflict", "Conflicts")[0].original, "cli");
 
 const [context] = run("context");
-assert.match(context.check, /untouched tiles/);
+assert.match(context.description, /offline.*previously downloaded/);
+assert.match(context.check, /Disconnect.*new A and unchanged B.*offline/);
 edit("context", "Remove VERIFIES");
 assert.deepEqual(run("context"), [{ ...context, test: null, check: null }]);
 assert.equal(
@@ -143,6 +152,7 @@ assert.equal(run("chain")[0].decision, "ADR-19");
 assert.equal(run("chain", "Check every step").length, 0);
 assert.equal(run("aspect", "Delivery guidance")[0].decision, "ADR-20");
 edit("aspect", "Move ADR-20 to storage");
+assert.match(samples.aspect.files["Decision/ADR-20.md"], /aspect: storage[\s\S]*network/);
 assert.deepEqual(
   run("aspect").map((r) => r.aspect),
   ["storage", "storage"],

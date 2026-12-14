@@ -2,4 +2,4 @@
 type: Requirement
 status: accepted
 ---
-A crew must be able to update a single area without connectivity.
+A field crew must be able to update one area offline and keep all previously downloaded tiles outside it.

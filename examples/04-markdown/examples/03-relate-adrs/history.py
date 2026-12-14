@@ -1,5 +1,6 @@
 """Compare the offline four-note exercise with the original Git trees, without a checkout."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import subprocess
@@ -32,6 +33,31 @@ def snapshot(repo, revision, dest, names=None):
         offset = line + size + 2
 
 
+def correction_counts(parent, corrected, release):
+    # Some unrelated titles in the parent contain invalid YAML. Read only the
+    # top-level status field from the old headers, never load that tree as a vault.
+    changed = {}
+    for key, note in adr.extract(corrected).items():
+        if note["status"] != "superseded":
+            continue
+        path = parent / "adr" / f"{key}.md"
+        if not path.exists():
+            continue
+        header = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+        for line in header.splitlines():
+            if line in ("status: accepted", "status: proposed"):
+                changed[key] = line.split()[1]
+    readers = {row["reader"] for row in release}
+    affected = [row for row in release if row["retired"] in changed]
+    return {
+        "previous_status": dict(Counter(changed.values())),
+        "citing_adrs": len(readers),
+        "citing_adrs_also_corrected": len(readers.intersection(changed)),
+        "corrected_targets": len({row["retired"] for row in affected}),
+        "paths_through_corrected_targets": len(affected),
+    }
+
+
 def compare(repo, root):
     summary = {}
     release = json.loads((adr.REPORT / "report.json").read_text())["chronology"]
@@ -43,7 +69,10 @@ def compare(repo, root):
     summary["release"] = {"paths": len(release), "later": sum(r["timing"] == "later" for r in release)}
     if not all(r in rows for r in release if r["timing"] == "later"):
         raise ValueError("A later replacement in the release is missing on Dec 1")
-    # Unrelated files in the parent contain invalid YAML. Isolate the four files.
+    parent = root / "parent"
+    snapshot(repo, CORRECTION + "^", parent)
+    summary["corrections"] = correction_counts(parent, root / "Dec 1", release)
+    # Only the four relevant records enter the before/after query.
     sample = adr.history_notes()
     dest = root / "before"
     snapshot(repo, CORRECTION + "^", dest, sample)

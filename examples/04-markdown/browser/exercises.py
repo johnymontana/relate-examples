@@ -70,7 +70,7 @@ RETURN d.name AS candidate ORDER BY candidate LIMIT 20""",
                 if links:
                     header[kind] = links
             titles[f"adr/{name}.md"] = "---\n" + "".join(
-                f"{key}: {json.dumps(val)}\n" for key, val in header.items()
+                f"{key}: {json.dumps(val, ensure_ascii=False)}\n" for key, val in header.items()
             ) + "---\n"
     titles["ontology.yaml"] = (folder(3) / "ontology.yaml").read_text()
     reader = next(k for k in titles if k.startswith("adr/0155"))
@@ -112,7 +112,7 @@ ORDER BY replacement""",
     middle = "Decision/ADR-12.md"
     chain[last] = chain[last].replace("proposed", "accepted")
     add("chain", "Follow replacements",
-        "Compare one hop with up to eight. After rejecting ADR-12, does Check every step still find a path? Both traversals stop at eight links.",
+        "Compare one hop with up to eight. Reject ADR-12 and compare the endpoint policy with Check every step.",
         chain, middle, {
             "Up to eight hops": query(2, "chain"),
             "Applicable decision": query(2, "context").replace("$component", "'Exporter'"),
@@ -146,6 +146,9 @@ ORDER BY decision LIMIT 10""",
             "Delivery guidance": query(2, "delivery"),
         })
     change("aspect", "Move ADR-20 to storage", delivery, "aspect: delivery", "aspect: storage")
+    exercises["aspect"]["changes"][0]["explanation"] = (
+        "Only the aspect changed. ADR-20 still describes delivery over the network."
+    )
     with TemporaryDirectory() as tmp:
         output = Path(tmp) / "projection"
         paths = project("obsidian", folder(7) / "notes", output)
@@ -165,7 +168,7 @@ ORDER BY decision LIMIT 10""",
     notes[pnpm] = notes[pnpm].replace("status: proposed", "status: accepted")
     recall = query(4, "recall").replace("$scope", "'shop'")
     add("conflict", "Which test command should the agent use?",
-        "pnpm is accepted. Compare Recall with Omit inner scope. Return to Recall before accepting Bun, then run Conflicts.",
+        "Compare Recall with Omit inner scope. The Bun shortcut approves Bun and changes its target from pnpm to cli (npm). Rerun Recall and Conflicts.",
         notes, pnpm, {
             "Recall": recall,
             "Omit inner scope": recall.replace("MATCH (:Memory {scope:'shop', ", "MATCH (:Memory {"),

@@ -10,7 +10,7 @@ Install the [Relate 1.6.0 CLI](https://github.com/relatedb/relate/releases/tag/v
 
 ### Get the files
 
-[Download the ZIP](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) and unpack it, then skip to the `cd` command below. Or clone the repository. The optional checkout selects the code tested for the article. The article links to the following revision, which updates only this README to record the tested commit.
+[Download the ZIP](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) and unpack it, then skip to the `cd` command below. Or clone the repository. The optional checkout selects the version tested for the article.
 
 ```sh
 git clone https://github.com/johnymontana/relate-examples.git
@@ -82,7 +82,7 @@ Start with [Stale runbooks](https://johnymontana.github.io/relate-examples/04-ma
 | [Chain](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=chain) | Reject ADR-12 | Only the endpoint query still returns ADR-19 |
 | [Partial replacement](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=aspect) | Move ADR-20 to storage | No decision covers delivery |
 | [Obsidian](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=obsidian) | Reopen the route | The winter trip clears review and both backlinks remain |
-| [Conflicts](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=conflict) | Compare Recall with Omit inner scope, then accept Bun | A different project can hide pnpm. Two local replacements block CLI recall. |
+| [Conflicts](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=conflict) | In `Memory/draft.md` change `status` to `accepted`, then reset and try the shortcut | The shortcut also redirects Bun to replace npm. Only the second case blocks recall. |
 
 ## Working with your files
 

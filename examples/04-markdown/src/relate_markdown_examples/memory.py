@@ -13,6 +13,7 @@ from .store import folder, query, run, version
 
 def bun_edit():
     return dict(label="Accept Bun for the same job", path="Memory/draft.md",
+                explanation="Bun now replaces cli (npm) instead of pnpm. Its status is accepted.",
                 before='status: proposed\nREPLACES:\n  - "[[Memory/pnpm]]"',
                 after='status: accepted\nREPLACES:\n  - "[[Memory/cli]]"')
 

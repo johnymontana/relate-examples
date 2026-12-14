@@ -77,7 +77,9 @@ def test_context(tmp_path):
         ("ADR-12", "Coverage")
     ]
     assert not data["untested"]
-    assert "untouched tiles" in data["context"][0]["check"]
+    result = data["context"][0]
+    assert "offline" in result["description"] and "previously downloaded" in result["description"]
+    assert "Disconnect" in result["check"] and "unchanged B" in result["check"]
     vault = shutil.copytree(folder(2) / "vault", tmp_path / "vault")
     test = vault / "Test/Coverage.md"
     test.write_text(test.read_text().replace('VERIFIES: ["[[Requirement/Offline]]"]\n', ''))

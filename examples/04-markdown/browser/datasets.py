@@ -96,7 +96,7 @@ RETURN a.RELATED AS scalar, a.body AS body LIMIT 10""",
         ),
         data(
             "memory", "Memory",
-            "Run Recall before and after accepting pnpm. Inspect History, then accept a competing Bun proposal and compare Recall with Conflicts.",
+            "Run Recall before and after accepting pnpm. The Bun shortcut approves Bun and redirects it from pnpm to cli (npm). Compare Recall with Conflicts.",
             files(folder(4) / "vault"), "Memory/pnpm.md",
             {
                 "Recall": query(4, "recall").replace("$scope", "'shop'"),

@@ -79,21 +79,51 @@ function focusEditor() {
     parent.postMessage({ vaultEditor: top + height / 2 }, location.origin);
   } else editor.scrollIntoView({ block: "center" });
 }
+// Native textareas expose character offsets but no line boxes. Measure the
+// same wrapping at the editor's inner width, including any scrollbar gutter.
+function revealSelection(editor) {
+  if (editor.scrollHeight <= editor.clientHeight) return;
+  const style = getComputedStyle(editor);
+  const mirror = el("div", editor.value);
+  Object.assign(mirror.style, {
+    position: "fixed",
+    visibility: "hidden",
+    top: "0",
+    width: editor.clientWidth + "px",
+    padding: style.padding,
+    font: style.font,
+    lineHeight: style.lineHeight,
+    letterSpacing: style.letterSpacing,
+    whiteSpace: "pre-wrap",
+    overflowWrap: "break-word",
+    tabSize: style.tabSize,
+  });
+  document.body.append(mirror);
+  const range = document.createRange();
+  range.setStart(mirror.firstChild, editor.selectionStart);
+  range.setEnd(mirror.firstChild, editor.selectionEnd);
+  const { top, height } = range.getBoundingClientRect();
+  mirror.remove();
+  // Keep the first line visible even for an edit taller than the editor.
+  const space = Math.max(0, (editor.clientHeight - height) / 2);
+  editor.scrollTop = top - space;
+}
 function showText(path, start, length) {
   $("path").value = path;
   file();
   const editor = $("note");
-  editor.setSelectionRange(start, start + length);
   focusEditor();
+  editor.setSelectionRange(start, start + length);
+  revealSelection(editor);
 }
-function changeNote({ path, before, after }) {
+function changeNote({ path, before, after, explanation }) {
   const start = files[path].indexOf(before);
   if (start < 0) return;
   files[path] = files[path].replace(before, () => after);
   clear();
   showText(path, start, after.length);
   updateChanges();
-  status("Edited " + filename(path) + ". Run the query again.");
+  status((explanation || "Edited " + filename(path) + ".") + " Run the query again.");
 }
 function select(id, reset = false) {
   if (busy) stop();

@@ -18,5 +18,7 @@ Run `./run.sh` with the matching CLI, uv and Node 22+. The Python tests verify t
 | V12 | Mark queue accepted while outbox supersedes it. | Status alone passes. Stale runbooks and Inconsistent status still find queue. |
 | V13 | Correct ADR-0144 in the four-file history exercise. | Changing only the status adds one path. |
 | V14 | Omit the inner scope with pnpm accepted. | The docs replacement hides the shop preference. Restoring the scope returns it. |
+| V15 | Select SUPERSEDES in the two citation exercises on a phone. | The editor scrolls past the wrapped title to show the selected link. |
+| V16 | Approve Bun manually with pnpm accepted, then reset and try the shortcut. | A status edit extends the chain. Redirecting Bun to replace cli creates the conflict. |
 
 The numbered records in the dataset are upstream records, distinct from this repository’s own decisions.

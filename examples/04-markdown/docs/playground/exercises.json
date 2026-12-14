@@ -76,7 +76,7 @@
       "adr/0144-graph-examples-differential-suite.md": "---\ntype: \"adr\"\ntitle: \"Graph-examples differential Cypher suite (Neo4j EE docker reference)\"\nstatus: \"superseded\"\ndate: \"2026-09-30\"\nREFERENCES: [\"[[adr/0158-streaming-single-process-pull]]\", \"[[adr/0176-graph-examples-report-only-nightly]]\"]\n---\n",
       "adr/0158-streaming-single-process-pull.md": "---\ntype: \"adr\"\ntitle: \"Streaming single-process pull, in-memory identity, refuse non-empty destinations\"\nstatus: \"accepted\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\", \"[[adr/0155-bulk-writes-batched-unwind]]\"]\nSUPERSEDES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\n---\n",
       "adr/0163-clone-to-snapshot-format.md": "---\ntype: \"adr\"\ntitle: \"Clone `--to-snapshot-format` transcodes the checkpoint codec\"\nstatus: \"accepted\"\ndate: \"2026-10-04\"\n---\n",
-      "adr/0176-graph-examples-report-only-nightly.md": "---\ntype: \"adr\"\ntitle: \"Graph-examples nightly is report-only \\u2014 diffs never fail the run\"\nstatus: \"accepted\"\ndate: \"2026-10-07\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\nSUPERSEDES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\n---\n",
+      "adr/0176-graph-examples-report-only-nightly.md": "---\ntype: \"adr\"\ntitle: \"Graph-examples nightly is report-only — diffs never fail the run\"\nstatus: \"accepted\"\ndate: \"2026-10-07\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\nSUPERSEDES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\n---\n",
       "adr/0180-checkpoint-shard-writes.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint shards stream, split on compact bytes, and keep clean rows\"\nstatus: \"superseded\"\ndate: \"2026-10-06\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0183-coalesce-checkpoint-shards]]\"]\n---\n",
       "adr/0183-coalesce-checkpoint-shards.md": "---\ntype: \"adr\"\ntitle: \"Checkpoint rewrites coalesce neighboring shards up to the byte target\"\nstatus: \"proposed\"\ndate: \"2026-10-07\"\nREFERENCES: [\"[[adr/0022-id-window-checkpoint-shards]]\", \"[[adr/0089-immutable-checkpoint-shard-publication]]\", \"[[adr/0158-streaming-single-process-pull]]\", \"[[adr/0180-checkpoint-shard-writes]]\"]\nSUPERSEDES: [\"[[adr/0180-checkpoint-shard-writes]]\"]\n---\n",
       "adr/0553-wide-columns-are-the-parquet-checkpoint-format.md": "---\ntype: \"adr\"\ntitle: \"Wide-column parts are the Parquet checkpoint format\"\nstatus: \"proposed\"\n---\n",
@@ -126,15 +126,15 @@
   "chain": {
     "id": "chain",
     "title": "Follow replacements",
-    "hint": "Compare one hop with up to eight. After rejecting ADR-12, does Check every step still find a path? Both traversals stop at eight links.",
+    "hint": "Compare one hop with up to eight. Reject ADR-12 and compare the endpoint policy with Check every step.",
     "files": {
       "Decision/ADR-12.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES: [\"[[Decision/ADR-07]]\"]\nREFERENCES: [\"[[Requirement/Offline]]\"]\n---\nExport only changed tiles. Preserve all untouched tiles.\n",
       "Component/Exporter.md": "---\ntype: Component\nowner: maps\n---\nBuilds offline map packages for field crews.\n",
       "Decision/ADR-05.md": "---\ntype: Decision\nstatus: rejected\nGOVERNS: [\"[[Component/Exporter]]\"]\n---\nCloud-only rendering failed without cell service.\n",
       "Decision/ADR-07.md": "---\ntype: Decision\nstatus: superseded\nGOVERNS: [\"[[Component/Exporter]]\"]\n---\nWrite a single raster for the whole region.\n",
       "Decision/ADR-19.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES: [\"[[Decision/ADR-12]]\"]\n---\nStream maps instead of writing files.\n",
-      "Requirement/Offline.md": "---\ntype: Requirement\nstatus: accepted\n---\nA crew must be able to update a single area without connectivity.\n",
-      "Test/Coverage.md": "---\ntype: Test\nVERIFIES: [\"[[Requirement/Offline]]\"]\n---\nCheck that untouched tiles survive an incremental export.\n"
+      "Requirement/Offline.md": "---\ntype: Requirement\nstatus: accepted\n---\nA field crew must be able to update one area offline and keep all previously downloaded tiles outside it.\n",
+      "Test/Coverage.md": "---\ntype: Test\nVERIFIES: [\"[[Requirement/Offline]]\"]\n---\nDownload tiles A and B. Disconnect the device, update tile A and verify that the new A and unchanged B both open offline.\n"
     },
     "queries": {
       "Up to eight hops": "MATCH p = (d:Decision)-[:SUPERSEDES*1..8]->(old:Decision)\nMATCH (old)-[:GOVERNS]->(:Component {name:'Exporter'})\nWHERE d.status = 'accepted'\n  AND NOT EXISTS {\n    MATCH (:Decision {status:'accepted'})-[:SUPERSEDES]->(d)\n  }\nRETURN d.name AS decision, [n IN nodes(p) | n.name] AS route,\n       d.body AS guidance\nLIMIT 10\n",
@@ -161,8 +161,8 @@
       "Decision/ADR-07.md": "---\ntype: Decision\nstatus: superseded\nGOVERNS: [\"[[Component/Exporter]]\"]\n---\nWrite a single raster for the whole region.\nDeliver the whole region on a USB drive.\n",
       "Decision/ADR-12.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES:\n  - target: \"[[Decision/ADR-07]]\"\n    aspect: storage\nREFERENCES: [\"[[Requirement/Offline]]\"]\n---\nExport only changed tiles. Preserve all untouched tiles.\n",
       "Decision/ADR-19.md": "---\ntype: Decision\nstatus: proposed\nSUPERSEDES: [\"[[Decision/ADR-12]]\"]\n---\nStream maps instead of writing files.\n",
-      "Requirement/Offline.md": "---\ntype: Requirement\nstatus: accepted\n---\nA crew must be able to update a single area without connectivity.\n",
-      "Test/Coverage.md": "---\ntype: Test\nVERIFIES: [\"[[Requirement/Offline]]\"]\n---\nCheck that untouched tiles survive an incremental export.\n"
+      "Requirement/Offline.md": "---\ntype: Requirement\nstatus: accepted\n---\nA field crew must be able to update one area offline and keep all previously downloaded tiles outside it.\n",
+      "Test/Coverage.md": "---\ntype: Test\nVERIFIES: [\"[[Requirement/Offline]]\"]\n---\nDownload tiles A and B. Disconnect the device, update tile A and verify that the new A and unchanged B both open offline.\n"
     },
     "queries": {
       "Relationship properties": "MATCH (d:Decision)-[r:SUPERSEDES]->(old:Decision)\nWHERE r.aspect IS NOT NULL\nRETURN d.name AS decision, old.name AS original, r.aspect AS aspect\nORDER BY decision LIMIT 10",
@@ -173,7 +173,8 @@
         "label": "Move ADR-20 to storage",
         "path": "Decision/ADR-20.md",
         "before": "aspect: delivery",
-        "after": "aspect: storage"
+        "after": "aspect: storage",
+        "explanation": "Only the aspect changed. ADR-20 still describes delivery over the network."
       }
     ]
   },
@@ -214,7 +215,7 @@
   "conflict": {
     "id": "conflict",
     "title": "Which test command should the agent use?",
-    "hint": "pnpm is accepted. Compare Recall with Omit inner scope. Return to Recall before accepting Bun, then run Conflicts.",
+    "hint": "Compare Recall with Omit inner scope. The Bun shortcut approves Bun and changes its target from pnpm to cli (npm). Rerun Recall and Conflicts.",
     "files": {
       "Memory/pnpm.md": "---\ntype: Memory\nscope: shop\nstatus: accepted\nREPLACES:\n  - \"[[Memory/cli]]\"\nEVIDENCE:\n  - \"[[Source/ci]]\"\n---\nUse pnpm test in the shop repository.\n\n## evidence\n\nCI uses the pnpm lockfile. Use the same dependencies locally.\n",
       "Memory/cli.md": "---\ntype: Memory\nscope: shop\nstatus: accepted\n---\nUse npm to run the shop tests.\n",
@@ -231,6 +232,7 @@
       {
         "label": "Accept Bun for the same job",
         "path": "Memory/draft.md",
+        "explanation": "Bun now replaces cli (npm) instead of pnpm. Its status is accepted.",
         "before": "status: proposed\nREPLACES:\n  - \"[[Memory/pnpm]]\"",
         "after": "status: accepted\nREPLACES:\n  - \"[[Memory/cli]]\""
       }
