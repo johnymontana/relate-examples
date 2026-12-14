@@ -28,6 +28,24 @@ def test_roundtrip(tmp_path):
     ]
 
 
+def test_inconsistent_status(tmp_path):
+    data = example(1, tmp_path)["queue_still_accepted"]
+    assert data["targets"] == []
+    assert data["stale"][0]["runbook"] == "retry"
+    assert data["inconsistent"] == [
+        {"decision": "queue", "recordedStatus": "accepted", "replacement": "outbox"}
+    ]
+    assert not run(folder(1) / "vault", query(1, "inconsistent"))
+
+
+def test_history(tmp_path):
+    data = adr.replay(tmp_path)
+    assert data["before"] == []
+    (row,) = data["after"]
+    assert [row[k][:4] for k in ("reader", "retired", "replacement")] == ["0155", "0144", "0176"]
+    assert not run(tmp_path, query(3, "none"))
+
+
 def test_coverage(tmp_path):
     vault = shutil.copytree(folder(1) / "vault", tmp_path / "vault")
     path = vault / "Runbook/retry.md"
@@ -96,6 +114,17 @@ def test_adr_report():
 @pytest.fixture
 def vault(tmp_path):
     return shutil.copytree(folder(4) / "vault", tmp_path / "vault")
+
+
+def test_conflict_demo(tmp_path, monkeypatch, capsys):
+    data = example(4, tmp_path)
+    assert data["conflicts"] == [{"original": "cli", "first": "draft", "second": "pnpm"}]
+    monkeypatch.setattr("sys.argv", ["vault-memory", "--vault", str(tmp_path / "vault"),
+                                     "recall", "--project", "shop"])
+    with pytest.raises(SystemExit) as error:
+        memory.main()
+    assert error.value.code == 2
+    assert data["blocked"] in capsys.readouterr().err
 
 
 def test_memory_quick_start(tmp_path, monkeypatch, capsys):
@@ -221,9 +250,11 @@ def test_alias(tmp_path):
 
 
 def test_independence(tmp_path):
-    assert example(8, tmp_path) == [
-        {"first": "Alpine", "second": "Valley", "shared": "Bulletin"}
-    ]
+    data = example(8, tmp_path)
+    for step in data.values():
+        assert (step["reports"], step["citedSources"]) == (3, 2)
+    assert data["before"]["pairs"] == [dict(first="Alpine", second="Valley", shared="Bulletin")]
+    assert data["after"]["pairs"] == [dict(first="FieldNotes", second="Valley", shared="Interview")]
 
 
 def test_hybrid(tmp_path):
@@ -260,7 +291,7 @@ def test_playground():
 def test_disclosure_data():
     build = runpy.run_path(str(ROOT / "browser/exercises.py"))["build"]
     cases = json.loads((ROOT / "docs/playground/exercises.json").read_text())
-    assert set(cases) == {"mixed", "rename", "search", "chain", "aspect", "obsidian"}
+    assert set(cases) == {"mixed", "rename", "search", "chain", "aspect", "obsidian", "history", "conflict"}
     assert build() == cases
 
 

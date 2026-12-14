@@ -15,5 +15,8 @@ Run `./run.sh` with the matching CLI, uv and Node 22+. The Python tests verify t
 | V9 | In Memory, accept pnpm and the competing Bun proposal. | Recall returns two rows and Conflicts identifies the pair. The CLI checks before recall. |
 | V10 | Run Check every target with an accepted Decision and a link to a Note. | Testing the target label after OPTIONAL MATCH catches the Note even when it is accepted. |
 | V11 | Run Replacement dates in the citation exercise. | The two frontmatter dates compare as ISO strings. Missing values are counted separately in the full report. |
+| V12 | Mark queue accepted while outbox supersedes it. | Status alone passes. Stale runbooks and Inconsistent status still find queue. |
+| V13 | Correct ADR-0144 in the four-file history exercise. | Changing only the status adds one path. |
+| V14 | Omit the inner scope with pnpm accepted. | The docs replacement hides the shop preference. Restoring the scope returns it. |
 
 The numbered records in the dataset are upstream records, distinct from this repository’s own decisions.

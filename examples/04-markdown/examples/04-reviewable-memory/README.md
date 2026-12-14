@@ -44,6 +44,12 @@ The query checks scope and acceptance on both ends. The Python wrapper also chec
 
 In the browser, accept pnpm and run **History** to compare the new evidence with the previous instruction. Then accept the competing Bun proposal. That shortcut redirects `draft.md` to replace `cli` and sets its status to accepted. **Recall** returns both proposals. [Conflicts](conflicts.cypher) identifies the common predecessor. The Python CLI refuses recall in that state. If you approve Bun first, it becomes the only active instruction. Approve pnpm as well to see the conflict.
 
+## Compare scope and conflict handling
+
+The [conflict exercise](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=conflict) starts with pnpm approved. **Omit inner scope** lets an unrelated docs instruction hide it. Switch back to **Recall**, accept Bun and rerun to see both shop instructions. **Conflicts** identifies their common predecessor.
+
+The last step of `uv run demo --example memory` makes that same edit in a temporary copy. Compare the pair under `conflicts` with the CLI refusal under `blocked`. In a working vault, review the competing changes and keep only the intended replacement accepted.
+
 ## A project instruction for a coding agent
 
 After initializing the working copy, try this in an `AGENTS.md` for a disposable checkout. Run from the example 04 directory.

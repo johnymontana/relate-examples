@@ -2,7 +2,7 @@
   "mixed": {
     "id": "mixed",
     "title": "Audit four runbooks",
-    "hint": "Compare all three checks. Which one flags refund even though it already links to outbox? Remove the typo and check again.",
+    "hint": "Check every target catches a typo in refund. Remove it, mark queue accepted and compare the retry results with Stale runbooks and Inconsistent status.",
     "files": {
       "Runbook/refund.md": "---\ntype: Runbook\nUSES:\n  - \"[[Decision/outbox]]\"\n  - \"[[Decision/queu]]\"\n---\nReverse a duplicate payment.\n",
       "Decision/outbox.md": "---\ntype: Decision\nstatus: accepted\nSUPERSEDES:\n  - \"[[Decision/queue]]\"\n---\nCommit the event and the payment in the same transaction.\n",
@@ -14,7 +14,8 @@
     "queries": {
       "Check every target": "MATCH (r:Runbook)\nOPTIONAL MATCH (r)-[:USES]->(d)\nWITH r, d\nWHERE NOT (d:Decision) OR d.status IS NULL OR d.status <> 'accepted'\nRETURN r.name AS runbook, d.name AS target, labels(d)[0] AS label, d.status AS status\nORDER BY runbook, target LIMIT 20\n",
       "Stale runbooks": "MATCH (r:Runbook)-[:USES]->(old:Decision)\n      <-[:SUPERSEDES]-(new:Decision)\nWHERE new.status = 'accepted'\nRETURN r.name AS runbook, old.name AS uses,\n       new.name AS replacement, new.body AS guidance\n",
-      "Missing or inactive": "MATCH (r:Runbook)\nWHERE NOT EXISTS {\n  MATCH (r)-[:USES]->(d:Decision) WHERE d.status = 'accepted'\n}\nRETURN r.name AS runbook ORDER BY runbook LIMIT 20\n"
+      "Missing or inactive": "MATCH (r:Runbook)\nWHERE NOT EXISTS {\n  MATCH (r)-[:USES]->(d:Decision) WHERE d.status = 'accepted'\n}\nRETURN r.name AS runbook ORDER BY runbook LIMIT 20\n",
+      "Inconsistent status": "MATCH (new:Decision)-[:SUPERSEDES]->(old:Decision)\nWHERE new.status = 'accepted'\n  AND (old.status IS NULL OR old.status <> 'superseded')\nRETURN old.name AS decision, old.status AS recordedStatus,\n       new.name AS replacement\nORDER BY decision, replacement\n"
     },
     "changes": [
       {
@@ -22,6 +23,12 @@
         "path": "Runbook/refund.md",
         "before": "  - \"[[Decision/queu]]\"\n",
         "after": ""
+      },
+      {
+        "label": "Mark queue accepted",
+        "path": "Decision/queue.md",
+        "before": "status: superseded",
+        "after": "status: accepted"
       }
     ]
   },
@@ -89,6 +96,30 @@
         "path": "adr/0155-bulk-writes-batched-unwind.md",
         "before": "REFERENCES: [",
         "after": "REFERENCES: [\"[[adr/0176-graph-examples-report-only-nightly]]\", "
+      }
+    ]
+  },
+  "history": {
+    "id": "history",
+    "title": "What changed on December 1?",
+    "hint": "Run Recorded replacements. Switch to Missing at least one and run it before and after correcting ADR-0144. Only its status changes.",
+    "files": {
+      "adr/0144-graph-examples-differential-suite.md": "---\ntype: \"adr\"\nname: \"0144-graph-examples-differential-suite\"\ntitle: \"Graph-examples differential Cypher suite (Neo4j EE docker reference)\"\nstatus: \"proposed\"\narea: \"cypher\"\ndate: \"2026-09-30\"\nREFERENCES: [\"[[adr/0158-streaming-single-process-pull]]\", \"[[adr/0176-graph-examples-report-only-nightly]]\"]\n---\n",
+      "adr/0155-bulk-writes-batched-unwind.md": "---\ntype: \"adr\"\nname: \"0155-bulk-writes-batched-unwind\"\ntitle: \"Bulk writes and imports: batched UNWIND, bounded failure, idempotent MERGE mode\"\nstatus: \"accepted\"\narea: \"engine\"\ndate: \"2026-10-01\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\", \"[[adr/0158-streaming-single-process-pull]]\"]\n---\n",
+      "adr/0158-streaming-single-process-pull.md": "---\ntype: \"adr\"\nname: \"0158-streaming-single-process-pull\"\ntitle: \"Streaming single-process pull, in-memory identity, refuse non-empty destinations\"\nstatus: \"accepted\"\narea: \"surface\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\", \"[[adr/0155-bulk-writes-batched-unwind]]\"]\nSUPERSEDES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\n---\n",
+      "adr/0176-graph-examples-report-only-nightly.md": "---\ntype: \"adr\"\nname: \"0176-graph-examples-report-only-nightly\"\ntitle: \"Graph-examples nightly is report-only — diffs never fail the run\"\nstatus: \"accepted\"\narea: \"infra\"\ndate: \"2026-10-07\"\nREFERENCES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\nSUPERSEDES: [\"[[adr/0144-graph-examples-differential-suite]]\"]\n---\n"
+    },
+    "queries": {
+      "Recorded replacements": "MATCH (n:adr)-[:SUPERSEDES]->(old:adr)\nWHERE old.name STARTS WITH '0144-'\nRETURN old.name AS decision, old.status AS status, n.name AS replacement\nORDER BY replacement",
+      "Missing at least one": "MATCH (a:adr)-[:REFERENCES]->(old:adr)<-[:SUPERSEDES]-(n:adr)\nWHERE a.status = 'accepted' AND old.status = 'superseded'\n  AND n.status = 'accepted'\n  AND NOT (a)-[:SUPERSEDES]->(old)\n  AND NOT (a)-[:REFERENCES]->(n)\nRETURN a.name AS reader, old.name AS retired, n.name AS replacement\nORDER BY reader, retired, replacement\n",
+      "Missing all": "MATCH (a:adr)-[:REFERENCES]->(old:adr)<-[:SUPERSEDES]-(n:adr)\nWHERE a.status = 'accepted' AND old.status = 'superseded'\n  AND n.status = 'accepted'\n  AND NOT (a)-[:SUPERSEDES]->(old)\n  AND NOT EXISTS {\n    MATCH (a)-[:REFERENCES]->(other:adr {status:'accepted'})-[:SUPERSEDES]->(old)\n  }\nRETURN a.name AS reader, old.name AS retired, n.name AS replacement\nORDER BY reader, retired, replacement\n"
+    },
+    "changes": [
+      {
+        "label": "Correct ADR-0144",
+        "path": "adr/0144-graph-examples-differential-suite.md",
+        "before": "status: \"proposed\"",
+        "after": "status: \"superseded\""
       }
     ]
   },
@@ -179,5 +210,30 @@
       "Note/n0005.md": "Trips/Summer.md",
       "Note/n0006.md": "Trips/Winter.md"
     }
+  },
+  "conflict": {
+    "id": "conflict",
+    "title": "Which test command should the agent use?",
+    "hint": "pnpm is accepted. Compare Recall with Omit inner scope. Return to Recall before accepting Bun, then run Conflicts.",
+    "files": {
+      "Memory/pnpm.md": "---\ntype: Memory\nscope: shop\nstatus: accepted\nREPLACES:\n  - \"[[Memory/cli]]\"\nEVIDENCE:\n  - \"[[Source/ci]]\"\n---\nUse pnpm test in the shop repository.\n\n## evidence\n\nCI uses the pnpm lockfile. Use the same dependencies locally.\n",
+      "Memory/cli.md": "---\ntype: Memory\nscope: shop\nstatus: accepted\n---\nUse npm to run the shop tests.\n",
+      "Memory/docs.md": "---\ntype: Memory\nscope: docs\nstatus: accepted\nREPLACES:\n  - \"[[Memory/pnpm]]\"\n---\nAn unrelated project must not retire a shop preference.\n",
+      "Memory/draft.md": "---\ntype: Memory\nscope: shop\nstatus: proposed\nREPLACES:\n  - \"[[Memory/pnpm]]\"\n---\nTry switching to Bun.\n",
+      "Source/ci.md": "---\ntype: Source\nscope: shop\n---\nThe shop test job uses the pnpm lockfile.\n"
+    },
+    "queries": {
+      "Recall": "MATCH (m:Memory {scope:'shop', status:'accepted'})\nWHERE NOT EXISTS {\n  MATCH (:Memory {scope:'shop', status:'accepted'})-[:REPLACES]->(m)\n}\nOPTIONAL MATCH (m)-[:EVIDENCE]->(s:Source {scope:'shop'})\nRETURN m.name AS memory, m.instruction AS instruction, m.evidence AS evidence, s.name AS source\nORDER BY memory LIMIT 50\n",
+      "Omit inner scope": "MATCH (m:Memory {scope:'shop', status:'accepted'})\nWHERE NOT EXISTS {\n  MATCH (:Memory {status:'accepted'})-[:REPLACES]->(m)\n}\nOPTIONAL MATCH (m)-[:EVIDENCE]->(s:Source {scope:'shop'})\nRETURN m.name AS memory, m.instruction AS instruction, m.evidence AS evidence, s.name AS source\nORDER BY memory LIMIT 50\n",
+      "Conflicts": "MATCH (a:Memory)-[:REPLACES]->(old:Memory)<-[:REPLACES]-(b:Memory)\nWHERE old.scope = 'shop' AND a.scope = old.scope AND b.scope = old.scope\n  AND a.status = 'accepted' AND b.status = 'accepted' AND a.name < b.name\nRETURN old.name AS original, a.name AS first, b.name AS second\nORDER BY original, first, second LIMIT 20\n"
+    },
+    "changes": [
+      {
+        "label": "Accept Bun for the same job",
+        "path": "Memory/draft.md",
+        "before": "status: proposed\nREPLACES:\n  - \"[[Memory/pnpm]]\"",
+        "after": "status: accepted\nREPLACES:\n  - \"[[Memory/cli]]\""
+      }
+    ]
   }
 }

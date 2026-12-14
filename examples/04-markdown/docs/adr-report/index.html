@@ -36,8 +36,17 @@
       <p class="hint">
         Choose <b>Difference</b>. ADR-0155 cites the change to data retrieval.
         The missing replacement, ADR-0176, changed nightly reporting six days
-        after the date on ADR-0155.
+        after the date on ADR-0155. <a href="../playground/?exercise=history">Replay
+        the December 1 status correction</a> to see why this path appears.
       </p>
+      <div class="report-nav">
+        <a href="#search">Skip to decision search</a>
+        <div id="pager" hidden>
+          <button id="prev" type="button">Previous</button>
+          <span id="position" aria-live="polite"></span>
+          <button id="next" type="button">Next</button>
+        </div>
+      </div>
       <div
         id="paths"
         class="scroll"
@@ -45,7 +54,10 @@
         role="region"
         aria-label="Review paths"
       ></div>
-      <h2 id="explore">Explore all decisions</h2>
+      <div class="report-nav">
+        <h2 id="explore" tabindex="-1">Explore all decisions</h2>
+        <button id="back" hidden>Return to selected result</button>
+      </div>
       <div class="columns">
         <div>
           <label for="search">Filter by title, ID, status or area</label

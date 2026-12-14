@@ -12,10 +12,17 @@
       "Stale runbooks": "MATCH (r:Runbook)-[:USES]->(old:Decision)\n      <-[:SUPERSEDES]-(new:Decision)\nWHERE new.status = 'accepted'\nRETURN r.name AS runbook, old.name AS uses,\n       new.name AS replacement, new.body AS guidance\n",
       "Missing or inactive": "MATCH (r:Runbook)\nWHERE NOT EXISTS {\n  MATCH (r)-[:USES]->(d:Decision) WHERE d.status = 'accepted'\n}\nRETURN r.name AS runbook ORDER BY runbook LIMIT 20\n",
       "Check every target": "MATCH (r:Runbook)\nOPTIONAL MATCH (r)-[:USES]->(d)\nWITH r, d\nWHERE NOT (d:Decision) OR d.status IS NULL OR d.status <> 'accepted'\nRETURN r.name AS runbook, d.name AS target, labels(d)[0] AS label, d.status AS status\nORDER BY runbook, target LIMIT 20\n",
+      "Inconsistent status": "MATCH (new:Decision)-[:SUPERSEDES]->(old:Decision)\nWHERE new.status = 'accepted'\n  AND (old.status IS NULL OR old.status <> 'superseded')\nRETURN old.name AS decision, old.status AS recordedStatus,\n       new.name AS replacement\nORDER BY decision, replacement\n",
       "All links": "MATCH (a)-[r]->(b)\nRETURN coalesce(a.path,a.name) AS source, type(r) AS link,\n       coalesce(b.path,b.name) AS target ORDER BY source,link,target LIMIT 30",
       "Note contents": "MATCH (n) RETURN labels(n)[0] AS folder, n.name AS note,\ncoalesce(n.instruction,n.body) AS text ORDER BY note LIMIT 20"
     },
     "changes": [
+      {
+        "label": "Mark queue accepted",
+        "path": "Decision/queue.md",
+        "before": "status: superseded",
+        "after": "status: accepted"
+      },
       {
         "label": "Use outbox",
         "path": "Runbook/retry.md",

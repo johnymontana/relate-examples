@@ -4,9 +4,10 @@ import json
 from tempfile import TemporaryDirectory
 from pathlib import Path
 
-from relate_markdown_examples.adr import REPORT
-from relate_markdown_examples.project import project
+from relate_markdown_examples.adr import REPORT, history_notes, materialize
 from relate_markdown_examples.store import ROOT, files, folder, query
+from relate_markdown_examples.memory import bun_edit
+from relate_markdown_examples.project import project
 
 
 def build():
@@ -27,13 +28,16 @@ def build():
     refund = "Runbook/refund.md"
     mixed = {**files(folder(1) / "vault"), **files(folder(1) / "audit")}
     add("mixed", "Audit four runbooks",
-        "Compare all three checks. Which one flags refund even though it already links to outbox? Remove the typo and check again.",
+        "Check every target catches a typo in refund. Remove it, mark queue accepted and compare the retry results with Stale runbooks and Inconsistent status.",
         mixed, refund, {
             "Check every target": query(1, "targets"),
             "Stale runbooks": query(1, "stale"),
             "Missing or inactive": query(1, "missing"),
+            "Inconsistent status": query(1, "inconsistent"),
         })
     change("mixed", "Remove the typo", refund, '  - "[[Decision/queu]]"\n', "")
+
+    change("mixed", "Mark queue accepted", "Decision/queue.md", "status: superseded", "status: accepted")
 
     renamed = files(folder(1) / "vault")
     renamed["Decision/payment-queue.md"] = renamed.pop("Decision/queue.md")
@@ -85,6 +89,23 @@ ORDER BY citation LIMIT 20""",
         })
     change("search", "Cite ADR-0176", reader, 'REFERENCES: [',
            'REFERENCES: ["[[adr/0176-graph-examples-report-only-nightly]]", ')
+
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        materialize(history_notes(), root)
+        historical = files(root)
+    old = next(key for key in historical if key.startswith("adr/0144-"))
+    add("history", "What changed on December 1?",
+        "Run Recorded replacements. Switch to Missing at least one and run it before and after correcting ADR-0144. Only its status changes.",
+        historical, old, {
+            "Recorded replacements": """MATCH (n:adr)-[:SUPERSEDES]->(old:adr)
+WHERE old.name STARTS WITH '0144-'
+RETURN old.name AS decision, old.status AS status, n.name AS replacement
+ORDER BY replacement""",
+            "Missing at least one": query(3, "omitted"),
+            "Missing all": query(3, "none"),
+        })
+    change("history", "Correct ADR-0144", old, 'status: "proposed"', 'status: "superseded"')
 
     chain = files(folder(2) / "vault")
     last = "Decision/ADR-19.md"
@@ -139,6 +160,18 @@ ORDER BY decision LIMIT 10""",
         })
     change("obsidian", "Reopen the route", notice, 'status: "closed"', 'status: "open"')
     exercises["obsidian"]["paths"] = paths
+    notes = files(folder(4) / "vault")
+    pnpm = "Memory/pnpm.md"
+    notes[pnpm] = notes[pnpm].replace("status: proposed", "status: accepted")
+    recall = query(4, "recall").replace("$scope", "'shop'")
+    add("conflict", "Which test command should the agent use?",
+        "pnpm is accepted. Compare Recall with Omit inner scope. Return to Recall before accepting Bun, then run Conflicts.",
+        notes, pnpm, {
+            "Recall": recall,
+            "Omit inner scope": recall.replace("MATCH (:Memory {scope:'shop', ", "MATCH (:Memory {"),
+            "Conflicts": query(4, "conflicts").replace("$scope", "'shop'"),
+        })
+    exercises["conflict"]["changes"] = [bun_edit()]
     return exercises
 
 

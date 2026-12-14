@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from relate_markdown_examples.memory import bun_edit
 from relate_markdown_examples.project import project
 from relate_markdown_examples.store import ROOT, files, folder, query
 
@@ -39,8 +40,10 @@ RETURN count(DISTINCT n) AS notes, count(r) AS links"""
                 "Stale runbooks": query(1, "stale"),
                 "Missing or inactive": query(1, "missing"),
                 "Check every target": query(1, "targets"),
+                "Inconsistent status": query(1, "inconsistent"),
             },
             changes=[
+                change("Mark queue accepted", "Decision/queue.md", "status: superseded", "status: accepted"),
                 change("Use outbox", retry, "[[Decision/queue]]", "[[Decision/outbox]]"),
                 change("Add a broken link", retry, "USES:\n", 'USES:\n  - "[[Decision/queu]]"\n'),
             ],
@@ -102,9 +105,7 @@ RETURN a.RELATED AS scalar, a.body AS body LIMIT 10""",
             },
             changes=[
                 change("Accept pnpm", "Memory/pnpm.md", "status: proposed", "status: accepted"),
-                change("Accept Bun for the same job", "Memory/draft.md",
-                       'status: proposed\nREPLACES:\n  - "[[Memory/pnpm]]"',
-                       'status: accepted\nREPLACES:\n  - "[[Memory/cli]]"'),
+                bun_edit(),
             ],
         ),
     ]

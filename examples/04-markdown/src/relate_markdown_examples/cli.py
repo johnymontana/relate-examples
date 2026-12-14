@@ -24,6 +24,11 @@ def example(n, work):
             return run(out, query(1, "stale"))
 
         before = stale()
+        queue = out / "Decision/queue.md"
+        original = queue.read_text()
+        queue.write_text(original.replace("status: superseded", "status: accepted"))
+        inconsistent = {k: run(out, query(1, k)) for k in ("targets", "stale", "inconsistent")}
+        queue.write_text(original)
         path = out / "Runbook/retry.md"
         path.write_text(path.read_text().replace("Decision/queue", "Decision/outbox"))
         after = stale()
@@ -43,7 +48,7 @@ def example(n, work):
                 text=True,
             )
         edges = "MATCH (a)-[r]->(b) RETURN a.name AS src,type(r) AS edge,b.name AS dest ORDER BY src LIMIT 10"
-        return {"before": before, "after": after, "audit": checks, "roundtrip": run(converted, edges)}
+        return {"before": before, "after": after, "audit": checks, "queue_still_accepted": inconsistent, "roundtrip": run(converted, edges)}
     if n == 2:
         return {
             "context": run(
@@ -53,7 +58,7 @@ def example(n, work):
             "alternatives": run(vault, query(n, "alternatives")),
         }
     if n == 3:
-        return adr.summary(adr.analyze())
+        return {**adr.summary(adr.analyze()), "december_1": adr.replay(out)}
     if n == 4:
         return memory.lifecycle(out)
     if n == 5:
@@ -92,7 +97,15 @@ def example(n, work):
         project("obsidian", home / "notes", out)
         return {name: run(out, query(7, name)) for name in ("closures", "backlinks")}
     if n == 8:
-        return run(vault, query(n, "sources"))
+        shutil.copytree(vault, out)
+
+        def citations():
+            return {**run(out, query(8, "counts"))[0], "pairs": run(out, query(8, "sources"))}
+
+        before = citations()
+        report = out / "Report/Valley.md"
+        report.write_text(report.read_text().replace("Source/Bulletin", "Source/Interview"))
+        return {"before": before, "after": citations()}
     if n == 9:
         return hybrid.lifecycle(work)
     if n == 10:

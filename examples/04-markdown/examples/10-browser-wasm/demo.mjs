@@ -34,6 +34,10 @@ assert.match(
   /read.only/i,
 );
 assert.match(run("runbook")[0].guidance, /same transaction/);
+edit("runbook", "Mark queue accepted");
+assert.equal(run("runbook", "Check every target").length, 0);
+assert.equal(run("runbook")[0].runbook, "retry");
+assert.equal(run("runbook", "Inconsistent status")[0].recordedStatus, "accepted");
 edit("runbook", "Use outbox");
 assert.equal(run("runbook").length, 0);
 edit("runbook", "Add a broken link");
@@ -66,6 +70,10 @@ assert.deepEqual(
   run("mixed").map((r) => r.runbook),
   ["retry", "settlement"],
 );
+edit("mixed", "Mark queue accepted");
+assert.deepEqual(run("mixed").map((r) => r.runbook), ["settlement"]);
+assert.equal(run("mixed", "Stale runbooks")[0].runbook, "retry");
+assert.equal(run("mixed", "Inconsistent status")[0].decision, "queue");
 assert.equal(run("rename").find((d) => d.decision === "queue").body, null);
 assert.equal(run("rename", "Stale runbooks")[0].uses, "queue");
 edit("rename", "Fix retry");
@@ -106,6 +114,18 @@ assert(run("search", "Title index").some((r) => r.decision.startsWith("0163")));
 const index = samples.search.queries;
 index["Title index"] = index["Title index"].replace("checkpoint", "imports");
 assert(run("search", "Title index").some((r) => r.decision.startsWith("0155")));
+
+assert.equal(run("history", "Missing at least one").length, 0);
+assert.equal(run("history")[0].status, "proposed");
+edit("history", "Correct ADR-0144");
+assert.equal(run("history")[0].status, "superseded");
+assert.deepEqual(run("history", "Missing at least one"), [citation]);
+assert.equal(run("history", "Missing all").length, 0);
+assert.equal(run("conflict")[0].memory, "pnpm");
+assert.equal(run("conflict", "Omit inner scope").length, 0);
+edit("conflict", "Accept Bun for the same job");
+assert.deepEqual(run("conflict").map((r) => r.memory), ["draft", "pnpm"]);
+assert.equal(run("conflict", "Conflicts")[0].original, "cli");
 
 const [context] = run("context");
 assert.match(context.check, /untouched tiles/);

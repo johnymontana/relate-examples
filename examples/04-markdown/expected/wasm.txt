@@ -1,6 +1,7 @@
 runbook Stale runbooks 1
 runbook Missing or inactive 1
 runbook Check every target 1
+runbook Inconsistent status 0
 runbook All links 2
 runbook Note contents 3
 links Inspect links 1
@@ -30,6 +31,7 @@ original Note contents 9
 mixed Check every target 3
 mixed Stale runbooks 1
 mixed Missing or inactive 2
+mixed Inconsistent status 0
 rename Inspect decisions 3
 rename Stale runbooks 1
 rename Possible stubs 1
@@ -39,6 +41,9 @@ search Replacement dates 1
 search ADR-0155 citations 2
 search Title index 10
 search All titles 14
+history Recorded replacements 2
+history Missing at least one 0
+history Missing all 0
 chain Up to eight hops 1
 chain Applicable decision 1
 chain Check every step 1
@@ -47,3 +52,6 @@ aspect Delivery guidance 1
 obsidian Trips to review 1
 obsidian Backlinks 2
 obsidian Projected notes 6
+conflict Recall 1
+conflict Omit inner scope 0
+conflict Conflicts 0

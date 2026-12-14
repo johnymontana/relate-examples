@@ -91,6 +91,17 @@ main {
         }
       }
 
+.report-nav, #pager:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.report-nav { font-size: 0.9rem; }
+.report-nav button { padding: 6px 10px; font: inherit; }
+#explore, #search { scroll-margin-top: 1rem; }
+#explore:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 #chronology {
   padding: 14px;
   background: var(--wash);

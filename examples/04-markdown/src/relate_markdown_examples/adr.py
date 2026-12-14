@@ -48,6 +48,27 @@ def materialize(nodes, path):
         )
 
 
+def history_notes():
+    """Four records just before the Dec 1 correction, restricted to internal links."""
+    nodes = json.loads((REPORT / "nodes.json").read_text(encoding="utf-8"))
+    selected = {k: v for k, v in nodes.items() if k[:4] in {"0144", "0155", "0158", "0176"}}
+    for key, values in selected.items():
+        if key.startswith("0144-"):
+            values["status"] = "proposed"
+        for field in ("REFERENCES", "SUPERSEDES"):
+            values[field] = [target for target in values[field] if target in selected]
+    return selected
+
+
+def replay(root):
+    materialize(history_notes(), root)
+    before = run(root, query(3, "omitted"))
+    old = next((root / "adr").glob("0144-*.md"))
+    old.write_text(old.read_text().replace('status: "proposed"', 'status: "superseded"'))
+    after = run(root, query(3, "omitted"))
+    return {"before": before, "after": after}
+
+
 def metrics(root):
     data = {
         k: run(root, query(3, k))

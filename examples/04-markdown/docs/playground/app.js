@@ -99,6 +99,8 @@ function select(id, reset = false) {
   if (busy) stop();
   const tab =
     datasets.find((d) => d.id === id || d.original?.id === id) || datasets[0];
+  const keepQuery = !reset && tab.original && ["okf", "original"].includes(active?.id)
+    ? $("example").value : null;
   active = tab.original?.id === id ? tab.original : tab;
   $("views").hidden = !tab.original;
   $("original").setAttribute("aria-pressed", active === tab.original);
@@ -141,6 +143,7 @@ function select(id, reset = false) {
   }
   $("example").append(guided);
   if (explore.children.length) $("example").append(explore);
+  if (keepQuery && Object.hasOwn(active.queries, keepQuery)) $("example").value = keepQuery;
   preset();
   file();
 }
@@ -234,6 +237,9 @@ function trace(rows) {
         "SUPERSEDES",
         "Decision/" + r.uses + ".md",
       );
+    } else if (r.decision && r.replacement) {
+      const folder = active.id === "history" ? "adr/" : "Decision/";
+      include(folder + r.replacement + ".md", "SUPERSEDES", folder + r.decision + ".md");
     } else if (r.reader && r.replacement) {
       include(
         "adr/" + r.reader + ".md",
@@ -369,6 +375,16 @@ function render(data) {
     $("status").append(
       " · Bun is active. Accept pnpm too, then run Conflicts.",
     );
+  }
+  if ($("cypher").value.trim() === active.queries[key].trim()) {
+    if (key === "Applicable decision" && data.rows.some(r => r.requirement && !r.test)) {
+      $("status").append(" · A requirement has no linked test. Try Requirements without tests.");
+    }
+    if ((key === "Conflicts" && data.total) ||
+        (key === "Recall" && ["draft", "pnpm"].every(id => data.rows.some(r => r.memory === id))
+          && ["draft", "pnpm"].every(id => files["Memory/" + id + ".md"].includes("[[Memory/cli]]")))) {
+      $("status").append(" · Two accepted instructions replace the same memory. The Python CLI blocks recall until you resolve the conflict.");
+    }
   }
   links = data.links;
   trace(data.rows);

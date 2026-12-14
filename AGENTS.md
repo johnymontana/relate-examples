@@ -67,7 +67,7 @@ code cites. Read both before changing an example.
   Hugging Face Hub, pinned at a commit and loaded only when the visitor asks (ADR-0028); until
   then the page replays the model's recorded replies (`data/nl-canned.json`).
   Rows `M1`…`M15`, `N1`…`N8`, `T1`…`T5`, `L1`…`L4` and `S1`…`S3`; ids D.
-- `examples/04-markdown/`: standalone Python experiments, six browser exercises and a Markdown
+- `examples/04-markdown/`: standalone Python experiments, eight browser exercises and a Markdown
   vault playground (ADR-0029). Run `uv sync --locked` then `./run.sh` inside the example. Keep the
   CLI and `browser/wasm/Cargo.toml` pins in sync and regenerate the browser assets on upgrades.
 

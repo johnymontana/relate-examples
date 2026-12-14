@@ -6,7 +6,7 @@ For recipe 10 install Node.js 22+ and run this from the [example 04 directory](.
 uv run demo --example browser
 ```
 
-**Five datasets, six exercises and a read-only check**
+**Five datasets, eight exercises and a read-only check**
 
 [Open the playground](https://johnymontana.github.io/relate-examples/04-markdown/playground/) or serve the static site from the example 04 directory.
 
@@ -22,4 +22,4 @@ Serving `docs/` runs the playground and ADR report offline. The gallery and ZIP 
 
 Regenerate data with `uv run browser/datasets.py` and `uv run browser/exercises.py`. To rebuild the checked-in runtime install Rust 1.100.1 with rustup and wasm-pack, then run `bash browser/build.sh`. The script installs the WebAssembly target and builds against Cargo.lock.
 
-The 49 presets cover both OKF views. The Node check also applies each guided edit and checks the changed answers. The Python test writes each fixture to disk and checks native query counts against the same expected output. **Trace matching links** appears on supported presets with matching paths. Click a relationship to select its wikilink. Custom Cypher still shows the selected file’s neighbors. The previous result summary compares runs of the selected preset in the current view.
+The 57 presets cover both OKF views. The Node check also applies each guided edit and checks the changed answers. The Python test writes each fixture to disk and checks native query counts against the same expected output. **Trace matching links** appears on supported presets with matching paths. Click a relationship to select its wikilink. Custom Cypher still shows the selected file’s neighbors. The previous result summary compares runs of the selected preset in the current view.

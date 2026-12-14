@@ -11,6 +11,12 @@ from .project import read_note
 from .store import folder, query, run, version
 
 
+def bun_edit():
+    return dict(label="Accept Bun for the same job", path="Memory/draft.md",
+                before='status: proposed\nREPLACES:\n  - "[[Memory/pnpm]]"',
+                after='status: accepted\nREPLACES:\n  - "[[Memory/cli]]"')
+
+
 def note_path(root, key):
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", key) or key in ("index", "log"):
         raise ValueError("Use a short lowercase note ID without spaces")
@@ -110,7 +116,17 @@ def lifecycle(root):
     before = recall(root, "shop")
     review(root, "pnpm", "accepted")
     after = recall(root, "shop")
-    return {"proposed": before, "accepted": after}
+    draft = root / "Memory/draft.md"
+    edit = bun_edit()
+    draft.write_text(draft.read_text().replace(edit["before"], edit["after"]))
+    conflicts = run(root, query(4, "conflicts"), params={"scope": "shop"})
+    try:
+        recall(root, "shop")
+    except ValueError as exc:
+        if str(exc) != "Competing replacements for cli":
+            raise
+        return {"proposed": before, "accepted": after, "conflicts": conflicts, "blocked": str(exc)}
+    raise AssertionError("Recall should refuse two competing replacements")
 
 
 def main():
@@ -155,7 +171,11 @@ def main():
         review(root, args.id, "accepted" if args.command == "approve" else "rejected")
         print(args.id, args.command)
     elif args.command == "recall":
-        print(json.dumps(recall(root, args.project), indent=2))
+        try:
+            rows = recall(root, args.project)
+        except ValueError as exc:
+            cli.error(str(exc))
+        print(json.dumps(rows, indent=2))
     elif args.command == "list":
         print(
             json.dumps(

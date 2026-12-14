@@ -15,6 +15,8 @@ const cases = [
   ["?exercise=mixed", "queu"],
   ["?exercise=rename", "payment-queue"],
   ["?exercise=search", "0155"],
+  ["?exercise=history", "proposed"],
+  ["?exercise=conflict", "pnpm"],
   ["?exercise=chain", "ADR-19"],
   ["?exercise=aspect", "storage"],
   ["?exercise=obsidian", "Trails.md"],
@@ -29,7 +31,19 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(server.base + "adr-report/");
+    await page.locator("#paths button").first().waitFor();
+    await page.getByText("Skip to decision search").press("Enter");
+    assert(await page.locator("#search").evaluate(e => e === document.activeElement));
+    await page.locator("#next").click();
+    assert.equal(await page.locator("#position").innerText(), "Page 2 of 15");
+    const selected = page.locator("#paths button").nth(2);
+    await selected.press("Enter");
+    assert(await page.locator("#explore").evaluate(e => e === document.activeElement));
+    await page.locator("#back").press("Enter");
+    assert(await selected.evaluate(e => e === document.activeElement));
     await page.getByRole("button", { name: "Difference" }).click();
+    assert(await page.locator("#pager").isHidden());
+    assert(await page.locator("#back").isHidden());
     assert.deepEqual(await page.locator("#paths button").allTextContents(), [
       "ADR-0155",
       "ADR-0144",
@@ -54,7 +68,15 @@ try {
       all: 145,
     })) {
       await page.locator("#timing").selectOption(key);
-      assert.equal(await page.locator("#paths tbody tr").count(), n);
+      assert.equal(await page.locator("#paths tbody tr").count(), Math.min(10, n));
+      assert.match(await page.locator("#summary").innerText(), new RegExp("^" + n + " paths"));
+      const seen = new Set();
+      for (;;) {
+        for (const row of await page.locator("#paths tbody tr").allTextContents()) seen.add(row);
+        if (await page.locator("#next").isDisabled()) break;
+        await page.locator("#next").click();
+      }
+      assert.equal(seen.size, n);
       assert.ok(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -193,20 +215,30 @@ try {
           "0",
         ]);
         await page.locator("#projected").click();
-        await run("Count notes and links", 1);
+        assert.equal(await page.locator("#example").inputValue(), "Count notes and links");
+        await run(null, 1);
         assert.deepEqual(await page.locator("tbody td").allTextContents(), [
           "9",
           "22",
         ]);
         await page.locator("#example").selectOption("Retired metrics");
       }
+      if (suffix.includes("history")) {
+        await run("Missing at least one", 0);
+      }
+      if (suffix.includes("conflict")) {
+        await run("Omit inner scope", 0);
+        await run("Recall", 1);
+      }
       const expected = {
-        "#runbook": [0, 0],
+        "#runbook": [1, 0, 0],
         "#context": [1],
         "#memory": [1, 2],
         "#links": [2],
         "#okf": [0],
-        "?exercise=mixed": [2],
+        "?exercise=mixed": [2, 1],
+        "?exercise=history": [1],
+        "?exercise=conflict": [2],
         "?exercise=rename": [3, 2],
         "?exercise=search": [0],
         "?exercise=chain": [1],
@@ -229,13 +261,25 @@ try {
         await page.locator("#projected").click();
         await run(null, 0);
       }
-      if (suffix === "#memory") await run("Conflicts", 1);
+      if (suffix === "#memory" || suffix.includes("conflict")) {
+        assert.match(await page.locator("#status").innerText(), /blocks recall/);
+        await run("Conflicts", 1);
+      }
+      if (suffix.includes("history")) {
+        assert.match(await page.locator("#results").innerText(), /0155.*0144.*0176/s);
+        await run("Missing all", 0);
+      }
+      if (suffix.includes("mixed")) {
+        await run("Inconsistent status", 1);
+        await run("Stale runbooks", 1);
+      }
       if (suffix === "#runbook") await run("Check every target", 1);
       if (suffix === "#context") {
         assert.deepEqual(
           await page.locator("#routes .edge").allTextContents(),
           ["GOVERNS", "SUPERSEDES", "REFERENCES"],
         );
+        assert.match(await page.locator("#status").innerText(), /no linked test/);
         await run("Requirements without tests", 1);
       }
       if (suffix.includes("aspect")) await run("Delivery guidance", 0);
@@ -264,7 +308,7 @@ try {
     assert.equal(await page.locator("#note").inputValue(), "Keep this edit");
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(width + "px: five datasets and six exercises passed");
+    console.log(width + "px: five datasets and eight exercises passed");
   }
 } finally {
   await browser?.close();

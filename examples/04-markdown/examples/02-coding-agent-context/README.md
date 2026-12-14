@@ -30,4 +30,6 @@ relate query -d "$sample" --read-only --mode table "$(cat "$dir/untested.cypher"
 
 The first result keeps ADR-12 and Offline with empty test fields. The second flags Offline. In the browser, **Trace matching links** shrinks from four links to three. A missing link tells us to check the documentation and the actual tests.
 
+If a replacement retires only the delivery policy, storage can still depend on the original decision. Check for conflicts within each aspect before changing the status of the whole document.
+
 The longer traversal follows one to eight replacement links. A decision nine links away is out of range. Neither traversal detects cycles. In the partial replacement fixture, a plain wikilink list on ADR-19 establishes the relationship type. The other two notes use a list of `target` and `aspect` pairs to put properties on those edges.

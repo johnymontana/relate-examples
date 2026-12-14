@@ -1,11 +1,19 @@
-# Check source independence
+# How many sources do three reports cite?
 
-From the [example 04 directory](../../) run
+From the example 04 directory, run the full experiment or inspect the two queries separately.
 
 ```sh
 uv run demo --example provenance
+dir=examples/08-source-provenance
+relate query -d "$dir/vault" --read-only --mode table "$(cat "$dir/counts.cypher")"
+relate query -d "$dir/vault" --read-only --mode table "$(cat "$dir/sources.cypher")"
 ```
 
-**Alpine and Valley share Bulletin**
+[Three reports](vault/Report/) describe a bridge opening. [Count their sources](counts.cypher) and [find the pair that shares one](sources.cypher).
 
-Inspect the [source query](sources.cypher) and the three reports in [the vault](vault/Report/). Two reports agree but share a source. Change one of their citations to Interview and see which pair now needs review. Shared provenance is a reason to investigate independence.
+| Valley cites | Reports | Distinct sources | Pair sharing a source |
+| --- | ---: | ---: | --- |
+| Bulletin | 3 | 2 | Alpine and Valley |
+| Interview | 3 | 2 | FieldNotes and Valley |
+
+The demo changes Valley’s citation in a temporary copy. The counts stay the same while the pair changes. Distinct sources can still rely on the same account. Read them before treating their claims as independent evidence.

@@ -55,14 +55,14 @@ Run `uv run demo` for a menu, or choose a recipe by name or number below. With N
 | --- | --- | --- |
 | [1. Fix a stale runbook](examples/01-fundamentals/) | `fundamentals` | One stale instruction becomes zero |
 | [2. Give an agent project context](examples/02-coding-agent-context/) | `context` | ADR-12 and the Coverage test |
-| [3. Investigate Relate’s own ADRs](examples/03-relate-adrs/) | `adrs` | 145 paths vs. 144, with 47 later replacements among 84 dated paths |
-| [4. Review an agent memory](examples/04-reviewable-memory/) | `memory` | npm until approval, then pnpm |
+| [3. Investigate Relate’s own ADRs](examples/03-relate-adrs/) | `adrs` | 145 paths vs. 144, then a one-word edit reveals the extra path |
+| [4. Review an agent memory](examples/04-reviewable-memory/) | `memory` | npm, then pnpm, then a blocked conflict |
 | [5. Read existing memory layouts](examples/05-memory-adapters/) | `adapters` | Three synthetic layouts, one recovered link each |
 | [6. Read an Open Knowledge Format bundle](examples/06-open-knowledge-format/) | `okf` | 9 concepts, 14 links and 8 source edges |
 | [7. Follow Obsidian wikilinks](examples/07-obsidian/) | `obsidian` | Only the winter trip needs review |
-| [8. Check source independence](examples/08-source-provenance/) | `provenance` | Alpine and Valley share Bulletin |
-| [9. Promote a lesson from an event trace](examples/09-hybrid-memory/) | `hybrid` | Three events become one proposal |
-| [10. Run Relate in WebAssembly](examples/10-browser-wasm/) | `browser` | Five datasets, six exercises and a read-only check |
+| [8. Check source independence](examples/08-source-provenance/) | `provenance` | Three reports cite two sources |
+| [9. Promote a lesson from an event trace](examples/09-hybrid-memory/) | `hybrid` | A rule turns three events into one proposal |
+| [10. Run Relate in WebAssembly](examples/10-browser-wasm/) | `browser` | Five datasets, eight exercises and a read-only check |
 
 ## Try the browser exercises
 
@@ -75,11 +75,14 @@ Start with [Stale runbooks](https://johnymontana.github.io/relate-examples/04-ma
 | [OKF](https://johnymontana.github.io/relate-examples/04-markdown/playground/#okf) | Compare Original and Projected | Nine nodes in each, zero vs. 22 links |
 | [Memory](https://johnymontana.github.io/relate-examples/04-markdown/playground/#memory) | Accept pnpm, then Bun | Two accepted replacements compete for one job |
 | [Audit](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=mixed) | Remove the typo | Only retry and settlement still fail |
+| [Status check](https://johnymontana.github.io/relate-examples/04-markdown/playground/#runbook) | Reset, then mark queue accepted | Check every target passes while Stale runbooks still finds retry |
 | [Rename](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=rename) | Fix retry first, then outbox | The stub survives the first edit |
 | [Citation](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=search) | Inspect Replacement dates, then cite ADR-0176 | The two citation queries now agree |
+| [December 1](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=history) | Correct ADR-0144 | One status change reveals the path through ADR-0155 |
 | [Chain](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=chain) | Reject ADR-12 | Only the endpoint query still returns ADR-19 |
 | [Partial replacement](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=aspect) | Move ADR-20 to storage | No decision covers delivery |
 | [Obsidian](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=obsidian) | Reopen the route | The winter trip clears review and both backlinks remain |
+| [Conflicts](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=conflict) | Compare Recall with Omit inner scope, then accept Bun | A different project can hide pnpm. Two local replacements block CLI recall. |
 
 ## Working with your files
 
@@ -99,5 +102,5 @@ Original example code is [MIT licensed](LICENSE). The [Relate v1.6.0](https://gi
 
 With the full repository setup, run `./run.sh` here, then `node browser/check.mjs`.
 This optional check uses the gallery’s Playwright installation and serves `dist/` under the
-Pages path. It runs all five tabs, both OKF views and all six exercises at phone and desktop widths and checks that arrows
+Pages path. It runs all five tabs, both OKF views and all eight exercises at phone and desktop widths and checks that arrows
 stay clear of the labels in the Architecture graph.

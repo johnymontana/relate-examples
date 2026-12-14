@@ -34,12 +34,21 @@ async function load() {
     card.prepend(el("strong", val.toLocaleString("en-US")));
     $("metrics").append(card);
   }
+  let selected;
+  $("back").onclick = () => {
+    if (selected?.isConnected) selected.focus();
+  };
   function button(name, full = false) {
     const b = el("button", full ? label(name, nodes[name]) : id(name));
     b.title = label(name, nodes[name]);
     b.onclick = () => {
+      if (!full) {
+        selected = b;
+        $("back").hidden = false;
+      }
       $("search").value = "";
       filter(name);
+      $("explore").focus({ preventScroll: true });
       $("explore").scrollIntoView({ block: "start" });
     };
     return b;
@@ -157,6 +166,26 @@ async function load() {
   }
   const keys = new Set(data.none.map((r) => JSON.stringify(r)));
   const difference = data.omitted.filter((r) => !keys.has(JSON.stringify(r)));
+  const pageSize = 10;
+  let results, page;
+  function renderPage() {
+    const start = page * pageSize;
+    $("back").hidden = true;
+    selected = null;
+    $("paths").replaceChildren(table(results.slice(start, start + pageSize)));
+    $("paths").scrollTop = 0;
+    $("pager").hidden = results.length <= pageSize;
+    $("position").textContent = "Page " + (page + 1) + " of " + Math.ceil(results.length / pageSize);
+    $("prev").disabled = !page;
+    $("next").disabled = start + pageSize >= results.length;
+  }
+  for (const [id, step] of [["prev", -1], ["next", 1]]) {
+    $(id).onclick = () => {
+      page += step;
+      renderPage();
+      if ($(id).disabled) $(step > 0 ? "prev" : "next").focus();
+    };
+  }
   function show(rows) {
     const count = new Set(rows.map((r) => r.reader)).size;
     $("summary").textContent =
@@ -166,8 +195,9 @@ async function load() {
       count +
       (count === 1 ? " accepted decision" : " accepted decisions") +
       ". Select an ID to inspect the links.";
-    $("paths").replaceChildren(table(rows));
-    $("paths").scrollTop = 0;
+    results = rows;
+    page = 0;
+    renderPage();
     if (rows.length === 1) {
       $("search").value = "";
       filter(rows[0].reader);

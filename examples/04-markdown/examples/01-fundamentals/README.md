@@ -40,6 +40,24 @@ The last query checks the label and status of *every* `USES` target. It also rep
 
 Before editing, only retry cites a superseded decision. Settlement has no link. Refund cites outbox **and** a typo, so only [targets.cypher](targets.cypher) flags it. Reconciliation passes all three. The [rename exercise](https://johnymontana.github.io/relate-examples/04-markdown/playground/?exercise=rename) shows why checking for empty status and body can help locate a stub. A real sparse note can match too. See [Relate issue #1957](https://github.com/relatedb/relate/issues/1957).
 
+## When the status disagrees with the links
+
+Reset the [runbook playground](https://johnymontana.github.io/relate-examples/04-markdown/playground/#runbook) and select **Mark queue accepted**. The same experiment runs under `queue_still_accepted` in the fundamentals demo.
+
+```sh
+copy=$(mktemp -d)
+dir=examples/01-fundamentals
+cp -R "$dir/vault/." "$copy/"
+sed 's/status: superseded/status: accepted/' "$dir/vault/Decision/queue.md" > "$copy/Decision/queue.md"
+for check in targets stale inconsistent; do
+  relate query -d "$copy" --read-only --mode table "$(cat "$dir/$check.cypher")"
+done
+```
+
+**Check every target** returns zero rows because queue is an accepted Decision. **Stale runbooks** still finds retry. [Inconsistent status](inconsistent.cypher) identifies queue and its accepted replacement outbox, even if no runbook uses queue.
+
+In CI, check target validity, follow replacement edges and compare statuses independently. This consistency check assumes a complete replacement. For [partial replacements](../02-coding-agent-context/) review the affected aspect first.
+
 ## Convert the vault and back
 
 From the example 04 directory, pack the original notes into a Parquet-backed Relate file, then convert it to a fresh Markdown directory.
