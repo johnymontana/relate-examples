@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import * as rw from '../../../lib/relate_wasm.mjs';
-import { DEFAULTS, MODEL, NO_WORDS, SEEDS, elements, phraseMatches, retrieve, seedRows, terms, textKey, vectorsFor, writeOntology } from '../web/ontograph.js';
+import { DEFAULTS, MODEL, elements, phraseMatches, retrieve, seedRows, textKey, vectorsFor, writeOntology } from '../web/ontograph.js';
 import { focusedPrompt } from '../web/prompts.js';
 import { EX, RELATE, openDocument } from './companies.mjs';
 import { embedTexts } from './embed.mjs';
@@ -111,15 +111,14 @@ const cosine = (/** @type {number} */ x) => (2 * x - 1).toFixed(2);
   const zero = new Array(MODEL.dims).fill(0);
   const own = els.find((e) => e.ref === 'node:organization') ?? els[0];
   const ownVector = /** @type {number[]} */ (known.get(own.text));
-  const seeds = (/** @type {number[]} */ v, /** @type {string} */ t) => exec(SEEDS, { vector: v, terms: t, k: 5, textK: 5, floor: 0 }).rows;
-  const both = seeds(zero, NO_WORDS);
-  const vecOnly = seeds(ownVector, NO_WORDS);
-  const wordsOnly = seeds(zero, terms('organization'));
+  const both = seedRows(exec, { question: '', vector: zero });
+  const vecOnly = seedRows(exec, { question: '', vector: ownVector, fetch: 5, floor: 0 });
+  const wordsOnly = seedRows(exec, { question: 'organization', vector: zero, textK: 5 });
   const best = [...vecOnly].sort((a, b) => Number(a.rank) - Number(b.rank))[0];
   const ok = both.length === 0 && vecOnly.length === 5 && vecOnly.every((r) => r.by === 'vector') && best?.ref === own.ref
     && wordsOnly.length > 0 && wordsOnly.every((r) => r.by === 'words');
   if (!ok) { process.stderr.write('PIN: retrieval: the probe of the fused SEARCH statement changed (NOTES P28 to P30)\n'); process.exitCode = 1; }
-  L.push(`probe: a zero vector and NO_WORDS find nothing (${both.length} rows); ${own.ref}'s own vector alone: ${vecOnly.length} vector rows, itself first (score ${Number(best?.score).toFixed(3)}); 'organization' alone: ${wordsOnly.length} full-text rows: ${ok ? 'as expected' : 'CHANGED'}`);
+  L.push(`probe: no usable vector or words gives no seeds (${both.length} rows); ${own.ref}'s own vector alone: ${vecOnly.length} vector rows, itself first (score ${Number(best?.score).toFixed(3)}); 'organization' alone: ${wordsOnly.length} full-text rows: ${ok ? 'as expected' : 'CHANGED'}`);
 }
 L.push(`defaults: ${DEFAULTS.k} schema elements from the ${DEFAULTS.fetch} nearest at a floor of ${DEFAULTS.floor} (cosine ${cosine(DEFAULTS.floor)}), within ${DEFAULTS.margin} of the best, notes and entries as seeds from ${DEFAULTS.noteFloor} (cosine ${cosine(DEFAULTS.noteFloor)}), at most ${DEFAULTS.notes} guidance notes and ${DEFAULTS.recipes} cookbook entries in all, ${DEFAULTS.textK} full-text hits, a phrase shared by more than ${DEFAULTS.ambiguous} elements is ambiguous; with no seed from either search, the ${DEFAULTS.nearest} nearest schema elements by meaning, within the margin`);
 L.push('');

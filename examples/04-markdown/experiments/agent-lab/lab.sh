@@ -5,14 +5,14 @@ set -euo pipefail
 launcher=${1:?Pass the path to the agent-lab launcher}
 launcher="$(cd "$(dirname "$launcher")" && pwd)/$(basename "$launcher")"
 cd "$(dirname "$0")/../../examples/01-fundamentals"
-image=relate-markdown-lab:1.6.0
+image=relate-markdown-lab:1.7.0
 docker build -t "$image" - <<'DOCKER'
 FROM python:3.13-slim-trixie
 ARG TARGETARCH
-ADD https://github.com/relatedb/relate/releases/download/v1.6.0/relate-linux-${TARGETARCH} /usr/local/bin/relate
+ADD https://github.com/relatedb/relate/releases/download/v1.7.0/relate-linux-${TARGETARCH} /usr/local/bin/relate
 RUN case "$TARGETARCH" in \
-    arm64) sha=166cdc73305e44ec147217394dba749cb5d70b38be22118ade14ad6459ca4193 ;; \
-    amd64) sha=b4c5e0884d93d4ecc4af15e4e618dc3750814c7861f021aa60dcf13b7ff90c93 ;; \
+    arm64) sha=92b8f4236cc878a214eee591e9c483e9b78ca74d15d32ebbe9e27c11af8c7024 ;; \
+    amd64) sha=9568b11f59f7755b77d0d4cb631d221cddedec65c47a3e3d287fa5d2dd5ca1e1 ;; \
     *) exit 1 ;; esac && \
     echo "$sha  /usr/local/bin/relate" | sha256sum -c - && \
     chmod 755 /usr/local/bin/relate && useradd -m agent

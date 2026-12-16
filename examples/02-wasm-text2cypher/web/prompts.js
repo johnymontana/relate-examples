@@ -5,7 +5,7 @@
  * NOTES D16 (the variants, layers and format) and D17 (the focused prompt, the reply).
  *
  *   INSTRUCTIONS                  the system instructions, identical in every variant: the task, the
- *                                 reply contract and Relate 1.6.0's Cypher as a query writer needs it
+ *                                 reply contract and Relate 1.7.0's Cypher as a query writer needs it
  *   schemaOnlyPrompt(schemaDoc)   from data/companies.schema.json: labels, relationship signatures,
  *                                 property names and types, keys and indexes. Nothing else.
  *   groundedPrompt(doc, {layers}) from data/companies.ontology.yaml, in LAYERS that switch on and off
@@ -79,13 +79,18 @@ export class PromptError extends Error {
 }
 
 /** The engine the instructions describe. */
-export const RELATE_VERSION = '1.6.0';
+export const RELATE_VERSION = '1.7.0';
+const FULLTEXT_GUIDANCE = 'Pass nonempty content words. A bare * matches everything.';
+const LEGACY_FULLTEXT_GUIDANCE = 'Pass content words only: an empty text, the modifiers -, + and ! and parentheses are refused, and * matches everything.';
 
 // Recreate the historical system instruction for saved replies. Its full SHA-256
 // still has to match. Fresh requests always use the current runtime.
 /** @param {string} text @param {string} [version] */
 export function promptForRecording(text, version = RELATE_VERSION) {
-  return text.replace(`You write Cypher for Relate ${RELATE_VERSION},`, `You write Cypher for Relate ${version},`)
+  const system = ['1.3.0', '1.6.0'].includes(version)
+    ? text.replace(FULLTEXT_GUIDANCE, LEGACY_FULLTEXT_GUIDANCE)
+    : text;
+  return system.replace(`You write Cypher for Relate ${RELATE_VERSION},`, `You write Cypher for Relate ${version},`)
     .replace(`cookbook of worked Cypher queries for Relate ${RELATE_VERSION}.`, `cookbook of worked Cypher queries for Relate ${version}.`);
 }
 /** The one parameter a generated query may use: the embedded search_text. */
@@ -131,7 +136,7 @@ MATCH (n:Label) SEARCH n IN (VECTOR INDEX index_name FOR $${SEARCH_PARAMETER} LI
 - Write the whole restricting pattern in the one MATCH that SEARCH follows. A SEARCH whose MATCH comes after another MATCH, a WITH or an UNWIND runs once for each row that clause passes on, and its LIMIT k applies to each row: k results per row, not k in all.
 - LIMIT k keeps the k best nodes, and a node the pattern reaches by several paths comes back once per path: add WITH DISTINCT when the pattern can reach a node twice.
 - A vector score is (1 + cosine) / 2, from 0 to 1, and LIMIT k returns k results however poor the match: when only close matches count, filter with WHERE score >= ... right after SCORE AS score if that MATCH has no WHERE before SEARCH, and otherwise with WITH ..., score WHERE score >= ... (one MATCH takes one WHERE).
-- A full-text text is a query of whole words, ORed, case-insensitive, without stemming: 'motor' does not find 'Motors', so write each form ('motor motors'). Pass content words only: an empty text, the modifiers -, + and ! and parentheses are refused, and * matches everything. The score is BM25, unbounded.
+- A full-text text is a query of whole words, ORed, case-insensitive, without stemming: 'motor' does not find 'Motors', so write each form ('motor motors'). ${FULLTEXT_GUIDANCE} The score is BM25, unbounded.
 `,
 ]);
 

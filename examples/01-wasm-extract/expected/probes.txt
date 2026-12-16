@@ -1,11 +1,11 @@
-# Relate WASM 1.6.0: the surface example 01 relies on (harness/probes.mjs; NOTES.md has a row per R-id)
-bundle: npm's @relate/relate-wasm 1.6.0, installed from package-lock.json (lib/relate_wasm.check)
+# Relate WASM 1.7.0: the surface example 01 relies on (harness/probes.mjs; NOTES.md has a row per R-id)
+bundle: npm's @relate/relate-wasm 1.7.0, installed from package-lock.json (lib/relate_wasm.check)
 
 ## version (R1)
 dbms.components: Cypher 5, 25
 dbms.components: Neo4j Kernel 2026.10-relate
-dbms.components: Relate 1.6.0
-relate_wasm.version(db) -> 1.6.0
+dbms.components: Relate 1.7.0
+relate_wasm.version(db) -> 1.7.0
 
 ## transaction methods and Cypher autocommit (R2)
 BEGIN -> syntax: syntax error: parse error: unexpected token "BEGIN"
@@ -41,7 +41,7 @@ relate_wasm.exec refuses before the engine sees it (a forgotten argument is an e
 a fresh store already has 2 indexes: index_1b9dcc97 LOOKUP RELATIONSHIP token-lookup-1.0; index_460996c0 LOOKUP NODE token-lookup-1.0
 Each case: a fresh store, the DDL, then 10 :N nodes; SHOW INDEXES on :N (the built-in LOOKUP indexes left
 out); and the leaf operator of EXPLAIN MATCH (a:N {id: $k}) RETURN a.id AS id (the envelope's plan document).
-Timing it: node harness/probes.mjs 1.6.0 --index-timing (stderr only; never part of this file).
+Timing it: node harness/probes.mjs 1.7.0 --index-timing (stderr only; never part of this file).
 - no index on :N(id)
     DDL: (none)
     SHOW INDEXES: (none on :N)
@@ -55,15 +55,15 @@ Timing it: node harness/probes.mjs 1.6.0 --index-timing (stderr only; never part
     SHOW INDEXES: n_uq RANGE range-1.0, owningConstraint n_uq, createStatement "CREATE CONSTRAINT `n_uq` FOR (n:`N`) REQUIRE (n.`id`) IS UNIQUE"
     EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k, strategy: MorselPipeline
 - the UNIQUE, then CREATE INDEX on its key (the index refused)
-    DDL: ok; semantic: semantic error: EquivalentSchemaRuleAlreadyExists
+    DDL: ok; semantic: semantic error: ConstraintAlreadyExists
     SHOW INDEXES: n_uq RANGE range-1.0, owningConstraint n_uq, createStatement "CREATE CONSTRAINT `n_uq` FOR (n:`N`) REQUIRE (n.`id`) IS UNIQUE"
     EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k, strategy: MorselPipeline
 - CREATE INDEX, then the UNIQUE on its key (the UNIQUE refused)
-    DDL: ok; semantic: semantic error: AlreadyExists: there already exists an index (:N {id}). A constraint cannot be created until the index has been dropped.
+    DDL: ok; semantic: semantic error: IndexAlreadyExists: there already exists an index (:N {id}). A constraint cannot be created until the index has been dropped.
     SHOW INDEXES: n_id RANGE range-1.0, owningConstraint null, createStatement "CREATE RANGE INDEX `n_id` FOR (n:`N`) ON (n.`id`)"
     EXPLAIN: NodeIndexSeek RANGE INDEX a:N(id) WHERE id = $k, strategy: MorselPipeline
 - CREATE INDEX n_id ... OPTIONS {indexProvider: 'range-1.0'} (refused: only indexConfig is an option)
-    DDL: syntax: syntax error: Invalid input 'indexProvider' for 'OPTIONS'. Expected 'indexConfig'.
+    DDL: syntax: syntax error: InvalidClauseComposition: Invalid input 'indexProvider' for 'OPTIONS'. Expected 'indexConfig'.
     SHOW INDEXES: (none on :N)
     EXPLAIN: NodeByLabelScan (a:N), strategy: MorselPipeline (notifications: Relate.Notification.Statement.MissingIndex)
 - CREATE INDEX $name FOR (n:N) ON (n.id), name as a parameter
@@ -95,10 +95,10 @@ CREATE ()-[r:$($t)]->(), $t null -> type: type error: InvalidArgumentType: Inval
 CREATE (n:$($l)), $l missing -> semantic: semantic error: ParameterMissing: Expected parameter(s): l
 CREATE (n:$($l)), $l = "" -> syntax: syntax error: invalid name. A label name cannot be empty or contain any null-bytes: ''.
 
-## compiled out of wasm32, or not callable (R8, R12)
-LOAD CSV FROM 'file:///x.csv' -> other: LOAD CSV file unavailable
+## CSV and checkpoints on WASM (R8, R12)
+LOAD CSV FROM 'file:///x.csv' -> other: LOAD CSV file unavailable: local files are not enabled; set a directory with --load-csv-dir DIR or RELATE_LOAD_CSV_DIR
 LOAD CSV WITH HEADERS FROM 'https://example.com/x.csv' -> other: LOAD CSV remote sources are not enabled
-CALL db.checkpoint() (no checkpoint procedure: free() is the only checkpoint) -> syntax: syntax error: ProcedureNotFound: db.checkpoint
+CALL db.checkpoint() -> [{"success":true,"message":"Checkpoint completed"}]
 
 ## cdc (R18)
 CALL cdc.current() -> syntax: syntax error: ProcedureNotFound: cdc.current
@@ -129,7 +129,7 @@ execute(q, '[1]') (relate_wasm never sends this) -> other: params must be a JSON
 ## traps (R14)
 No longer traps: the parser and the expression builder refuse these as errors, and the handle stays usable.
 RETURN ((((1)))) nested 5,000 deep -> syntax: syntax error: parse error: maximum nesting depth of 500 exceeded
-RETURN size(range(1, 300000000)) -> other: This statement tried to build a single value of 24 GB. This is a safety limit protecting against memory exhaustion (not a database limit) — build the value in smaller pieces, or raise it with --expression-memory-limit.
+RETURN size(range(1, 300000000)) -> other: This statement tried to build a single value of 9 GB. This is a safety limit protecting against memory exhaustion (not a database limit) — build the value in smaller pieces, or raise it with --expression-memory-limit.
   the same handle afterwards: RETURN 1 AS ok -> [{"ok":1}]
 Still traps, each in its own process with a 400 KB stack (node --stack-size): a nesting under the parser's
 limit that overflows the stack. The default Node stack takes these; a browser worker's may not.

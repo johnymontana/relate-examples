@@ -1,4 +1,4 @@
-# The companies store against data/companies.ontology.yaml (harness/store-checks.mjs, Relate 1.6.0 WASM)
+# The companies store against data/companies.ontology.yaml (harness/store-checks.mjs, Relate 1.7.0 WASM)
 
 the store: 15176 nodes, 38984 relationships, loaded by web/load.js from the document's tables
 
@@ -443,11 +443,11 @@ ok  offices-in-a-country: How many organizations have a current office in India?
 ok  P11  typed values from JSON parameters: date(), datetime(), point() of a map with integral numbers, vector(), toFloat(), a list of strings; null converts to null
       [{"d":"DATE NOT NULL","t":"ZONED DATETIME NOT NULL","p":"POINT NOT NULL","srid":4326,"v":"VECTOR<FLOAT32 NOT NULL>(3) NOT NULL","f":"FLOAT NOT NULL","l":"LIST<STRING NOT NULL> NOT NULL"}] | [{"d":null,"t":null,"p":null,"v":null}]
 ok  P12  a constraint the graph type already carries: the same type is refused, IF NOT EXISTS makes it a no-op that creates nothing, another type conflicts; for a relationship, IF NOT EXISTS on a NOT NULL property is a no-op, on another property it is refused, and the graph type requires the NOT NULL one
-      [] (constraints_added 8) | refused: semantic error: EquivalentConstraintAlreadyExists | [] | [{"named":0}] | refused: semantic error: ConstraintConflict | [] | refused: IncompatibleGraphTypeDependence: dependent constraints are managed by the graph type | refused: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
+      [] (constraints_added 8) | refused: semantic error: ConstraintAlreadyExists | [] | [{"named":0}] | refused: semantic error: ConstraintConflict | [] | refused: IncompatibleGraphTypeDependence: dependent constraints are managed by the graph type | refused: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
 ok  P13  SHOW CURRENT GRAPH TYPE: node types by bare label, properties by their back-ticked text (so foundingDatePrecision before foundingDate), then KEY and UNIQUE items by label, each label's ordered by their properties (here the UNIQUE is created first and listed second)
       [{"s":"{   (:`A` => {`foundingDatePrecision` :: INTEGER, `foundingDate` :: DATE, `k` :: STRING, `u` :: STRING}),   (:`AB` => {`x` :: STRING}),   (:`A_` => {`x` :: STRING}),   CONSTRAINT `mm_key` FOR (`n`:`A` =>) REQUIRE (`n`.`k`) IS KEY,   CONSTRAINT `aa_uniq` FOR (`n`:`A` =>) REQUIRE (`n`.`u`) IS UNIQUE,   CONSTRAINT `zz_key` FOR (`n`:`A_` =>) REQUIRE (`n`.`x`) IS KEY }"}]
 ok  P14  a KEY owns a RANGE index of its own name; a RANGE index on the same property is skipped without a word under IF NOT EXISTS and refused without it
-      [] (constraints_added 1) | [{"name":"a_k_key","owningConstraint":"a_k_key"}] | [] | [{"named":0}] | refused: semantic error: EquivalentSchemaRuleAlreadyExists
+      [] (constraints_added 1) | [{"name":"a_k_key","owningConstraint":"a_k_key"}] | [] | [{"named":0}] | refused: semantic error: ConstraintAlreadyExists
 ok  P15  toString(): lists print in brackets; a vector, a float, a datetime and a point print as the engine writes them
       [{"x":"[a, b]"}] | [{"x":"[1, 2]"}] | [{"x":"4.0175E10"}] | [{"v":"vector([0.10000000149011612, 0.20000000298023224], 2, FLOAT32)","f":"0.100000000000001","t":"2020-01-01T00:00:00.5Z","p":"point({x: 8.5, y: 45.0, crs: 'wgs-84'})","n":null}]
 ok  P16  labels(n) lists labels in the order they were added, not sorted

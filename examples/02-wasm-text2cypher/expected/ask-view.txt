@@ -2,22 +2,22 @@
 
 ## Inside the two prompts (web/anatomy.js)
 
-schema only: 3,055 tokens (estimated): instructions 1,171 (38%), structure 1,884 (62%)
-grounded, the whole ontology: 21,082 tokens (estimated): instructions 1,171 (6%), structure 1,884 (9%), descriptions 8,472 (40%), aliases 1,785 (8%), vocabularies 3,459 (16%), labels 244 (1%), guidance 1,909 (9%), cookbook 2,158 (10%)
+schema only: 3,039 tokens (estimated): instructions 1,155 (38%), structure 1,884 (62%)
+grounded, the whole ontology: 21,066 tokens (estimated): instructions 1,155 (5%), structure 1,884 (9%), descriptions 8,472 (40%), aliases 1,785 (8%), vocabularies 3,459 (16%), labels 244 (1%), guidance 1,909 (9%), cookbook 2,158 (10%)
 each division, joined again, is the prompt the session sends: schema yes, grounded yes
 runs of one part each, as the page draws the texts: schema 2, grounded 445
 
 each layer switched off (a live model's next ask):
-  without descriptions: 12,610 tokens (8,472 fewer); only that layer goes yes; the session sends this prompt yes
-  without aliases: 19,297 tokens (1,785 fewer); only that layer goes yes; the session sends this prompt yes
-  without vocabularies: 17,623 tokens (3,459 fewer); only that layer goes yes; the session sends this prompt yes
-  without labels: 20,838 tokens (244 fewer); only that layer goes yes; the session sends this prompt yes
-  without guidance: 19,173 tokens (1,909 fewer); only that layer goes yes; the session sends this prompt yes
-  without cookbook: 18,924 tokens (2,158 fewer); only that layer goes yes; the session sends this prompt yes
+  without descriptions: 12,594 tokens (8,472 fewer); only that layer goes yes; the session sends this prompt yes
+  without aliases: 19,281 tokens (1,785 fewer); only that layer goes yes; the session sends this prompt yes
+  without vocabularies: 17,607 tokens (3,459 fewer); only that layer goes yes; the session sends this prompt yes
+  without labels: 20,822 tokens (244 fewer); only that layer goes yes; the session sends this prompt yes
+  without guidance: 19,157 tokens (1,909 fewer); only that layer goes yes; the session sends this prompt yes
+  without cookbook: 18,908 tokens (2,158 fewer); only that layer goes yes; the session sends this prompt yes
 every meaning layer off: the schema-only prompt byte for byte yes
 the layers a choice is built with: full structure, descriptions, aliases, vocabularies, labels, guidance; focused structure, descriptions, vocabularies, labels, guidance (structure stays: yes)
 
-focused, customers-goldman-sachs: 6,191 tokens (estimated): instructions 1,171 (19%), structure 1,884 (30%), descriptions 1,617 (26%), vocabularies 469 (8%), labels 50 (1%), guidance 623 (10%), cookbook 377 (6%)
+focused, customers-goldman-sachs: 6,175 tokens (estimated): instructions 1,155 (19%), structure 1,884 (31%), descriptions 1,617 (26%), vocabularies 469 (8%), labels 50 (1%), guidance 623 (10%), cookbook 377 (6%)
   joined again, the prompt the session sends: yes
   kept (given its meaning) and left with its structure only: node 3 kept, 14 left; relationship 7 kept, 19 left; property 6 kept, 77 left; guidance 7 kept, 19 left; cookbook 3 kept, 13 left
   node types kept: node:industry-category, node:organization, node:person

@@ -16,7 +16,7 @@ audit-6-typed-endpoints-labelled.cypher: every published entity carries exactly 
 
 ## the graph type is the backstop: a deliberately illegal publish is refused (O4, D16)
 the fixtures' store (create-context-graph's financial-services): WORKS_FOR is typed (:Person)-[:WORKS_FOR]->(:Organization); publish Location:LEEDS -[WORKS_FOR]-> Organization:CALDER_BAY through store.writeTypedEdges
-  -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person
+  -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person on the start node of relationship type WORKS_FOR (relationship id 3479; the node has labels _Entity, Location)
   WORKS_FOR edges from a Location afterwards: 0
 a link the ontology does not have (FOUNDED) -> StoreError: "FOUNDED" is not a link of this store's ontology
 
@@ -256,7 +256,7 @@ is read-only (R15).
 Outcome: rows (1 or more), empty (0 rows), or error (the first line of the engine's message). Beside it, what the
 page's note on the tool (web/console.js toolCompat, which never runs the query) predicted: rows, empty, error, an error if
 reached (a clause before a call on a missing index can leave no rows) or checked at run (an index named by a parameter).
-SHOW PROCEDURES lists 36 procedures; SHOW INDEXES on each store equals the page's list of a store's 20 indexes: 40 of 40 stores
+SHOW PROCEDURES lists 37 procedures; SHOW INDEXES on each store equals the page's list of a store's 20 indexes: 40 of 40 stores
 
 domain                 tools  rows empty error   predicted rows/empty/error/if reached/at run
 agent-memory              15    11     4     0   14/1/0/0/0

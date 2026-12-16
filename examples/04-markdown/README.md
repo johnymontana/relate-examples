@@ -6,15 +6,14 @@ Which runbook still follows a retired decision? Which two metrics rely on the sa
 
 ## Quick start
 
-Install the [Relate 1.6.0 CLI](https://github.com/relatedb/relate/releases/tag/v1.6.0) on your PATH. The first query uses only the CLI and the sample files.
+Install the [Relate 1.7.0 CLI](https://github.com/relatedb/relate/releases/tag/v1.7.0) on your PATH. The first query uses only the CLI and the sample files.
 
 ### Get the files
 
-[Download the ZIP](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) and unpack it, then skip to the `cd` command below. Or clone the repository. The optional checkout selects the version tested for the article.
+[Download the ZIP](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) and unpack it, then skip to the `cd` command below. Or clone the repository. The clone uses the current examples.
 
 ```sh
 git clone https://github.com/johnymontana/relate-examples.git
-git -C relate-examples checkout 795ebf6c1cfc2dadaa856e6aab64d210d09f2dac
 ```
 
 ### Find the stale runbook
@@ -96,7 +95,7 @@ Run `uv run pytest -q` for the integration tests. Regenerate the five browser da
 
 ## Credits
 
-Original example code is [MIT licensed](LICENSE). The [Relate v1.6.0](https://github.com/relatedb/relate/tree/v1.6.0) runtime and extracted ADR metadata are covered by the [Apache license](docs/playground/RELATE-LICENSE.txt) and [third-party notices](docs/playground/THIRDPARTY-NOTICES.md). The report shortens ADRs to selected metadata and links. The [Acme Retail fixture](https://github.com/johnymontana/neo4j-okf/tree/694929d501140b0c316a8bacdbdaae3286c4582e/bundles/acme_retail) includes only Markdown from neo4j-okf under [its license](examples/06-open-knowledge-format/LICENSE). The playground includes the original Markdown and a transformed copy.
+Original example code is [MIT licensed](LICENSE). The [Relate v1.7.0](https://github.com/relatedb/relate/tree/v1.7.0) runtime and the [v1.6.0 ADR snapshot](https://github.com/relatedb/relate/tree/v1.6.0/docs/adr) are covered by the [Apache license](docs/playground/RELATE-LICENSE.txt) and [third-party notices](docs/playground/THIRDPARTY-NOTICES.md). The report shortens ADRs to selected metadata and links. The [Acme Retail fixture](https://github.com/johnymontana/neo4j-okf/tree/694929d501140b0c316a8bacdbdaae3286c4582e/bundles/acme_retail) includes only Markdown from neo4j-okf under [its license](examples/06-open-knowledge-format/LICENSE). The playground includes the original Markdown and a transformed copy.
 
 ### Check the published layout locally
 

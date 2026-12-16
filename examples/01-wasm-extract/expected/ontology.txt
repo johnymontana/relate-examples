@@ -1,4 +1,4 @@
-# Ontologies in Relate WASM 1.6.0 (harness/ontology.mjs)
+# Ontologies in Relate WASM 1.7.0 (harness/ontology.mjs)
 Every ontology is an Ontology Graph Spec 1.1 document (web/ogs.js): parsed by web/ontology.js, kept in an in-memory
 store by applyOntology (the D8 layer and a CIP-176 graph type, D15) and read back. The bundled ones are the curated domains
 (data/ontologies/domains/) and the solution packages with their overlays (data/ontologies/ogs/studio/); create-context-graph's
@@ -707,7 +707,7 @@ claim keep by band: "Ada Lovelace" -[OWNS]-> "Northwind Savings"
 claim drop by illegal: "Northwind Savings" -[OWNS]-> "Ada Lovelace"
 publish: 2 entities, 1 relationship
   (:_Entity:Person {key: 'Person:ADA_LOVELACE'})-[:OWNS]->(:_Entity:Account {key: 'Account:NORTHWIND_SAVINGS'})
-the backstop: publishing Account -[OWNS]-> Person through store.writeTypedEdges -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person
+the backstop: publishing Account -[OWNS]-> Person through store.writeTypedEdges -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person on the start node of relationship type OWNS (relationship id 60; the node has labels _Entity, Account)
 audits: 0 rows each
 labels in the store: Account, Person, _Claim, _Document, _Entity, _Kind, _LinkType, _Mention, _Ontology, _Run, _Section, _Sentence
 relationship types: OWNS, _DOMAIN, _EVIDENCE, _HEAD, _IN, _OF, _RANGE, _READ, _TAIL
@@ -829,13 +829,13 @@ bundled ontologies with documents: agent-memory (2), conservation (1), cybersecu
 ## the graph type enforces endpoints and names (O4), on edge_cases
 seed (dynamic labels) -> [{"n":3}]
 legal (:Person)-[:FOUNDED]->(:Company) -> [{"ok":1}]
-illegal (:Location)-[:FOUNDED]->(:Company), CREATE -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person
-illegal, through a dynamic type $(t), CREATE -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person
-illegal, through a dynamic type $(t), MERGE -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person
+illegal (:Location)-[:FOUNDED]->(:Company), CREATE -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person on the start node of relationship type FOUNDED (relationship id 24; the node has labels _Entity, Location)
+illegal, through a dynamic type $(t), CREATE -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person on the start node of relationship type FOUNDED (relationship id 25; the node has labels _Entity, Location)
+illegal, through a dynamic type $(t), MERGE -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person on the start node of relationship type FOUNDED (relationship id 26; the node has labels _Entity, Location)
 untyped INVESTED_IN from a Location (the gate's job, not the engine's) -> [{"ok":1}]
 a kind node without name -> constraint: semantic error: ConstraintValidationFailed: `constraint_238af3a3` requires properties
-a kind node with an integer name -> constraint: semantic error: ConstraintValidationFailed: `constraint_7d617092` property type
-REMOVE a typed endpoint's kind label -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person
+a kind node with an integer name -> constraint: semantic error: ConstraintValidationFailed: Node(17) with label `Person` required the property `name` to be of type `STRING`, but was of type `INTEGER` (constraint `constraint_7d617092`)
+REMOVE a typed endpoint's kind label -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Person on the start node of relationship type FOUNDED (relationship id 23; the node has labels _Entity)
 an unknown label -> [{"labels":["WIDGET"]}]
 an unknown relationship type -> [{"type":"ADMIRES"}]
 what the projection holds -> [{"head":"Person","rel":"ADMIRES","tail":"Company"},{"head":"Person","rel":"FOUNDED","tail":"Company"},{"head":"Location","rel":"INVESTED_IN","tail":"Company"}]
@@ -851,9 +851,9 @@ applyOntology afterwards: altered false (the elements already match); UNIQUE ali
 
 ## editing an ontology over data that breaks it (O5, D14 "rebuild the graph")
 the store holds (:Person)-[:FOUNDED]->(:Company); the edit makes FOUNDED (:Company)-[:FOUNDED]->(:Company)
-a raw ALTER CURRENT GRAPH TYPE SET <edited> -> constraint: semantic error: ConstraintCreationFailed: ConstraintValidationFailed: endpoint label presence verification failed: expected Company
+a raw ALTER CURRENT GRAPH TYPE SET <edited> -> constraint: semantic error: ConstraintCreationFailed: ConstraintValidationFailed: endpoint label presence verification failed: expected Company on the start node of relationship type FOUNDED (relationship id 23; the node has labels _Entity, Person)
 after the refused ALTER: graph type unchanged yes; UNIQUE constraints left: alias_name_unique, kind_key_unique, linktype_key_unique, ontology_id_unique
-applyOntology(edited) -> OntologyApplyError blocked: the data in this store breaks the new graph type (ConstraintValidationFailed: endpoint label presence verification failed: expected Company); rebuild the graph to apply it (D14)
+applyOntology(edited) -> OntologyApplyError blocked: the data in this store breaks the new graph type (ConstraintValidationFailed: endpoint label presence verification failed: expected Company on the start node of relationship type FOUNDED (relationship id 23; the node has labels _Entity, Person)); rebuild the graph to apply it (D14)
 then: graph type unchanged yes; stored sha still the old document's yes; UNIQUE alias_name_unique, kind_key_unique, linktype_key_unique, ontology_id_unique
 rebuild: drop the projection's FOUNDED edges -> [{"deleted":1}]
 applyOntology(edited) -> altered true; read back = derived yes; stored sha the edited document's yes; UNIQUE alias_name_unique, kind_key_unique, linktype_key_unique, ontology_id_unique
@@ -879,7 +879,7 @@ graph type read back:
     (:`ÄRZTE` =>)-[:`ARBEITET_IN` =>]->(:`KLINIK` =>)
   }
 write through dynamic labels and type -> [{"type":"ARBEITET_IN"}]
-the reverse direction -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected KLINIK
+the reverse direction -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected KLINIK on the end node of relationship type ARBEITET_IN (relationship id 7; the node has labels _Entity, ÄRZTE)
 read back, unquoted -> [{"arzt":"Dr. Müller","klinik":"Charité"}]
 the derived layer -> [{"link":"ARBEITET_IN","domain":"ÄRZTE","range":"KLINIK","alias":"Dr. Müller"}]
 
@@ -913,7 +913,7 @@ graph type read back:
     (:`ORDER` =>)-[:`WHERE` =>]->(:`MATCH` =>)
   }
 write (:MATCH)-[:RETURN]->(:BY) through dynamic labels and type -> [{"type":"RETURN"}]
-the reverse (:BY)-[:RETURN]->(:MATCH) -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected BY
+the reverse (:BY)-[:RETURN]->(:MATCH) -> constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected BY on the end node of relationship type RETURN (relationship id 10; the node has labels MATCH)
 read back, backticked -> [{"a":"m","b":"b"}]
 
 ## system_ontologies does not exist (R17)

@@ -1,5 +1,5 @@
 # The page in headless Chromium (harness/drive.mjs): dist/ at /relate-examples/01-wasm-extract/, served as GitHub Pages serves it
-# (no custom headers: the page's own Content-Security-Policy <meta>); Relate 1.6.0 WASM in OPFS, GLiNER2.5-small-v1 through gliner-rs; the weights from .cache/gliner through page.route()
+# (no custom headers: the page's own Content-Security-Policy <meta>); Relate 1.7.0 WASM in OPFS, GLiNER2.5-small-v1 through gliner-rs; the weights from .cache/gliner through page.route()
 # on their Hub URLs; graphs laid out with d3Force (?test=1, V6); the console's watchdog at 3 s
 # Content is compared through lib/replay.mjs digests of dumps without their (:_Run) nodes (when and how often a
 # document was read); the Node side is web/pipeline.js and web/store.js in this process, as harness/run.mjs runs them.
@@ -104,7 +104,7 @@ a click on Client shows:
 a CREATE typed into the console: engine/readonly: semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance.; the store's content digest unchanged: yes
 SET on matched entities: readonly: semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance.
 DETACH DELETE of matched entities: readonly: semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance.
-an illegal typed edge, (:Account)-[:OWNS]->(:Client): constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Account
+an illegal typed edge, (:Account)-[:OWNS]->(:Client): constraint: ConstraintValidationFailed: endpoint label presence verification failed: expected Account on the end node of relationship type OWNS (relationship id 958; the node has labels Client)
   the store's content digest unchanged after all three: yes
 a read-only open while the engine holds the store: locked: storage locked: opfs://<store>
 a read-only open of the lent store leaves its 65 OPFS files byte-identical: yes

@@ -1,11 +1,11 @@
-# Native Relate 1.6.0 (harness/native.py): the repository's engine, the CLI on PATH and the project env's binding
+# Native Relate 1.7.0 (harness/native.py): the repository's engine, the CLI on PATH and the project env's binding
 # The store is the browser section's opfs://ex01-kg-financial-services (the curated ontology) after the
 # financial-services sample: its dump.json and its database download, taken at the same moment (made in Node and
 # natively when the browser section is skipped, with the same content; stderr says which). Then a generic Ontology Graph Spec document's
 # store (harness/fixtures.mjs GENERIC_YAML: a gazetteer, a symmetric link), made in Node. Paths are left out of `path` columns.
 
 ## lib/replay.py loads the browser-format dump (D18)
-dump.json: format 1, engine 1.6.0; 616 nodes, 836 relationships, 16 constraints, 4 indexes, a graph type of 25 elements
+dump.json: format 1, engine 1.7.0; 616 nodes, 836 relationships, 16 constraints, 4 indexes, a graph type of 25 elements
 load into a fresh .rl: 616 nodes, 836 relationships, 16 constraints, 4 indexes
 content_digest == digest(dump): yes
 the graph type reads back: 25 elements, equal to the dump's: yes
@@ -47,7 +47,7 @@ read_only=True: nodes by label equal the dump's: yes; relationships by type: yes
   content digest equal to the dump's: yes; graph type equal: yes
   a CREATE on the read-only handle: OperationalError: semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance.
   the .rl is byte-identical after the read-only open: yes
-an illegal typed edge on a writable copy, (:Account)-[:OWNS]->(:Client): ConstraintValidationFailed: endpoint label presence verification failed: expected Account
+an illegal typed edge on a writable copy, (:Account)-[:OWNS]->(:Client): ConstraintValidationFailed: endpoint label presence verification failed: expected Account on the end node of relationship type OWNS (relationship id 836; the node has labels Client)
   nothing was written: yes
 R22's pin, the adopted tree without the engine's dot entries but with its WAL: exit 1: ambiguous legacy storage role at <db>/wal; explicit offline migration required
 

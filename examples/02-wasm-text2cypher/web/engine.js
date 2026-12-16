@@ -122,7 +122,7 @@ import { profileEntry } from './profile.js';
 import { suite, whatIfs } from './checks.js';
 import { run as runChecks } from './conformance.js';
 
-export const RELATE = '1.6.0';
+export const RELATE = '1.7.0';
 /** Rows a query sends by default, and at most. */
 export const ROW_LIMIT = 1000;
 export const ROW_LIMIT_MAX = 10000;
@@ -196,7 +196,7 @@ export function encodeResult(env, { limit = ROW_LIMIT } = {}) {
 
 // ---- the guard ---------------------------------------------------------------------------------------
 
-/** Operator names of a 1.6.0 plan that write (P34), by prefix. */
+/** Operator names of a 1.7.0 plan that write (P34), by prefix. */
 const WRITING = /^(Create|Merge|Set|Remove|Delete|DetachDelete|Drop|Foreach|LoadCSV)/;
 
 /**

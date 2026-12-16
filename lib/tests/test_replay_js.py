@@ -65,7 +65,6 @@ BUILD = [
     "OPTIONS {indexConfig: {`vector.dimensions`: 3, `vector.similarity_function`: 'cosine'}}",
     "CREATE INDEX sent_doc_idx FOR (s:Sentence) ON (s.doc, s.text)",  # not (doc, idx): sent_key's key
     "CREATE TEXT INDEX sent_text FOR (s:Sentence) ON (s.text)",
-    "CREATE LOOKUP INDEX rel_types FOR ()-[r]-() ON EACH type(r)",
     "CREATE CONSTRAINT sent_key FOR (s:Sentence) REQUIRE (s.doc, s.idx) IS NODE KEY",
     "CREATE CONSTRAINT evidence_p FOR ()-[r:EVIDENCE]-() REQUIRE r.p IS :: FLOAT",
     "CREATE (:PERSON:Entity {name: 'Ada', score: 1.0, big: 9007199254740993, l: [1.0, 2.5], nan: toFloat('NaN'), "
@@ -249,9 +248,9 @@ def test_same_statements_give_the_same_dump_on_both_engines(built):
     assert [c["name"] for c in d["constraints"]] == ["evidence_p", "kind_id", "sent_key"]
     # every store starts with two LOOKUP indexes under fixed names (NOTES.md R9): index_*
     assert [i["name"] for i in d["indexes"]] == ["index_1b9dcc97", "index_460996c0", "kind_desc", "kind_vec",
-                                                 "rel_types", "sent_doc_idx", "sent_text"]
+                                                 "sent_doc_idx", "sent_text"]
     assert js["digest"] == js["contentDigest"] == replay.digest(d)
-    assert js["roundTrip"] and js["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 7}
+    assert js["roundTrip"] and js["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 6}
     assert js["illegal"].startswith("ConstraintValidationFailed: endpoint label presence verification failed")
 
 
@@ -261,7 +260,7 @@ def test_js_dump_loads_natively(built):
     tmp, js, py = built
     got = native(tmp, "load", js["text"])
     assert got["canon_of_parsed"]  # json.loads keeps every type the JS canon() wrote
-    assert got["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 7}
+    assert got["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 6}
     assert got["content_digest"] == got["digest"] == js["digest"]
     assert got["text"] == js["text"]  # Python's dump of the loaded .rl is the JS dump, byte for byte
     assert got["spec"] == py["spec"]  # graph type and constraints as built
@@ -270,10 +269,15 @@ def test_js_dump_loads_natively(built):
 
 @needs_node
 @needs_wasm
-def test_python_dump_loads_in_wasm(built):
+@pytest.mark.parametrize("legacy_lookup", [False, True])
+def test_python_dump_loads_in_wasm(built, legacy_lookup):
     tmp, js, py = built
-    got = node(tmp, "load", py["text"])
-    assert got["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 7}
+    text = py["text"]
+    if legacy_lookup:
+        text = text.replace('"index_1b9dcc97"', '"rel_types"')
+        assert text != py["text"]
+    got = node(tmp, "load", text)
+    assert got["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 6}
     assert got["text"] == py["text"] and got["contentDigest"] == js["digest"]
 
 

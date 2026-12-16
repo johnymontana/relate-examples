@@ -1,9 +1,9 @@
 /**
- * engine.worker.js: Relate 1.6.0 (WebAssembly) in a dedicated module worker. It serves web/engine.js's
+ * engine.worker.js: Relate 1.7.0 (WebAssembly) in a dedicated module worker. It serves web/engine.js's
  * protocol (the companies data store and the ontology store; every message and reply is documented
  * there, and web/engine-client.js is the page's side of it).
  *
- * The bundle is served from ./assets/relate-1.6.0/ (build.mjs), so its .wasm is fetched next to it.
+ * The bundle is served from ./assets/relate-1.7.0/ (build.mjs), so its .wasm is fetched next to it.
  * `build`'s `base` is the URL of the document's directory (the page's `data/`), and the plan's tables
  * are fetched relative to it: `<base><loading.directory>/<file>`. A WebAssembly trap leaves a handle
  * unusable (01's R14): the engine reports it, and the page starts a new worker.

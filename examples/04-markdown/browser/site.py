@@ -17,12 +17,12 @@ index.write_text(index.read_text()
                  .replace(f'href="{gallery}"', 'href="../"'))
 # Keep one versioned runtime per build, including its notices.
 play = dist / "playground"
-runtime = dist / "assets" / "relate-1.6.0"
+runtime = dist / "assets" / "relate-1.7.0"
 runtime.mkdir(parents=True)
 for name in ("vault.js", "vault.wasm.gz", "RELATE-LICENSE.txt", "THIRDPARTY-NOTICES.md"):
     (play / name).rename(runtime / name)
 worker = play / "worker.js"
-worker.write_text(worker.read_text().replace("./vault.", "../assets/relate-1.6.0/vault."))
+worker.write_text(worker.read_text().replace("./vault.", "../assets/relate-1.7.0/vault."))
 shutil.copyfile(root / "examples/06-open-knowledge-format/LICENSE", runtime / "ACME-LICENSE.txt")
 # Only versioned source files. Never include a reader's notes, trials or virtual environment.
 tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "."], cwd=root)

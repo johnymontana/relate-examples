@@ -1,10 +1,10 @@
 // @ts-check
 /**
  * export.js: download a store as a snapshot, and restore one from a file. WASM has no file surface
- * (NOTES.md R12: no export or import call, no .rl writer, no callable checkpoint procedure), so this
+ * (NOTES.md R12: no export or import call and no .rl writer), so this
  * module reads and writes the OPFS files itself. Runs in the engine worker, which frees its handle
- * before exportTar and reopens after: only a freed store is a consistent snapshot, and free() is
- * the checkpoint, after which the WAL holds no record.
+ * before exportTar and reopens after: only a freed store is a consistent snapshot, and free()
+ * checkpoints it, after which the WAL holds no record.
  *
  *   const {bytes, fileName, summary} = await exportTar('ex01-kg-financial-services');
  *     // <store>.relate.tar: graph.json and manifest.json, checked strictly, refused when the WAL

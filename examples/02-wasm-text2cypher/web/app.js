@@ -54,7 +54,7 @@ import * as ontologyView from './view-ontology.js';
 import { createBrowserModel } from './webllm.js';
 
 /** Relate's version: lib/relate_wasm.mjs and the worker refuse any other (ADR-0005). */
-export const RELATE = '1.6.0';
+export const RELATE = '1.7.0';
 /** The Ontology Graph Spec SDK the page checks the document with (package.json pins it). */
 export const SDK_VERSION = '0.13.0';
 /** Where build.mjs put the companies data: a directory named by its content, so a new export is a new URL. */

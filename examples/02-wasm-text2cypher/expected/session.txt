@@ -1,13 +1,13 @@
-# The engine, its client and the session (harness/session.mjs, Relate 1.6.0 WASM)
+# The engine, its client and the session (harness/session.mjs, Relate 1.7.0 WASM)
 
 ## The protocol (web/engine.js through a MessageChannel, web/engine-client.js)
 
-init: {"version":"1.6.0"} yes
+init: {"version":"1.7.0"} yes
 build: the ontology store 168 elements (168 with a vector); the data store 15176 nodes, 38984 relationships, 172 steps, generation 1
 progress messages: ontology 1, data 262
 store events: schema -> load -> deferred -> verify -> complete yes
 a query sent before the build answered: rows, 0 chunks, served while deferred (complete: false) yes
-status: {"version":"1.6.0","ontology":{"ready":true,"elements":168},"data":{"generation":1,"phase":"complete","ready":true,"complete":true,"rebuilds":0,"error":null}}
+status: {"version":"1.7.0","ontology":{"ready":true,"elements":168},"data":{"generation":1,"phase":"complete","ready":true,"complete":true,"rebuilds":0,"error":null}}
 checks {}: fails, bad-request: checks needs {ids} or {whatIf}
 profile {}: fails, bad-request: profile needs {ref}
 nosuch {}: fails, bad-request: unknown op nosuch
@@ -93,8 +93,8 @@ what the plan alone (rule 2) finds in each, without the linter:
   REMOVE a label               writes: RemoveProperty(1 item(s))
   REMOVE a property            writes: RemoveProperty(1 item(s))
   FOREACH                      writes: Foreach(x)
-  a write in CALL { }          no write operator: ProduceResults(1 item(s)), CallSubquery
-  a write in CALL (x) { }      no write operator: EagerAggregation(1 item(s), aggregation), CallSubquery, NodeByLabelScan((o:Organization), strategy: MorselPipeline)
+  a write in CALL { }          writes: Create((:Tmp))
+  a write in CALL (x) { }      writes: SetProperty(1 item(s))
   CALL { } IN TRANSACTIONS     writes: Create((:Tmp))
   CREATE INDEX                 writes: CreateIndex(tmp FOR :Organization(summary))
   DROP INDEX                   writes: DropIndex
@@ -109,9 +109,9 @@ what the plan alone (rule 2) finds in each, without the linter:
   a second statement           cannot be planned: syntax error: parse error: unexpected token "CREATE"
   PROFILE                      cannot be planned: syntax error: parse error: unexpected token "PROFILE"
   a write beside a label `SET` writes: SetProperty(1 item(s))
-  SET against a backticked name no write operator: ProduceResults(1 item(s)), CallSubquery, NodeIndexSeek(RANGE INDEX o:Organization(name) WHERE name = 'Microsoft', strategy: MorselPipeline)
-  a label SET against one      no write operator: ProduceResults(1 item(s)), CallSubquery, NodeIndexSeek(RANGE INDEX o:Organization(name) WHERE name = 'Microsoft', strategy: MorselPipeline)
-  DELETE against one           no write operator: ProduceResults(1 item(s)), CallSubquery, NodeIndexSeek(RANGE INDEX o:Organization(name) WHERE name = 'Microsoft', strategy: MorselPipeline)
+  SET against a backticked name writes: SetProperty(1 item(s))
+  a label SET against one      writes: SetProperty(1 item(s))
+  DELETE against one           writes: Delete(1 expression(s))
 the store's content digest is unchanged after all of them: yes; no rebuild: yes
 
 With the pre-checks off (`prechecks: false`), the counters alone:
@@ -385,7 +385,7 @@ news-toyota-rivals-batteries
 
 the events of one ask, in order: start prompt:grounded reply:grounded lint:grounded run:grounded score:grounded prompt:schema reply:schema lint:schema run:schema score:schema compare done
 correct: grounded 42 of 43 (ran 43), schema only 33 of 43 (ran 43)
-focused, customers-goldman-sachs: retrieval hybrid (with a vector: true), 21 elements (9 by search), the prompt focused 6191 tokens; grounded reply stale (prompt), run not-run; schema reply ok yes
+focused, customers-goldman-sachs: retrieval hybrid (with a vector: true), 21 elements (9 by search), the prompt focused 6175 tokens; grounded reply stale (prompt), run not-run; schema reply ok yes
   selected: node:organization (vector 0.669, alias 'organization'); relationship:has-category (vector 0.644); relationship:has-ceo (vector 0.647); relationship:has-customer (vector 0.666, alias 'customers'); relationship:has-subsidiary (vector 0.693); relationship:has-supplier (vector 0.652); property:organization.name (vector 0.691); property:organization.stock-exchange (vector 0.675); guidance:supplier-customer-union (word 'customers')
 
 ## Ordinary failures, each a stated outcome

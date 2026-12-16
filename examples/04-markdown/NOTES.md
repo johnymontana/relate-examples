@@ -1,4 +1,4 @@
-# Markdown storage in Relate 1.6.0
+# Markdown storage in Relate 1.7.0
 
 Run `./run.sh` with the matching CLI, uv and Node 22+. The Python tests verify the native results. The Node check exercises the same compressed module and presets as the browser. Rebuild the runtime with `browser/build.sh`.
 

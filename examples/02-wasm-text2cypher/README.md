@@ -1,15 +1,15 @@
 # 02 · Text2Cypher with an ontology, on real companies, in a browser tab
 
-The browser and native checks run on Relate 1.6.0. The saved replies and evaluation scores
+The browser and native checks run on Relate 1.7.0. The saved replies and evaluation scores
 come from 1.3.0. Replay reconstructs the prompt version that each model saw and checks its
-hash before using the reply. New requests use 1.6.0. See the [migration notes](../../docs/relate-1.6.md).
+hash before using the reply. New requests use 1.7.0. See the [migration notes](../../docs/relate-1.6.md).
 
 Ask a question about real companies, and a model writes two Cypher queries for it:
 - one from the database's schema alone (labels, relationship types, property names and types);
 - one grounded in an [Ontology Graph Spec](https://neo4j.com/docs/ontology-graph-spec/) 1.1 document
   that says what the data means: descriptions, aliases, vocabularies, rules and worked examples.
 
-Relate 1.6.0, compiled to WebAssembly, loads a 15,176-node slice of Neo4j's companies2 demo
+Relate 1.7.0, compiled to WebAssembly, loads a 15,176-node slice of Neo4j's companies2 demo
 database into the tab and runs both queries. The page marks what the ontology's linter found in
 each query, scores each answer against a reference query, and lists what the ontology changed. Each
 difference opens the ontology entry behind it. Nothing runs on a server of ours.
@@ -27,7 +27,7 @@ Live: <https://johnymontana.github.io/relate-examples/02-wasm-text2cypher/> (dep
 push to `main` that contains this example and passes CI).
 
 The ids cited below are defined in [NOTES.md](NOTES.md):
-- `P1`…: the Relate 1.6.0 behaviours this example pins;
+- `P1`…: the Relate 1.7.0 behaviours this example pins;
 - `Y`, `W`, `T`, `O` and `B`: the SDK's, WebLLM's, Transformers.js's, OpenAI's and Playwright's behaviours;
 - `D3`…: its design decisions.
 
@@ -241,7 +241,7 @@ on the shipped document (D6, D28). **See the checks**, beside that line, opens t
    itself as a Relate database file, `companies.rl` (61 MB), which the site's build made with native Relate
    from the same tables: the page says what it holds, its size, the snapshot it came from (with a link to
    `SOURCE.md`), its content digest (which the example's tests compute, so a download is checked by the
-   counts and indexes `relate info` prints), and three commands for the relate CLI 1.6.0, the version, `relate info`
+   counts and indexes `relate info` prints), and three commands for the relate CLI 1.7.0, the version, `relate info`
    and one of the page's reference queries opened `--read-only`, each with a Copy button. It is offered only
    when the build's manifest, `database.json`, says the file is there; a copy of the page built without it
    says so (D58).
@@ -439,7 +439,7 @@ entry's statements from the document and runs each through the same guard as a g
    committed; a question of one's own is embedded in the tab (`web/embedder.js`, D30). Without a
    vector, retrieval uses the words alone.
 2. **Two prompts** (`web/prompts.js`, D16, D17). One instruction text leads every prompt: the task,
-   the reply contract, and Relate 1.6.0's Cypher as a query writer needs it (P23 to P29). By the
+   the reply contract, and Relate 1.7.0's Cypher as a query writer needs it (P23 to P29). By the
    harness's deliberately high estimate:
    - *schema only*: about 3,100 tokens;
    - *grounded*, the whole document: about 21,100;
@@ -670,9 +670,9 @@ When `EXAMPLES_REQUIRE` names the key, it fails instead (CI names all three).
 
 | Key | Needs | Without it |
 |---|---|---|
-| `wasm` | Node 20+, the Relate bundle reporting 1.6.0, every npm package at its pin | the whole example SKIPs |
+| `wasm` | Node 20+, the Relate bundle reporting 1.7.0, every npm package at its pin | the whole example SKIPs |
 | `browser` | Playwright's Chromium (and `openssl`, for the OpenAI section's local certificate), and a build that shipped the database file (it needs the binding below) | the browser and OpenAI sections are skipped (a note on stderr) |
-| `native` | uv with the project env's `relate-db` 1.6.0 (`uv sync`), and the relate CLI 1.6.0 on `PATH` | the native section is skipped (a note on stderr) |
+| `native` | uv with the project env's `relate-db` 1.7.0 (`uv sync`), and the relate CLI 1.7.0 on `PATH` | the native section is skipped (a note on stderr) |
 
 A binding or a CLI of another version fails the run. When the native section can run, the build must
 ship the database file (`run.sh` adds `native` to `EXAMPLES_REQUIRE` for it); otherwise it ships none
@@ -682,7 +682,7 @@ and says so in `out/build.err`.
 
 | File | From | What |
 |---|---|---|
-| `probes.txt` | `harness/probes.mjs` | P1, P2, P4, P5, P7 and P9, each a minimal repro on Relate 1.6.0 WASM. |
+| `probes.txt` | `harness/probes.mjs` | P1, P2, P4, P5, P7 and P9, each a minimal repro on Relate 1.7.0 WASM. |
 | `document.txt` | `harness/document.mjs` | The curated document: the published JSON Schema, every SDK set with no issue, its round trips (what the Aura format loses, printed: Y5), the document against `data/tables/` cell by cell, its meaning counted, and Y4, Y7 and Y11. |
 | `conformance.txt` | `harness/conformance.mjs` | `web/conformance.js` on a fixture that keeps some rules of every kind (ranges included, with their extents) and breaks others: each check finds exactly the violations written into it. |
 | `ddl.cypher`, `store.txt` | `harness/store.mjs` | The store on WASM: the statements in load order; `web/csv.js`; the graph type read back; every table against the manifest; the content digest and the changes it must see; the writes the graph type refuses (P3, P10); a load that stops or repeats; what the plan refuses. |
@@ -702,7 +702,7 @@ and says so in `out/build.err`.
 | `ask-view.txt` | `harness/ask-view.mjs` | The Ask view's two additions without a browser (D41, D42). Inside the two prompts: each part of the schema-only, grounded and focused prompts with its tokens and share; every division joined again is the prompt the session sends; each layer switched off removes exactly its segments, and the session sends that prompt for a choice with those layers; every meaning layer off is the schema-only prompt; what a focused prompt kept; the layer ablations read from `data/eval/summary.txt`, each count checked against `results.json`. A result as a graph: `web/lint.js` `shape` on fixtures; nodes, relationships and paths drawn as returned; every recorded answer's picture (its entities, the relationships between them, what both sides name, or why it names nothing), every node keyed by its type's key in its display colour, every relationship drawn counted again in the store (P37), and every relationship each expansion adds; a node's first neighbours, one of each kind of relationship in order of how few it has, each kind's best-connected first, counted another way (P43); an entity found only through a full-text `SEARCH` drawn; a caption with several values counted per value, none cut short by a common one (D43); a node's neighbours five at a time up to the limit; every read through the engine's guarded query. It also writes `out/ask-view.json` (not diffed) for the browser section. |
 | `explore.txt` | `harness/explore.mjs` | The Ontology view's Explore section without a browser (D36 to D39): all 95 entries of `web/ontology.js`, every element each names opening an entry, the direction rules and declared end counts; the engine's `profile` op through a MessageChannel, asked while the store loads (it waits) and on every node type, relationship type and vocabulary, each figure printed and checked against the manifest's counts, the KEY and EXISTS constraints, `one_of`, the declared ranges and end counts (P36), and every vocabulary value counted again by a statement of its own (D44); `web/uses.js` on every gold query (exactly the elements `data/questions.json` lists, none against the rules) and on the recording; the five example searches through `retrieve`, with their committed vectors and by their words alone, and a far-worded question by its words. It also writes `out/explore.json` (not diffed) for the browser section. |
 | `browser.txt` | `harness/drive.mjs` | The built page in headless Chromium, from `dist/` at the Pages sub-path with its production CSP, under `?test=1` with the recorded answers. Checks the boot with no console error or CSP violation, and every request to the page's own origin; and, in a context of its own with the tables held back, the first seconds: the Ask box saying the data is loading, and an ask made then saying it waits for it, then running. Checks the store's counts against the manifest. Asks all 43 questions, and checks each side's query, rows, verdict and differences against `session-asks.json`, in the state and in the DOM, and each side's prompt tokens as OpenAI reported them in the recording, beside the page's estimate: rows that carry a passage drawn as passages, field by field (D31), the search note with a committed vector, and "both match" leading where both answers are right (D32). Exercises a chip, the Ask box, a typed known question, a question the recording lacks, each side's "Inside the prompt" (its text the prompt it was sent) and the retrieval dialog, a question of one's own retrieved by its words (the embedding model is off under `?test=1`, and the side says so), and the passages switched to a table and back. Checks inside the two prompts against `out/ask-view.json`: the parts with their tokens and shares, the recording's switches disabled with the reason, each layer's measured cost as `summary.txt` has it, a live provider's switch changing the next prompt (and the Ask box saying so), a side saying what its prompt left out, and the focused prompt's kept and left; and results drawn as graphs on six questions (every node, caption, colour, relationship, note and reason, the `A B` marks, the keyboard list, and that no two captions overlap, none is cut to a few letters and none leaves the panel, at the desktop's width and at 390 pixels, with no stray `null` printed), a node opened from the list with its neighbours shown and its panel listing what it is linked to, and both at 390 pixels wide (two columns, no caption cut under 120 pixels). Checks the Ontology view, with NVL holding all 17 node types and 26 relationship types inside its panel, a clean SDK check, and entries opened from differences with what the ask's queries used lit. Checks the Explore section against `out/explore.json`: every label whole under its circle, every relationship type named on its line or, a loop, under its node type's label, and no label or name over another, over another type's circle or outside the panel (with Organization open, for every example search and two asks' uses, and on a phone with Person open), no two circles touching (at 1280 and at 390 pixels), the legend, every node type, relationship type and vocabulary opened with the figures the visitor reads (counts, how many carry each property, ranges, values, checks, the queries behind them, both ends) equal to the harness's, a property opening its holder marked, a rule and a worked example opening their elements, every example search grouped and lit as the harness found it, a typed search by its words alone under `?test=1`, what each query of two asks used from the Ask view's action (groups, uses against the rules, the marks on the picture, a loop's mark on its node type's label), the focused prompt's retrieval with its scores, and the picture at 390 pixels wide. Checks the Checks section against `out/checks.json`: an Explore entry's count of its checks, the section tabs from the keyboard, nothing run until asked, the SDK's sets and findings, a run through the engine with its progress and no write, the tiles, summary, standings, kinds and elements, every row's mark, result words, standing badge, why and extent and every group's summary, the stacked bars' drawn lengths, a check's queries opened, the three what-ifs with their first violations, an entry's link landing on its checks and a check's link opening its entry, and 390 pixels wide with no sideways scroll. Checks the Document section against `out/docview.json`: the section tabs from the keyboard, each of the six forms drawn a slice at a time, then whole, with the text, lines and bytes the harness has (by hash), the contents list with its lines, Enter on an entry landing on its line with the list marking it, the frame under PageDown, Copy against the clipboard, what the SDK offers, every kind of addition with its counts, where, and holders, the link to the two prompts, three elements compared facet by facet and property by property, every element's comparison free of a stray `null`, and each of the five files downloaded and compared byte for byte; and 390 pixels wide with no sideways scroll. Checks the Evidence view against `out/evidence-view.json`: the evidence file fetched only when the view is first shown; every accuracy bar, controls and traps meter, tag bar (for each choice of whose answers) and ablation bar, each drawn as long as its numbers say, the paired counts, grid mark (verdict, symbol, spoken label, and the evidence file's own mark), group, order, ablation bar, token dot and mean, saving, billed line and retrieval figure equal to the harness's; a group's question landing on its row; the grid's keyboard (one tab stop, the arrows, Home and End); a mark of each kind opening what the model wrote, as the file has it, and another cell from inside it; each note read from the replies by hand in its question's dialog, word for word; an ablation's lost question opening that ablation's reply; every limit beside the section it qualifies; a table under every chart; the contents staying under the header at 1280 pixels, marking the section in view, with nothing the keyboard reaches under them, and not following the scroll on a phone; the Ask view's "See how this question went for every model" landing on the row, in view and focused, and a row asking its question on the Ask view with the recorded answers; and the view at 390 pixels wide (no sideways scroll but the grid's, its question column sticky, no figure clipped). Checks the in-browser provider, unavailable under `?test=1` with no model fetched, and that every storage name is `ex02`. |
-| `native.txt` | `harness/store.py` | The same plan on native Relate 1.6.0 into `work/companies.rl`: the same counts and content digest as WASM, the same changes moving it to the same digests, and the bundle renamed only once complete (P22). |
+| `native.txt` | `harness/store.py` | The same plan on native Relate 1.7.0 into `work/companies.rl`: the same counts and content digest as WASM, the same changes moving it to the same digests, and the bundle renamed only once complete (P22). |
 | `download.txt` | `harness/download.py` | The database file the build shipped, as a visitor gets it (D58): `dist/database.json` and the directory its digest names (only `companies.rl` and `SOURCE.md`, no dot-named file), mode 644, the manifest's size, snapshot, counts and engine; no earlier product name in its bytes; opened read-only with the binding, the WASM store's content digest, a write refused and the bytes unchanged (P42); the three commands the page shows (`out/docview.json`) run with the relate CLI in its directory, the query giving the reference rows, and the file and directory unchanged after (P41). |
 | `questions-native.txt` | `harness/questions.py` | Every reference query on that shipped file, opened read-only: the same rows in the same order as on WASM (P31). |
 
@@ -942,20 +942,20 @@ Neo4j's Gemma 3 Text2Cypher fine-tune exists only as a GGUF WebLLM cannot load (
 
 ## Setup
 
-From the repository root, the shared setup (README.md): `uv sync` (the `relate-db` 1.6.0 binding,
-for the native section and the database file the build makes) and the relate CLI 1.6.0 on `PATH` (the
+From the repository root, the shared setup (README.md): `uv sync` (the `relate-db` 1.7.0 binding,
+for the native section and the database file the build makes) and the relate CLI 1.7.0 on `PATH` (the
 native section runs the commands the page shows with it). Then:
 
 ```bash
 cd examples/02-wasm-text2cypher
-ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer   # exact pins: @relate/relate-wasm 1.6.0, @mlc-ai/web-llm 0.2.89, @neo4j/ontology-graph-spec 0.13.0, NVL 2.0.0, js-yaml 4.3.2, the two fontsource packages, @huggingface/transformers 4.3.2 (the page's embedder and harness/embed.mjs)
+ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=peer   # exact pins: @relate/relate-wasm 1.7.0, @mlc-ai/web-llm 0.2.89, @neo4j/ontology-graph-spec 0.13.0, NVL 2.0.0, js-yaml 4.3.2, the two fontsource packages, @huggingface/transformers 4.3.2 (the page's embedder and harness/embed.mjs)
 npx playwright install chromium    # Playwright 1.63.0's Chromium, for the browser section and harness/embed.mjs
 ./run.sh
 ```
 
 - **Pins.**
   - The Relate WASM bundle is pinned by its npm integrity in `package-lock.json`, and
-    `lib/relate_wasm.mjs` refuses one that does not report 1.6.0.
+    `lib/relate_wasm.mjs` refuses one that does not report 1.7.0.
   - Every other package is pinned exactly in `package.json`, and by integrity in the lockfile.
   - The models are pinned by revision and SRI hash (`web/llm.js`), and all-MiniLM-L6-v2 by revision
     and the sha256 of each file (`web/ontograph.js` `MODEL`).
@@ -977,7 +977,7 @@ npx playwright install chromium    # Playwright 1.63.0's Chromium, for the brows
 - `app.js`, `engine.worker.js`, `llm.worker.js`, `embed.worker.js`, `index.html`, `style.css`,
   `THIRD_PARTY.md` and `.nojekyll`.
 - Every dependency in a versioned `assets/<name>-<version>/` directory:
-  - `relate-1.6.0` (7.0 MB);
+  - `relate-1.7.0` (the WASM bundle and its license);
   - `web-llm-0.2.89` (6.2 MB, loaded only with a model);
   - `transformers-4.3.2` (14.9 MB, Transformers.js and onnxruntime-web's WebAssembly build, loaded
     only when a text has no committed vector);
@@ -1017,7 +1017,7 @@ ChromeOS; Linux on some GPUs), Safari 26, or Firefox on Windows or macOS. It als
 ## Credits and licences
 
 [THIRD_PARTY.md](THIRD_PARTY.md) has every component. In short:
-- Relate 1.6.0 (Apache-2.0).
+- Relate 1.7.0 (Apache-2.0).
 - WebLLM 0.2.89 (Apache-2.0).
 - Qwen3.5 2B and 4B (Apache-2.0), fetched from the Hugging Face Hub.
 - The Ontology Graph Spec SDK 0.13.0 and its Kotlin runtime (Apache-2.0). The specification's JSON

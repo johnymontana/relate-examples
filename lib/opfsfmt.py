@@ -49,7 +49,7 @@ for repeated keys.
 Dot entries. A path with any part that starts with "." is the engine's own side file: the
 role markers and writer leases a native directory database carries, and the
 .relate/schema/ mirror both builds derive from the snapshot: written at a checkpoint and,
-on Relate 1.6.0, also when a writable open adopts a snapshot. An edited or foreign mirror refuses the open, so a copy must never carry one
+on Relate 1.7.0, including an explicit checkpoint after adopting a snapshot. An edited or foreign mirror refuses the open, so a copy must never carry one
 (NOTES.md R10, R22). They are skipped by that one rule, never by name, and reported as
 ignored; nothing here writes one. In an extracted directory, a skipped file that a running
 process holds locked (a writer lease) refuses the input with exit 1: close that process
@@ -105,7 +105,7 @@ try:
 except ImportError:  # not POSIX: a held lease cannot be detected, only its emptiness
     fcntl = None
 
-VERIFIED = "1.6.0"
+VERIFIED = "1.7.0"
 CATALOG_MAGIC = b"MDBOPF01"
 CATALOG_VERSION = 1
 CATALOG_MAX = 1024 * 1024

@@ -4,7 +4,7 @@
 the page boots and the store's load completes (phase complete): yes
 title: Text2Cypher with an ontology · Relate
 the manifest: loaded by the page; it lists 15,176 nodes and 38,984 relationships
-the store holds 15,176 nodes and 38,984 relationships, phase complete, Relate 1.6.0: counts equal the manifest's: yes
+the store holds 15,176 nodes and 38,984 relationships, phase complete, Relate 1.7.0: counts equal the manifest's: yes
 the status line says: 15,176 nodes · 38,984 relationships, in this tab
 
 ## every known question with a recorded answer (43 of 43), asked as the Ask button asks it
@@ -66,7 +66,7 @@ results drawn as passages (a long text in a row), each field as the page words i
 
 ## the controls: a chip, the Ask box, a question the recording lacks, the prompt and the retrieval
 the third chip (customers-goldman-sachs) asks "Which organizations are customers of Goldman Sachs?": both sides drawn: yes
-"Inside the prompt" opens and closes from each side, its text the side's prompt: schema: the prompt sent (about 3,100 tokens); grounded: the prompt sent (about 21,100 tokens)
+"Inside the prompt" opens and closes from each side, its text the side's prompt: schema: the prompt sent (about 3,000 tokens); grounded: the prompt sent (about 21,100 tokens)
 a known question typed in lower case, without its ?: Ask enabled true; asked as ceo-microsoft (known), question restored to its own text: yes
   the keyboard asked it (Enter on the Ask button) and is still in the page's controls or on the question, not on the page: yes
 a question the recording lacks: Ask disabled true; the page says: "The recorded answers cover the 43 known questions only, and this is not one of them. Pick…": yes
@@ -82,7 +82,7 @@ from the Ask box, with the recorded answers: the schema-only prompt in 2 parts, 
     Measured without it: gpt-6-luna 34 of 43 right (41 with it) · gpt-6.2-sol 43 of 43 right (42 with it)
 with OpenAI chosen the switches are live; worked examples switched off: the grounded prompt reads "about 18,900 tokens" (the harness: about 18,900 tokens), "without: worked examples", and the Ask box says "The grounded side's next prompt leaves out: worked examples.": yes
   back to the recorded answers, the switch is kept for a live model and the recording ignores it ("What grounding is made of, layer by layer."): yes
-an ask whose grounded prompt left out the worked examples: its side says "without: worked examples", its prompt 18,924 tokens (the harness: 18,924), and the recording, made for the whole prompt, is not run (stale): yes
+an ask whose grounded prompt left out the worked examples: its side says "without: worked examples", its prompt 18,908 tokens (the harness: 18,908), and the recording, made for the whole prompt, is not run (stale): yes
 the focused prompt (customers-goldman-sachs): its parts and what it kept (node 3 of 17, relationship 7 of 26, property 6 of 83, guidance 7 of 26, cookbook 3 of 16) are the harness's: yes
   its aliases switch says the focused prompt never carries them: yes
 
@@ -173,12 +173,12 @@ at 390 pixels wide the section has no sideways scroll, and nothing in it runs pa
 
 ## the Ontology view's Document section (D54 to D56)
 the arrow key moves from Checks to Document, with the focus (document), and the arrow back returns: yes
-yaml/written: 3045 lines drawn (3045; shown when the section opened), 150222 bytes, the text drawn is the harness's (sha fca0d8820c8c): yes
-yaml/longhand: 3438 lines drawn (3438; its first 240 lines at once, the rest after), 155013 bytes, the text drawn is the harness's (sha f612ae19f2bf): yes
-yaml/shorthand: 3425 lines drawn (3425; its first 240 lines at once, the rest after), 154766 bytes, the text drawn is the harness's (sha 9501359c9ff1): yes
-json/written: 6986 lines drawn (6986; its first 240 lines at once, the rest after), 214523 bytes, the text drawn is the harness's (sha 7c443bfa9d50): yes
-json/longhand: 6929 lines drawn (6929; its first 240 lines at once, the rest after), 286498 bytes, the text drawn is the harness's (sha 001f1309011f): yes
-json/shorthand: 6903 lines drawn (6903; its first 240 lines at once, the rest after), 285887 bytes, the text drawn is the harness's (sha dd724c0fc071): yes
+yaml/written: 3045 lines drawn (3045; shown when the section opened), 150222 bytes, the text drawn is the harness's (sha 3a2cd4065258): yes
+yaml/longhand: 3438 lines drawn (3438; its first 240 lines at once, the rest after), 155013 bytes, the text drawn is the harness's (sha 8f0c2209933e): yes
+yaml/shorthand: 3425 lines drawn (3425; its first 240 lines at once, the rest after), 154766 bytes, the text drawn is the harness's (sha b711809d49ec): yes
+json/written: 6986 lines drawn (6986; its first 240 lines at once, the rest after), 214523 bytes, the text drawn is the harness's (sha cbdf1b1c93d9): yes
+json/longhand: 6929 lines drawn (6929; its first 240 lines at once, the rest after), 286498 bytes, the text drawn is the harness's (sha ebb85105e61d): yes
+json/shorthand: 6903 lines drawn (6903; its first 240 lines at once, the rest after), 285887 bytes, the text drawn is the harness's (sha 8a83e4c9fd01): yes
 the contents list has 51 parts, each with its line and length, the harness's: yes
   node:organization: Enter on its entry brings line 48 into view, "organization:", and the list marks it: yes
   relationship:has-ceo: Enter on its entry brings line 1143 into view, "has-ceo:", and the list marks it: yes
@@ -203,14 +203,14 @@ what the SDK offers says it left out 51 values, put in 0 and changed 0, and that
   :Organization: both say label :Organization · 23 properties · 7 indexes · key uri. Open it in…; 7 facets and 23 properties, each with what each document holds, the harness's: yes
   every one of the 43 node and relationship types' comparisons draws, with no stray "null" (one without properties included): yes
 5 files offered: companies.ontology.yaml, companies.ontology.json, companies.aura-data-importer.json, companies.relate-schema.cypher, companies.schema.json: yes
-  companies.ontology.yaml: saved as companies.ontology.yaml, 150222 bytes, sha-256 fca0d8820c8c, the harness's: yes
-  companies.ontology.json: saved as companies.ontology.json, 214523 bytes, sha-256 7c443bfa9d50, the harness's: yes
+  companies.ontology.yaml: saved as companies.ontology.yaml, 150222 bytes, sha-256 3a2cd4065258, the harness's: yes
+  companies.ontology.json: saved as companies.ontology.json, 214523 bytes, sha-256 cbdf1b1c93d9, the harness's: yes
   companies.aura-data-importer.json: saved as companies.aura-data-importer.json, 297186 bytes, sha-256 bbcc2a73e869, the harness's: yes
-  companies.relate-schema.cypher: saved as companies.relate-schema.cypher, 12825 bytes, sha-256 1197bac3828a, the harness's: yes
+  companies.relate-schema.cypher: saved as companies.relate-schema.cypher, 12825 bytes, sha-256 bfe40f1fbb8f, the harness's: yes
   companies.schema.json: saved as companies.schema.json, 28411 bytes, sha-256 44cee17fd4df, the harness's: yes
 the YAML and the schema-only document are the committed files, byte for byte: yes
 the data as a Relate database (D58), against dist/database.json:
-  offered as the manifest says: companies.rl, its size, the snapshot of 2026-11-26, Relate 1.6.0, sha256 d3fbbc19969b31c3…, every word web/database.js gives: yes
+  offered as the manifest says: companies.rl, its size, the snapshot of 2026-11-26, Relate 1.7.0, sha256 d3fbbc19969b31c3…, every word web/database.js gives: yes
   its 3 commands are the ones harness/docview.mjs printed and harness/download.py runs with the CLI (version, info, query): yes
   served at its link as Pages serves a file of a type it does not know: 200, application/octet-stream, the manifest's size: yes
   its SOURCE.md link is data/SOURCE.md: yes

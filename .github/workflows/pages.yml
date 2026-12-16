@@ -88,7 +88,7 @@ jobs:
           cache-dependency-glob: uv.lock
       - run: uv sync --locked
       - name: The binding is the pinned Relate release
-        run: test "$(uv run python -c 'import relate; print(relate.__version__)')" = "1.6.0"
+        run: test "$(uv run python -c 'import relate; print(relate.__version__)')" = "1.7.0"
 
       # 01's npm packages (@relate/relate-wasm among them, pinned with its integrity) and the NVL
       # vendor bundle. The site never ships the GLiNER weights: the page fetches them from the Hub.

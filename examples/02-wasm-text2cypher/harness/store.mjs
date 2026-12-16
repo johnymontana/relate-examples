@@ -34,7 +34,7 @@ import { schemaLines, storeSchema } from '../web/ddl.js';
 import { LoadError, loadPlan, runPlan } from '../web/load.js';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RELATE = '1.6.0';
+const RELATE = '1.7.0';
 
 let failed = false;
 /** @param {string} what */
@@ -384,7 +384,7 @@ async function main() {
   const sections = digestSections(doc, schema);
   const muts = mutations(doc, schema);
 
-  const L = ['# The companies store on Relate 1.6.0 WASM (harness/store.mjs)', ''];
+  const L = ['# The companies store on Relate 1.7.0 WASM (harness/store.mjs)', ''];
   L.push(`document: ${shown} (id ${doc.id}, version ${JSON.stringify(doc.version)}); SDK ${ogs.sdkVersion} core issues: ${core.issues.length}`);
   /** @type {Record<string, number>} */
   const byPhase = {};

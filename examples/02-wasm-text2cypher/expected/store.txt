@@ -1,4 +1,4 @@
-# The companies store on Relate 1.6.0 WASM (harness/store.mjs)
+# The companies store on Relate 1.7.0 WASM (harness/store.mjs)
 
 document: data/companies.ontology.yaml (id companies, version "1.0.0"); SDK 0.13.0 core issues: 0
 plan: 172 steps (schema 80, load 45, deferred 2, verify 45); batches of 500 rows; tables from data/tables/
@@ -208,15 +208,15 @@ every change undone: the digest is the loaded store's again: yes
 
 ## Writes the graph type and constraints refuse on the loaded store
 
-INVESTED_IN from a Person that is not an Investor: ConstraintValidationFailed: endpoint label presence verification failed: expected Investor
-the shared label Place removed from a City an IN_COUNTRY starts at: ConstraintValidationFailed: endpoint label presence verification failed: expected Place
-HAS_CEO from a Person: ConstraintValidationFailed: endpoint label presence verification failed: expected Organization
+INVESTED_IN from a Person that is not an Investor: ConstraintValidationFailed: endpoint label presence verification failed: expected Investor on the start node of relationship type INVESTED_IN (relationship id 38985; the node has labels Person)
+the shared label Place removed from a City an IN_COUNTRY starts at: ConstraintValidationFailed: endpoint label presence verification failed: expected Place on the start node of relationship type IN_COUNTRY (relationship id 15992; the node has labels City)
+HAS_CEO from a Person: ConstraintValidationFailed: endpoint label presence verification failed: expected Organization on the start node of relationship type HAS_CEO (relationship id 38986; the node has labels Person)
 an Organization without its name (EXISTS): semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
 IN_CITY without isPrimary (a relationship EXISTS): semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
-a Chunk embedding as a plain list: semantic error: ConstraintValidationFailed: `constraint_<generated>` property type
-a Patent applicationDate as text: semantic error: ConstraintValidationFailed: `constraint_<generated>` property type
-a second Organization with the same uri (KEY): semantic error: ConstraintValidationFailed: `organization_uri_key` uniqueness
-a Place id shared by a City and a Region (KEY on the shared label): semantic error: ConstraintValidationFailed: `place_id_key` uniqueness
+a Chunk embedding as a plain list: semantic error: ConstraintValidationFailed: Node(13331) with label `Chunk` required the property `embedding` to be of type `VECTOR<FLOAT32 NOT NULL>(384)`, but was of type `LIST<FLOAT NOT NULL>` (constraint `constraint_<generated>`)
+a Patent applicationDate as text: semantic error: ConstraintValidationFailed: Node(9121) with label `Patent` required the property `applicationDate` to be of type `DATE`, but was of type `STRING` (constraint `constraint_<generated>`)
+a second Organization with the same uri (KEY): semantic error: ConstraintValidationFailed: `organization_uri_key` uniqueness (label `Organization`, properties `uri`)
+a Place id shared by a City and a Region (KEY on the shared label): semantic error: ConstraintValidationFailed: `place_id_key` uniqueness (label `Place`, properties `id`)
 the store after every refusal: the same digest: yes
 
 ## A load that repeats, or stops partway

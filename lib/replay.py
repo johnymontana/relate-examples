@@ -13,8 +13,8 @@ Schema  Every constraint and index is rebuilt from its SHOW columns, options inc
         as 'COSINE'); a mismatch names each differing option and both values. Unknown kinds fail
         loudly before anything is written. An indexProvider in a dumped options map (an older
         engine wrote one) is left out of the OPTIONS written, which accept only indexConfig, and
-        an index the target already holds by name (the two built-in LOOKUP indexes every store
-        starts with) is not created again (R9).
+        an index the target already holds by name is reused. An older dump can name another
+        LOOKUP index on labels or relationship types. The built-in serves the same lookup (R9).
 Order   Indexes are created before constraints, and a dumped RANGE index on a UNIQUE or KEY
         constraint's key is dropped (_shadowed_indexes): the constraint's own backing index
         serves the key, and an equivalent index and constraint refuse each other (R9).
@@ -501,12 +501,12 @@ def _load(conn: relate.Connection, d: Mapping, batch: int) -> dict[str, int]:
     if alter:
         _execute(conn, alter)  # validates the data just written; a violation raises here
         _check_graph_type(conn, d)
-    # Every store starts with two LOOKUP indexes (one on labels, one on types) under fixed names, so
-    # a dump lists them too: an index the target already holds by name is not created again (an
-    # explicit CREATE of the same name would turn the built-in into a named index, and a later
-    # equivalent LOOKUP index would then be refused as EquivalentSchemaRuleAlreadyExists).
-    present = {r["name"] for r in _rows(conn, "SHOW INDEXES YIELD name RETURN name")}
-    for statement in [index_ddl(i) for i in d["indexes"] if i["name"] not in present] + statements[len(d["indexes"]):]:
+    indexes = _rows(conn, "SHOW INDEXES YIELD name, type, entityType RETURN name, type, entityType")
+    present = {r["name"] for r in indexes}
+    lookups = {r["entityType"] for r in indexes if r["type"] == "LOOKUP"}
+    missing = [index_ddl(i) for i in d["indexes"] if i["name"] not in present
+               and (i["type"] != "LOOKUP" or i["entityType"] not in lookups)]
+    for statement in missing + statements[len(d["indexes"]):]:
         _execute(conn, statement)
     _check_schema(conn, d)
     return {"nodes": made_nodes, "relationships": made_rels,
@@ -540,8 +540,13 @@ def _check_schema(conn: relate.Connection, d: Mapping) -> None:
               if r.get("owningConstraint") is None}
     problems = [f"constraint {c['name']}: {_shape_c(have_c.get(c['name']))} != {_shape_c(c)}"
                 for c in d["constraints"] if _shape_c(have_c.get(c["name"])) != _shape_c(c)]
-    problems += [f"index {i['name']}: {why}" for i in d["indexes"]
-                 if (why := _index_mismatch(have_i.get(i["name"]), i))]
+    lookups = {i["entityType"]: i for i in have_i.values() if i["type"] == "LOOKUP"}
+    for i in d["indexes"]:
+        have = have_i.get(i["name"])
+        if have is None and i["type"] == "LOOKUP":
+            have = lookups.get(i["entityType"])
+        if why := _index_mismatch(have, i):
+            problems.append(f"index {i['name']}: {why}")
     if MIG_CONSTRAINT in have_c:
         problems.append(f"the scratch constraint {MIG_CONSTRAINT} is still there")
     if MIG_INDEX in have_i:

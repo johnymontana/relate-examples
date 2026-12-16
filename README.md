@@ -2,7 +2,7 @@
 
 [Open the gallery](https://johnymontana.github.io/relate-examples/) · [Download the ten Markdown recipes](https://johnymontana.github.io/relate-examples/04-markdown/markdown.zip) · [Relate](https://github.com/relatedb/relate)
 
-Run Cypher in your browser with **Relate 1.6.0**. Each example starts without an API key.
+Run Cypher in your browser with **Relate 1.7.0**. Each example starts without an API key.
 For a quick first query, open [04 · Runbook](https://johnymontana.github.io/relate-examples/04-markdown/playground/#runbook) and run **Stale runbooks** before editing.
 
 | Demo | Try it | Code and setup |
@@ -14,11 +14,11 @@ For a quick first query, open [04 · Runbook](https://johnymontana.github.io/rel
 
 The exercises use WebAssembly. Example 01 also fetches model weights. Example 02 can replay saved
 model replies and 03 includes precomputed vectors. Their optional live models have separate requirements.
-The evaluation in 02 records the original 1.3.0 prompts. The replay executes the saved Cypher on 1.6.0.
+The evaluation in 02 records the original 1.3.0 prompts. The replay executes the saved Cypher on 1.7.0.
 
 ## Run the ten recipes in example 04
 
-Install [uv](https://docs.astral.sh/uv/) and the [Relate 1.6.0 CLI](https://github.com/relatedb/relate/releases/tag/v1.6.0).
+Install [uv](https://docs.astral.sh/uv/) and the [Relate 1.7.0 CLI](https://github.com/relatedb/relate/releases/tag/v1.7.0).
 The first nine recipes use Python and the CLI. Recipe 10 and `./run.sh` need Node.js 22+. With an older or missing Node, `demo --all` gives you a browser link for recipe 10.
 Start in this repository or in the `relate-examples` directory from the ZIP.
 
@@ -39,8 +39,8 @@ macOS or Linux, with `curl`, [uv](https://docs.astral.sh/uv/), Node 22 or later 
 [rustup](https://rustup.rs/).
 
 ```bash
-curl -sSfL https://relatedb.ai/install.sh | bash   # the relate CLI; `relate --version`'s first line must be "Relate v1.6.0"
-uv sync --locked                                    # the project env: relate-db 1.6.0 and pytest (uv.lock)
+curl -sSfL https://relatedb.ai/install.sh | bash   # the relate CLI; `relate --version`'s first line must be "Relate v1.7.0"
+uv sync --locked                                    # the project env: relate-db 1.7.0 and pytest (uv.lock)
 (cd examples/04-markdown && uv sync --locked)
 rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
 scripts/build-gliner-wasm.sh                        # example 01: gliner-rs v0.3.1 built to WASM into .cache/gliner-wasm/

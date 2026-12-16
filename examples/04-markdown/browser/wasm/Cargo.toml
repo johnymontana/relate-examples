@@ -8,8 +8,9 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-relate = { version = "=1.6.0", default-features = false }
-relate-storage = { version = "=1.6.0", default-features = false }
+# v1.7.0 source pin. This release is available on GitHub; crates.io lags the tag.
+relate = { version = "=1.7.0", git = "https://github.com/relatedb/relate.git", rev = "16f88549f2349d4c66f78b4ccee1f3391c6350b3", default-features = false }
+relate-storage = { version = "=1.7.0", git = "https://github.com/relatedb/relate.git", rev = "16f88549f2349d4c66f78b4ccee1f3391c6350b3", default-features = false }
 serde_json = "1"
 wasm-bindgen = "0.2"
 

@@ -3,7 +3,7 @@
 The page's "Ask in English" (web/ask.js) gives a small fine-tuned model a card of what the store holds and
 the visitor's words (web/nl.js), and gets one Cypher statement or a refusal back. The model never runs
 here: this report holds its recorded replies (data/nl-canned.json), and everything the page does to a
-reply (web/nl-check.js), on Relate 1.6.0 WASM. A change's time is 2026-01-01T00:00:00Z, as with ?test=1.
+reply (web/nl-check.js), on Relate 1.7.0 WASM. A change's time is 2026-01-01T00:00:00Z, as with ?test=1.
 
 ## The prompt (web/nl.js)
 web/nl.js, sha256 60129d3320536a114c43064c4dd27760684268cd54854871156d767eb147edd5: the one file the model was trained and scored with, copied byte for byte.
@@ -155,7 +155,7 @@ SET m.n = TIMESTAMP (): calls TIMESTAMP()
 an engine id (readsEngineIds): toString(id(m)) id(); elementId(m) elementId(); m.id none
 what is logged for a replay is what could write, by its text (mayWrite): a MERGE yes; a read no; a read with a subquery no; a procedure call yes
 
-## The Relate 1.6.0 behaviours the checks depend on (NOTES.md has one row per probe)
+## The Relate 1.7.0 behaviours the checks depend on (NOTES.md has one row per probe)
 
 M9 EXPLAIN plans a statement without running it, and warns about the names it does not know
   a label, a relationship type and a property the store has none of: Label Decision, PropertyKey summary, RelationshipType CONCERNS
@@ -171,10 +171,10 @@ M9 EXPLAIN plans a statement without running it, and warns about the names it do
 M10 a statement the engine refuses applies nothing, whichever of its clauses is at fault; it spends engine ids all the same
   two sound MERGEs, then a memory without its kind: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
   nodes in the store afterwards: 0
-  two entities with one key, in one CREATE: semantic error: ConstraintValidationFailed: `entity_key` uniqueness
+  two entities with one key, in one CREATE: semantic error: ConstraintValidationFailed: `entity_key` uniqueness (label `Entity`, properties `key`)
   nodes in the store afterwards: 0
   the next node created is given id 5; on a store that ran neither statement, id 0
-  a relationship the graph type refuses: ConstraintValidationFailed: endpoint label presence verification failed: expected Memory; the next relationship created is given id 1, not 0
+  a relationship the graph type refuses: ConstraintValidationFailed: endpoint label presence verification failed: expected Memory on the start node of relationship type ABOUT (relationship id 0; the node has labels Entity); the next relationship created is given id 1, not 0
   a second database given the same two statements, refused again, gives its next node id 5: the same
 
 M11 a second database in the same instance, given the same statements with the same parameters, is the same store

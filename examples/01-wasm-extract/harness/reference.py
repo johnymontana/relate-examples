@@ -83,7 +83,7 @@ charset-normalizer==3.5.2
 tqdm==4.70.1
 jinja2==3.1.6
 markupsafe==3.0.4
-mpmath==1.6.0
+mpmath==1.7.0
 sympy==1.14.0
 networkx==3.7
 setuptools==84.0.0

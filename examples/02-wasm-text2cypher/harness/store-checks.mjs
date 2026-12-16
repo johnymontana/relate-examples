@@ -275,7 +275,7 @@ const PROBES = [
       q('CREATE CONSTRAINT y FOR ()-[r:T]-() REQUIRE r.v IS NOT NULL'),
       q("CREATE (a:A {d: date('2020-01-01')}), (b:A {d: date('2020-01-02')}) CREATE (a)-[:T {v: 'q'}]->(b)"),
     ].join(' | '),
-    want: '[] (constraints_added 8) | refused: semantic error: EquivalentConstraintAlreadyExists | [] | [{"named":0}] | refused: semantic error: ConstraintConflict | [] | refused: IncompatibleGraphTypeDependence: dependent constraints are managed by the graph type | refused: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties',
+    want: '[] (constraints_added 8) | refused: semantic error: ConstraintAlreadyExists | [] | [{"named":0}] | refused: semantic error: ConstraintConflict | [] | refused: IncompatibleGraphTypeDependence: dependent constraints are managed by the graph type | refused: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties',
   },
   {
     row: 'P13', what: 'SHOW CURRENT GRAPH TYPE: node types by bare label, properties by their back-ticked text (so foundingDatePrecision before foundingDate), then KEY and UNIQUE items by label, each label\'s ordered by their properties (here the UNIQUE is created first and listed second)',
@@ -297,7 +297,7 @@ const PROBES = [
       q("SHOW INDEXES YIELD name WHERE name = 'a_k_range' RETURN count(*) AS named"),
       q('CREATE RANGE INDEX a_k_range FOR (n:A) ON (n.k)'),
     ].join(' | '),
-    want: '[] (constraints_added 1) | [{"name":"a_k_key","owningConstraint":"a_k_key"}] | [] | [{"named":0}] | refused: semantic error: EquivalentSchemaRuleAlreadyExists',
+    want: '[] (constraints_added 1) | [{"name":"a_k_key","owningConstraint":"a_k_key"}] | [] | [{"named":0}] | refused: semantic error: ConstraintAlreadyExists',
   },
   {
     row: 'P15', what: 'toString(): lists print in brackets; a vector, a float, a datetime and a point print as the engine writes them',
