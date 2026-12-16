@@ -1,4 +1,4 @@
-# The companies store on native Relate 1.6.0 (harness/store.py), from the WASM run's plan
+# The companies store on native Relate 1.7.0 (harness/store.py), from the WASM run's plan
 
 plan: 172 steps, batches of 500 rows: complete
 rows per table equal to manifest.json: yes (47 tables, 55371 rows)

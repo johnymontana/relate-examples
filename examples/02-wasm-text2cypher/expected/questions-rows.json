@@ -1,6 +1,6 @@
 {
-"about": "Every gold result of data/questions.json on Relate 1.6.0 WASM, written by harness/questions.mjs: columns, rows as arrays in column order, the digest, and the parameters",
-"relate": "1.6.0",
+"about": "Every gold result of data/questions.json on Relate 1.7.0 WASM, written by harness/questions.mjs: columns, rows as arrays in column order, the digest, and the parameters",
+"relate": "1.7.0",
 "search_vector": "search_text vectors",
 "questions": [
  {

@@ -1,4 +1,4 @@
-# Extraction in Node (harness/run.mjs): gliner2.5-small-v1 through gliner-rs, Relate 1.6.0 WASM in memory
+# Extraction in Node (harness/run.mjs): gliner2.5-small-v1 through gliner-rs, Relate 1.7.0 WASM in memory
 model fastino/gliner2.5-small-v1 @ 7132dc4, gliner-rs@4fa741e; every candidate at p >= 0.10 is cached and stored (D7)
 each kind is asked by its label as text ("medical professional") with its relate-examples cue as the description (D22), each
 link between its endpoints' label texts with its phrase ("claimant filed claim"); identifiers a kind's pattern proposes are

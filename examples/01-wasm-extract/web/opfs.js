@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * opfs.js: Relate 1.6.0's OPFS store layout, read and written outside the engine, and the strict
+ * opfs.js: Relate 1.7.0's OPFS store layout, read and written outside the engine, and the strict
  * format guard of lib/opfsfmt.py ported to JavaScript. WASM has no export or import call
  * (NOTES.md R12), so the page handles the files: export.js builds the download and the restore on
  * it; app.js lists the stores with it.
@@ -50,7 +50,7 @@
  * listStores, readStore, writeStore, storeExists, removeStore.
  */
 
-export const VERIFIED = '1.6.0';
+export const VERIFIED = '1.7.0';
 export const CATALOG_MAGIC = 'MDBOPF01';
 export const CATALOG_VERSION = 1;
 export const CATALOG_MAX = 1024 * 1024;
@@ -63,7 +63,7 @@ export const SNAPSHOT = Object.freeze(['graph.json', 'manifest.json']);
 const SEGMENT = /^wal\/\d{8}\.log$/;
 const te = new TextEncoder();
 
-/** A tree or catalog that is not exactly Relate 1.6.0's formats; nothing was written. */
+/** A tree or catalog that is not exactly Relate 1.7.0's formats; nothing was written. */
 export class FormatError extends Error {
   /** @param {string} where @param {string} found @param {string} expected @param {string} [tail] */
   constructor(where, found, expected, tail) {

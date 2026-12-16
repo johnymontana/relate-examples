@@ -405,27 +405,33 @@ export const DEFAULTS = Object.freeze({ fetch: 60, k: 8, textK: 16, floor: 0.6, 
  * elements whose meaning is nearest the question's (kept at $floor and above: P28), the full-text
  * index finds those that share a word with it (P29). `retrieve` keeps every alias hit and lets the
  * vector hits only add to them; chaining the two searches would let the second see only the first's
- * hits. A zero vector finds nothing (P28) and NO_WORDS finds nothing (P29), which is how one search
- * is switched off.
+ * hits. With no usable vector, only the full-text branch runs (P28). NO_WORDS disables
+ * full-text matching when there are no terms (P29).
  */
-export const SEEDS = `CALL () {
-  MATCH (e:Element)
+const VECTOR_SEEDS = `MATCH (e:Element)
   SEARCH e IN (VECTOR INDEX element_embedding FOR vector([x IN $vector | toFloat(x)], ${DIMS}, FLOAT32) LIMIT $k) SCORE AS s
   WHERE s >= $floor
   WITH e, s ORDER BY s DESC, e.ref
   WITH collect({e: e, s: s}) AS found
   UNWIND range(0, size(found) - 1) AS i
-  RETURN found[i].e AS seed, 'vector' AS by, i + 1 AS rank, found[i].s AS score
-  UNION ALL
-  MATCH (e:Element)
+  RETURN found[i].e AS seed, 'vector' AS by, i + 1 AS rank, found[i].s AS score`;
+
+const WORD_SEEDS = `MATCH (e:Element)
   SEARCH e IN (FULLTEXT INDEX element_words FOR $terms LIMIT $textK) SCORE AS bm25
   WITH e, bm25 ORDER BY bm25 DESC, e.ref
   WITH collect(e) AS found
   UNWIND range(0, size(found) - 1) AS i
-  RETURN found[i] AS seed, 'words' AS by, i + 1 AS rank, null AS score
+  RETURN found[i] AS seed, 'words' AS by, i + 1 AS rank, null AS score`;
+
+/** @param {string} seeds */
+const searchFrom = (seeds) => `CALL () {
+  ${seeds}
 }
 RETURN seed.ref AS ref, by, rank, score
 ORDER BY ref, by`;
+
+export const SEEDS = searchFrom(`${VECTOR_SEEDS}\n  UNION ALL\n  ${WORD_SEEDS}`);
+const WORDS_ONLY = searchFrom(WORD_SEEDS);
 
 /** What each seed needs: the ends of a relationship type, its properties, a property's owner, the properties a node type is found by, the notes and entries that use it, what a note or entry uses. */
 export const HOPS = `MATCH (s:Element) WHERE s.ref IN $refs
@@ -483,8 +489,12 @@ export function phraseMatches(el, question) {
  */
 export function seedRows(exec, { question, vector = null, words: useWords = true, fetch = DEFAULTS.fetch, textK = DEFAULTS.textK, floor = DEFAULTS.floor }) {
   const t = useWords ? terms(question) : '';
-  if (!vector && !t) return [];
-  const rows = exec(SEEDS, { vector: vector ?? new Array(DIMS).fill(0), terms: t || NO_WORDS, k: fetch, textK, floor }).rows;
+  const hasVector = vector?.some((value) => value !== 0);
+  if (!hasVector && !t) return [];
+  const params = { terms: t || NO_WORDS, textK };
+  const { rows } = hasVector
+    ? exec(SEEDS, { ...params, vector, k: fetch, floor })
+    : exec(WORDS_ONLY, params);
   return rows.map((r) => ({ ref: r.ref, by: r.by, rank: Number(r.rank), score: r.score == null ? null : Number(r.score) }));
 }
 

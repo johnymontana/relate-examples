@@ -4,7 +4,7 @@ document: companies "1.0.0"; model Xenova/all-MiniLM-L6-v2@751bff3 (q8, 384 dime
 elements: 168 (node 17, property 83, relationship 26, guidance 26, cookbook 16); with a vector: 168
 edges: HAS_PROPERTY 83, FROM 26, TO 26, USES 152
 in the store: FROM 26, HAS_PROPERTY 83, TO 26, USES 152
-probe: a zero vector and NO_WORDS find nothing (0 rows); node:organization's own vector alone: 5 vector rows, itself first (score 1.000); 'organization' alone: 1 full-text rows: as expected
+probe: no usable vector or words gives no seeds (0 rows); node:organization's own vector alone: 5 vector rows, itself first (score 1.000); 'organization' alone: 1 full-text rows: as expected
 defaults: 8 schema elements from the 60 nearest at a floor of 0.6 (cosine 0.20), within 0.15 of the best, notes and entries as seeds from 0.7 (cosine 0.40), at most 3 guidance notes and 2 cookbook entries in all, 16 full-text hits, a phrase shared by more than 4 elements is ambiguous; with no seed from either search, the 3 nearest schema elements by meaning, within the margin
 
 ## ceo-microsoft: Who is the chief executive of Microsoft?

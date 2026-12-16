@@ -8,7 +8,7 @@ Shipped in `dist/` (what the GitHub Pages site serves for this example):
 
 | Path in `dist/` | Component | Licence |
 |---|---|---|
-| `assets/relate-1.6.0/`: `relate.js`, `relate_bg.wasm`, `trap.js`, `snippets/relate-wasm-19215b5d5f97ddd6/js/opfs.js`, `LICENSE.txt` | Relate 1.6.0, WASM build | Apache-2.0 (`LICENSE.txt`) |
+| `assets/relate-1.7.0/`: `relate.js`, `relate_bg.wasm`, `trap.js`, `snippets/relate-wasm-b977f7d10a6cd39c/js/opfs.js`, `LICENSE.txt` | Relate 1.7.0, WASM build | Apache-2.0 (`LICENSE.txt`) |
 | `assets/gliner-rs-4fa741e/`: `gliner_rs.js`, `gliner_rs_bg.wasm`, `LICENSE.txt`, `THIRD_PARTY-crates.txt` | gliner-rs v0.3.1, with the Rust crates it links (listed in `THIRD_PARTY-crates.txt`) | Apache-2.0; the crates MIT and/or Apache-2.0 for most, a few Unicode-3.0, Zlib, BSL-1.0, BSD-2-Clause or Unlicense (below) |
 | `assets/nvl-2.0.0/`: `nvl.js`, `HierarchicalLayout.worker.js`, their `.LEGAL.txt`, `NVL-LICENSE.txt`, the files the `.LEGAL.txt` refer to (`base.mjs.LICENSE.txt`, `dagre.esm.js.LEGAL.txt`), `THIRD_PARTY-npm.txt` and one `LICENSE-<package>-<version>.txt` per bundled npm package | NVL 2.0.0, with its bundled dependencies (only packages that put bytes into the bundle: NVL's `@segment/*` analytics packages are tree-shaken out and are neither shipped nor listed) | proprietary, used with Neo4j's permission (confirmed by the repository owner on 2026-10-08); the dependencies MIT, ISC, Unlicense |
 | `assets/js-yaml-4.3.2/`: `js-yaml.js`, `LICENSE.txt` | js-yaml 4.3.2 | MIT |
@@ -138,16 +138,16 @@ Not shipped:
 
 ## Relate
 
-- **What:** Relate 1.6.0's WASM bundle: `relate.js`, `relate_bg.wasm`, `trap.js`
-  and `snippets/relate-wasm-<hash>/js/opfs.js`. The native 1.6.0 CLI and Python binding,
+- **What:** Relate 1.7.0's WASM bundle: `relate.js`, `relate_bg.wasm`, `trap.js`
+  and `snippets/relate-wasm-<hash>/js/opfs.js`. The native 1.7.0 CLI and Python binding,
   the repository's engine, run the round trips in `harness/native.py`, and are not shipped.
-- **Source:** npm's `@relate/relate-wasm@1.6.0` (provenance-signed), installed by `npm ci`
+- **Source:** npm's `@relate/relate-wasm@1.7.0` (provenance-signed), installed by `npm ci`
   from `package-lock.json`, whose sha512 integrity is the pin.
 - **Licence:** Apache-2.0 (the package's `license` field). The package ships no licence file, so
-  Relate's `LICENSE` at tag `v1.6.0` of [relatedb/relate](https://github.com/relatedb/relate) is
+  Relate's `LICENSE` at tag `v1.7.0` of [relatedb/relate](https://github.com/relatedb/relate) is
   committed as `data/LICENSE-relate.txt` (`build.mjs` checks its sha256) and served beside the
-  bundle as `assets/relate-1.6.0/LICENSE.txt`. The deployed site serves a copy of the pinned bundle
-  under `assets/relate-1.6.0/`.
+  bundle as `assets/relate-1.7.0/LICENSE.txt`. The deployed site serves a copy of the pinned bundle
+  under `assets/relate-1.7.0/`.
 
 ## NVL (Neo4j Visualization Library) 2.0.0
 
@@ -254,5 +254,5 @@ None of these is shipped:
   against;
 - Python `gliner2` 2.0.0 (Apache-2.0) and torch: only in `harness/reference.py`'s uv side env
   (`./run.sh --reference`);
-- the native Relate 1.6.0 CLI and the `relate-db` 1.6.0 Python binding (Apache-2.0), the
+- the native Relate 1.7.0 CLI and the `relate-db` 1.7.0 Python binding (Apache-2.0), the
   repository's engine: the native section.

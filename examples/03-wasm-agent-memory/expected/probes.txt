@@ -1,10 +1,10 @@
-# Example 03: the Relate 1.6.0 behaviours it depends on (harness/run.mjs; NOTES.md has one row per probe)
+# Example 03: the Relate 1.7.0 behaviours it depends on (harness/run.mjs; NOTES.md has one row per probe)
 
 M1 the graph type refuses a malformed memory, on every write
   a memory without its text: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
-  a vector of the wrong length: semantic error: ConstraintValidationFailed: `constraint_<generated>` property type
-  a string where an INTEGER is declared: semantic error: ConstraintValidationFailed: `constraint_<generated>` property type
-  ABOUT between two entities: ConstraintValidationFailed: endpoint label presence verification failed: expected Memory
+  a vector of the wrong length: semantic error: ConstraintValidationFailed: Node(1) with label `Memory` required the property `embedding` to be of type `VECTOR<FLOAT32 NOT NULL>(384)`, but was of type `VECTOR<FLOAT32 NOT NULL>(2)` (constraint `constraint_<generated>`)
+  a string where an INTEGER is declared: semantic error: ConstraintValidationFailed: Node(2) with label `Memory` required the property `seq` to be of type `INTEGER`, but was of type `STRING` (constraint `constraint_<generated>`)
+  ABOUT between two entities: ConstraintValidationFailed: endpoint label presence verification failed: expected Memory on the start node of relationship type ABOUT (relationship id 0; the node has labels Entity)
   a property the type does not declare: accepted (undeclared properties are allowed)
   memories stored by the refused writes: 0
   a memory without a vector (the property is typed, not required): accepted (embedding IS NULL: true)
@@ -15,22 +15,22 @@ M2 under the graph type, MERGE ... ON CREATE SET may fill the required propertie
 
 M3 SEARCH on a vector index: the k nearest, scored (1 + cosine) / 2, whatever their similarity
   memory a's own vector (b is at a cosine of 0.4 to it, c and d at 0): a 1, b 0.7, c 0.5, d 0.5
-  a zero vector (a question with no vector): 0 rows
+  a zero vector: semantic error: InvalidArgumentValue: vector must have a positive, finite L2 norm and finite coordinates
   a plain list parameter as the query vector: a
   without LIMIT inside the search: syntax error: parse error: expected LIMIT, got ")" (RightParen)
   with a fifth memory that has no vector, LIMIT 8: a, b, c, d
 
-M4 SEARCH on a full-text index: terms are ORed and matched whole, with no stemming; an empty query, a -, + or ! modifier, and grouping parentheses are refused; phrases work, * matches every memory, a query with no word in it finds nothing; WHERE on an unconfigured property is refused
+M4 SEARCH on a full-text index: terms are ORed and matched whole, with no stemming; an empty query is refused; grouping and phrases parse, * matches every memory, a query with no word in it finds nothing; WHERE on an unconfigured property is refused
   "tests": a
   "test": a (the same memory holds both words; "tests" alone would not match "test")
   "kenji bun": d, c
   an empty query: syntax error: Invalid fulltext query '': the query is empty
   "%" (memory.js NO_WORDS): 0 rows
   "*": 4 rows
-  "-y": syntax error: Invalid fulltext query term '-y': a `-` clause modifier is not supported (escape with `\-` or quote the term)
-  "+y": syntax error: Invalid fulltext query term '+y': a `+` clause modifier is not supported (escape with `\+` or quote the term)
-  "!y": syntax error: Invalid fulltext query term '!y': a `!` clause modifier is not supported (escape with `\!` or quote the term)
-  "(kenji bun)": syntax error: Invalid fulltext query '(kenji bun)': unexpected `(` (grouping parentheses are not supported; escape with `\(` or quote the term)
+  "-y": 0 rows
+  "+y": 0 rows
+  "!y": 0 rows
+  "(kenji bun)": 2 rows
   "\"kenji bun\"" (a quoted phrase): 0 rows
   WHERE m.current = true: syntax error: SyntaxError: invalid predicate for search with filters. The search filter predicate 'm.current = true' is not supported, see documentation for all supported predicates.
   WHERE m.current (a bare boolean): syntax error: SyntaxError: invalid predicate for search with filters. The search filter predicate 'm.current' is not supported, see documentation for all supported predicates.

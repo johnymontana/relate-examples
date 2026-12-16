@@ -9,7 +9,7 @@
  *     DIR/prompt-focused.txt       the focused prompt for the 10-element selection in prompts.txt
  *     DIR/prompts.txt              sizes per variant and per layer, the 8k budget, what the focused
  *                                  prompt costs, the checks below, the reply schema, and the dialect
- *                                  the instructions state, each statement run on Relate 1.6.0 WASM
+ *                                  the instructions state, each statement run on Relate 1.7.0 WASM
  *
  * Every file is byte-stable: the documents and the engine decide everything in them. The checks,
  * each a `PIN: the prompts: <what>` line on stderr and exit 1 (after writing the files):
@@ -310,10 +310,6 @@ function strictIssues(s, at = '') {
       ['full-text words match whole words, case-insensitively, without stemming', "MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR 'MOTOR' LIMIT 10) SCORE AS score RETURN n.name AS name", null, (g) => g.rows?.map((r) => r.name).join() === 'Alpha motor'],
       ['full-text words are ORed', "MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR 'motor motors' LIMIT 10) SCORE AS score RETURN n.name AS name ORDER BY name", null, (g) => g.rows?.map((r) => r.name).join() === 'Alpha motor,Beta Motors'],
       ['an empty full-text text is refused', "MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '' LIMIT 10) SCORE AS score RETURN n.name AS name", null, (g) => !!g.error],
-      ['the - modifier is refused', "MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '-motor' LIMIT 10) SCORE AS score RETURN n.name AS name", null, (g) => !!g.error],
-      ['the + modifier is refused', "MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '+motor' LIMIT 10) SCORE AS score RETURN n.name AS name", null, (g) => !!g.error],
-      ['the ! modifier is refused', "MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '!motor' LIMIT 10) SCORE AS score RETURN n.name AS name", null, (g) => !!g.error],
-      ['parentheses are refused', "MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '(motor)' LIMIT 10) SCORE AS score RETURN n.name AS name", null, (g) => !!g.error],
       ['* matches everything', "MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '*' LIMIT 10) SCORE AS score RETURN n.name AS name", null, (g) => g.rows?.length === 3],
     ];
     for (const [claim, statement, params, holds] of claims) {

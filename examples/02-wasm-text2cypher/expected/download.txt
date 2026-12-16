@@ -1,15 +1,15 @@
-# The database file the site offers, on native Relate 1.6.0 (harness/download.py)
+# The database file the site offers, on native Relate 1.7.0 (harness/download.py)
 
 ## What the build shipped (database.json, beside the page)
 
-format 1; assets/companies-database-d3fbbc19969b/companies.rl; engine Relate 1.6.0; snapshot 2026-11-26
+format 1; assets/companies-database-d3fbbc19969b/companies.rl; engine Relate 1.7.0; snapshot 2026-11-26
 the file sits in the directory its content digest names, as companies.rl: yes
 its directory holds SOURCE.md, companies.rl, nothing else and no name starting with ".": yes
 one regular file, not a link, that everyone may read (mode 644): yes
 its size is the manifest's: yes
 SOURCE.md beside it is data/SOURCE.md, byte for byte, and the manifest's notes: yes
 its snapshot, nodes (15176) and relationships (38984) are data/tables/manifest.json's: yes
-its engine is the binding's, Relate 1.6.0: yes
+its engine is the binding's, Relate 1.7.0: yes
 the engine's earlier product name is nowhere in its bytes (AGENTS.md, "Names"): yes
 
 ## Opened read-only with the binding
@@ -24,7 +24,7 @@ its bytes after the read-only open are the bytes before (sha-256): yes
 ## The commands the page shows, with the relate CLI, in the file's directory
 
 $ relate --version
-  exit 0; its first line: Relate v1.6.0: yes
+  exit 0; its first line: Relate v1.7.0: yes
 $ relate info -d companies.rl
   exit 0; it reports 15176 nodes, 38984 relationships, 36 indexes and 207 constraints: yes
 $ relate --read-only -d companies.rl "MATCH (:Organization {name: 'Microsoft'})-[:HAS_CEO]->(ceo:Person) RETURN ceo.name AS ceo"

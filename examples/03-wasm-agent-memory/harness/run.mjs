@@ -11,13 +11,13 @@
  *   statements.cypher  the memory's schema and the statement behind each tool (web/memory.js), as
  *                      the page runs them
  *   scenarios.txt      every scripted conversation (data/scenarios/*.json) through web/agent.js and
- *                      web/memory.js on Relate 1.6.0 WASM, exactly as the page runs them: each tool
+ *                      web/memory.js on Relate 1.7.0 WASM, exactly as the page runs them: each tool
  *                      call's rows (how each memory was reached, its score and its trail), what was
  *                      stored, the reply and its citations; then the same writes replayed, which
  *                      must change nothing
  *   typed.txt          turns nobody scripted (web/agent.js freeTurn): which tool the rules pick,
  *                      and the reply assembled from what it returned
- *   probes.txt         M1...: the Relate 1.6.0 behaviours the example depends on, each a minimal
+ *   probes.txt         M1...: the Relate 1.7.0 behaviours the example depends on, each a minimal
  *                      repro (NOTES.md has one row per probe); and what the embedding model's
  *                      vectors (data/embeddings.json) say about a few pairs of texts
  *   ontology.txt       the memory model as an Ontology Graph Spec document
@@ -335,11 +335,11 @@ function probesSection(mod) {
     const bare = attempt(db, 'MATCH (m:Memory) SEARCH m IN (VECTOR INDEX memory_embedding FOR $v LIMIT 8) SCORE AS s RETURN m.id AS id ORDER BY s DESC, id', { v: axis(0) });
     probe('M3', 'SEARCH on a vector index: the k nearest, scored (1 + cosine) / 2, whatever their similarity', [
       `memory a's own vector (b is at a cosine of 0.4 to it, c and d at 0): ${same.rows.map((r) => `${r.id} ${r.s}`).join(', ')}`,
-      `a zero vector (a question with no vector): ${none.error ?? `${none.rows.length} rows`}`,
+      `a zero vector: ${none.error ?? `${none.rows.length} rows`}`,
       `a plain list parameter as the query vector: ${raw.error ?? raw.rows.map((r) => r.id).join(', ')}`,
       `without LIMIT inside the search: ${noLimit.error ?? 'accepted'}`,
       `with a fifth memory that has no vector, LIMIT 8: ${bare.error ?? bare.rows.map((r) => r.id).join(', ')}`,
-    ], same.rows.map((r) => `${r.id} ${r.s}`).join() === 'a 1,b 0.7,c 0.5,d 0.5' && none.rows.length === 0 && !none.error && !raw.error && !!noLimit.error && bare.rows.map((r) => r.id).join() === 'a,b,c,d');
+    ], same.rows.map((r) => `${r.id} ${r.s}`).join() === 'a 1,b 0.7,c 0.5,d 0.5' && /positive, finite L2 norm/.test(none.error ?? "") && !raw.error && !!noLimit.error && bare.rows.map((r) => r.id).join() === 'a,b,c,d');
     db.free();
   }
   {
@@ -359,7 +359,7 @@ function probesSection(mod) {
     const where = (/** @type {string} */ w) => attempt(db, `MATCH (m:Memory) SEARCH m IN (FULLTEXT INDEX memory_text FOR 'kenji bun' ${w} LIMIT 8) SCORE AS s RETURN m.id AS id ORDER BY id`, {});
     const whereEq = where("WHERE m.current = true");
     const whereBare = where('WHERE m.current');
-    probe('M4', 'SEARCH on a full-text index: terms are ORed and matched whole, with no stemming; an empty query, a -, + or ! modifier, and grouping parentheses are refused; phrases work, * matches every memory, a query with no word in it finds nothing; WHERE on an unconfigured property is refused', [
+    probe('M4', 'SEARCH on a full-text index: terms are ORed and matched whole, with no stemming; an empty query is refused; grouping and phrases parse, * matches every memory, a query with no word in it finds nothing; WHERE on an unconfigured property is refused', [
       `"tests": ${tests.rows.map((r) => r.id).join(', ')}`,
       `"test": ${test.rows.map((r) => r.id).join(', ')} (the same memory holds both words; "tests" alone would not match "test")`,
       `"kenji bun": ${either.rows.map((r) => r.id).join(', ')}`,
@@ -373,7 +373,7 @@ function probesSection(mod) {
       `"\\"kenji bun\\"" (a quoted phrase): ${phrase.error ?? `${phrase.rows.length} rows`}`,
       `WHERE m.current = true: ${whereEq.error ?? whereEq.rows.map((r) => r.id).join(', ')}`,
       `WHERE m.current (a bare boolean): ${whereBare.error ?? whereBare.rows.map((r) => r.id).join(', ')}`,
-    ], tests.rows.map((r) => r.id).join() === 'a' && test.rows.map((r) => r.id).join() === 'a' && either.rows.length === 2 && !!empty.error && !none.error && none.rows.length === 0 && !star.error && star.rows.length > either.rows.length && !!minus.error && !!plus.error && !!bang.error && !!parens.error && !!whereEq.error && !phrase.error && phrase.rows.length === 0 && !!whereBare.error);
+    ], tests.rows.map((r) => r.id).join() === 'a' && test.rows.map((r) => r.id).join() === 'a' && either.rows.length === 2 && !!empty.error && !none.error && none.rows.length === 0 && !star.error && star.rows.length > either.rows.length && [minus, plus, bang].every((result) => !result.error && result.rows.length === 0) && !parens.error && parens.rows.length === 2 && !!whereEq.error && !phrase.error && phrase.rows.length === 0 && !!whereBare.error);
     db.free();
   }
   {

@@ -297,8 +297,8 @@ section('indexes (R9): what serves a lookup, shown by the plan');
   }
   const late = [INDEX_CASES[3], INDEX_CASES[4]].map(([label]) => ddlOf.get(label)[1]);
   say('The second of an equivalent index and UNIQUE is refused in either order (IF NOT EXISTS would skip it silently).');
-  pin('R9 (either order refused)', /EquivalentSchemaRuleAlreadyExists/.test(late[0]) && /AlreadyExists/.test(late[1]),
-    'EquivalentSchemaRuleAlreadyExists, then AlreadyExists', late.join('; '));
+  pin('R9 (either order refused)', /ConstraintAlreadyExists/.test(late[0]) && /IndexAlreadyExists/.test(late[1]),
+    'ConstraintAlreadyExists, then IndexAlreadyExists', late.join('; '));
   const provider = ddlOf.get(INDEX_CASES[5][0])[0];
   pin('R9 (indexProvider is not an option)', /syntax: .*indexProvider/.test(provider), 'a syntax error naming indexProvider', provider);
 }
@@ -347,7 +347,7 @@ section('dynamic labels and types (R7)');
   db.free();
 }
 
-section('compiled out of wasm32, or not callable (R8, R12)');
+section('CSV and checkpoints on WASM (R8, R12)');
 {
   const db = new RelateDb();
   const csv = [
@@ -356,9 +356,8 @@ section('compiled out of wasm32, or not callable (R8, R12)');
   ];
   pin('R8 (LOAD CSV unavailable on WASM)', csv.every((r) => r instanceof cl.RelateWasmError) && /^LOAD CSV file unavailable/.test(csv[0].message) && /^LOAD CSV remote sources are not enabled/.test(csv[1].message),
     'file unavailable and remote sources disabled', csv.map(errText).join('; '));
-  const cp = show(db, 'CALL db.checkpoint() (no checkpoint procedure: free() is the only checkpoint)', 'CALL db.checkpoint()');
-  pin('R12 (no checkpoint procedure)', cp instanceof cl.RelateWasmError && /ProcedureNotFound: db\.checkpoint/.test(cp.message),
-    'ProcedureNotFound: db.checkpoint', errText(cp));
+  const cp = show(db, 'CALL db.checkpoint()', 'CALL db.checkpoint()');
+  pin('R12 (explicit checkpoint)', !(cp instanceof cl.RelateWasmError), 'procedure succeeds', errText(cp));
   db.free();
 }
 

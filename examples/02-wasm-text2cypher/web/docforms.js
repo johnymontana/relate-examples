@@ -206,7 +206,13 @@ function plainStrings(pieces) {
   pieces.forEach((p, j) => {
     const [cls, t] = p;
     const tail = j === last || pieces[j + 1][0] === 'com';
-    const m = cls === null && tail ? (j > 0 && pieces[j - 1][0] === 'key' ? /^(:\s+)([^\s[{>|&*!%@`'"#].*?)(\s*)$/ : j === 0 ? /^(\s*(?:- )+)([^\s[{>|&*!%@`'"#].*?)(\s*)$/ : null)?.exec(t) : null;
+    if (cls !== null || !tail) { out.push(p); return; }
+    let m;
+    if (j > 0 && pieces[j - 1][0] === 'key') {
+      m = /^(:\s+)([^\s[{>|&*!%@`'"#].*?)(\s*)$/.exec(t);
+    } else if (j === 0) {
+      m = /^(\s*(?:- )+)([^\s[{>|&*!%@`'"#].*?)(\s*)$/.exec(t);
+    }
     if (!m) { out.push(p); return; }
     out.push([null, m[1]], ['str', m[2]]);
     if (m[3]) out.push([null, m[3]]);
@@ -329,13 +335,13 @@ export function outline(text, format, doc) {
 /**
  * The Relate script the store is built with: the graph type, then the constraints and the indexes, each
  * statement ending in a semicolon, under comments (web/ddl.js schemaLines, which harness/store.mjs writes its
- * ddl.cypher from too; P40). Run on an empty Relate 1.6.0 database, it gives the same graph type.
+ * ddl.cypher from too; P40). Run on an empty Relate 1.7.0 database, it gives the same graph type.
  * @param {Record<string, any>} doc
  */
 export function relateSchemaScript(doc) {
   return `${[
     '// The Relate graph type, constraints and indexes of the companies store, as web/ddl.js derives them from the curated document (data/companies.ontology.yaml).',
-    '// The page builds its store with these statements, in this order. Run the script on an empty Relate 1.6.0 database: relate query -d companies.rl < companies.relate-schema.cypher',
+    '// The page builds its store with these statements, in this order. Run the script on an empty Relate 1.7.0 database: relate query -d companies.rl < companies.relate-schema.cypher',
     ...schemaLines(storeSchema(doc)),
   ].join('\n')}\n`;
 }

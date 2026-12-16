@@ -374,7 +374,7 @@ export async function sha256Hex(text) {
  *    replies: {<question id>: {schema: Reply, grounded: Reply}}}
  * where a Reply is {reply: {cypher, search_text} | null, problem: string|null, message: string|null, usage}.
  * @typedef {{reply: any, problem: string|null, message: string|null, usage: Usage}} Recorded
- * @typedef {{format: number, model: string, effort: string|null, prompts: Record<string, string>, questions?: Record<string, string>, replies: Record<string, Record<string, Recorded>>}} Recording
+ * @typedef {{format: number, model: string, effort: string|null, promptVersion?: string|null, prompts: Record<string, string>, questions?: Record<string, string>, replies: Record<string, Record<string, Recorded>>}} Recording
  */
 
 /**
@@ -387,14 +387,18 @@ export async function sha256Hex(text) {
  * @param {Recording} file
  */
 export function recordedTransport(file) {
-  if (!file || file.format !== 1 || typeof file.model !== 'string' || !file.replies) throw new TypeError('recordedTransport: not a recording of format 1');
+  const replies = file?.replies;
+  if (file?.format !== 1 || typeof file.model !== 'string' || !replies || typeof replies !== 'object' || Array.isArray(replies)) {
+    throw new TypeError('recordedTransport: not a recording of format 1');
+  }
+  const version = typeof file.promptVersion === 'string' ? file.promptVersion.trim() : '';
   return {
     id: file.model,
     kind: 'recorded',
-    promptVersion: file.promptVersion,
+    promptVersion: version || undefined,
     /** @param {ModelRequest} request @param {{variant: string, question: string}} meta @returns {Promise<Answer & {stale: boolean, staleBy: 'prompt' | 'question' | null, recorded: true}>} */
     async ask(request, meta) {
-      const r = file.replies[meta?.question]?.[meta?.variant];
+      const r = replies[meta?.question]?.[meta?.variant];
       if (!r) throw new ProviderError('unknown-model', `the recording of ${file.model} has no ${meta?.variant} reply for ${meta?.question}`);
       const pinned = file.prompts?.[meta.variant];
       const promptStale = !pinned || pinned !== (await sha256Hex(request.system));

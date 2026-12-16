@@ -6,9 +6,9 @@ which imports this file. Keep the guidance here, not in `CLAUDE.md`.
 ## What this repo is
 
 Runnable examples for Relate, an embedded openCypher graph database (one binary; a database is a
-directory, a single `.rl` file or `:memory:`). Everything targets **Relate 1.6.0**: the `relate` CLI
-on `PATH` (`relate --version`'s first line is `Relate v1.6.0`), the `relate-db==1.6.0` Python binding
-(root `pyproject.toml`, `uv.lock`; `import relate`), and the npm package `@relate/relate-wasm@1.6.0`
+directory, a single `.rl` file or `:memory:`). Everything targets **Relate 1.7.0**: the `relate` CLI
+on `PATH` (`relate --version`'s first line is `Relate v1.7.0`), the `relate-db==1.7.0` Python binding
+(root `pyproject.toml`, `uv.lock`; `import relate`), and the npm package `@relate/relate-wasm@1.7.0`
 (pinned in each browser example's `package.json` and `package-lock.json`). Browser examples are
 published as a static GitHub Pages project site, `https://johnymontana.github.io/relate-examples/`.
 
@@ -103,8 +103,8 @@ browser-site contract is in `site/README.md`, and CI's steps and pins are in `ci
 ## Setup and commands
 
 ```bash
-curl -sSfL https://relatedb.ai/install.sh | bash   # relate CLI (installs the latest release: check it says v1.6.0)
-uv sync                                             # relate-db 1.6.0 + pytest
+curl -sSfL https://relatedb.ai/install.sh | bash   # relate CLI (installs the latest release: check it says v1.7.0)
+uv sync                                             # relate-db 1.7.0 + pytest
 rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
 scripts/build-gliner-wasm.sh [--check|--force]      # gliner-rs v0.3.1 (4fa741e) → .cache/gliner-wasm/; prints GLINER_WASM_DIR
 scripts/fetch-gliner.sh small|base [--check|--pin]  # GLiNER2.5 weights → .cache/gliner/, checked against ci/gliner2.5-*.sha256
@@ -141,8 +141,8 @@ python3 -I lib/opfsfmt.py check|to-dir|to-tar ...   # strict guard for a store e
 ```
 
 While iterating on 01, run one section's harness directly from the example's directory, after
-`source ../../scripts/env.sh` (`node harness/probes.mjs 1.6.0 > out/probes.txt`,
-`node harness/run.mjs 1.6.0 --out out`, `node harness/drive.mjs --out out/browser.txt`,
+`source ../../scripts/env.sh` (`node harness/probes.mjs 1.7.0 > out/probes.txt`,
+`node harness/run.mjs 1.7.0 --out out`, `node harness/drive.mjs --out out/browser.txt`,
 `uv run --project ../.. python -I harness/native.py`) instead of the whole `run.sh`. Example 03's
 run is quick enough to run whole; one Node section alone is `node harness/run.mjs --only scenarios`
 (or `statements`, `typed`, `probes`, `ontology`, `nl`). Each of 02's sections runs alone the same way,
@@ -186,7 +186,7 @@ Each section builds its own store, so iterate on one, not the whole run.
   vendor bundle, gliner-rs build), `gliner` (small-v1 weights), `browser` (Playwright's Chromium;
   only that section skips). 02's keys: `wasm` (Node 20+, the pinned bundle, npm pins), `browser`
   (Chromium, and a build that shipped the database file) and `native` (uv with the binding, and the
-  relate CLI). 03's keys: `wasm` and `browser`. 01's and 02's native sections need `relate` 1.6.0 on
+  relate CLI). 03's keys: `wasm` and `browser`. 01's and 02's native sections need `relate` 1.7.0 on
   `PATH` and the matching binding, 03's the binding; a different version fails at once. 02's build
   (`npm run build`) ships its database file only with the binding, and fails without it when
   `EXAMPLES_REQUIRE` names `native` (the Pages workflow does). 02's models never run in `run.sh` (no GPU in
@@ -216,7 +216,7 @@ Each section builds its own store, so iterate on one, not the whole run.
   that both write byte for byte alike, graph types included. The JS side has its own parser: never
   pass a dump through `JSON.parse`/`JSON.stringify`/`postMessage` (send `canon(d)` text).
 - `lib/opfsfmt.py` (stdlib) and its browser twin `examples/01-wasm-extract/web/opfs.js`: the strict
-  format guard, pinned by `VERIFIED = "1.6.0"`; exit 3 on anything else.
+  format guard, pinned by `VERIFIED = "1.7.0"`; exit 3 on anything else.
 - `lib/tests/`: `test_changed_examples.py`, `test_opfsfmt.py`, `test_replay.py`, `test_replay_js.py`,
   `test_site_build.py`
   (`conftest.py` puts `lib/` on `sys.path`; `lib/` is a plain directory, not a package).
@@ -235,7 +235,7 @@ Each section builds its own store, so iterate on one, not the whole run.
 - **Citations.** Cite engine behaviours by the example's `NOTES.md` row ids (`R1`…), and decisions
   by this repository's ADRs (`ADR-0002`). `ADR-NNNN` always means `docs/adr/`. Never cite another
   repository's issue rows, ADRs (Relate's own included) or plan documents, and never cite a plan
-  document of this repository either. Add a `NOTES.md` row instead, re-verified on 1.6.0, with a
+  document of this repository either. Add a `NOTES.md` row instead, re-verified on 1.7.0, with a
   minimal repro, or an ADR.
 - **Hosting is GitHub Pages only** (ADR-0002). No custom headers: every HTML page carries one CSP
   `<meta http-equiv>` in `<head>` before any script (no `frame-ancestors`, `report-uri`,
@@ -337,7 +337,7 @@ Each section builds its own store, so iterate on one, not the whole run.
   exempt a path, add it to the script and to `lib/tests/test_changed_examples.py`.
 - Every change must pass offline. Don't commit or push unless asked.
 
-## Relate 1.6.0 rules for code here (details and repros in 01's NOTES.md)
+## Relate 1.7.0 rules for code here (details and repros in 01's NOTES.md)
 
 - **CLI grammar:** `relate [flags] -d DB 'Q'`; a piped script needs the verb,
   `relate query [flags] -d DB < script`; read-only is `relate --read-only -d DB 'Q'`; also

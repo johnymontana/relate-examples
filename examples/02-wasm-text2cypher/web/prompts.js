@@ -5,7 +5,7 @@
  * NOTES D16 (the variants, layers and format) and D17 (the focused prompt, the reply).
  *
  *   INSTRUCTIONS                  the system instructions, identical in every variant: the task, the
- *                                 reply contract and Relate 1.6.0's Cypher as a query writer needs it
+ *                                 reply contract and Relate 1.7.0's Cypher as a query writer needs it
  *   schemaOnlyPrompt(schemaDoc)   from data/companies.schema.json: labels, relationship signatures,
  *                                 property names and types, keys and indexes. Nothing else.
  *   groundedPrompt(doc, {layers}) from data/companies.ontology.yaml, in LAYERS that switch on and off
@@ -79,15 +79,10 @@ export class PromptError extends Error {
 }
 
 /** The engine the instructions describe. */
-export const RELATE_VERSION = '1.6.0';
+export const RELATE_VERSION = '1.7.0';
+const FULLTEXT_GUIDANCE = 'Pass nonempty content words. A bare * matches everything.';
+const LEGACY_FULLTEXT_GUIDANCE = 'Pass content words only: an empty text, the modifiers -, + and ! and parentheses are refused, and * matches everything.';
 
-// Recreate the historical system instruction for saved replies. Its full SHA-256
-// still has to match. Fresh requests always use the current runtime.
-/** @param {string} text @param {string} [version] */
-export function promptForRecording(text, version = RELATE_VERSION) {
-  return text.replace(`You write Cypher for Relate ${RELATE_VERSION},`, `You write Cypher for Relate ${version},`)
-    .replace(`cookbook of worked Cypher queries for Relate ${RELATE_VERSION}.`, `cookbook of worked Cypher queries for Relate ${version}.`);
-}
 /** The one parameter a generated query may use: the embedded search_text. */
 export const SEARCH_PARAMETER = 'search_vector';
 
@@ -97,9 +92,13 @@ export const FOCUSED_LAYERS = Object.freeze(['structure', 'descriptions', 'vocab
 
 // ---- the instructions ---------------------------------------------------------------------------
 
-/** One segment per part, so the page can draw them; joined, they are the instructions. */
-const INSTRUCTION_PARTS = Object.freeze([
-  `You write Cypher for Relate ${RELATE_VERSION}, an embedded openCypher graph database. Each question is about the graph described under "# The graph" below. Answer it with one read-only query. Use only the labels, relationship types, properties and indexes listed there, follow each relationship in the direction its signature shows, and follow any rules given with the graph.
+/**
+ * One segment per part, so the page can draw them. Historical recordings use the wording their
+ * models saw, whose SHA-256 must still match.
+ * @param {string} version
+ */
+const instructionParts = (version) => [
+  `You write Cypher for Relate ${version}, an embedded openCypher graph database. Each question is about the graph described under "# The graph" below. Answer it with one read-only query. Use only the labels, relationship types, properties and indexes listed there, follow each relationship in the direction its signature shows, and follow any rules given with the graph.
 `,
   `
 # Reply
@@ -131,12 +130,12 @@ MATCH (n:Label) SEARCH n IN (VECTOR INDEX index_name FOR $${SEARCH_PARAMETER} LI
 - Write the whole restricting pattern in the one MATCH that SEARCH follows. A SEARCH whose MATCH comes after another MATCH, a WITH or an UNWIND runs once for each row that clause passes on, and its LIMIT k applies to each row: k results per row, not k in all.
 - LIMIT k keeps the k best nodes, and a node the pattern reaches by several paths comes back once per path: add WITH DISTINCT when the pattern can reach a node twice.
 - A vector score is (1 + cosine) / 2, from 0 to 1, and LIMIT k returns k results however poor the match: when only close matches count, filter with WHERE score >= ... right after SCORE AS score if that MATCH has no WHERE before SEARCH, and otherwise with WITH ..., score WHERE score >= ... (one MATCH takes one WHERE).
-- A full-text text is a query of whole words, ORed, case-insensitive, without stemming: 'motor' does not find 'Motors', so write each form ('motor motors'). Pass content words only: an empty text, the modifiers -, + and ! and parentheses are refused, and * matches everything. The score is BM25, unbounded.
+- A full-text text is a query of whole words, ORed, case-insensitive, without stemming: 'motor' does not find 'Motors', so write each form ('motor motors'). ${['1.3.0', '1.6.0'].includes(version) ? LEGACY_FULLTEXT_GUIDANCE : FULLTEXT_GUIDANCE} The score is BM25, unbounded.
 `,
-]);
+];
 
-/** The system instructions, byte for byte the same in every variant. */
-export const INSTRUCTIONS = INSTRUCTION_PARTS.join('');
+/** The current system instructions, shared by every prompt variant. */
+export const INSTRUCTIONS = instructionParts(RELATE_VERSION).join('');
 
 // ---- tokens -------------------------------------------------------------------------------------
 
@@ -355,9 +354,6 @@ function seg(layer, ref, text, refs) {
   return { layer, ref, refs: refs ?? (ref ? [ref] : []), text, tokens: estimateTokens(text) };
 }
 
-/** The instructions as segments. @returns {Segment[]} */
-const instructionSegments = () => INSTRUCTION_PARTS.map((t) => seg('instructions', null, t));
-
 /** The text of an ontology string field, with no line break inside. @param {unknown} s */
 const oneLine = (s) => String(s).replace(/\s*\n\s*/g, ' ').trim();
 
@@ -413,7 +409,9 @@ function documentSegments(doc) {
   };
 
   push(seg('structure', null, '\n# The graph\n'));
-  if (typeof doc.description === 'string' && doc.description.trim()) push(seg('descriptions', null, `${oneLine(doc.description)}\n`));
+  if (typeof doc.description === 'string' && doc.description.trim()) {
+    push(seg('descriptions', null, `${oneLine(doc.description)}\n`));
+  }
 
   push(seg('structure', null, '\n## Nodes\n'));
   for (const [nid, node] of sortedNodes(doc)) {
@@ -481,9 +479,9 @@ function documentSegments(doc) {
   return out;
 }
 
-/** @param {string} variant @param {string[]} layers @param {Segment[]} segments @returns {Prompt} */
-function assemble(variant, layers, segments) {
-  const all = [...instructionSegments(), ...segments];
+/** @param {string} variant @param {string[]} layers @param {Segment[]} segments @param {string} version @returns {Prompt} */
+function assemble(variant, layers, segments, version) {
+  const all = [...instructionParts(version).map((t) => seg('instructions', null, t)), ...segments];
   const text = all.map((s) => s.text).join('');
   return { variant, layers: [...layers], text, chars: text.length, tokens: all.reduce((n, s) => n + s.tokens, 0), segments: all };
 }
@@ -505,22 +503,23 @@ function dropEmptyHeadings(segs) {
  * The schema-only prompt: what an honest introspection gives a model. Reads only structure, so a
  * schema document's descriptions or extensions, if it had any, would not reach the model.
  * @param {Record<string, any>} schemaDoc  data/companies.schema.json, parsed
+ * @param {{version?: string}} [opts]
  * @returns {Prompt}
  */
-export function schemaOnlyPrompt(schemaDoc) {
-  return assemble('schema-only', ['structure'], documentSegments(schemaDoc).filter((s) => s.layer === 'structure'));
+export function schemaOnlyPrompt(schemaDoc, { version = RELATE_VERSION } = {}) {
+  return assemble('schema-only', ['structure'], documentSegments(schemaDoc).filter((s) => s.layer === 'structure'), version);
 }
 
 /**
  * The grounded prompt, with the given layers (default all). Switching a layer off removes exactly
  * that layer's segments.
  * @param {Record<string, any>} doc  data/companies.ontology.yaml, parsed
- * @param {{layers?: readonly string[]}} [opts]
+ * @param {{layers?: readonly string[], version?: string}} [opts]
  * @returns {Prompt}
  */
-export function groundedPrompt(doc, { layers } = {}) {
+export function groundedPrompt(doc, { layers, version = RELATE_VERSION } = {}) {
   const ls = checkLayers(layers);
-  return assemble('grounded', ls, documentSegments(doc).filter((s) => ls.includes(s.layer)));
+  return assemble('grounded', ls, documentSegments(doc).filter((s) => ls.includes(s.layer)), version);
 }
 
 /**
@@ -532,10 +531,10 @@ export function groundedPrompt(doc, { layers } = {}) {
  * in most of the cookbook). The document's description stays.
  * @param {Record<string, any>} doc
  * @param {Iterable<string>} refs  element references, guidance:<id>, cookbook:<id>
- * @param {{layers?: readonly string[]}} [opts]  default FOCUSED_LAYERS
+ * @param {{layers?: readonly string[], version?: string}} [opts]  default FOCUSED_LAYERS
  * @returns {Prompt}
  */
-export function focusedPrompt(doc, refs, { layers = FOCUSED_LAYERS } = {}) {
+export function focusedPrompt(doc, refs, { layers = FOCUSED_LAYERS, version = RELATE_VERSION } = {}) {
   const ls = checkLayers(layers);
   const all = documentSegments(doc);
   const known = new Set(all.flatMap((s) => s.refs));
@@ -554,7 +553,7 @@ export function focusedPrompt(doc, refs, { layers = FOCUSED_LAYERS } = {}) {
     }
     return s.refs.some((r) => chosen.has(r));
   };
-  return assemble('focused', ls, dropEmptyHeadings(all.filter(keep)));
+  return assemble('focused', ls, dropEmptyHeadings(all.filter(keep)), version);
 }
 
 /**
@@ -579,6 +578,12 @@ export function layerSizes(prompt) {
     out[s.layer].tokens += s.tokens;
   }
   return out;
+}
+
+/** The token count, share and number of segments for each prompt layer. @param {Prompt} prompt */
+export function promptParts(prompt) {
+  return Object.entries(layerSizes(prompt)).map(([part, { tokens, segments }]) =>
+    ({ part, tokens, share: prompt.tokens ? tokens / prompt.tokens : 0, segments }));
 }
 
 // ---- the reply ----------------------------------------------------------------------------------

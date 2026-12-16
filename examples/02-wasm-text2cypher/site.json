@@ -1,6 +1,6 @@
 {
   "title": "Compare Text2Cypher prompts",
-  "description": "Ask about real companies, people, funding, patents, filings and news, from a dated snapshot of Neo4j's companies2 demo database. A model writes two Cypher queries: one from the schema alone, one grounded in an Ontology Graph Spec 1.1 document. Relate 1.6.0, in WebAssembly, loads 15,000 nodes in your tab and runs both; it marks what the ontology's linter found, scores each answer against a reference query, and lists what the ontology changed, each opening its entry in an NVL view. An Evidence view shows every reply of the evaluation; Checks run the ontology's rules; the data is a Relate file to download. The answers are a hosted model's real replies, recorded; or a Qwen3.5 model in your browser (WebGPU); or an OpenAI model called from your tab with an API key you paste, held in memory only.",
+  "description": "Ask about real companies, people, funding, patents, filings and news, from a dated snapshot of Neo4j's companies2 demo database. A model writes two Cypher queries: one from the schema alone, one grounded in an Ontology Graph Spec 1.1 document. Relate 1.7.0, in WebAssembly, loads 15,000 nodes in your tab and runs both; it marks what the ontology's linter found, scores each answer against a reference query, and lists what the ontology changed, each opening its entry in an NVL view. An Evidence view shows every reply of the evaluation; Checks run the ontology's rules; the data is a Relate file to download. The answers are a hosted model's real replies, recorded; or a Qwen3.5 model in your browser (WebGPU); or an OpenAI model called from your tab with an API key you paste, held in memory only.",
   "summary": "Ask about 15,176 connected companies, people and events. Compare answers generated from a schema with those informed by an ontology.",
   "screenshot": "screenshot.png",
   "path": "02-wasm-text2cypher",
@@ -18,7 +18,7 @@
   ],
   "browser": "Runs in any current browser with module workers and WebAssembly; the page downloads about 21 MB, most of it the data and Relate itself. A model in your browser needs WebGPU with 16-bit shaders (Chrome or Edge on desktop, Safari 26, Firefox on Windows or macOS) and a one-time 1.1 GB (Qwen3.5 2B) or 2.4 GB (Qwen3.5 4B) download, cached by the browser.",
   "credits": [
-    "Relate 1.6.0 WebAssembly build (Apache-2.0), served here as a pinned copy of npm's @relate/relate-wasm 1.6.0.",
+    "Relate 1.7.0 WebAssembly build (Apache-2.0), served here as a pinned copy of npm's @relate/relate-wasm 1.7.0.",
     "WebLLM 0.2.89 (mlc-ai/web-llm, Apache-2.0), bundled from npm; its WebGPU model libraries are fetched from mlc-ai/binary-mlc-llm-libs at a pinned commit and checked against SRI hashes.",
     "Qwen3.5 2B and 4B by the Qwen team (Apache-2.0), as mlc-ai's q4f16_1 conversions, fetched from the Hugging Face Hub at pinned revisions.",
     "The Ontology Graph Spec SDK 0.13.0 (npm @neo4j/ontology-graph-spec, neo4j/ontology-graph-spec, Apache-2.0), with the Kotlin libraries compiled into it (Apache-2.0).",

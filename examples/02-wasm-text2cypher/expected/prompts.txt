@@ -6,26 +6,26 @@ Sources: data/companies.schema.json (schema only), data/companies.ontology.yaml 
 ## Variants
 
 variant                         layers                                                                segments  chars  tokens  chars/4
-schema-only                     structure                                                                  153   8816    3055     2204
-grounded                        structure descriptions aliases vocabularies labels guidance cookbook       514  68344   21082    17086
-grounded, only +descriptions    structure descriptions                                                     280  38012   11527     9503
-grounded, only +aliases         structure aliases                                                          270  15788    4840     3947
-grounded, only +vocabularies    structure vocabularies                                                     212  18404    6514     4601
-grounded, only +labels          structure labels                                                           167   9669    3299     2418
-grounded, only +guidance        structure guidance                                                         180  15000    4964     3750
-grounded, only +cookbook        structure cookbook                                                         170  15551    5213     3888
-grounded, all but descriptions  structure aliases vocabularies labels guidance cookbook                    387  39148   12610     9787
-grounded, all but aliases       structure descriptions vocabularies labels guidance cookbook               397  61372   19297    15343
-grounded, all but vocabularies  structure descriptions aliases labels guidance cookbook                    455  58756   17623    14689
-grounded, all but labels        structure descriptions aliases vocabularies guidance cookbook              500  67491   20838    16873
-grounded, all but guidance      structure descriptions aliases vocabularies labels cookbook                487  62160   19173    15540
-grounded, all but cookbook      structure descriptions aliases vocabularies labels guidance                497  61609   18924    15403
-grounded, focused layers        structure descriptions vocabularies labels guidance cookbook               397  61372   19297    15343
+schema-only                     structure                                                                  153   8754    3039     2189
+grounded                        structure descriptions aliases vocabularies labels guidance cookbook       514  68282   21066    17071
+grounded, only +descriptions    structure descriptions                                                     280  37950   11511     9488
+grounded, only +aliases         structure aliases                                                          270  15726    4824     3932
+grounded, only +vocabularies    structure vocabularies                                                     212  18342    6498     4586
+grounded, only +labels          structure labels                                                           167   9607    3283     2402
+grounded, only +guidance        structure guidance                                                         180  14938    4948     3735
+grounded, only +cookbook        structure cookbook                                                         170  15489    5197     3873
+grounded, all but descriptions  structure aliases vocabularies labels guidance cookbook                    387  39086   12594     9772
+grounded, all but aliases       structure descriptions vocabularies labels guidance cookbook               397  61310   19281    15328
+grounded, all but vocabularies  structure descriptions aliases labels guidance cookbook                    455  58694   17607    14674
+grounded, all but labels        structure descriptions aliases vocabularies guidance cookbook              500  67429   20822    16858
+grounded, all but guidance      structure descriptions aliases vocabularies labels cookbook                487  62098   19157    15525
+grounded, all but cookbook      structure descriptions aliases vocabularies labels guidance                497  61547   18908    15387
+grounded, focused layers        structure descriptions vocabularies labels guidance cookbook               397  61310   19281    15328
 
 ## The grounded prompt by layer
 
 layer         segments  chars  tokens   share  chars/4
-instructions         5   4051    1171    5.6%     1013
+instructions         5   3989    1155    5.5%      998
 structure          148   4765    1884    8.9%     1192
 descriptions       127  29196    8472   40.2%     7299
 aliases            117   6972    1785    8.5%     1743
@@ -33,18 +33,18 @@ vocabularies        59   9588    3459   16.4%     2397
 labels              14    853     244    1.2%      214
 guidance            27   6184    1909    9.1%     1546
 cookbook            17   6735    2158   10.2%     1684
-total              514  68344   21082  100.0%    17086
+total              514  68282   21066  100.0%    17071
 
-The instructions are 1171 tokens in every variant; the schema-only prompt's graph is 1884.
+The instructions are 1155 tokens in every variant; the schema-only prompt's graph is 1884.
 
 ## An 8192-token context
 
 A reply gets 512 tokens and a question 128, so a system prompt may use 7552.
 
 variant                                    tokens  in 8k
-schema-only                                  3055  fits, 4497 to spare
-grounded                                    21082  does not fit, 13530 over
-grounded without descriptions and aliases   10825  does not fit, 3273 over
+schema-only                                  3039  fits, 4513 to spare
+grounded                                    21066  does not fit, 13514 over
+grounded without descriptions and aliases   10809  does not fit, 3257 over
 
 ## Switching a layer off
 
@@ -73,16 +73,16 @@ yes  no prompt names a cookbook or guidance id outside a segment's refs
 ## The focused prompt
 
 Always the whole structure and the document's description, plus the layers descriptions, vocabularies, labels, guidance, cookbook for the selected elements.
-The structure with the instructions and the description costs 3277 tokens.
+The structure with the instructions and the description costs 3261 tokens.
 
 selection                 elements  rules  examples  tokens  in 8k
-cookbook order, first 5          5      5         3    4650  fits, 2902 to spare
-heaviest 5                       5      2         0    5516  fits, 2036 to spare
-cookbook order, first 10        10      7         3    5937  fits, 1615 to spare
-heaviest 10                     10      9         1    6977  fits, 575 to spare
-cookbook order, first 20        20     11         7    7904  does not fit, 352 over
-heaviest 20                     20     16         1    9026  does not fit, 1474 over
-every element (144)            144     26        16   19297  does not fit, 11745 over
+cookbook order, first 5          5      5         3    4634  fits, 2918 to spare
+heaviest 5                       5      2         0    5500  fits, 2052 to spare
+cookbook order, first 10        10      7         3    5921  fits, 1631 to spare
+heaviest 10                     10      9         1    6961  fits, 591 to spare
+cookbook order, first 20        20     11         7    7888  does not fit, 336 over
+heaviest 20                     20     16         1    9010  does not fit, 1458 over
+every element (144)            144     26        16   19281  does not fit, 11729 over
 
 The selections (prompt-focused.txt is "cookbook order, first 10"):
 - cookbook order, first 5: relationship:has-subsidiary property:organization.name relationship:has-competitor relationship:has-supplier relationship:has-customer
@@ -95,22 +95,22 @@ The selections (prompt-focused.txt is "cookbook order, first 10"):
 Each example's own elements as the selection (what a perfect retrieval for that question gives):
 
 example                       elements  rules  examples  tokens  in 8k
-parent-company                       2      2         1    3812  fits, 3740 to spare
-competitors-undirected               2      3         1    3792  fits, 3760 to spare
-suppliers-both-edges                 3      3         1    4042  fits, 3510 to spare
-funding-rounds-and-investors         7      5         1    5347  fits, 2205 to spare
-investor-portfolio                   5      3         1    4489  fits, 3063 to spare
-where-headquartered                  5      2         1    4002  fits, 3550 to spare
-revenue-ranking-one-currency         2      3         1    4008  fits, 3544 to spare
-revenue-over-time                    5      2         1    4139  fits, 3413 to spare
-naics-subsectors                     5      3         1    4127  fits, 3425 to spare
-patents-applicant-not-owner          4      1         1    3876  fits, 3676 to spare
-most-cited-patents                   3      2         1    3884  fits, 3668 to spare
-patents-by-cpc-prefix                4      2         1    3970  fits, 3582 to spare
-annual-reports                       5      2         1    4211  fits, 3341 to spare
-name-full-text-search                3      3         1    3984  fits, 3568 to spare
-news-by-meaning                      6      2         1    4171  fits, 3381 to spare
-offices-in-a-country                 4      3         1    4351  fits, 3201 to spare
+parent-company                       2      2         1    3796  fits, 3756 to spare
+competitors-undirected               2      3         1    3776  fits, 3776 to spare
+suppliers-both-edges                 3      3         1    4026  fits, 3526 to spare
+funding-rounds-and-investors         7      5         1    5331  fits, 2221 to spare
+investor-portfolio                   5      3         1    4473  fits, 3079 to spare
+where-headquartered                  5      2         1    3986  fits, 3566 to spare
+revenue-ranking-one-currency         2      3         1    3992  fits, 3560 to spare
+revenue-over-time                    5      2         1    4123  fits, 3429 to spare
+naics-subsectors                     5      3         1    4111  fits, 3441 to spare
+patents-applicant-not-owner          4      1         1    3860  fits, 3692 to spare
+most-cited-patents                   3      2         1    3868  fits, 3684 to spare
+patents-by-cpc-prefix                4      2         1    3954  fits, 3598 to spare
+annual-reports                       5      2         1    4195  fits, 3357 to spare
+name-full-text-search                3      3         1    3968  fits, 3584 to spare
+news-by-meaning                      6      2         1    4155  fits, 3397 to spare
+offices-in-a-country                 4      3         1    4335  fits, 3217 to spare
 
 ## What each element adds
 
@@ -270,7 +270,7 @@ REPLY_SCHEMA:
   "properties": {
     "cypher": {
       "type": "string",
-      "description": "One read-only Cypher query for Relate 1.6.0 that answers the question."
+      "description": "One read-only Cypher query for Relate 1.7.0 that answers the question."
     },
     "search_text": {
       "anyOf": [
@@ -308,7 +308,7 @@ Sample replies (schema: ajv against REPLY_SCHEMA; issues: replyIssues):
 - cypher not a string: schema refuses; cypher is not a non-empty string
 - not an object: schema refuses; the reply is not a JSON object
 
-## The dialect the instructions state, run on Relate 1.6.0 WASM
+## The dialect the instructions state, run on Relate 1.7.0 WASM
 
 holds   a RETURN column without AS is named by its text
         MATCH (n:A) WHERE n.x = 1 RETURN n.x
@@ -375,18 +375,6 @@ holds   full-text words are ORed
         -> 2 rows: [{"name":"Alpha motor"},{"name":"Beta Motors"}]
 holds   an empty full-text text is refused
         MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '' LIMIT 10) SCORE AS score RETURN n.name AS name
-        -> refused (syntax)
-holds   the - modifier is refused
-        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '-motor' LIMIT 10) SCORE AS score RETURN n.name AS name
-        -> refused (syntax)
-holds   the + modifier is refused
-        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '+motor' LIMIT 10) SCORE AS score RETURN n.name AS name
-        -> refused (syntax)
-holds   the ! modifier is refused
-        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '!motor' LIMIT 10) SCORE AS score RETURN n.name AS name
-        -> refused (syntax)
-holds   parentheses are refused
-        MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '(motor)' LIMIT 10) SCORE AS score RETURN n.name AS name
         -> refused (syntax)
 holds   * matches everything
         MATCH (n:A) SEARCH n IN (FULLTEXT INDEX ft FOR '*' LIMIT 10) SCORE AS score RETURN n.name AS name

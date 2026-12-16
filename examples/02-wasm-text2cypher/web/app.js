@@ -54,7 +54,7 @@ import * as ontologyView from './view-ontology.js';
 import { createBrowserModel } from './webllm.js';
 
 /** Relate's version: lib/relate_wasm.mjs and the worker refuse any other (ADR-0005). */
-export const RELATE = '1.6.0';
+export const RELATE = '1.7.0';
 /** The Ontology Graph Spec SDK the page checks the document with (package.json pins it). */
 export const SDK_VERSION = '0.13.0';
 /** Where build.mjs put the companies data: a directory named by its content, so a new export is a new URL. */
@@ -247,7 +247,19 @@ let seq = 0;
 const ready = new Promise((r) => { markReady = r; });
 
 /** @param {any} t a transport @param {number} ms */
-const paced = (t, ms) => ({ id: t.id, kind: t.kind, ask: async (/** @type {any} */ req, /** @type {any} */ meta) => { await sleep(ms); return t.ask(req, meta); } });
+const paced = (t, ms) => ({ ...t, ask: async (/** @type {any} */ req, /** @type {any} */ meta) => { await sleep(ms); return t.ask(req, meta); } });
+
+/**
+ * Put a known question in the box. Ask immediately if the selected provider is ready.
+ * @param {{id: string, question: string}} q
+ */
+function askIfReady(q) {
+  const { busy, provider } = store.get();
+  if (busy) return;
+  mounted.ask?.setQuestion?.(q.question);
+  const status = providers?.get(provider)?.status();
+  if (status?.available && status.ready) void actions.ask({ question: q.question, questionId: q.id });
+}
 
 const actions = {
   /**
@@ -356,10 +368,7 @@ const actions = {
     const q = ctx?.questions?.questions?.find((/** @type {any} */ x) => x.id === questionId);
     if (!q) return;
     actions.showView('ask');
-    if (store.get().busy) return;
-    mounted.ask?.setQuestion?.(q.question);
-    const st = providers?.get(store.get().provider)?.status();
-    if (st?.available && !st.needs && (st.ready || store.get().provider === 'recorded')) void actions.ask({ question: q.question, questionId: q.id });
+    askIfReady(q);
   },
   /** @param {string} id the Ontology view's section */
   showSection(id) {
@@ -478,7 +487,7 @@ async function boot() {
 
   const [docText, schemaText, questions, recording, embeddings, manifest, evalSummary] = await Promise.all([
     fetchData('companies.ontology.yaml', 'text'), fetchData('companies.schema.json', 'text'), fetchData('questions.json', 'json'),
-    fetchData(RECORDING, 'json'), fetchData('embeddings.json', 'json'), fetchData('tables/manifest.json', 'json'),
+    fetchData(RECORDING, 'json').catch(() => null), fetchData('embeddings.json', 'json'), fetchData('tables/manifest.json', 'json'),
     // the evaluation's layer ablations, quoted by the prompt view; without them it says less, and nothing else changes
     fetchData('eval/summary.txt', 'text').catch(() => null),
   ]);
@@ -530,20 +539,17 @@ async function boot() {
   gatedEngine = gated;
   embedForPage = embed;
   const browserModel = TEST ? null : createBrowserModel({ onStatus: () => refreshProviders() });
-  providers = createProviders({ recording, browserModel, webgpu: TEST ? Promise.resolve({ ok: false, reason: 'turned off by ?test=1', adapter: '' }) : webgpuStatus(),
+  const pageProviders = createProviders({ recording, browserModel, webgpu: TEST ? Promise.resolve({ ok: false, reason: 'turned off by ?test=1', adapter: '' }) : webgpuStatus(),
     test: TEST, model: readLocal(MODEL_KEY), onChange: () => refreshProviders(), onModel: (m) => writeLocal(MODEL_KEY, m) });
+  providers = pageProviders;
   refreshProviders();
   const rowCounts = countsOf(doc, manifest);
   // what one question sends, by the page's estimate, and what the recorded model was billed for it (the OpenAI panel)
   const [schemaSize, groundedSize] = await Promise.all([session.prompt('schema', ''), session.prompt('grounded', '', { grounded: 'full' })]);
-  const billed = (/** @type {string} */ v) => {
-    const us = Object.values(recording?.replies ?? {}).map((r) => Number(/** @type {any} */ (r)?.[v]?.usage?.prompt) || 0).filter((n) => n > 0);
-    return us.length ? Math.round(us.reduce((a, b) => a + b, 0) / us.length) : null;
-  };
-  const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: { model: String(recording?.model ?? ''), schema: billed('schema'), grounded: billed('grounded') } };
+  const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: pageProviders.recordedPrompt };
   ctx = {
     store, actions, doc, schemaDoc, docText, schemaText, questions, manifest, providers, evalSummary,
-    promptVersion: recording?.promptVersion,
+    promptVersion: pageProviders.recordedPrompt?.version,
     counts: rowCounts,
     promptSizes,
     brand: (/** @type {string} */ f) => `${BRAND}${f}`,
@@ -610,12 +616,7 @@ async function boot() {
 
   const id = params.get('ask');
   const q = id ? questions.questions.find((/** @type {any} */ x) => x.id === id) : null;
-  if (q) {
-    mounted.ask?.setQuestion?.(q.question);
-    // a link to a provider that needs a key (?provider=openai) cannot ask before the key is held: put the question in the box and stop
-    const st = providers.get(store.get().provider)?.status();
-    if (!st?.needs) actions.ask({ question: q.question, questionId: q.id });
-  }
+  if (q) askIfReady(q);
 }
 
 /** @type {any} */ (window).ex02 = {

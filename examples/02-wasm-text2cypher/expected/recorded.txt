@@ -1,6 +1,6 @@
-# The recorded answers (harness/recorded.mjs, Relate 1.6.0 WASM)
+# The recorded answers (harness/recorded.mjs, Relate 1.7.0 WASM)
 
-prompts now: schema cc5b36f37678ec28 (8816 chars), grounded ad26f1534c69e762 (68344 chars)
+prompts now: schema 406871adc66c8624 (8754 chars), grounded 9a8471c4c2cc0c3c (68282 chars)
 
 ## data/recorded/gpt-6.2-sol.json: gpt-6.2-sol (reasoning effort low)
 

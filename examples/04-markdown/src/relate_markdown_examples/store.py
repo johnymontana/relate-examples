@@ -13,8 +13,11 @@ def folder(number):
 
 def version():
     if not shutil.which("relate"):
-        raise SystemExit("Install Relate 1.6.0 from https://relatedb.ai/docs/ first.")
-    return subprocess.check_output(["relate", "--version"], text=True).splitlines()[0]
+        raise SystemExit("Install Relate 1.7.0 from https://relatedb.ai/docs/ first.")
+    actual = subprocess.check_output(["relate", "--version"], text=True).splitlines()[0]
+    if actual != "Relate v1.7.0":
+        raise SystemExit(f"Expected Relate v1.7.0, found {actual}.")
+    return actual
 
 
 def run(path, statement, *, write=False, sections=False, params=None):

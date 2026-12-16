@@ -65,7 +65,6 @@ BUILD = [
     "OPTIONS {indexConfig: {`vector.dimensions`: 3, `vector.similarity_function`: 'cosine'}}",
     "CREATE INDEX sent_doc_idx FOR (s:Sentence) ON (s.doc, s.text)",  # not (doc, idx): sent_key's key
     "CREATE TEXT INDEX sent_text FOR (s:Sentence) ON (s.text)",
-    "CREATE LOOKUP INDEX rel_types FOR ()-[r]-() ON EACH type(r)",
     "CREATE CONSTRAINT sent_key FOR (s:Sentence) REQUIRE (s.doc, s.idx) IS NODE KEY",
     "CREATE CONSTRAINT evidence_p FOR ()-[r:EVIDENCE]-() REQUIRE r.p IS :: FLOAT",
     "CREATE (:PERSON:Entity {name: 'Ada', score: 1.0, big: 9007199254740993, l: [1.0, 2.5], nan: toFloat('NaN'), "
@@ -127,7 +126,7 @@ if (mode === 'units') {
   out.dump = cases.dump.map((q) => { const db = new RelateDb(); exec(db, q); return refusal(() => R.dump(db)); });
   out.load = cases.load.map((text) => {
     const db = new RelateDb();
-    exec(db, 'CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE m.id IS UNIQUE');
+    exec(db, `CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE ${cases.requirement}`);
     const why = refusal(() => R.load(db, R.parse(text)));
     const n = exec(db, 'MATCH (n) RETURN count(n) AS c')[0].c;
     const c = exec(db, 'SHOW CONSTRAINTS YIELD name RETURN collect(name) AS n')[0].n;
@@ -249,9 +248,9 @@ def test_same_statements_give_the_same_dump_on_both_engines(built):
     assert [c["name"] for c in d["constraints"]] == ["evidence_p", "kind_id", "sent_key"]
     # every store starts with two LOOKUP indexes under fixed names (NOTES.md R9): index_*
     assert [i["name"] for i in d["indexes"]] == ["index_1b9dcc97", "index_460996c0", "kind_desc", "kind_vec",
-                                                 "rel_types", "sent_doc_idx", "sent_text"]
+                                                 "sent_doc_idx", "sent_text"]
     assert js["digest"] == js["contentDigest"] == replay.digest(d)
-    assert js["roundTrip"] and js["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 7}
+    assert js["roundTrip"] and js["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 6}
     assert js["illegal"].startswith("ConstraintValidationFailed: endpoint label presence verification failed")
 
 
@@ -261,7 +260,7 @@ def test_js_dump_loads_natively(built):
     tmp, js, py = built
     got = native(tmp, "load", js["text"])
     assert got["canon_of_parsed"]  # json.loads keeps every type the JS canon() wrote
-    assert got["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 7}
+    assert got["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 6}
     assert got["content_digest"] == got["digest"] == js["digest"]
     assert got["text"] == js["text"]  # Python's dump of the loaded .rl is the JS dump, byte for byte
     assert got["spec"] == py["spec"]  # graph type and constraints as built
@@ -270,10 +269,15 @@ def test_js_dump_loads_natively(built):
 
 @needs_node
 @needs_wasm
-def test_python_dump_loads_in_wasm(built):
+@pytest.mark.parametrize("legacy_lookup", [False, True])
+def test_python_dump_loads_in_wasm(built, legacy_lookup):
     tmp, js, py = built
-    got = node(tmp, "load", py["text"])
-    assert got["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 7}
+    text = py["text"]
+    if legacy_lookup:
+        text = text.replace('"index_1b9dcc97"', '"rel_types"')
+        assert text != py["text"]
+    got = node(tmp, "load", text)
+    assert got["made"] == {"nodes": 10, "relationships": 3, "constraints": 3, "indexes": 6}
     assert got["text"] == py["text"] and got["contentDigest"] == js["digest"]
 
 
@@ -287,11 +291,16 @@ def _dump_with(**node0) -> str:
 
 @needs_node
 @needs_wasm
-def test_js_refuses_what_it_does_not_handle(tmp_path):
+@pytest.mark.parametrize("requirement", ["m.id IS UNIQUE", "m.other IS NOT NULL", "m.other IS :: STRING"])
+def test_js_refuses_what_it_does_not_handle(tmp_path, requirement):
     good = json.loads(_dump_with())
     dangling = dict(good, relationships=[{"s": 0, "e": 9, "type": "R", "props": {}, "vecs": [], "typed": []}])
     typed_gt = dict(good, graph_type="{\n  (:`N` => {`a` :: INTEGER})\n}")
+    collision = dict(good, graph_type=None,
+                     indexes=[{"name": "mine", "type": "RANGE", "entityType": "NODE",
+                               "labelsOrTypes": ["N"], "properties": ["a"], "options": {}}])
     cases = {
+        "requirement": requirement,
         "dump": ["CREATE (:T {when: localtime('12:00')})", "CREATE (:T {at: point({x: 1.0, y: 2.0})})",
                  "CREATE (:T {e: vector([0.1, 0.2], 2, FLOAT32)})", "CREATE (:T {d: duration('P1D')})",
                  "CREATE (:__Mig {__k: 0})"],
@@ -299,7 +308,8 @@ def test_js_refuses_what_it_does_not_handle(tmp_path):
                  _dump_with(typed=[{"k": "when", "type": "LOCAL TIME", "list": False, "values": ["12:00:00"]}]),
                  _dump_with(props={"m": {"nested": 1}}), json.dumps(dangling), json.dumps(typed_gt),
                  json.dumps(dict(good, format=2)), json.dumps(dict(good, graph_type="{ CONSTRAINT `c` FOR (`n`:`N`) "
-                                                                    "REQUIRE (`n`.`a`) IS UNIQUE }"))],
+                                                                    "REQUIRE (`n`.`a`) IS UNIQUE }")),
+                 json.dumps(collision)],
     }
     got = node(tmp_path, "refusals", cases)
     assert [why.split(": ", 2)[-1] for why in got["dump"]] == [
@@ -323,5 +333,6 @@ def test_js_refuses_what_it_does_not_handle(tmp_path):
         "load into a fresh database",
         "ReplayError: dump format 2, expected 1",
         "ReplayError: graph_type holds CONSTRAINT entries ('CONSTRAINT `c` FOR (`n`:`N`) REQUIRE (`n`.`a`) IS UNIQUE', "
-        "...); constraints belong in dump.constraints"]
+        "...); constraints belong in dump.constraints",
+        "ReplayError: index mine: the target name is already used by constraint mine"]
     assert all(case["untouched"] for case in got["load"])  # refused before the first write

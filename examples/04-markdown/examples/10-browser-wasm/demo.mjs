@@ -5,6 +5,11 @@ import assert from "node:assert/strict";
 const read = (file) =>
   readFileSync(new URL("../../docs/playground/" + file, import.meta.url));
 await init({ module_or_path: gunzipSync(read("vault.wasm.gz")) });
+const components = JSON.parse(
+  query('{"Note/example.md":"hello"}', "CALL dbms.components()"),
+);
+assert.equal(components.error, null);
+assert.deepEqual(components.rows.find((row) => row.name === "Relate")?.versions, ["1.7.0"]);
 const tabs = JSON.parse(read("datasets.json"));
 const samples = Object.fromEntries(tabs.map((d) => [d.id, d]));
 samples.original = samples.okf.original;

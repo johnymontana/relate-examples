@@ -253,7 +253,7 @@ try {
     const want = (/** @type {any[]} */ parts, /** @type {boolean} */ all) => parts.filter((p) => all || p.tokens).map((p) => ({ part: p.part, tokens: p.tokens, share: p.share.toFixed(4) }));
     const r0 = await rowsOf();
     const d0 = await dialog();
-    say(`from the Ask box, with the recorded answers: the schema-only prompt in ${r0.schema.length} parts, the grounded one in ${r0.grounded.length}, each part's tokens and share the harness's: ${check(canon(r0.schema) === canon(want(av.anatomy.full.schema, false)) && canon(r0.grounded) === canon(want(av.anatomy.full.grounded, true)), 'the prompt\'s parts differ from harness/ask-view.mjs')}`);
+    say(`from the Ask box, with the recorded answers: the schema-only prompt in ${r0.schema.length} parts, the grounded one in ${r0.grounded.length}, each part's tokens and share the harness's: ${check(canon(r0.schema) === canon(want(av.anatomy.recorded.schema, false)) && canon(r0.grounded) === canon(want(av.anatomy.recorded.grounded, true)), 'the prompt\'s parts differ from harness/ask-view.mjs')}`);
     say(`  the ${d0.switches.length} switches are shown and disabled, saying why (${JSON.stringify(clip(d0.why, 80))}); the dialog says these are the prompts sent (${d0.sent}): ${check(d0.switches.length === 6 && d0.switches.every((x) => x.disabled && x.on) && /recorded answers were given to the whole prompt/.test(d0.why) && d0.sent === 'true', 'the recording\'s switches are not disabled with a reason')}`);
     const wantCosts = Object.fromEntries(Object.entries(av.ablations).filter(([, c]) => /** @type {any[]} */ (c).length).map(([l, c]) => [l, `Measured without it: ${/** @type {any[]} */ (c).map((x) => `${x.model} ${x.without} of ${x.of} right (${x.whole} with it)`).join(' · ')}`]));
     say(`  what removing each layer cost, as data/eval/summary.txt has it, on ${Object.keys(d0.costs).length} layers: ${check(canon(d0.costs) === canon(wantCosts), 'a layer\'s measured cost differs from summary.txt')}`);
@@ -277,7 +277,7 @@ try {
     const layers = ['structure', 'descriptions', 'aliases', 'vocabularies', 'labels', 'guidance'];
     const lst = await askPage({ question: lq.question, questionId: lq.id, choice: { grounded: 'full', layers } });
     const without = await page.evaluate(() => document.querySelector('[data-testid="grounded-without"]')?.textContent ?? null);
-    say(`an ask whose grounded prompt left out the worked examples: its side says ${JSON.stringify(without)}, its prompt ${NUM.format(lst.sides.grounded.prompt.tokens)} tokens (the harness: ${NUM.format(av.anatomy.without.cookbook.tokens)}), and the recording, made for the whole prompt, is not run (${lst.sides.grounded.reply.outcome}): ${check(without === 'without: worked examples' && lst.sides.grounded.prompt.tokens === av.anatomy.without.cookbook.tokens && lst.sides.grounded.reply.outcome === 'stale', 'the side does not say what its prompt left out')}`);
+    say(`an ask whose grounded prompt left out the worked examples: its side says ${JSON.stringify(without)}, its prompt ${NUM.format(lst.sides.grounded.prompt.tokens)} tokens (the harness: ${NUM.format(av.anatomy.recordedWithoutCookbook)}), and the recording, made for the whole prompt, is not run (${lst.sides.grounded.reply.outcome}): ${check(without === 'without: worked examples' && lst.sides.grounded.prompt.tokens === av.anatomy.recordedWithoutCookbook && lst.sides.grounded.reply.outcome === 'stale', 'the side does not say what its prompt left out')}`);
     await page.evaluate(() => /** @type {any} */ (window).ex02.setLayer('cookbook', true));
     // the focused prompt: what it kept
     const f = session.focused;
@@ -1511,6 +1511,47 @@ try {
     const st2 = await page2.evaluate(() => ({ state: document.querySelector('[data-testid="provider-browser-state"]')?.textContent ?? '', title: document.querySelector('[data-testid="provider-browser"]')?.closest('label')?.getAttribute('title') ?? '', load: document.querySelector('[data-testid="load-model"]')?.hasAttribute('disabled') ?? null }));
     const offered = st2.state === 'not loaded' || st2.state === 'ready' || (st2.state === 'unavailable' && /\S/.test(st2.title));
     say(`without ?test=1 it is offered ("not loaded") or unavailable with a reason (this machine's WebGPU decides which): ${check(offered, 'the in-browser provider is offered or unavailable with a reason')}; no model is loaded either way`);
+    const q = questions.find((/** @type {any} */ q) => q.id === 'ceo-microsoft');
+    const paced = await page2.evaluate(async ({ question, id }) => {
+      const ask = await /** @type {any} */ (window).ex02.ask({ question, questionId: id });
+      return ['schema', 'grounded'].map((v) => {
+        const side = ask.sides[v];
+        const widths = [...document.querySelectorAll(`[data-testid="${v}-prompt"] .an-bar.mini i`)].map((el) =>
+          Number.parseFloat(/** @type {HTMLElement} */ (el).style.width));
+        const shares = side.prompt?.parts.filter((/** @type {{share: number}} */ p) => p.share > 0)
+          .map((/** @type {{share: number}} */ p) => p.share * 100);
+        return { reply: side.reply?.outcome, shares, widths };
+      });
+    }, q);
+    check(paced.every((s) => s.reply === 'ok' && lengthsEqual(s.widths, s.shares)),
+      'the paced recording does not use its historical prompt and draw its layer shares');
+    const archiveRoute = '**/recorded/gpt-6.2-sol.json';
+    for (const [body, reason] of [
+      ['{"format":2,"model":"old","replies":{}}', 'not a recording of format 1'],
+      ['{"format":1,"model":"old","replies":[]}', 'not a recording of format 1'],
+      ['{', 'the recorded answers did not load'],
+    ]) {
+      await page2.route(archiveRoute, (route) => route.fulfill({ contentType: 'application/json', body }));
+      await page2.goto(`${base}?test=1&ask=${q.id}`);
+      await page2.waitForFunction(() => document.body.dataset.boot === 'ready' || document.querySelector('[data-testid="boot-error"]'), null, { timeout: WAIT_MS });
+      const fallback = await page2.evaluate(() => {
+        const state = /** @type {any} */ (window).ex02.store();
+        return { boot: state.boot.state, recorded: state.providers.recorded, openai: state.providers.openai, ask: state.ask };
+      });
+      check(fallback.boot === 'ready' && !fallback.recorded?.available && !fallback.recorded?.ready
+        && fallback.recorded?.reason?.includes(reason) && fallback.openai?.available && !fallback.ask,
+      `the invalid recording (${body}) did not leave the page and OpenAI available without starting a recorded ask`);
+      await page2.unroute(archiveRoute);
+    }
+    await page2.goto(`${base}?test=1&provider=browser&ask=${q.id}`);
+    await page2.waitForFunction(() => document.body.dataset.boot === 'ready', null, { timeout: WAIT_MS });
+    const linked = await page2.evaluate(() => {
+      const state = /** @type {any} */ (window).ex02.store();
+      const box = /** @type {HTMLInputElement | null} */ (document.querySelector('[data-testid="question"]'));
+      return { provider: state.provider, available: state.providers.browser?.available, ask: state.ask, question: box?.value };
+    });
+    check(linked.provider === 'browser' && linked.available === false && linked.question === q.question && !linked.ask,
+      'a question linked to an unavailable browser provider should wait in the Ask box');
     await page2.close();
 
     // the first seconds: while the store loads (its tables held back by a route, in a context of its own), the Ask box says a

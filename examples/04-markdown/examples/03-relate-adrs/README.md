@@ -8,7 +8,7 @@ uv run demo --example adrs
 
 **145 paths vs. 144**
 
-[Explore the report](https://johnymontana.github.io/relate-examples/04-markdown/adr-report/). The demo materializes 749 short ADRs in a temporary directory from [the v1.6.0 metadata](../../docs/adr-report/nodes.json). It runs eight read-only Cypher queries, including a title search for `checkpoint`. Bodies are omitted. Counts cover 332 accepted, 324 proposed and 93 superseded records, 3,084 citations and 124 replacements.
+[Explore the report](https://johnymontana.github.io/relate-examples/04-markdown/adr-report/). The demo materializes 749 short ADRs in a temporary directory from [the v1.6.0 metadata](../../docs/adr-report/nodes.json). It runs eight read-only Cypher queries with the v1.7.0 CLI, including a title search for `checkpoint`. Bodies are omitted. Counts cover 332 accepted, 324 proposed and 93 superseded records, 3,084 citations and 124 replacements.
 
 [omitted.cypher](omitted.cypher) asks whether one particular accepted replacement was omitted (145 paths, 86 distinct readers). [none.cypher](none.cypher) asks whether the reader cites zero accepted replacements (144 paths, 85 readers). ADR-0155 cites ADR-0144 and ADR-0158 but omits ADR-0176. Inspect the reason for a citation before changing it.
 

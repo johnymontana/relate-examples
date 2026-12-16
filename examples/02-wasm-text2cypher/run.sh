@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Ontology-grounded Text2Cypher in a browser tab: Relate 1.6.0 WASM, WebLLM and the Ontology Graph Spec SDK.
+# Ontology-grounded Text2Cypher in a browser tab: Relate 1.7.0 WASM, WebLLM and the Ontology Graph Spec SDK.
 #   ./run.sh               offline: the Node sections, the build, then browser, then native; checked against expected/
 #   ./run.sh --update      rewrite expected/ from this run
 #   ./run.sh --site        build dist/ and serve it at /relate-examples/02-wasm-text2cypher/ as GitHub Pages would
 #   ./run.sh --llm-eval    the in-browser models on the page's questions, in the system Chrome (needs WebGPU;
 #                          downloads the models once into its own profile, .cache/ex02/chrome/); prints, never diffs
 #
-# Setup (README.md): here `npm ci --omit=peer` (exact pins, @relate/relate-wasm 1.6.0 among them; --omit=peer
+# Setup (README.md): here `npm ci --omit=peer` (exact pins, @relate/relate-wasm 1.7.0 among them; --omit=peer
 # skips NVL's unused neo4j-driver peer) and `npx playwright install chromium`.
 # The native sections run on the repository's engine: the project env's binding (uv run python: relate-db) and
-# the relate CLI on PATH, 1.6.0 like the WASM bundle; another version fails the run.
+# the relate CLI on PATH, 1.7.0 like the WASM bundle; another version fails the run.
 # EXAMPLES_REQUIRE keys: without `wasm` (Node >= 20, the pinned Relate bundle and npm packages) the whole
 # example prints SKIP and exits 0; without `browser` (Playwright's Chromium, and a build that shipped the
 # database file, which needs the binding) or `native` (uv with the binding, and the CLI) only that section is
@@ -20,7 +20,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 source ../../scripts/env.sh   # loads <repo>/.env; RELATE_TELEMETRY=off, RELATE_MAX_ROWS=0, RELATE_AGENT_MODE=0
 root="$(cd ../.. && pwd)"
-ver=1.6.0                     # Relate: the WASM bundle (package.json), and the release the native section checks the project engine is
+ver=1.7.0                     # Relate: the WASM bundle (package.json), and the release the native section checks the project engine is
 py() { uv run --project "$root" --quiet python "$@"; }   # the project env: relate-db, the repository's binding
 
 update=0 mode=run
@@ -155,7 +155,7 @@ node_section() {  # <stderr name> <script> [args...]
 }
 
 # ---- the engine behaviours the code depends on -> out/probes.txt --------------------------------------------------
-# Minimal repros on Relate 1.6.0 WASM, one per NOTES row that still has a user: P1, P2, P4, P5, P7, P9.
+# Minimal repros on Relate 1.7.0 WASM, one per NOTES row that still has a user: P1, P2, P4, P5, P7, P9.
 node_section probes harness/probes.mjs --out out
 diffed+=(probes.txt)
 
@@ -321,7 +321,7 @@ if check_browser; then
   diffed+=(openai.txt)
 fi
 
-# ---- native 1.6.0: the store built natively, the file the site offers, every gold query compared with WASM ---------
+# ---- native 1.7.0: the store built natively, the file the site offers, every gold query compared with WASM ---------
 if (( native )); then
   # the store built natively from the WASM run's plan (harness/store.py), its counts and content
   # digest equal to WASM's, the same changes moving it to the same digests; work/companies.rl

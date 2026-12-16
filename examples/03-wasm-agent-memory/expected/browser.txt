@@ -1,7 +1,7 @@
 # Example 03 in headless Chromium (harness/drive.mjs): dist/ as GitHub Pages serves it, ?test=1
 
-boots: yes; Relate 1.6.0
-header: Relate 1.6.0 · running in this tab
+boots: yes; Relate 1.7.0
+header: Relate 1.7.0 · running in this tab
 conversations: A teammate that remembers | A travel planner | A coding agent's notes
 the memory starts empty: yes; schema statements run: 7
 brand: the logo is relate-logo-navy.svg, 123px wide, loaded; text in Public Sans; Public Sans: loaded, IBM Plex Mono: loaded: yes
@@ -93,7 +93,7 @@ a read: MATCH (now:Memory)-[:SUPERSEDES]->(was:Memory) RETURN was.text AS was, n
 a memory without its kind: CREATE (:Memory {id: 'oops', text: 'no kind'})
   refused: semantic error: ConstraintValidationFailed: `constraint_<generated>` requires properties
 an edge between two entities: MATCH (a:Entity), (b:Entity) WHERE a <> b WITH a, b ORDER BY a.key, b.key LIMIT 1 CREATE (a)-[:ABOUT]->(b)
-  refused: ConstraintValidationFailed: endpoint label presence verification failed: expected Memory
+  refused: ConstraintValidationFailed: endpoint label presence verification failed: expected Memory on the start node of relationship type ABOUT (relationship id 44; the node has labels Entity)
 a result with paths: MATCH p = (:Entity {key: 'dana'})<-[:ABOUT]-(:Memory)-[:ABOUT]->(:Entity) RETURN p
   1 row · shown in the Memory tab
     (Dana)-[:ABOUT]-(owns)-[:ABOUT]-(payments service)

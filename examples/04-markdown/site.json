@@ -9,5 +9,5 @@
   "dist": "dist",
   "connect": [],
   "requires": ["wasm"],
-  "credits": ["Relate 1.6.0 and its ADR metadata (Apache-2.0). See the bundled notices.", "Acme Retail sample from neo4j-okf. See the license in the download."]
+  "credits": ["Relate 1.7.0 and the v1.6.0 ADR snapshot (Apache-2.0). See the bundled notices.", "Acme Retail sample from neo4j-okf. See the license in the download."]
 }

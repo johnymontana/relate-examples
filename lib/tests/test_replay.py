@@ -40,7 +40,6 @@ SCHEMA = [
     "CREATE INDEX ep_ab FOR (e:Episode) ON (e.a, e.b)",
     "CREATE POINT INDEX place_loc FOR (p:Place) ON (p.loc)",
     "CREATE TEXT INDEX user_name FOR (u:User) ON (u.name)",
-    "CREATE LOOKUP INDEX node_labels FOR (n) ON EACH labels(n)",
 ]
 DATA = """
 CREATE (mara:User:Person {key: 'u:mara', name: 'Mara Okafor', tags: ['a', 'b'], scores: [1.5, 2.5],
@@ -66,7 +65,7 @@ CREATE (mara)-[:SAID {ts: 1790000000002}]->(li)
 CREATE (li)-[:KNOWS]->(li)
 CREATE (anon)-[:NEAR {srid: 4326, x: 13.4, y: 52.5}]->(pl)
 """
-COUNTS = {"nodes": 7, "relationships": 6, "constraints": 4, "indexes": 8}  # 6 + the two built-in LOOKUP indexes
+COUNTS = {"nodes": 7, "relationships": 6, "constraints": 4, "indexes": 7}  # 5 + the two built-in LOOKUP indexes
 
 # Every property as [key, valueType, toString] (toString is exact for temporals, which
 # Python reads lossily) plus the Python value for lists and vectors, which toString rejects.
@@ -201,19 +200,21 @@ def test_fulltext_create_statement_replays_verbatim(source):
 
 
 def test_pin_composite_range_and_lookup_create_statements(source):
-    """A composite RANGE createStatement keeps both properties and a LOOKUP one replays verbatim;
-    index_ddl() builds them from the columns either way."""
+    """Composite RANGE statements keep both properties. A legacy LOOKUP uses the built-in index."""
     rows = {i["name"]: i for i in replay.dump(source)["indexes"]}
     verbatim = relate.connect(MEMORY)
     verbatim.execute(rows["ep_ab"]["createStatement"])
     kept = verbatim.execute("SHOW INDEXES YIELD name, properties WHERE name = 'ep_ab' RETURN properties").fetchone()
     assert kept == {"properties": ["a", "b"]}, "the composite RANGE createStatement narrowed"
-    verbatim.execute(rows["node_labels"]["createStatement"])
-    lookup = verbatim.execute("SHOW INDEXES YIELD name, type, entityType WHERE name = 'node_labels' "
-                              "RETURN type, entityType").fetchone()
-    assert lookup == {"type": "LOOKUP", "entityType": "NODE"}
+    lookup = rows["index_460996c0"]
+    legacy = {**lookup, "name": "node_labels"}
     assert replay.index_ddl(rows["ep_ab"]) == "CREATE INDEX `ep_ab` FOR (n:`Episode`) ON (n.`a`, n.`b`)"
-    assert replay.index_ddl(rows["node_labels"]) == "CREATE LOOKUP INDEX `node_labels` FOR (n) ON EACH labels(n)"
+    assert replay.index_ddl(legacy) == "CREATE LOOKUP INDEX `node_labels` FOR (n) ON EACH labels(n)"
+    dumped = replay.dump(source)
+    dumped["indexes"].append(legacy)
+    target = relate.connect(MEMORY)
+    replay.load(target, dumped)
+    assert replay.dump(target) == replay.dump(source)
 
 
 def test_pin_index_provider_option_is_refused():
@@ -424,18 +425,41 @@ def test_pin_alter_set_drops_existing_constraints():
     assert "mine" not in names and len(names) == 1, "ALTER ... SET now keeps other constraints"
 
 
+@pytest.mark.parametrize(("ddl", "error"), [
+    ("CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE m.id IS UNIQUE",
+     "index mine: the target name is already used by constraint mine"),
+    ("CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE m.other IS NOT NULL",
+     "index mine: the target name is already used by constraint mine"),
+    ("CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE m.other IS :: STRING",
+     "index mine: the target name is already used by constraint mine"),
+    ("CREATE INDEX mine FOR (m:Mine) ON (m.other)", "schema differs before load: index mine"),
+])
+def test_load_refuses_conflicting_named_index_before_writing(ddl, error):
+    source = relate.connect(MEMORY)
+    source.execute("CREATE (:Mine {id: 'from dump'})")
+    source.execute("CREATE INDEX mine FOR (m:Mine) ON (m.id)")
+    d = replay.dump(source)
+    d.pop("graph_type", None)  # an older dump, with no ALTER that would already rule out constraints
+    target = relate.connect(MEMORY)
+    target.execute(ddl)
+    before = replay.dump(target)
+    with pytest.raises(replay.ReplayError, match=error):
+        replay.load(target, d)
+    assert replay.dump(target) == before
+
+
 def test_pin_unique_and_index_on_one_key_refuse_each_other():
     """NOTES.md R9: a UNIQUE constraint's backing index serves its key, and a plain index on the same
-    key is refused in either order (EquivalentSchemaRuleAlreadyExists with the constraint first,
-    `AlreadyExists: there already exists an index` with the index first). A dump an older engine made
+    key is refused in either order (ConstraintAlreadyExists with the constraint first,
+    `IndexAlreadyExists` with the index first). A dump an older engine made
     can carry such an index beside its UNIQUE: load() drops it (_shadowed_indexes)."""
     conn = relate.connect(MEMORY)
     conn.execute("CREATE CONSTRAINT kind_id FOR (k:Kind) REQUIRE k.id IS UNIQUE")
-    with pytest.raises(relate.OperationalError, match="EquivalentSchemaRuleAlreadyExists"):
+    with pytest.raises(relate.OperationalError, match="ConstraintAlreadyExists"):
         conn.execute("CREATE INDEX kind_key FOR (k:Kind) ON (k.id)")
     other = relate.connect(MEMORY)
     other.execute("CREATE INDEX kind_key FOR (k:Kind) ON (k.id)")
-    with pytest.raises(relate.OperationalError, match="AlreadyExists: there already exists an index"):
+    with pytest.raises(relate.OperationalError, match="IndexAlreadyExists"):
         other.execute("CREATE CONSTRAINT kind_id FOR (k:Kind) REQUIRE k.id IS UNIQUE")
     d = {"constraints": [{"name": "c", "type": "NODE_PROPERTY_UNIQUENESS", "entityType": "NODE",
                           "labelsOrTypes": ["K"], "properties": ["id"], "propertyType": None}],

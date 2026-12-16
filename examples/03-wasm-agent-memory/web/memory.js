@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * memory.js: an agent's memory as a graph in Relate 1.6.0, and the statements that write and read it.
+ * memory.js: an agent's memory as a graph in Relate 1.7.0, and the statements that write and read it.
  *
  * The engine worker (the page) and harness/run.mjs (Node) both call createMemory(db, exec), so the
  * page runs exactly the statements the regression run checks. Nothing here touches the DOM.
@@ -36,7 +36,7 @@
  */
 import { DIMS, terms, words } from './embed.js';
 
-export const RELATE = '1.6.0';
+export const RELATE = '1.7.0';
 
 /** The entity key for a name: its folded words ("Tomás" -> "tomas"), so a name matches however it is typed. @param {string} name */
 export const entityKey = (name) => words(name).join(' ');
@@ -129,22 +129,25 @@ export const NO_WORDS = '%';
  * when by meaning) and carries the path that reached it (node and relationship ids, and a readable
  * trail) and the entities the memory is about: that is what the page highlights.
  */
-export const RECALL = `CALL () {
-  MATCH (m:Memory)
+const VECTOR_SEEDS = `MATCH (m:Memory)
   SEARCH m IN (VECTOR INDEX memory_embedding
                FOR vector([x IN $vector | toFloat(x)], ${DIMS}, FLOAT32) LIMIT $k) SCORE AS similarity
   WHERE similarity >= $floor
   WITH m, similarity ORDER BY similarity DESC, m.id
   WITH collect({m: m, similarity: similarity}) AS found
   UNWIND range(0, size(found) - 1) AS i
-  RETURN found[i].m AS seed, i + 1 AS rank, 'meaning' AS by, found[i].similarity AS similarity
-  UNION ALL
-  MATCH (m:Memory)
+  RETURN found[i].m AS seed, i + 1 AS rank, 'meaning' AS by, found[i].similarity AS similarity`;
+
+const WORD_SEEDS = `MATCH (m:Memory)
   SEARCH m IN (FULLTEXT INDEX memory_text FOR $terms LIMIT $k) SCORE AS bm25
   WITH m ORDER BY bm25 DESC, m.id
   WITH collect(m) AS found
   UNWIND range(0, size(found) - 1) AS i
-  RETURN found[i] AS seed, i + 1 AS rank, 'words' AS by, null AS similarity
+  RETURN found[i] AS seed, i + 1 AS rank, 'words' AS by, null AS similarity`;
+
+/** @param {string} seeds */
+const searchFrom = (seeds) => `CALL () {
+  ${seeds}
 }
 WITH seed, sum(1.0 / (60 + rank)) AS rrf, collect(by) AS by, max(similarity) AS similarity
 ORDER BY rrf DESC, seed.id LIMIT $k
@@ -173,6 +176,9 @@ RETURN hit.id AS id, hit.kind AS kind, hit.gist AS gist, hit.text AS text, hit.r
                  RETURN {name: e.name, node: id(e), rel: id(a)} ORDER BY e.name } AS about,
        COLLECT { MATCH (hit)-[:SUPERSEDES]->+(old) RETURN old.text ORDER BY old.seq DESC, old.id } AS replaced,
        head([(hit)-[:FROM]->(:Message)-[:IN_SESSION]->(s:Session) | s.title]) AS session`;
+
+export const RECALL = searchFrom(`${VECTOR_SEEDS}\n  UNION ALL\n  ${WORD_SEEDS}`);
+const WORDS_ONLY = searchFrom(WORD_SEEDS);
 
 /** connect: the shortest chain of current memories between two entities. */
 export const CONNECT = `MATCH (a:Entity {key: $from}), (b:Entity {key: $to})
@@ -253,7 +259,7 @@ export function createMemory(db, exec, { onCall } = {}) {
       res = exec(db, statement, params, { allowNull: true });
     } catch (err) {
       // a statement the engine refused is still a statement that ran: the log shows it, with the refusal
-      onCall?.({ tool, write: write ?? false, statement, params, stats: {}, rows: [], error: String(/** @type {any} */ (err)?.message ?? err) });
+      onCall?.({ tool, write: write ?? false, statement, params, stats: {}, rows: [], error: err instanceof Error ? err.message : String(err) });
       throw err;
     }
     onCall?.({ tool, write: write ?? Object.values(res.stats ?? {}).some((n) => n > 0), statement, params, stats: res.stats, rows: res.rows, error: null });
@@ -294,15 +300,18 @@ export function createMemory(db, exec, { onCall } = {}) {
 
     /**
      * What the memory holds on a question: [] when the question has neither a vector nor a
-     * content word. Without a vector the vector search finds nothing (a zero vector: M3) and the
-     * full-text search carries on; without a content word the full-text search gets `NO_WORDS`,
+     * content word. Without a usable vector the query runs only the full-text search (M3); without a content word the full-text search gets `NO_WORDS`,
      * because an empty query is refused (M4).
      * @param {{question: string, vector?: number[]|null, k?: number, limit?: number, floor?: number}} input
      */
     recall({ question, vector = null, k = RECALL_DEFAULTS.k, limit = RECALL_DEFAULTS.limit, floor = RECALL_DEFAULTS.floor }) {
       const t = terms(question);
-      if (!t && !vector) return [];
-      const rows = run('recall', false, RECALL, { vector: vector ?? new Array(DIMS).fill(0), terms: t || NO_WORDS, k, limit, floor }).rows;
+      const hasVector = vector?.some((value) => value !== 0);
+      if (!t && !hasVector) return [];
+      const params = { terms: t || NO_WORDS, k, limit };
+      const rows = hasVector
+        ? run('recall', false, RECALL, { ...params, vector, floor }).rows
+        : run('recall', false, WORDS_ONLY, params).rows;
       for (const r of rows) r.by = [...r.by].sort();   // collect() keeps no order worth relying on
       return rows;
     },

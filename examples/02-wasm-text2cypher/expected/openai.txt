@@ -29,22 +29,22 @@ chosen: gpt-6.2-sol; the provider says "key held"; the field is emptied: yes
 the check sent GET /v1/models and no chat request: yes
 the page shows: "A key is held in this tab's memory. It is not stored anywhere: reloading or closing the tab forgets it. | Forget key"
 a model the list does not offer, forced into the drop-down: the model stays gpt-6.2-sol; one it offers (gpt-6-luna) is taken: yes
-before sending: "One question sends about 3,100 tokens to the schema side and about 21,100 tokens to the grounded side, by the page's estimate, which runs high. In the recording, OpenAI billed gpt-6.2-sol about 2,300 and 17,100 prompt tokens a question.": yes
+before sending: "One question sends about 3,000 tokens to the schema side and about 21,100 tokens to the grounded side, by the page's estimate, which runs high. In the recording, OpenAI billed gpt-6.2-sol about 2,300 and 17,100 prompt tokens a question.": yes
   the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
 
 ## one full ask: both sides answered, run and scored
 
 customers-goldman-sachs: 2 chat requests, in order grounded, schema: yes
-  the grounded request: POST /v1/chat/completions, Authorization with the key, max_completion_tokens, messages, model, reasoning_effort, response_format; model gpt-6.2-sol, the system message is the grounded prompt (68344 characters) and the user message the question; response_format json_schema "cypher_reply" strict true; max_completion_tokens 8000, reasoning_effort low; no temperature, top_p, seed, cookie or referer: yes
-  the schema request: POST /v1/chat/completions, Authorization with the key, max_completion_tokens, messages, model, reasoning_effort, response_format; model gpt-6.2-sol, the system message is the schema-only prompt (8816 characters) and the user message the question; response_format json_schema "cypher_reply" strict true; max_completion_tokens 8000, reasoning_effort low; no temperature, top_p, seed, cookie or referer: yes
+  the grounded request: POST /v1/chat/completions, Authorization with the key, max_completion_tokens, messages, model, reasoning_effort, response_format; model gpt-6.2-sol, the system message is the grounded prompt (68282 characters) and the user message the question; response_format json_schema "cypher_reply" strict true; max_completion_tokens 8000, reasoning_effort low; no temperature, top_p, seed, cookie or referer: yes
+  the schema request: POST /v1/chat/completions, Authorization with the key, max_completion_tokens, messages, model, reasoning_effort, response_format; model gpt-6.2-sol, the system message is the schema-only prompt (8754 characters) and the user message the question; response_format json_schema "cypher_reply" strict true; max_completion_tokens 8000, reasoning_effort low; no temperature, top_p, seed, cookie or referer: yes
   nothing from the store: none of the 8 values in the grounded side's rows is in the schema side's request, sent after them: yes
   grounded: reply ok, run rows (8 rows), correct; OpenAI reported 17,090 prompt tokens (16,896 of them cached) and 68 completion tokens (12 of them reasoning).
   schema: reply ok, run rows (4 rows), wrong; OpenAI reported 2,329 prompt tokens and 76 completion tokens.
   what the ontology changed: rows, names
   the key is in no storage, URL, console message, HTML, field, page state or message to a worker: yes
-the switch to the focused prompt: "One question sends about 3,100 tokens to the schema side and, to the grounded side, the structure plus the meaning of what retrieval selects: about 5,000 to 6,000 tokens, shown on the side once it is made. These are the page's estimates, which run high."
+the switch to the focused prompt: "One question sends about 3,000 tokens to the schema side and, to the grounded side, the structure plus the meaning of what retrieval selects: about 5,000 to 6,000 tokens, shown on the side once it is made. These are the page's estimates, which run high."
   ceo-microsoft: the grounded request's system message is the focused prompt (22 elements retrieved, hybrid): yes; verdicts correct, correct
-a layer switched off in the dialog (worked examples): the next grounded request carries the prompt without them, 61609 of 68344 characters, byte for byte; the schema side's is as before: yes
+a layer switched off in the dialog (worked examples): the next grounded request carries the prompt without them, 61547 of 68282 characters, byte for byte; the schema side's is as before: yes
 
 ## every failure a stated outcome, with what to do, and never judged a wrong answer
 

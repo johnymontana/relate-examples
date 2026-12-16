@@ -1,4 +1,4 @@
-# The gold queries on native Relate 1.6.0 (harness/questions.py), against the WASM run's rows
+# The gold queries on native Relate 1.7.0 (harness/questions.py), against the WASM run's rows
 
 ok  ceo-microsoft    1 row   329717813bf96850
 ok  board-size-ibm    1 row   0d5b93929a3d3a56

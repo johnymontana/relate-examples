@@ -43,7 +43,7 @@ const map = (m) => (m && typeof m === 'object' && !Array.isArray(m) ? /** @type 
 
 // ---- the graph type ------------------------------------------------------------------------------
 
-/** Spec scalar types a Relate 1.6.0 graph type accepts as property types (P4). */
+/** Spec scalar types a Relate 1.7.0 graph type accepts as property types (P4). */
 const GRAPH_TYPE_SCALARS = new Set(['STRING', 'INTEGER', 'FLOAT', 'BOOLEAN', 'DATE', 'DURATION', 'POINT',
   'LOCAL DATETIME', 'LOCAL TIME', 'ZONED DATETIME', 'ZONED TIME', 'UUID']);
 /** Spec vector coordinate types a graph type accepts, as VECTOR<T>(dimension). */
@@ -182,7 +182,7 @@ function storeIndexOptions(options, type, where) {
 
 /**
  * The store's schema, derived from a longhand document. Throws DdlError, naming the place in the
- * document, on anything it cannot state for Relate 1.6.0.
+ * document, on anything it cannot state for Relate 1.7.0.
  *
  * - Node types: one per node entry, its identifying label with every property typed, NOT NULL where
  *   a KEY or EXISTS constraint covers it. A label another entry names in `labels.optional` or
