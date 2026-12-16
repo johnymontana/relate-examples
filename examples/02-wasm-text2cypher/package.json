@@ -2,7 +2,7 @@
   "name": "relate-example-02-wasm-text2cypher",
   "version": "0.0.0",
   "private": true,
-  "description": "Example 02: ontology-grounded Text2Cypher in a browser tab, with Relate 1.6.0 WASM, WebLLM and the Ontology Graph Spec SDK. Install with `npm ci --omit=peer`; `npm run build` writes dist/.",
+  "description": "Example 02: ontology-grounded Text2Cypher in a browser tab, with Relate WASM, WebLLM and the Ontology Graph Spec SDK. Install with `npm ci --omit=peer`; `npm run build` writes dist/.",
   "type": "module",
   "engines": {
     "node": ">=20"

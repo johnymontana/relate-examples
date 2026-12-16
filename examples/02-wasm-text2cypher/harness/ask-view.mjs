@@ -25,6 +25,7 @@ import * as rw from '../../../lib/relate_wasm.mjs';
 import { PARTS, SWITCHABLE, layerCost, layersFor, partsOf, promptAnatomy, readAblations, runsOf } from '../web/anatomy.js';
 import { createEngine } from '../web/engine.js';
 import { shape } from '../web/lint.js';
+import { estimateTokens } from '../web/prompts.js';
 import { recordedTransport } from '../web/providers.js';
 import { GRAPH, drawResult, entitiesOf, expandNode, neighboursStatement, nodeTypes } from '../web/resultgraph.js';
 import { committedVectors, createSession } from '../web/session.js';
@@ -94,7 +95,21 @@ L.push('## Inside the two prompts (web/anatomy.js)', '');
   const joined = (/** @type {any[]} */ runs) => runs.map((r) => r.text).join('');
   L.push(`each division, joined again, is the prompt the session sends: schema ${expect(joined(full.schema.runs) === sentSchema, 'the schema-only division is not the prompt sent')}, grounded ${expect(joined(full.grounded.runs) === sentFull, 'the grounded division is not the prompt sent')}`);
   L.push(`runs of one part each, as the page draws the texts: schema ${full.schema.runs.length}, grounded ${full.grounded.runs.length}`);
-  json.anatomy.full = { schema: partsOf(full.schema.prompt), grounded: partsOf(full.grounded.prompt) };
+  const version = recorded.promptVersion;
+  const historical = promptAnatomy({ doc, schemaDoc, grounded: 'full', layers: layersFor({ grounded: 'full' }, []), version });
+  json.anatomy.recorded = { schema: historical.schema.parts, grounded: historical.grounded.parts };
+  const recordedWithout = promptAnatomy({ doc, schemaDoc, grounded: 'full', layers: layersFor({ grounded: 'full' }, ['cookbook']), version });
+  json.anatomy.recordedWithoutCookbook = recordedWithout.grounded.prompt.tokens;
+  const q = Q.questions[0];
+  const replayed = await session.ask({ question: q.question, questionId: q.id, provider: recordedTransport(recorded) });
+  for (const v of /** @type {const} */ (['schema', 'grounded'])) {
+    const { prompt, parts, runs } = historical[v];
+    const sent = replayed.sides[v].prompt;
+    expect(prompt.text === sent.text && joined(runs) === sent.text, `recorded ${v}: anatomy differs from the text sent`);
+    expect(prompt.chars === sent.chars && sent.chars === sent.text.length, `recorded ${v}: character count differs from the text sent`);
+    expect(prompt.tokens === sent.tokens && sent.tokens === estimateTokens(sent.text)
+      && parts.reduce((n, p) => n + p.tokens, 0) === sent.tokens, `recorded ${v}: token counts differ from the text sent`);
+  }
 
   // every switchable layer off, one at a time: exactly that layer goes, and the session sends that prompt for a choice with those layers
   L.push('', 'each layer switched off (a live model\'s next ask):');
@@ -125,7 +140,8 @@ L.push('## Inside the two prompts (web/anatomy.js)', '');
   const retrieved = new Set(sentFocused.retrieval.refs);
   const missed = [...sel.node.kept, ...sel.relationship.kept].filter((r) => !retrieved.has(r));
   L.push(`  every node and relationship type kept is one retrieval selected: ${expect(!missed.length, `kept without being selected: ${missed.join(', ')}`)}`);
-  json.anatomy.focused = { id: fq.id, parts: partsOf(fan.grounded.prompt), selection: Object.fromEntries(Object.entries(sel).map(([k, v]) => [k, { kept: v.kept.length, left: v.left.length }])) };
+  const recordedFocused = promptAnatomy({ doc, schemaDoc, grounded: 'focused', layers: layersFor({ grounded: 'focused' }, []), refs: sentFocused.retrieval.refs, version });
+  json.anatomy.focused = { id: fq.id, parts: recordedFocused.grounded.parts, selection: Object.fromEntries(Object.entries(sel).map(([k, v]) => [k, { kept: v.kept.length, left: v.left.length }])) };
 
   // the ablations the page quotes, read from summary.txt and checked against results.json
   const table = readAblations(summary);

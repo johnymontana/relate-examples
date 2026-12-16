@@ -2,7 +2,7 @@
   "name": "relate-example-01-wasm-extract",
   "version": "0.0.0",
   "private": true,
-  "description": "Example 01: edgextract's approach in a browser tab, with GLiNER2.5 (gliner-rs WASM), Relate 1.6.0 WASM, NVL and the Ontology Graph Spec SDK. Install with `npm ci --omit=peer`, then `npm run vendor`.",
+  "description": "Example 01: edgextract's approach in a browser tab, with GLiNER2.5 (gliner-rs WASM), Relate WASM, NVL and the Ontology Graph Spec SDK. Install with `npm ci --omit=peer`, then `npm run vendor`.",
   "type": "module",
   "engines": {
     "node": ">=20"

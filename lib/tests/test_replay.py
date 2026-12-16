@@ -425,6 +425,25 @@ def test_pin_alter_set_drops_existing_constraints():
     assert "mine" not in names and len(names) == 1, "ALTER ... SET now keeps other constraints"
 
 
+@pytest.mark.parametrize(("ddl", "error"), [
+    ("CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE m.id IS UNIQUE",
+     "index mine: the target name is already used by constraint mine"),
+    ("CREATE INDEX mine FOR (m:Mine) ON (m.other)", "schema differs before load: index mine"),
+])
+def test_load_refuses_conflicting_named_index_before_writing(ddl, error):
+    source = relate.connect(MEMORY)
+    source.execute("CREATE (:Mine {id: 'from dump'})")
+    source.execute("CREATE INDEX mine FOR (m:Mine) ON (m.id)")
+    d = replay.dump(source)
+    d.pop("graph_type", None)  # an older dump, with no ALTER that would already rule out constraints
+    target = relate.connect(MEMORY)
+    target.execute(ddl)
+    before = replay.dump(target)
+    with pytest.raises(replay.ReplayError, match=error):
+        replay.load(target, d)
+    assert replay.dump(target) == before
+
+
 def test_pin_unique_and_index_on_one_key_refuse_each_other():
     """NOTES.md R9: a UNIQUE constraint's backing index serves its key, and a plain index on the same
     key is refused in either order (ConstraintAlreadyExists with the constraint first,

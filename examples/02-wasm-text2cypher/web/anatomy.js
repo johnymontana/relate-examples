@@ -23,7 +23,7 @@
  *
  * Token counts are web/prompts.js estimateTokens, a deliberate over-estimate (D16); the page says so.
  */
-import { promptForRecording, FOCUSED_LAYERS, LAYERS, focusedPrompt, groundedPrompt, schemaOnlyPrompt } from './prompts.js';
+import { FOCUSED_LAYERS, LAYERS, focusedPrompt, groundedPrompt, schemaOnlyPrompt } from './prompts.js';
 
 /** The instructions, then the layers, as a prompt orders them. */
 export const PARTS = Object.freeze(['instructions', ...LAYERS]);
@@ -116,15 +116,9 @@ export function selection(doc, prompt) {
  * @param {{doc: Record<string, any>, schemaDoc: Record<string, any>, grounded: 'full' | 'focused', layers: readonly string[], refs?: string[] | null, version?: string}} o
  */
 export function promptAnatomy({ doc, schemaDoc, grounded, layers, refs = null, version }) {
-  const schema = schemaOnlyPrompt(schemaDoc);
-  const g = grounded === 'focused' ? focusedPrompt(doc, refs ?? [], { layers }) : groundedPrompt(doc, { layers });
-  const every = grounded === 'focused' ? focusedPrompt(doc, refs ?? [], { layers: FOCUSED_LAYERS }) : groundedPrompt(doc);
-  if (version) {
-    for (const prompt of [schema, g]) {
-      prompt.text = promptForRecording(prompt.text, version);
-      prompt.segments = prompt.segments.map(s => ({...s, text: promptForRecording(s.text, version)}));
-    }
-  }
+  const schema = schemaOnlyPrompt(schemaDoc, { version });
+  const g = grounded === 'focused' ? focusedPrompt(doc, refs ?? [], { layers, version }) : groundedPrompt(doc, { layers, version });
+  const every = grounded === 'focused' ? focusedPrompt(doc, refs ?? [], { version }) : groundedPrompt(doc, { version });
   return {
     schema: { prompt: schema, parts: partsOf(schema), runs: runsOf(schema) },
     grounded: { prompt: g, parts: partsOf(g), runs: runsOf(g), every: partsOf(every), layers: [...layers] },

@@ -67,7 +67,8 @@ export function sideBar(ctx, a, v) {
   try {
     const grounded = a.choice?.grounded === 'focused' ? 'focused' : 'full';
     const layers = a.choice?.layers ?? (grounded === 'focused' ? FOCUSED_LAYERS : LAYERS);
-    const an = promptAnatomy({ doc: ctx.doc, schemaDoc: ctx.schemaDoc, grounded, layers, refs: a.retrieval?.refs ?? [] });
+    const version = a.provider?.kind === 'recorded' ? ctx.promptVersion : undefined;
+    const an = promptAnatomy({ doc: ctx.doc, schemaDoc: ctx.schemaDoc, grounded, layers, refs: a.retrieval?.refs ?? [], version });
     return bar(an[v].parts, 'mini');
   } catch {
     return null;

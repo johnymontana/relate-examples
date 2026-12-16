@@ -206,7 +206,13 @@ function plainStrings(pieces) {
   pieces.forEach((p, j) => {
     const [cls, t] = p;
     const tail = j === last || pieces[j + 1][0] === 'com';
-    const m = cls === null && tail ? (j > 0 && pieces[j - 1][0] === 'key' ? /^(:\s+)([^\s[{>|&*!%@`'"#].*?)(\s*)$/ : j === 0 ? /^(\s*(?:- )+)([^\s[{>|&*!%@`'"#].*?)(\s*)$/ : null)?.exec(t) : null;
+    if (cls !== null || !tail) { out.push(p); return; }
+    let m;
+    if (j > 0 && pieces[j - 1][0] === 'key') {
+      m = /^(:\s+)([^\s[{>|&*!%@`'"#].*?)(\s*)$/.exec(t);
+    } else if (j === 0) {
+      m = /^(\s*(?:- )+)([^\s[{>|&*!%@`'"#].*?)(\s*)$/.exec(t);
+    }
     if (!m) { out.push(p); return; }
     out.push([null, m[1]], ['str', m[2]]);
     if (m[3]) out.push([null, m[3]]);

@@ -66,7 +66,7 @@ results drawn as passages (a long text in a row), each field as the page words i
 
 ## the controls: a chip, the Ask box, a question the recording lacks, the prompt and the retrieval
 the third chip (customers-goldman-sachs) asks "Which organizations are customers of Goldman Sachs?": both sides drawn: yes
-"Inside the prompt" opens and closes from each side, its text the side's prompt: schema: the prompt sent (about 3,000 tokens); grounded: the prompt sent (about 21,100 tokens)
+"Inside the prompt" opens and closes from each side, its text the side's prompt: schema: the prompt sent (about 3,100 tokens); grounded: the prompt sent (about 21,100 tokens)
 a known question typed in lower case, without its ?: Ask enabled true; asked as ceo-microsoft (known), question restored to its own text: yes
   the keyboard asked it (Enter on the Ask button) and is still in the page's controls or on the question, not on the page: yes
 a question the recording lacks: Ask disabled true; the page says: "The recorded answers cover the 43 known questions only, and this is not one of them. Pick…": yes
@@ -82,7 +82,7 @@ from the Ask box, with the recorded answers: the schema-only prompt in 2 parts, 
     Measured without it: gpt-6-luna 34 of 43 right (41 with it) · gpt-6.2-sol 43 of 43 right (42 with it)
 with OpenAI chosen the switches are live; worked examples switched off: the grounded prompt reads "about 18,900 tokens" (the harness: about 18,900 tokens), "without: worked examples", and the Ask box says "The grounded side's next prompt leaves out: worked examples.": yes
   back to the recorded answers, the switch is kept for a live model and the recording ignores it ("What grounding is made of, layer by layer."): yes
-an ask whose grounded prompt left out the worked examples: its side says "without: worked examples", its prompt 18,908 tokens (the harness: 18,908), and the recording, made for the whole prompt, is not run (stale): yes
+an ask whose grounded prompt left out the worked examples: its side says "without: worked examples", its prompt 18,924 tokens (the harness: 18,924), and the recording, made for the whole prompt, is not run (stale): yes
 the focused prompt (customers-goldman-sachs): its parts and what it kept (node 3 of 17, relationship 7 of 26, property 6 of 83, guidance 7 of 26, cookbook 3 of 16) are the harness's: yes
   its aliases switch says the focused prompt never carries them: yes
 

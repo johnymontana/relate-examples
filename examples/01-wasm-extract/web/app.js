@@ -267,7 +267,7 @@ const state = {
   /** @type {Engine|null} */ engine: null,
   engineReady: false,
   /** @type {any} the open store, as open-store describes it */ store: null,
-  /** @type {any} */ stats: null,
+  /** @type {import('./worker.js').StoreStats | null} */ stats: null,
   /** @type {Array<{file: string, group: string, yaml: string, id: string, title: string, format: string, meta: any}>} the bundled documents */ ontologies: [],
   /** @type {Array<{id: string, label: string}>} the picker's groups, in order (data/ontologies/index.json) */ ontologyGroups: [],
   /** @type {Record<string, string>} create-context-graph base ontologies by name ({_base: text}), for a pasted file's `inherits` */ bases: {},
@@ -2907,15 +2907,15 @@ function renderStoreFacts() {
   add('Cached inferences', `${s.inferences} (${s.inferredSentences} sentences read)`, 'fact-inferences');
   add('Typed graph', `${s.entities} entities, ${s.facts} relationships`, 'fact-graph');
   add('Verdicts', String(s.verdicts), 'fact-verdicts');
-  add('Nodes by label', s.counts.labels.map((/** @type {any} */ x) => `${x.name} ${x.n}`).join(', '), 'fact-labels');
-  add('Relationships by type', s.counts.types.map((/** @type {any} */ x) => `${x.name} ${x.n}`).join(', '), 'fact-types');
+  add('Nodes by label', s.counts.labels.map((x) => `${x.name} ${x.n}`).join(', '), 'fact-labels');
+  add('Relationships by type', s.counts.types.map((x) => `${x.name} ${x.n}`).join(', '), 'fact-types');
   add('WASM memory', `Relate ${s.memory.relateMiB} MiB, gliner-rs ${s.memory.glinerMiB} MiB (it never shrinks)`, 'fact-memory');
   const docs = $('#documents');
   // Documents titled the same (kept both) are told apart by their text's sha256 (the id).
   const seen = new Map();
   for (const d of s.documents) seen.set(d.title, (seen.get(d.title) ?? 0) + 1);
-  const docName = (/** @type {any} */ d) => (seen.get(d.title) > 1 ? `${d.title} (text ${String(d.id).slice(0, 7)})` : d.title);
-  docs.replaceChildren(...s.documents.map((/** @type {any} */ d) => {
+  const docName = (/** @type {import('./worker.js').DocumentSummary} */ d) => (seen.get(d.title) > 1 ? `${d.title} (text ${String(d.id).slice(0, 7)})` : d.title);
+  docs.replaceChildren(...s.documents.map((d) => {
     const forget = h('button', { type: 'button', class: 'small', 'data-testid': 'forget', text: 'Forget' });
     forget.addEventListener('click', () => forgetDoc(d.id, docName(d)));
     const stale = d.staleSentences

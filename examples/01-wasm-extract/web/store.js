@@ -1702,7 +1702,14 @@ export function dumpStore(db) {
   return canon(dump(db));
 }
 
-/** Node and relationship counts by label and type, for reports: [{what, name, n}] sorted. */
+/**
+ * @typedef {{name: string, n: number}} CountEntry
+ */
+
+/**
+ * Node and relationship counts by label and type, sorted by name.
+ * @returns {{labels: CountEntry[], types: CountEntry[]}}
+ */
 export function counts(db, cl) {
   const labels = q(db, cl, 'MATCH (x) UNWIND labels(x) AS l RETURN l AS name, count(*) AS n ORDER BY name').rows;
   const types = q(db, cl, 'MATCH ()-[r]->() RETURN type(r) AS name, count(*) AS n ORDER BY name').rows;

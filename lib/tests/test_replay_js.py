@@ -295,6 +295,9 @@ def test_js_refuses_what_it_does_not_handle(tmp_path):
     good = json.loads(_dump_with())
     dangling = dict(good, relationships=[{"s": 0, "e": 9, "type": "R", "props": {}, "vecs": [], "typed": []}])
     typed_gt = dict(good, graph_type="{\n  (:`N` => {`a` :: INTEGER})\n}")
+    collision = dict(good, graph_type=None,
+                     indexes=[{"name": "mine", "type": "RANGE", "entityType": "NODE",
+                               "labelsOrTypes": ["N"], "properties": ["a"], "options": {}}])
     cases = {
         "dump": ["CREATE (:T {when: localtime('12:00')})", "CREATE (:T {at: point({x: 1.0, y: 2.0})})",
                  "CREATE (:T {e: vector([0.1, 0.2], 2, FLOAT32)})", "CREATE (:T {d: duration('P1D')})",
@@ -303,7 +306,8 @@ def test_js_refuses_what_it_does_not_handle(tmp_path):
                  _dump_with(typed=[{"k": "when", "type": "LOCAL TIME", "list": False, "values": ["12:00:00"]}]),
                  _dump_with(props={"m": {"nested": 1}}), json.dumps(dangling), json.dumps(typed_gt),
                  json.dumps(dict(good, format=2)), json.dumps(dict(good, graph_type="{ CONSTRAINT `c` FOR (`n`:`N`) "
-                                                                    "REQUIRE (`n`.`a`) IS UNIQUE }"))],
+                                                                    "REQUIRE (`n`.`a`) IS UNIQUE }")),
+                 json.dumps(collision)],
     }
     got = node(tmp_path, "refusals", cases)
     assert [why.split(": ", 2)[-1] for why in got["dump"]] == [
@@ -327,5 +331,6 @@ def test_js_refuses_what_it_does_not_handle(tmp_path):
         "load into a fresh database",
         "ReplayError: dump format 2, expected 1",
         "ReplayError: graph_type holds CONSTRAINT entries ('CONSTRAINT `c` FOR (`n`:`N`) REQUIRE (`n`.`a`) IS UNIQUE', "
-        "...); constraints belong in dump.constraints"]
+        "...); constraints belong in dump.constraints",
+        "ReplayError: index mine: the target name is already used by constraint mine"]
     assert all(case["untouched"] for case in got["load"])  # refused before the first write

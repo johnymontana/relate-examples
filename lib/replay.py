@@ -351,9 +351,15 @@ def ddl(d: Mapping) -> list[str]:
 
     An index and a UNIQUE or KEY constraint on the same key refuse each other in either
     order (NOTES.md R9), so _load has already dropped a dumped index that shadows a
-    constraint (_shadowed_indexes) and skips the indexes the target already holds by name.
+    constraint (_shadowed_indexes) and skips matching indexes already on the target.
     """
-    return [index_ddl(i) for i in d["indexes"]] + [constraint_ddl(c) for c in d["constraints"]]
+    indexes, constraints = _schema_plan(d)
+    return [statement for _, statement in indexes] + constraints
+
+
+def _schema_plan(d: Mapping) -> tuple[list[tuple[Mapping, str]], list[str]]:
+    return ([(i, index_ddl(i)) for i in d["indexes"]],
+            [constraint_ddl(c) for c in d["constraints"]])
 
 
 # --- graph types (D18) ---------------------------------------------------------
@@ -484,12 +490,25 @@ def _load(conn: relate.Connection, d: Mapping, batch: int) -> dict[str, int]:
     shadowed = _shadowed_indexes(d)
     if shadowed:
         d = {**d, "indexes": [i for i in d["indexes"] if i["name"] not in shadowed]}
-    statements, alter = ddl(d), graph_type_ddl(d)
+    indexes, constraints = _schema_plan(d)
+    alter = graph_type_ddl(d)
     nodes = [_row(n, f"node {n['k']}") | {"k": n["k"], "labels": list(n["labels"])} for n in d["nodes"]]
     rels = _rel_rows(d["relationships"], {n["k"] for n in d["nodes"]})
     if alter and (held := [r["name"] for r in _rows(conn, "SHOW CONSTRAINTS YIELD name RETURN name")]):
         raise ReplayError(f"the target already has constraints ({', '.join(sorted(held))}), which "
                           "ALTER CURRENT GRAPH TYPE SET would drop; load into a fresh database")
+    catalog = _IndexCatalog(conn)
+    missing = []
+    for definition, statement in indexes:
+        name = definition["name"]
+        have = catalog.resolve(definition)
+        if have is not None:
+            if why := _index_mismatch(have, definition):
+                raise ReplayError(f"schema differs before load: index {name}: {why}")
+        else:
+            if name in catalog.owners:
+                raise ReplayError(f"index {name}: the target name is already used by constraint {catalog.owners[name]}")
+            missing.append(statement)
     # The UNIQUE's own backing index serves the __Mig key lookups (NOTES.md R9).
     _execute(conn, f"CREATE CONSTRAINT {MIG_CONSTRAINT} FOR (m:{MIG_LABEL}) REQUIRE m.{MIG_KEY} IS UNIQUE")
     made_nodes = _batched(conn, _LOAD_NODES, nodes, batch, "nodes_created")
@@ -501,12 +520,7 @@ def _load(conn: relate.Connection, d: Mapping, batch: int) -> dict[str, int]:
     if alter:
         _execute(conn, alter)  # validates the data just written; a violation raises here
         _check_graph_type(conn, d)
-    indexes = _rows(conn, "SHOW INDEXES YIELD name, type, entityType RETURN name, type, entityType")
-    present = {r["name"] for r in indexes}
-    lookups = {r["entityType"] for r in indexes if r["type"] == "LOOKUP"}
-    missing = [index_ddl(i) for i in d["indexes"] if i["name"] not in present
-               and (i["type"] != "LOOKUP" or i["entityType"] not in lookups)]
-    for statement in missing + statements[len(d["indexes"]):]:
+    for statement in missing + constraints:
         _execute(conn, statement)
     _check_schema(conn, d)
     return {"nodes": made_nodes, "relationships": made_rels,
@@ -533,23 +547,39 @@ def _rel_rows(rels: Sequence[Mapping], known: set[int]) -> list[dict]:
     return out
 
 
+class _IndexCatalog:
+    def __init__(self, conn: relate.Connection):
+        self.standalone = {}
+        self.lookups = {}
+        self.owners = {}
+        for i in _rows(conn, "SHOW INDEXES YIELD * RETURN *"):
+            if i.get("owningConstraint") is not None:
+                self.owners[i["name"]] = i["owningConstraint"]
+            else:
+                self.standalone[i["name"]] = i
+                if i["type"] == "LOOKUP":
+                    self.lookups[i["entityType"]] = i
+
+    def resolve(self, i: Mapping) -> Mapping | None:
+        have = self.standalone.get(i["name"])
+        # Built-in LOOKUP indexes also cover differently named ones in older dumps.
+        if have is None and i["type"] == "LOOKUP":
+            return self.lookups.get(i["entityType"])
+        return have
+
+
 def _check_schema(conn: relate.Connection, d: Mapping) -> None:
     """Every dumped constraint and index exists in `conn` with the same shape."""
     have_c = {r["name"]: r for r in _rows(conn, "SHOW CONSTRAINTS YIELD * RETURN *")}
-    have_i = {r["name"]: r for r in _rows(conn, "SHOW INDEXES YIELD * RETURN *")
-              if r.get("owningConstraint") is None}
+    catalog = _IndexCatalog(conn)
     problems = [f"constraint {c['name']}: {_shape_c(have_c.get(c['name']))} != {_shape_c(c)}"
                 for c in d["constraints"] if _shape_c(have_c.get(c["name"])) != _shape_c(c)]
-    lookups = {i["entityType"]: i for i in have_i.values() if i["type"] == "LOOKUP"}
     for i in d["indexes"]:
-        have = have_i.get(i["name"])
-        if have is None and i["type"] == "LOOKUP":
-            have = lookups.get(i["entityType"])
-        if why := _index_mismatch(have, i):
+        if why := _index_mismatch(catalog.resolve(i), i):
             problems.append(f"index {i['name']}: {why}")
     if MIG_CONSTRAINT in have_c:
         problems.append(f"the scratch constraint {MIG_CONSTRAINT} is still there")
-    if MIG_INDEX in have_i:
+    if MIG_INDEX in catalog.standalone or MIG_INDEX in catalog.owners:
         problems.append(f"the scratch index {MIG_INDEX} is still there")
     if problems:
         raise ReplayError("schema differs after load: " + "; ".join(problems))

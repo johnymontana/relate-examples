@@ -259,7 +259,7 @@ export function createMemory(db, exec, { onCall } = {}) {
       res = exec(db, statement, params, { allowNull: true });
     } catch (err) {
       // a statement the engine refused is still a statement that ran: the log shows it, with the refusal
-      onCall?.({ tool, write: write ?? false, statement, params, stats: {}, rows: [], error: String(/** @type {any} */ (err)?.message ?? err) });
+      onCall?.({ tool, write: write ?? false, statement, params, stats: {}, rows: [], error: err instanceof Error ? err.message : String(err) });
       throw err;
     }
     onCall?.({ tool, write: write ?? Object.values(res.stats ?? {}).some((n) => n > 0), statement, params, stats: res.stats, rows: res.rows, error: null });

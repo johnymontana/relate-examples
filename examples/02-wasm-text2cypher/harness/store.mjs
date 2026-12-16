@@ -370,7 +370,8 @@ async function main() {
   /** @param {Map<string, (b: Buffer) => Buffer>} [alter] */
   const reader = (alter) => async (/** @type {string} */ name) => {
     let b = fs.readFileSync(path.join(dir, name));
-    if (alter?.has(name)) b = /** @type {(b: Buffer) => Buffer} */ (alter.get(name))(b);
+    const transform = alter?.get(name);
+    if (transform) b = transform(b);
     else read.set(name, crypto.createHash('sha256').update(b).digest('hex'));
     return new Uint8Array(b.buffer, b.byteOffset, b.byteLength);
   };
@@ -452,7 +453,8 @@ async function main() {
   let allRows = true;
   for (const s of report?.steps ?? []) {
     if (s.rows === undefined) continue;
-    const step = /** @type {any} */ (plan.steps.find((x) => x.id === s.id));
+    const step = plan.steps.find((x) => x.id === s.id);
+    if (!step || !('file' in step)) throw new Error(`row report for ${s.id} has no table step`);
     const m = manifest.tables[step.file];
     const shaOk = read.get(step.file) === m?.sha256 && (!step.vectors || read.get(step.vectors.file) === manifest.tables[step.vectors.file]?.sha256);
     const ok = m?.rows === s.rows && shaOk;
@@ -551,9 +553,12 @@ async function main() {
   main.db.free();
   {
     // a relationship table that names an end node the store lacks: the load stops at that batch
-    const step = /** @type {any} */ (plan.steps.find((s) => s.kind === 'relationships' && s.phase === 'load'));
+    const step = plan.steps.find((s) => s.kind === 'relationships' && s.phase === 'load');
+    if (!step || step.kind !== 'relationships') throw new Error('the plan has no relationship load step');
+    const target = step.values.find((v) => v.at[0] === 't');
+    if (!target) throw new Error(`relationship step ${step.id} has no target binding`);
     const records = parseCsv(fs.readFileSync(path.join(dir, step.file), 'utf8'));
-    const end = step.values.find((/** @type {any} */ v) => v.at[0] === 't').column;
+    const end = target.column;
     records[1][records[0].indexOf(end)] = 'no such node';
     const part = open();
     let stopped = '';
@@ -579,8 +584,11 @@ async function main() {
   }
   {
     // one cell changed in a table, the store loaded again: the digest moves, in that label's section only
-    const step = /** @type {any} */ (plan.steps.find((s) => s.kind === 'nodes' && s.values.some((/** @type {any} */ v) => v.type === 'FLOAT')));
-    const col = step.values.find((/** @type {any} */ v) => v.type === 'FLOAT').column;
+    const step = plan.steps.find((s) => s.kind === 'nodes' && s.values.some((v) => v.type === 'FLOAT'));
+    if (!step || step.kind !== 'nodes') throw new Error('the plan has no node step with a FLOAT binding');
+    const value = step.values.find((v) => v.type === 'FLOAT');
+    if (!value) throw new Error(`node step ${step.id} has no FLOAT binding`);
+    const col = value.column;
     const records = parseCsv(fs.readFileSync(path.join(dir, step.file), 'utf8'));
     const ci = records[0].indexOf(col);
     const ri = records.findIndex((r, i) => i > 0 && /[0-9]$/.test(r[ci]));

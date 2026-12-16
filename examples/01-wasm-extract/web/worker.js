@@ -278,10 +278,18 @@ function kindColors(o) {
   return colors;
 }
 
+/**
+ * @typedef {{id: string, title: string, chars: number, sections: number, complete: number}} DocumentCounts
+ * @typedef {DocumentCounts & {staleSentences: number}} DocumentSummary
+ */
+
+/** @typedef {ReturnType<typeof stats>} StoreStats */
+
 function stats() {
   const c = needStore();
   const onto = store.storedOntology(db, cl);
   const counts = store.counts(db, cl);
+  /** @type {DocumentCounts[]} */
   const documents = q(`MATCH (d:_Document)
 OPTIONAL MATCH (sec:_Section)-[:_OF]->(d)
 WITH d, count(sec) AS sections, sum(CASE WHEN sec.complete = true THEN 1 ELSE 0 END) AS complete

@@ -82,7 +82,7 @@
 import { compareRuns } from './compare.js';
 import { engineFinding, lint } from './lint.js';
 import { textKey, vectorsFor } from './ontograph.js';
-import { promptForRecording, FOCUSED_LAYERS, LAYERS, REPLY_SCHEMA, REPLY_SCHEMA_NAME, SEARCH_PARAMETER, focusedPrompt, groundedPrompt, replyIssues, schemaOnlyPrompt } from './prompts.js';
+import { FOCUSED_LAYERS, LAYERS, REPLY_SCHEMA, REPLY_SCHEMA_NAME, SEARCH_PARAMETER, focusedPrompt, groundedPrompt, replyIssues, schemaOnlyPrompt } from './prompts.js';
 import { readCompare, score } from './score.js';
 
 export const VARIANTS = Object.freeze(['grounded', 'schema']);
@@ -214,13 +214,13 @@ export function createSession({ doc, schemaDoc, questions = null, engine, embed,
 
   /**
    * The grounded side's prompt for a choice; for 'focused', with the retrieval it rests on.
-   * @param {ReturnType<typeof readChoice>} choice @param {string} question
+   * @param {ReturnType<typeof readChoice>} choice @param {string} question @param {string} [version]
    * @returns {Promise<{prompt: any, retrieval: any}>}
    */
-  async function groundedFor(choice, question) {
+  async function groundedFor(choice, question, version) {
     if (choice.grounded === 'full') {
-      const key = choice.layers.join(',');
-      if (!groundedCache.has(key)) groundedCache.set(key, groundedPrompt(doc, { layers: choice.layers }));
+      const key = `${version ?? ''}:${choice.layers.join(',')}`;
+      if (!groundedCache.has(key)) groundedCache.set(key, groundedPrompt(doc, { layers: choice.layers, version }));
       return { prompt: groundedCache.get(key), retrieval: null };
     }
     /** @type {any} */ let retrieval;
@@ -233,7 +233,7 @@ export function createSession({ doc, schemaDoc, questions = null, engine, embed,
     } catch (e) {
       retrieval = { mode: 'failed', vector: !!got.vector, vectorSource: got.source, vectorReason: got.reason, elements: [], refs: [], error: first(e) };
     }
-    return { prompt: focusedPrompt(doc, retrieval.refs, { layers: choice.layers }), retrieval };
+    return { prompt: focusedPrompt(doc, retrieval.refs, { layers: choice.layers, version }), retrieval };
   }
 
   /** @param {any} p @returns {any} */
@@ -245,10 +245,6 @@ export function createSession({ doc, schemaDoc, questions = null, engine, embed,
    * @param {(e: any) => void} emit
    */
   async function side(variant, prompt, { question, id, q, provider }, emit) {
-    /** @type {any} */
-    if (provider.kind === 'recorded') {
-      prompt = { ...prompt, text: promptForRecording(prompt.text, provider.promptVersion) };
-    }
     const s = { variant, prompt: promptInfo(prompt), reply: null, findings: [], vector: null, run: null, score: null };
     emit({ type: 'prompt', variant, prompt: s.prompt });
 
@@ -345,11 +341,12 @@ export function createSession({ doc, schemaDoc, questions = null, engine, embed,
     const who = { id: String(provider.id ?? ''), kind: String(provider.kind ?? '') };
     emit({ type: 'start', question, questionId: id, known: !!q, provider: who, choice });
 
-    const { prompt: gPrompt, retrieval } = await groundedFor(choice, question);
+    const version = provider.kind === 'recorded' ? provider.promptVersion : undefined;
+    const { prompt: gPrompt, retrieval } = await groundedFor(choice, question, version);
     if (retrieval) emit({ type: 'retrieval', retrieval });
     const ctx = { question, id, q, provider };
     const grounded = await side('grounded', gPrompt, ctx, emit);
-    const schema = await side('schema', schemaPrompt, ctx, emit);
+    const schema = await side('schema', version ? schemaOnlyPrompt(schemaDoc, { version }) : schemaPrompt, ctx, emit);
 
     const asSide = (/** @type {any} */ s) => ({
       cypher: s.reply.cypher ?? '',

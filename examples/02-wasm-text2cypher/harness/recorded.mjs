@@ -36,7 +36,7 @@ import * as rw from '../../../lib/relate_wasm.mjs';
 import { compareRuns } from '../web/compare.js';
 import { lintAll } from '../web/lint.js';
 import { vectorsFor } from '../web/ontograph.js';
-import { promptForRecording, REPLY_SCHEMA, SEARCH_PARAMETER, groundedPrompt, replyIssues, schemaOnlyPrompt } from '../web/prompts.js';
+import { REPLY_SCHEMA, SEARCH_PARAMETER, groundedPrompt, replyIssues, schemaOnlyPrompt } from '../web/prompts.js';
 import { ProviderError, listModels, openaiTransport, recordedTransport, redactKey, sha256Hex } from '../web/providers.js';
 import { readCompare, score } from '../web/score.js';
 import { RELATE, EX, SCHEMA_DOCUMENT, buildStore, openDocument } from './companies.mjs';
@@ -147,6 +147,8 @@ for (const { name, rec } of recordings) {
     continue;
   }
   const model = rec.model;
+  const version = rec.promptVersion;
+  const historical = { schema: schemaOnlyPrompt(schemaDoc, { version }), grounded: groundedPrompt(doc, { version }) };
   L.push(`## data/recorded/${name}: ${model} (reasoning effort ${rec.effort ?? 'none'})`, '');
   const have = Object.keys(rec.replies ?? {});
   const extra = have.filter((id) => !qById.has(id));
@@ -170,7 +172,7 @@ for (const { name, rec } of recordings) {
     const sides = {};
     P.push(`${q.id} [${q.tags.join(', ')}]`);
     for (const v of VARIANTS) {
-      const a = await transport.ask({ system: promptForRecording(prompts[v].text, rec.promptVersion), user: q.question, schema: REPLY_SCHEMA }, { variant: v, question: q.id });
+      const a = await transport.ask({ system: historical[v].text, user: q.question, schema: REPLY_SCHEMA }, { variant: v, question: q.id });
       if (a.stale && a.staleBy === 'prompt') stale[v]++;
       else if (a.stale && !staleQuestions.includes(q.id)) staleQuestions.push(q.id);
       /** @type {Record<string, any>} */
