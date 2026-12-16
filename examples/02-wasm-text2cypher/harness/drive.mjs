@@ -1511,6 +1511,20 @@ try {
     const st2 = await page2.evaluate(() => ({ state: document.querySelector('[data-testid="provider-browser-state"]')?.textContent ?? '', title: document.querySelector('[data-testid="provider-browser"]')?.closest('label')?.getAttribute('title') ?? '', load: document.querySelector('[data-testid="load-model"]')?.hasAttribute('disabled') ?? null }));
     const offered = st2.state === 'not loaded' || st2.state === 'ready' || (st2.state === 'unavailable' && /\S/.test(st2.title));
     say(`without ?test=1 it is offered ("not loaded") or unavailable with a reason (this machine's WebGPU decides which): ${check(offered, 'the in-browser provider is offered or unavailable with a reason')}; no model is loaded either way`);
+    const q = questions.find((/** @type {any} */ q) => q.id === 'ceo-microsoft');
+    const paced = await page2.evaluate(async ({ question, id }) => {
+      const ask = await /** @type {any} */ (window).ex02.ask({ question, questionId: id });
+      return ['schema', 'grounded'].map((v) => {
+        const side = ask.sides[v];
+        const widths = [...document.querySelectorAll(`[data-testid="${v}-prompt"] .an-bar.mini i`)].map((el) =>
+          Number.parseFloat(/** @type {HTMLElement} */ (el).style.width));
+        const shares = side.prompt?.parts.filter((/** @type {{share: number}} */ p) => p.share > 0)
+          .map((/** @type {{share: number}} */ p) => p.share * 100);
+        return { reply: side.reply?.outcome, shares, widths };
+      });
+    }, q);
+    check(paced.every((s) => s.reply === 'ok' && lengthsEqual(s.widths, s.shares)),
+      'the paced recording does not use its historical prompt and draw its layer shares');
     await page2.close();
 
     // the first seconds: while the store loads (its tables held back by a route, in a context of its own), the Ask box says a

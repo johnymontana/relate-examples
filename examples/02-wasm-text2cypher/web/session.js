@@ -82,7 +82,8 @@
 import { compareRuns } from './compare.js';
 import { engineFinding, lint } from './lint.js';
 import { textKey, vectorsFor } from './ontograph.js';
-import { FOCUSED_LAYERS, LAYERS, REPLY_SCHEMA, REPLY_SCHEMA_NAME, SEARCH_PARAMETER, focusedPrompt, groundedPrompt, replyIssues, schemaOnlyPrompt } from './prompts.js';
+import { FOCUSED_LAYERS, LAYERS, RELATE_VERSION, REPLY_SCHEMA, REPLY_SCHEMA_NAME, SEARCH_PARAMETER, focusedPrompt, groundedPrompt, promptParts, replyIssues, schemaOnlyPrompt } from './prompts.js';
+import { documentForRecording } from './recording-prompt.js';
 import { readCompare, score } from './score.js';
 
 export const VARIANTS = Object.freeze(['grounded', 'schema']);
@@ -215,12 +216,14 @@ export function createSession({ doc, schemaDoc, questions = null, engine, embed,
   /**
    * The grounded side's prompt for a choice; for 'focused', with the retrieval it rests on.
    * @param {ReturnType<typeof readChoice>} choice @param {string} question @param {string} [version]
-   * @returns {Promise<{prompt: any, retrieval: any}>}
+   * @returns {Promise<{prompt: import('./prompts.js').Prompt, retrieval: any}>}
    */
-  async function groundedFor(choice, question, version) {
+  async function groundedFor(choice, question, version = RELATE_VERSION) {
+    const promptDoc = documentForRecording(doc, version);
+    const options = { layers: choice.layers, version };
     if (choice.grounded === 'full') {
-      const key = `${version ?? ''}:${choice.layers.join(',')}`;
-      if (!groundedCache.has(key)) groundedCache.set(key, groundedPrompt(doc, { layers: choice.layers, version }));
+      const key = `${version}:${choice.layers.join(',')}`;
+      if (!groundedCache.has(key)) groundedCache.set(key, groundedPrompt(promptDoc, options));
       return { prompt: groundedCache.get(key), retrieval: null };
     }
     /** @type {any} */ let retrieval;
@@ -233,15 +236,15 @@ export function createSession({ doc, schemaDoc, questions = null, engine, embed,
     } catch (e) {
       retrieval = { mode: 'failed', vector: !!got.vector, vectorSource: got.source, vectorReason: got.reason, elements: [], refs: [], error: first(e) };
     }
-    return { prompt: focusedPrompt(doc, retrieval.refs, { layers: choice.layers, version }), retrieval };
+    return { prompt: focusedPrompt(promptDoc, retrieval.refs, options), retrieval };
   }
 
-  /** @param {any} p @returns {any} */
-  const promptInfo = (p) => ({ name: p.variant, layers: [...p.layers], chars: p.chars, tokens: p.tokens, text: p.text });
+  /** @param {import('./prompts.js').Prompt} p */
+  const promptInfo = (p) => ({ name: p.variant, layers: [...p.layers], chars: p.chars, tokens: p.tokens, text: p.text, parts: promptParts(p) });
 
   /**
    * One side: reply, lint, vector, run, score.
-   * @param {'grounded'|'schema'} variant @param {any} prompt @param {{question: string, id: string | null, q: any, provider: any}} ask
+   * @param {'grounded'|'schema'} variant @param {import('./prompts.js').Prompt} prompt @param {{question: string, id: string | null, q: any, provider: any}} ask
    * @param {(e: any) => void} emit
    */
   async function side(variant, prompt, { question, id, q, provider }, emit) {
@@ -341,12 +344,12 @@ export function createSession({ doc, schemaDoc, questions = null, engine, embed,
     const who = { id: String(provider.id ?? ''), kind: String(provider.kind ?? '') };
     emit({ type: 'start', question, questionId: id, known: !!q, provider: who, choice });
 
-    const version = provider.kind === 'recorded' ? provider.promptVersion : undefined;
+    const version = provider.kind === 'recorded' ? provider.promptVersion ?? RELATE_VERSION : RELATE_VERSION;
     const { prompt: gPrompt, retrieval } = await groundedFor(choice, question, version);
     if (retrieval) emit({ type: 'retrieval', retrieval });
     const ctx = { question, id, q, provider };
     const grounded = await side('grounded', gPrompt, ctx, emit);
-    const schema = await side('schema', version ? schemaOnlyPrompt(schemaDoc, { version }) : schemaPrompt, ctx, emit);
+    const schema = await side('schema', version === RELATE_VERSION ? schemaPrompt : schemaOnlyPrompt(schemaDoc, { version }), ctx, emit);
 
     const asSide = (/** @type {any} */ s) => ({
       cypher: s.reply.cypher ?? '',

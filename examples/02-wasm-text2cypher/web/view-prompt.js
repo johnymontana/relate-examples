@@ -59,21 +59,8 @@ function bar(parts, cls = '') {
   return h('span', { class: `an-bar ${cls}`, 'aria-hidden': 'true' }, parts.filter((x) => x.share > 0).map((x) => h('i', { class: `lay lay-${x.part}`, style: `width:${(x.share * 100).toFixed(2)}%` })));
 }
 
-/**
- * The bar a side's panel shows beside its prompt's size.
- * @param {any} ctx @param {any} a an ask @param {'schema' | 'grounded'} v
- */
-export function sideBar(ctx, a, v) {
-  try {
-    const grounded = a.choice?.grounded === 'focused' ? 'focused' : 'full';
-    const layers = a.choice?.layers ?? (grounded === 'focused' ? FOCUSED_LAYERS : LAYERS);
-    const version = a.provider?.kind === 'recorded' ? ctx.promptVersion : undefined;
-    const an = promptAnatomy({ doc: ctx.doc, schemaDoc: ctx.schemaDoc, grounded, layers, refs: a.retrieval?.refs ?? [], version });
-    return bar(an[v].parts, 'mini');
-  } catch {
-    return null;
-  }
-}
+/** The bar a side's panel shows beside its prompt's size, using the parts the session sent. */
+export const sideBar = (/** @type {ReturnType<typeof import('./prompts.js').promptParts>} */ parts) => bar(parts, 'mini');
 
 /**
  * @param {any} ctx @param {{side?: 'schema' | 'grounded'}} [opts]

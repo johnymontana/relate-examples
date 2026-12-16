@@ -126,7 +126,7 @@ if (mode === 'units') {
   out.dump = cases.dump.map((q) => { const db = new RelateDb(); exec(db, q); return refusal(() => R.dump(db)); });
   out.load = cases.load.map((text) => {
     const db = new RelateDb();
-    exec(db, 'CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE m.id IS UNIQUE');
+    exec(db, `CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE ${cases.requirement}`);
     const why = refusal(() => R.load(db, R.parse(text)));
     const n = exec(db, 'MATCH (n) RETURN count(n) AS c')[0].c;
     const c = exec(db, 'SHOW CONSTRAINTS YIELD name RETURN collect(name) AS n')[0].n;
@@ -291,7 +291,8 @@ def _dump_with(**node0) -> str:
 
 @needs_node
 @needs_wasm
-def test_js_refuses_what_it_does_not_handle(tmp_path):
+@pytest.mark.parametrize("requirement", ["m.id IS UNIQUE", "m.other IS NOT NULL", "m.other IS :: STRING"])
+def test_js_refuses_what_it_does_not_handle(tmp_path, requirement):
     good = json.loads(_dump_with())
     dangling = dict(good, relationships=[{"s": 0, "e": 9, "type": "R", "props": {}, "vecs": [], "typed": []}])
     typed_gt = dict(good, graph_type="{\n  (:`N` => {`a` :: INTEGER})\n}")
@@ -299,6 +300,7 @@ def test_js_refuses_what_it_does_not_handle(tmp_path):
                      indexes=[{"name": "mine", "type": "RANGE", "entityType": "NODE",
                                "labelsOrTypes": ["N"], "properties": ["a"], "options": {}}])
     cases = {
+        "requirement": requirement,
         "dump": ["CREATE (:T {when: localtime('12:00')})", "CREATE (:T {at: point({x: 1.0, y: 2.0})})",
                  "CREATE (:T {e: vector([0.1, 0.2], 2, FLOAT32)})", "CREATE (:T {d: duration('P1D')})",
                  "CREATE (:__Mig {__k: 0})"],

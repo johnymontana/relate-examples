@@ -247,7 +247,7 @@ let seq = 0;
 const ready = new Promise((r) => { markReady = r; });
 
 /** @param {any} t a transport @param {number} ms */
-const paced = (t, ms) => ({ id: t.id, kind: t.kind, ask: async (/** @type {any} */ req, /** @type {any} */ meta) => { await sleep(ms); return t.ask(req, meta); } });
+const paced = (t, ms) => ({ ...t, ask: async (/** @type {any} */ req, /** @type {any} */ meta) => { await sleep(ms); return t.ask(req, meta); } });
 
 const actions = {
   /**
@@ -543,7 +543,7 @@ async function boot() {
   const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: { model: String(recording?.model ?? ''), schema: billed('schema'), grounded: billed('grounded') } };
   ctx = {
     store, actions, doc, schemaDoc, docText, schemaText, questions, manifest, providers, evalSummary,
-    promptVersion: recording?.promptVersion,
+    promptVersion: providers.recordedPromptVersion,
     counts: rowCounts,
     promptSizes,
     brand: (/** @type {string} */ f) => `${BRAND}${f}`,

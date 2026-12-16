@@ -38,6 +38,7 @@ import { lintAll } from '../web/lint.js';
 import { vectorsFor } from '../web/ontograph.js';
 import { REPLY_SCHEMA, SEARCH_PARAMETER, groundedPrompt, replyIssues, schemaOnlyPrompt } from '../web/prompts.js';
 import { ProviderError, listModels, openaiTransport, recordedTransport, redactKey, sha256Hex } from '../web/providers.js';
+import { documentForRecording } from '../web/recording-prompt.js';
 import { readCompare, score } from '../web/score.js';
 import { RELATE, EX, SCHEMA_DOCUMENT, buildStore, openDocument } from './companies.mjs';
 
@@ -147,8 +148,8 @@ for (const { name, rec } of recordings) {
     continue;
   }
   const model = rec.model;
-  const version = rec.promptVersion;
-  const historical = { schema: schemaOnlyPrompt(schemaDoc, { version }), grounded: groundedPrompt(doc, { version }) };
+  const version = transport.promptVersion;
+  const historical = { schema: schemaOnlyPrompt(schemaDoc, { version }), grounded: groundedPrompt(documentForRecording(doc, version), { version }) };
   L.push(`## data/recorded/${name}: ${model} (reasoning effort ${rec.effort ?? 'none'})`, '');
   const have = Object.keys(rec.replies ?? {});
   const extra = have.filter((id) => !qById.has(id));
@@ -213,7 +214,7 @@ for (const { name, rec } of recordings) {
     if (!ok) {
       pin(`data/recorded/${name} was made with another ${v} prompt (recorded ${String(rec.prompts?.[v]).slice(0, 16)}, now ${hashes[v].slice(0, 16)}): a change to the ontology document, data/companies.schema.json or web/prompts.js makes a recording stale; ${rerecord(model)}`);
     }
-    L.push(`its ${v} prompt matches the saved version ${rec.promptVersion ?? RELATE} (recordedTransport: no reply stale): ${yes(ok)}`);
+    L.push(`its ${v} prompt matches the saved version ${version} (recordedTransport: no reply stale): ${yes(ok)}`);
   }
 
   if (staleQuestions.length) pin(`data/recorded/${name} holds replies to another wording of ${staleQuestions.slice(0, 4).join(', ')}${staleQuestions.length > 4 ? ', ...' : ''}${staleQuestions.length > 4 ? ` (${staleQuestions.length} questions)` : ''}: a reworded question makes its recorded replies stale; ${rerecord(model)}`);

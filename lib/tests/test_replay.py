@@ -428,6 +428,10 @@ def test_pin_alter_set_drops_existing_constraints():
 @pytest.mark.parametrize(("ddl", "error"), [
     ("CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE m.id IS UNIQUE",
      "index mine: the target name is already used by constraint mine"),
+    ("CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE m.other IS NOT NULL",
+     "index mine: the target name is already used by constraint mine"),
+    ("CREATE CONSTRAINT mine FOR (m:Mine) REQUIRE m.other IS :: STRING",
+     "index mine: the target name is already used by constraint mine"),
     ("CREATE INDEX mine FOR (m:Mine) ON (m.other)", "schema differs before load: index mine"),
 ])
 def test_load_refuses_conflicting_named_index_before_writing(ddl, error):

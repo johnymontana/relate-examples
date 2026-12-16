@@ -361,10 +361,9 @@ const oneLine = (s) => String(s).replace(/\s*\n\s*/g, ' ').trim();
  * Every segment of a document, every layer on, in prompt order. Which of them a prompt keeps is
  * the caller's choice (assemble).
  * @param {Record<string, any>} doc
- * @param {string} [version]  the Relate release for the prompt, including historical recordings
  * @returns {Segment[]}
  */
-function documentSegments(doc, version = RELATE_VERSION) {
+function documentSegments(doc) {
   const { vocab, ranges } = detailIndex(doc);
   /** @type {Segment[]} */ const out = [];
   const push = (/** @type {Segment} */ s) => out.push(s);
@@ -411,11 +410,7 @@ function documentSegments(doc, version = RELATE_VERSION) {
 
   push(seg('structure', null, '\n# The graph\n'));
   if (typeof doc.description === 'string' && doc.description.trim()) {
-    const description = oneLine(doc.description).replace(
-      `cookbook of worked Cypher queries for Relate ${RELATE_VERSION}.`,
-      `cookbook of worked Cypher queries for Relate ${version}.`,
-    );
-    push(seg('descriptions', null, `${description}\n`));
+    push(seg('descriptions', null, `${oneLine(doc.description)}\n`));
   }
 
   push(seg('structure', null, '\n## Nodes\n'));
@@ -524,7 +519,7 @@ export function schemaOnlyPrompt(schemaDoc, { version = RELATE_VERSION } = {}) {
  */
 export function groundedPrompt(doc, { layers, version = RELATE_VERSION } = {}) {
   const ls = checkLayers(layers);
-  return assemble('grounded', ls, documentSegments(doc, version).filter((s) => ls.includes(s.layer)), version);
+  return assemble('grounded', ls, documentSegments(doc).filter((s) => ls.includes(s.layer)), version);
 }
 
 /**
@@ -541,7 +536,7 @@ export function groundedPrompt(doc, { layers, version = RELATE_VERSION } = {}) {
  */
 export function focusedPrompt(doc, refs, { layers = FOCUSED_LAYERS, version = RELATE_VERSION } = {}) {
   const ls = checkLayers(layers);
-  const all = documentSegments(doc, version);
+  const all = documentSegments(doc);
   const known = new Set(all.flatMap((s) => s.refs));
   const chosen = new Set();
   for (const r of refs) {
@@ -583,6 +578,12 @@ export function layerSizes(prompt) {
     out[s.layer].tokens += s.tokens;
   }
   return out;
+}
+
+/** The token count, share and number of segments for each prompt layer. @param {Prompt} prompt */
+export function promptParts(prompt) {
+  return Object.entries(layerSizes(prompt)).map(([part, { tokens, segments }]) =>
+    ({ part, tokens, share: prompt.tokens ? tokens / prompt.tokens : 0, segments }));
 }
 
 // ---- the reply ----------------------------------------------------------------------------------

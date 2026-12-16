@@ -9,8 +9,6 @@
  *   SWITCHABLE                 the layers a visitor may switch off (every layer but structure)
  *   layersFor(choice, off)     the layers a grounded prompt is built with: the choice's ('full': every
  *                              layer; 'focused': FOCUSED_LAYERS) less the ones switched off
- *   partsOf(prompt)            [{part, tokens, share, segments}]: each part's estimated tokens and its
- *                              share of the whole (0 to 1), in PARTS order
  *   runsOf(prompt)             the prompt's text as runs of one part each, in order, for drawing
  *   promptAnatomy({doc, schemaDoc, grounded, layers, refs})   both prompts divided, and for a grounded
  *                              prompt the size each part has with every layer on, so a part switched
@@ -23,7 +21,8 @@
  *
  * Token counts are web/prompts.js estimateTokens, a deliberate over-estimate (D16); the page says so.
  */
-import { FOCUSED_LAYERS, LAYERS, focusedPrompt, groundedPrompt, schemaOnlyPrompt } from './prompts.js';
+import { FOCUSED_LAYERS, LAYERS, focusedPrompt, groundedPrompt, promptParts, schemaOnlyPrompt } from './prompts.js';
+import { documentForRecording } from './recording-prompt.js';
 
 /** The instructions, then the layers, as a prompt orders them. */
 export const PARTS = Object.freeze(['instructions', ...LAYERS]);
@@ -49,17 +48,6 @@ export const PART_WORDS = Object.freeze({
 export function layersFor(choice, off) {
   const base = choice?.grounded === 'focused' ? FOCUSED_LAYERS : LAYERS;
   return base.filter((l) => l === 'structure' || !off.includes(l));
-}
-
-/**
- * Each part's estimated tokens and share of the whole.
- * @param {{segments: Array<{layer: string, tokens: number}>, tokens: number}} prompt
- */
-export function partsOf(prompt) {
-  /** @type {Record<string, {tokens: number, segments: number}>} */ const by = {};
-  for (const p of PARTS) by[p] = { tokens: 0, segments: 0 };
-  for (const s of prompt.segments) { by[s.layer].tokens += s.tokens; by[s.layer].segments++; }
-  return PARTS.map((part) => ({ part, tokens: by[part].tokens, share: prompt.tokens ? by[part].tokens / prompt.tokens : 0, segments: by[part].segments }));
 }
 
 /**
@@ -117,11 +105,12 @@ export function selection(doc, prompt) {
  */
 export function promptAnatomy({ doc, schemaDoc, grounded, layers, refs = null, version }) {
   const schema = schemaOnlyPrompt(schemaDoc, { version });
-  const g = grounded === 'focused' ? focusedPrompt(doc, refs ?? [], { layers, version }) : groundedPrompt(doc, { layers, version });
-  const every = grounded === 'focused' ? focusedPrompt(doc, refs ?? [], { version }) : groundedPrompt(doc, { version });
+  const promptDoc = documentForRecording(doc, version);
+  const g = grounded === 'focused' ? focusedPrompt(promptDoc, refs ?? [], { layers, version }) : groundedPrompt(promptDoc, { layers, version });
+  const every = grounded === 'focused' ? focusedPrompt(promptDoc, refs ?? [], { version }) : groundedPrompt(promptDoc, { version });
   return {
-    schema: { prompt: schema, parts: partsOf(schema), runs: runsOf(schema) },
-    grounded: { prompt: g, parts: partsOf(g), runs: runsOf(g), every: partsOf(every), layers: [...layers] },
+    schema: { prompt: schema, parts: promptParts(schema), runs: runsOf(schema) },
+    grounded: { prompt: g, parts: promptParts(g), runs: runsOf(g), every: promptParts(every), layers: [...layers] },
     selection: grounded === 'focused' && refs ? selection(doc, g) : null,
   };
 }

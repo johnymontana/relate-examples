@@ -602,7 +602,7 @@ export function mount(root, ctx) {
       // the page's estimate runs high (D57); a recorded answer carries the count OpenAI reported for its prompt, shown beside it
       const counted = a.provider?.kind === 'recorded' && s.reply?.outcome === 'ok' && s.reply.usage?.prompt ? Number(s.reply.usage.prompt) : null;
       prompt.append(...[h('span', null, `Prompt: ${name}, ${tokens(s.prompt.tokens)}`, h('span', { class: 'note small', testid: `${v}-prompt-counted`, dataset: { counted: counted === null ? '' : String(counted) } },
-        counted === null ? ' (the page\'s estimate, which runs high; the Evidence view has the count OpenAI reported)' : ` by the page's estimate, which runs high; OpenAI counted ${fmt(counted)} when this answer was recorded`)), sideBar(ctx, a, v),
+        counted === null ? ' (the page\'s estimate, which runs high; the Evidence view has the count OpenAI reported)' : ` by the page's estimate, which runs high; OpenAI counted ${fmt(counted)} when this answer was recorded`)), sideBar(s.prompt.parts),
         off.length ? h('span', { class: 'without', testid: `${v}-without`, dataset: { off: off.join(',') } }, `without: ${withoutWords(off)}`) : null,
         h('button', { type: 'button', class: 'link', testid: `${v}-prompt-view`, on: { click: () => openPromptView(ctx, { side: v }) } }, 'Inside the prompt')].filter((x) => x !== null));
       if (focused && a.retrieval) {

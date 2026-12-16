@@ -22,10 +22,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import * as rw from '../../../lib/relate_wasm.mjs';
-import { PARTS, SWITCHABLE, layerCost, layersFor, partsOf, promptAnatomy, readAblations, runsOf } from '../web/anatomy.js';
+import { PARTS, SWITCHABLE, layerCost, layersFor, promptAnatomy, readAblations, runsOf } from '../web/anatomy.js';
 import { createEngine } from '../web/engine.js';
 import { shape } from '../web/lint.js';
-import { estimateTokens } from '../web/prompts.js';
+import { estimateTokens, groundedPrompt, promptParts } from '../web/prompts.js';
 import { recordedTransport } from '../web/providers.js';
 import { GRAPH, drawResult, entitiesOf, expandNode, neighboursStatement, nodeTypes } from '../web/resultgraph.js';
 import { committedVectors, createSession } from '../web/session.js';
@@ -80,7 +80,7 @@ L.push('## Inside the two prompts (web/anatomy.js)', '');
 {
   /** @param {string} title @param {any} prompt */
   const partsLine = (title, prompt) => {
-    const parts = partsOf(prompt).filter((p) => p.tokens);
+    const parts = promptParts(prompt).filter((p) => p.tokens);
     L.push(`${title}: ${fmt(prompt.tokens)} tokens (estimated): ${parts.map((p) => `${p.part} ${fmt(p.tokens)} (${pct(p.share)})`).join(', ')}`);
     const sum = parts.reduce((n, p) => n + p.tokens, 0);
     expect(sum === prompt.tokens, `${title}: the parts add up to ${sum}, not ${prompt.tokens}`);
@@ -95,20 +95,36 @@ L.push('## Inside the two prompts (web/anatomy.js)', '');
   const joined = (/** @type {any[]} */ runs) => runs.map((r) => r.text).join('');
   L.push(`each division, joined again, is the prompt the session sends: schema ${expect(joined(full.schema.runs) === sentSchema, 'the schema-only division is not the prompt sent')}, grounded ${expect(joined(full.grounded.runs) === sentFull, 'the grounded division is not the prompt sent')}`);
   L.push(`runs of one part each, as the page draws the texts: schema ${full.schema.runs.length}, grounded ${full.grounded.runs.length}`);
-  const version = recorded.promptVersion;
+  const provider = recordedTransport(recorded);
+  const version = provider.promptVersion;
   const historical = promptAnatomy({ doc, schemaDoc, grounded: 'full', layers: layersFor({ grounded: 'full' }, []), version });
   json.anatomy.recorded = { schema: historical.schema.parts, grounded: historical.grounded.parts };
   const recordedWithout = promptAnatomy({ doc, schemaDoc, grounded: 'full', layers: layersFor({ grounded: 'full' }, ['cookbook']), version });
   json.anatomy.recordedWithoutCookbook = recordedWithout.grounded.prompt.tokens;
   const q = Q.questions[0];
-  const replayed = await session.ask({ question: q.question, questionId: q.id, provider: recordedTransport(recorded) });
+  const replayed = await session.ask({ question: q.question, questionId: q.id, provider });
   for (const v of /** @type {const} */ (['schema', 'grounded'])) {
     const { prompt, parts, runs } = historical[v];
     const sent = replayed.sides[v].prompt;
+    expect(JSON.stringify(parts) === JSON.stringify(sent.parts), `recorded ${v}: result bar parts differ from the prompt sent`);
     expect(prompt.text === sent.text && joined(runs) === sent.text, `recorded ${v}: anatomy differs from the text sent`);
     expect(prompt.chars === sent.chars && sent.chars === sent.text.length, `recorded ${v}: character count differs from the text sent`);
     expect(prompt.tokens === sent.tokens && sent.tokens === estimateTokens(sent.text)
       && parts.reduce((n, p) => n + p.tokens, 0) === sent.tokens, `recorded ${v}: token counts differ from the text sent`);
+  }
+
+  const revisedDoc = { ...doc, description: 'A revised description for the live document.' };
+  const archived = promptAnatomy({ doc: revisedDoc, schemaDoc, grounded: 'full', layers: layersFor({ grounded: 'full' }, []), version });
+  expect(archived.grounded.prompt.text === historical.grounded.prompt.text, 'the archived description changed with the live document');
+  expect(groundedPrompt(revisedDoc, { version }).text.includes(revisedDoc.description), 'the generic builder changed the supplied description');
+
+  for (const promptVersion of [null, '', ' ']) {
+    const fresh = createSession({ doc, schemaDoc, engine, embed });
+    const input = recordedTransport({ ...recorded, promptVersion, replies: {} });
+    const first = await fresh.ask({ question: q.question, questionId: q.id, provider: input });
+    const next = await fresh.prompt('grounded', q.question);
+    expect(first.sides.schema.prompt.text === sentSchema && first.sides.grounded.prompt.text === sentFull
+      && next.prompt.text === sentFull, `an empty recording version (${JSON.stringify(promptVersion)}) did not use the current prompt`);
   }
 
   // every switchable layer off, one at a time: exactly that layer goes, and the session sends that prompt for a choice with those layers

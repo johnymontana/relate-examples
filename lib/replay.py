@@ -494,8 +494,9 @@ def _load(conn: relate.Connection, d: Mapping, batch: int) -> dict[str, int]:
     alter = graph_type_ddl(d)
     nodes = [_row(n, f"node {n['k']}") | {"k": n["k"], "labels": list(n["labels"])} for n in d["nodes"]]
     rels = _rel_rows(d["relationships"], {n["k"] for n in d["nodes"]})
-    if alter and (held := [r["name"] for r in _rows(conn, "SHOW CONSTRAINTS YIELD name RETURN name")]):
-        raise ReplayError(f"the target already has constraints ({', '.join(sorted(held))}), which "
+    constraint_names = {r["name"] for r in _rows(conn, "SHOW CONSTRAINTS YIELD name RETURN name")}
+    if alter and constraint_names:
+        raise ReplayError(f"the target already has constraints ({', '.join(sorted(constraint_names))}), which "
                           "ALTER CURRENT GRAPH TYPE SET would drop; load into a fresh database")
     catalog = _IndexCatalog(conn)
     missing = []
@@ -506,8 +507,8 @@ def _load(conn: relate.Connection, d: Mapping, batch: int) -> dict[str, int]:
             if why := _index_mismatch(have, definition):
                 raise ReplayError(f"schema differs before load: index {name}: {why}")
         else:
-            if name in catalog.owners:
-                raise ReplayError(f"index {name}: the target name is already used by constraint {catalog.owners[name]}")
+            if name in constraint_names:
+                raise ReplayError(f"index {name}: the target name is already used by constraint {name}")
             missing.append(statement)
     # The UNIQUE's own backing index serves the __Mig key lookups (NOTES.md R9).
     _execute(conn, f"CREATE CONSTRAINT {MIG_CONSTRAINT} FOR (m:{MIG_LABEL}) REQUIRE m.{MIG_KEY} IS UNIQUE")
@@ -551,14 +552,14 @@ class _IndexCatalog:
     def __init__(self, conn: relate.Connection):
         self.standalone = {}
         self.lookups = {}
-        self.owners = {}
+        self.names = set()
         for i in _rows(conn, "SHOW INDEXES YIELD * RETURN *"):
+            self.names.add(i["name"])
             if i.get("owningConstraint") is not None:
-                self.owners[i["name"]] = i["owningConstraint"]
-            else:
-                self.standalone[i["name"]] = i
-                if i["type"] == "LOOKUP":
-                    self.lookups[i["entityType"]] = i
+                continue
+            self.standalone[i["name"]] = i
+            if i["type"] == "LOOKUP":
+                self.lookups[i["entityType"]] = i
 
     def resolve(self, i: Mapping) -> Mapping | None:
         have = self.standalone.get(i["name"])
@@ -579,7 +580,7 @@ def _check_schema(conn: relate.Connection, d: Mapping) -> None:
             problems.append(f"index {i['name']}: {why}")
     if MIG_CONSTRAINT in have_c:
         problems.append(f"the scratch constraint {MIG_CONSTRAINT} is still there")
-    if MIG_INDEX in catalog.standalone or MIG_INDEX in catalog.owners:
+    if MIG_INDEX in catalog.names:
         problems.append(f"the scratch index {MIG_INDEX} is still there")
     if problems:
         raise ReplayError("schema differs after load: " + "; ".join(problems))

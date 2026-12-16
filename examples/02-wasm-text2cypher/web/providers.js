@@ -52,6 +52,8 @@
  * provider's behaviours are NOTES O1 to O5).
  */
 
+import { RELATE_VERSION } from './prompts.js';
+
 export const OUTCOMES = Object.freeze(['bad-key', 'no-quota', 'rate-limit', 'unknown-model', 'network', 'bad-request', 'server', 'timeout', 'cancelled']);
 
 export const OPENAI_BASE = 'https://api.openai.com';
@@ -374,7 +376,7 @@ export async function sha256Hex(text) {
  *    replies: {<question id>: {schema: Reply, grounded: Reply}}}
  * where a Reply is {reply: {cypher, search_text} | null, problem: string|null, message: string|null, usage}.
  * @typedef {{reply: any, problem: string|null, message: string|null, usage: Usage}} Recorded
- * @typedef {{format: number, model: string, effort: string|null, prompts: Record<string, string>, questions?: Record<string, string>, replies: Record<string, Record<string, Recorded>>}} Recording
+ * @typedef {{format: number, model: string, effort: string|null, promptVersion?: string|null, prompts: Record<string, string>, questions?: Record<string, string>, replies: Record<string, Record<string, Recorded>>}} Recording
  */
 
 /**
@@ -388,10 +390,11 @@ export async function sha256Hex(text) {
  */
 export function recordedTransport(file) {
   if (!file || file.format !== 1 || typeof file.model !== 'string' || !file.replies) throw new TypeError('recordedTransport: not a recording of format 1');
+  const version = typeof file.promptVersion === 'string' ? file.promptVersion.trim() : '';
   return {
     id: file.model,
     kind: 'recorded',
-    promptVersion: file.promptVersion,
+    promptVersion: version || RELATE_VERSION,
     /** @param {ModelRequest} request @param {{variant: string, question: string}} meta @returns {Promise<Answer & {stale: boolean, staleBy: 'prompt' | 'question' | null, recorded: true}>} */
     async ask(request, meta) {
       const r = file.replies[meta?.question]?.[meta?.variant];

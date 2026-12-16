@@ -83,7 +83,7 @@ const ORT_FILES = ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'];
 /** The page's entries (bundled), the modules they import, and its static files; any other web/ file is an error. */
 const ENTRIES = ['app.js', 'engine.worker.js', 'llm.worker.js', 'embed.worker.js'];
 const MODULES_IN = ['anatomy.js', 'ask-events.js', 'checks.js', 'compare.js', 'conformance.js', 'csv.js', 'curation.js', 'database.js', 'ddl.js', 'docforms.js', 'dom.js', 'embedder.js', 'engine.js', 'engine-client.js', 'evidence.js', 'explore.js', 'lint.js',
-  'llm.js', 'load.js', 'ontograph.js', 'ontology.js', 'page-providers.js', 'profile.js', 'prompts.js', 'providers.js', 'resultgraph.js', 'score.js', 'session.js',
+  'llm.js', 'load.js', 'ontograph.js', 'ontology.js', 'page-providers.js', 'profile.js', 'prompts.js', 'providers.js', 'recording-prompt.js', 'resultgraph.js', 'score.js', 'session.js',
   'state.js', 'uses.js', 'view-ask.js', 'view-checks.js', 'view-document.js', 'view-evidence.js', 'view-graph.js', 'view-ontology.js', 'view-prompt.js', 'webllm.js'];
 const STATIC = ['index.html', 'style.css'];
 const INPUTS = ['vendor-entry.mjs'];
