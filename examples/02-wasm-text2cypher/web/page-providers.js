@@ -69,7 +69,15 @@ export function createProviders({ recording, browserModel, webgpu, test, model =
   /** @type {{ok: boolean, reason: string, adapter: string} | null} */ let gpu = null;
   webgpu.then((g) => { gpu = g; onChange?.(); }, (e) => { gpu = { ok: false, reason: String(e?.message ?? e), adapter: '' }; onChange?.(); });
   let chosenModel = MODELS.some((m) => m.id === model) ? /** @type {string} */ (model) : DEFAULT_MODEL;
-  const saved = recording ? recordedTransport(recording) : null;
+  let saved = null;
+  let recordedUnavailable = 'the recorded answers did not load';
+  if (recording != null) {
+    try {
+      saved = recordedTransport(recording);
+    } catch (e) {
+      recordedUnavailable = `the recorded answers did not pass validation (${firstLine(e)})`;
+    }
+  }
   const recordedName = saved?.id ?? 'the recorded model';
 
   /** @type {Provider} */
@@ -80,14 +88,14 @@ export function createProviders({ recording, browserModel, webgpu, test, model =
     choice: { grounded: 'full' },
     knownOnly: true,
     status: () => ({
-      available: !!recording,
-      ready: !!recording,
-      reason: recording ? null : 'the recorded answers did not load',
-      note: `Answers that ${recordedName}, a hosted model, really gave to the 43 known questions, replayed with no model and no network. Each side got its prompt in full. A question you type yourself needs a model.`,
+      available: !!saved,
+      ready: !!saved,
+      reason: saved ? null : recordedUnavailable,
+      note: saved ? `Answers that ${recordedName}, a hosted model, really gave to the 43 known questions, replayed with no model and no network. Each side got its prompt in full. A question you type yourself needs a model.` : '',
     }),
     prepare: async () => {},
     transport() {
-      if (!saved) throw new ProviderError('unknown-model', 'the recorded answers did not load');
+      if (!saved) throw new ProviderError('unknown-model', recordedUnavailable);
       return saved;
     },
   };

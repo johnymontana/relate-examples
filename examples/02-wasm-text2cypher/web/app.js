@@ -478,7 +478,7 @@ async function boot() {
 
   const [docText, schemaText, questions, recording, embeddings, manifest, evalSummary] = await Promise.all([
     fetchData('companies.ontology.yaml', 'text'), fetchData('companies.schema.json', 'text'), fetchData('questions.json', 'json'),
-    fetchData(RECORDING, 'json'), fetchData('embeddings.json', 'json'), fetchData('tables/manifest.json', 'json'),
+    fetchData(RECORDING, 'json').catch(() => null), fetchData('embeddings.json', 'json'), fetchData('tables/manifest.json', 'json'),
     // the evaluation's layer ablations, quoted by the prompt view; without them it says less, and nothing else changes
     fetchData('eval/summary.txt', 'text').catch(() => null),
   ]);
@@ -536,11 +536,15 @@ async function boot() {
   const rowCounts = countsOf(doc, manifest);
   // what one question sends, by the page's estimate, and what the recorded model was billed for it (the OpenAI panel)
   const [schemaSize, groundedSize] = await Promise.all([session.prompt('schema', ''), session.prompt('grounded', '', { grounded: 'full' })]);
+  const validatedRecording = providers.get('recorded')?.status().available ? recording : null;
   const billed = (/** @type {string} */ v) => {
-    const us = Object.values(recording?.replies ?? {}).map((r) => Number(/** @type {any} */ (r)?.[v]?.usage?.prompt) || 0).filter((n) => n > 0);
+    const us = Object.values(validatedRecording?.replies ?? {}).map((r) => {
+      const count = (/** @type {any} */ (r))?.[v]?.usage?.prompt;
+      return typeof count === 'number' || typeof count === 'string' ? Number(count) : 0;
+    }).filter((n) => Number.isFinite(n) && n > 0);
     return us.length ? Math.round(us.reduce((a, b) => a + b, 0) / us.length) : null;
   };
-  const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: { model: String(recording?.model ?? ''), schema: billed('schema'), grounded: billed('grounded') } };
+  const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: { model: validatedRecording?.model ?? '', schema: billed('schema'), grounded: billed('grounded') } };
   ctx = {
     store, actions, doc, schemaDoc, docText, schemaText, questions, manifest, providers, evalSummary,
     promptVersion: providers.recordedPromptVersion,
@@ -612,9 +616,10 @@ async function boot() {
   const q = id ? questions.questions.find((/** @type {any} */ x) => x.id === id) : null;
   if (q) {
     mounted.ask?.setQuestion?.(q.question);
-    // a link to a provider that needs a key (?provider=openai) cannot ask before the key is held: put the question in the box and stop
-    const st = providers.get(store.get().provider)?.status();
-    if (!st?.needs) actions.ask({ question: q.question, questionId: q.id });
+    // Leave the question in the box when OpenAI needs a key or the recording is unavailable.
+    const selected = store.get().provider;
+    const st = providers.get(selected)?.status();
+    if (!st?.needs && (selected !== 'recorded' || st?.available)) actions.ask({ question: q.question, questionId: q.id });
   }
 }
 

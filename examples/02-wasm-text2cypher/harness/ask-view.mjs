@@ -118,9 +118,10 @@ L.push('## Inside the two prompts (web/anatomy.js)', '');
   expect(archived.grounded.prompt.text === historical.grounded.prompt.text, 'the archived description changed with the live document');
   expect(groundedPrompt(revisedDoc, { version }).text.includes(revisedDoc.description), 'the generic builder changed the supplied description');
 
-  for (const promptVersion of [null, '', ' ']) {
+  for (const promptVersion of [undefined, null, '', ' ']) {
     const fresh = createSession({ doc, schemaDoc, engine, embed });
     const input = recordedTransport({ ...recorded, promptVersion, replies: {} });
+    expect(input.promptVersion === undefined, 'the recorded transport filled in a prompt version absent from its metadata');
     const first = await fresh.ask({ question: q.question, questionId: q.id, provider: input });
     const next = await fresh.prompt('grounded', q.question);
     expect(first.sides.schema.prompt.text === sentSchema && first.sides.grounded.prompt.text === sentFull

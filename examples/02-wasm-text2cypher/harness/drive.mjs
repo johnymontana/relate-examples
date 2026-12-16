@@ -1525,6 +1525,24 @@ try {
     }, q);
     check(paced.every((s) => s.reply === 'ok' && lengthsEqual(s.widths, s.shares)),
       'the paced recording does not use its historical prompt and draw its layer shares');
+    const archiveRoute = '**/recorded/gpt-6.2-sol.json';
+    for (const [body, reason] of [
+      ['{"format":2,"model":"old","replies":{}}', 'not a recording of format 1'],
+      ['{"format":1,"model":"old","replies":[]}', 'not a recording of format 1'],
+      ['{', 'the recorded answers did not load'],
+    ]) {
+      await page2.route(archiveRoute, (route) => route.fulfill({ contentType: 'application/json', body }));
+      await page2.goto(`${base}?test=1&ask=${q.id}`);
+      await page2.waitForFunction(() => document.body.dataset.boot === 'ready' || document.querySelector('[data-testid="boot-error"]'), null, { timeout: WAIT_MS });
+      const fallback = await page2.evaluate(() => {
+        const state = /** @type {any} */ (window).ex02.store();
+        return { boot: state.boot.state, recorded: state.providers.recorded, openai: state.providers.openai, ask: state.ask };
+      });
+      check(fallback.boot === 'ready' && !fallback.recorded?.available && !fallback.recorded?.ready
+        && fallback.recorded?.reason?.includes(reason) && fallback.openai?.available && !fallback.ask,
+      `the invalid recording (${body}) did not leave the page and OpenAI available without starting a recorded ask`);
+      await page2.unroute(archiveRoute);
+    }
     await page2.close();
 
     // the first seconds: while the store loads (its tables held back by a route, in a context of its own), the Ask box says a
