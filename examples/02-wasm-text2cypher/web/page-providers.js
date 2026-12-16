@@ -61,7 +61,21 @@ const firstLine = (/** @type {unknown} */ e) => String(/** @type {any} */ (e)?.m
  */
 
 /**
- * @param {{recording: any, browserModel: ReturnType<typeof import('./webllm.js').createBrowserModel> | null,
+ * The average number of prompt tokens reported for one side of the recording.
+ * @param {import('./providers.js').Recording['replies']} replies
+ * @param {'schema' | 'grounded'} variant
+ * @returns {number | null}
+ */
+function averagePromptTokens(replies, variant) {
+  const counts = Object.values(replies).map((question) => {
+    const value = question?.[variant]?.usage?.prompt;
+    return typeof value === 'number' || typeof value === 'string' ? Number(value) : 0;
+  }).filter((count) => Number.isFinite(count) && count > 0);
+  return counts.length ? Math.round(counts.reduce((sum, count) => sum + count, 0) / counts.length) : null;
+}
+
+/**
+ * @param {{recording: import('./providers.js').Recording | null, browserModel: ReturnType<typeof import('./webllm.js').createBrowserModel> | null,
  *   webgpu: Promise<{ok: boolean, reason: string, adapter: string}>, test: boolean, model?: string | null,
  *   onChange?: () => void, onModel?: (id: string) => void, fetch?: typeof fetch, openaiTimeoutMs?: number}} options
  */
@@ -69,16 +83,27 @@ export function createProviders({ recording, browserModel, webgpu, test, model =
   /** @type {{ok: boolean, reason: string, adapter: string} | null} */ let gpu = null;
   webgpu.then((g) => { gpu = g; onChange?.(); }, (e) => { gpu = { ok: false, reason: String(e?.message ?? e), adapter: '' }; onChange?.(); });
   let chosenModel = MODELS.some((m) => m.id === model) ? /** @type {string} */ (model) : DEFAULT_MODEL;
+  /** @type {{transport: ReturnType<typeof recordedTransport>, prompt: {model: string, version: string | undefined,
+   *   schema: number | null, grounded: number | null}} | null} */
   let saved = null;
   let recordedUnavailable = 'the recorded answers did not load';
   if (recording != null) {
     try {
-      saved = recordedTransport(recording);
+      const transport = recordedTransport(recording);
+      saved = {
+        transport,
+        prompt: {
+          model: transport.id,
+          version: transport.promptVersion,
+          schema: averagePromptTokens(recording.replies, 'schema'),
+          grounded: averagePromptTokens(recording.replies, 'grounded'),
+        },
+      };
     } catch (e) {
       recordedUnavailable = `the recorded answers did not pass validation (${firstLine(e)})`;
     }
   }
-  const recordedName = saved?.id ?? 'the recorded model';
+  const recordedName = saved?.prompt.model ?? 'the recorded model';
 
   /** @type {Provider} */
   const recorded = {
@@ -96,7 +121,7 @@ export function createProviders({ recording, browserModel, webgpu, test, model =
     prepare: async () => {},
     transport() {
       if (!saved) throw new ProviderError('unknown-model', recordedUnavailable);
-      return saved;
+      return saved.transport;
     },
   };
 
@@ -288,7 +313,7 @@ export function createProviders({ recording, browserModel, webgpu, test, model =
   const list = [recorded, browser, openai];
   return {
     list,
-    recordedPromptVersion: saved?.promptVersion,
+    recordedPrompt: saved?.prompt ?? null,
     /** @param {string} id */
     get: (id) => list.find((p) => p.id === id) ?? null,
     /** {id: status} for the store. */

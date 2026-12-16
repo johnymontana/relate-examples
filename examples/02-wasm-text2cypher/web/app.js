@@ -249,6 +249,18 @@ const ready = new Promise((r) => { markReady = r; });
 /** @param {any} t a transport @param {number} ms */
 const paced = (t, ms) => ({ ...t, ask: async (/** @type {any} */ req, /** @type {any} */ meta) => { await sleep(ms); return t.ask(req, meta); } });
 
+/**
+ * Put a known question in the box. Ask immediately if the selected provider is ready.
+ * @param {{id: string, question: string}} q
+ */
+function askIfReady(q) {
+  const { busy, provider } = store.get();
+  if (busy) return;
+  mounted.ask?.setQuestion?.(q.question);
+  const status = providers?.get(provider)?.status();
+  if (status?.available && status.ready) void actions.ask({ question: q.question, questionId: q.id });
+}
+
 const actions = {
   /**
    * Ask a question with the chosen provider; resolves the finished ask (ask-events.js AskState).
@@ -356,10 +368,7 @@ const actions = {
     const q = ctx?.questions?.questions?.find((/** @type {any} */ x) => x.id === questionId);
     if (!q) return;
     actions.showView('ask');
-    if (store.get().busy) return;
-    mounted.ask?.setQuestion?.(q.question);
-    const st = providers?.get(store.get().provider)?.status();
-    if (st?.available && !st.needs && (st.ready || store.get().provider === 'recorded')) void actions.ask({ question: q.question, questionId: q.id });
+    askIfReady(q);
   },
   /** @param {string} id the Ontology view's section */
   showSection(id) {
@@ -530,24 +539,17 @@ async function boot() {
   gatedEngine = gated;
   embedForPage = embed;
   const browserModel = TEST ? null : createBrowserModel({ onStatus: () => refreshProviders() });
-  providers = createProviders({ recording, browserModel, webgpu: TEST ? Promise.resolve({ ok: false, reason: 'turned off by ?test=1', adapter: '' }) : webgpuStatus(),
+  const pageProviders = createProviders({ recording, browserModel, webgpu: TEST ? Promise.resolve({ ok: false, reason: 'turned off by ?test=1', adapter: '' }) : webgpuStatus(),
     test: TEST, model: readLocal(MODEL_KEY), onChange: () => refreshProviders(), onModel: (m) => writeLocal(MODEL_KEY, m) });
+  providers = pageProviders;
   refreshProviders();
   const rowCounts = countsOf(doc, manifest);
   // what one question sends, by the page's estimate, and what the recorded model was billed for it (the OpenAI panel)
   const [schemaSize, groundedSize] = await Promise.all([session.prompt('schema', ''), session.prompt('grounded', '', { grounded: 'full' })]);
-  const validatedRecording = providers.get('recorded')?.status().available ? recording : null;
-  const billed = (/** @type {string} */ v) => {
-    const us = Object.values(validatedRecording?.replies ?? {}).map((r) => {
-      const count = (/** @type {any} */ (r))?.[v]?.usage?.prompt;
-      return typeof count === 'number' || typeof count === 'string' ? Number(count) : 0;
-    }).filter((n) => Number.isFinite(n) && n > 0);
-    return us.length ? Math.round(us.reduce((a, b) => a + b, 0) / us.length) : null;
-  };
-  const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: { model: validatedRecording?.model ?? '', schema: billed('schema'), grounded: billed('grounded') } };
+  const promptSizes = { schema: schemaSize.prompt.tokens, grounded: groundedSize.prompt.tokens, recorded: pageProviders.recordedPrompt };
   ctx = {
     store, actions, doc, schemaDoc, docText, schemaText, questions, manifest, providers, evalSummary,
-    promptVersion: providers.recordedPromptVersion,
+    promptVersion: pageProviders.recordedPrompt?.version,
     counts: rowCounts,
     promptSizes,
     brand: (/** @type {string} */ f) => `${BRAND}${f}`,
@@ -614,13 +616,7 @@ async function boot() {
 
   const id = params.get('ask');
   const q = id ? questions.questions.find((/** @type {any} */ x) => x.id === id) : null;
-  if (q) {
-    mounted.ask?.setQuestion?.(q.question);
-    // Leave the question in the box when OpenAI needs a key or the recording is unavailable.
-    const selected = store.get().provider;
-    const st = providers.get(selected)?.status();
-    if (!st?.needs && (selected !== 'recorded' || st?.available)) actions.ask({ question: q.question, questionId: q.id });
-  }
+  if (q) askIfReady(q);
 }
 
 /** @type {any} */ (window).ex02 = {

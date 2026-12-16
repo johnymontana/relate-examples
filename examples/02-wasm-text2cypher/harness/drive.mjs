@@ -1543,6 +1543,15 @@ try {
       `the invalid recording (${body}) did not leave the page and OpenAI available without starting a recorded ask`);
       await page2.unroute(archiveRoute);
     }
+    await page2.goto(`${base}?test=1&provider=browser&ask=${q.id}`);
+    await page2.waitForFunction(() => document.body.dataset.boot === 'ready', null, { timeout: WAIT_MS });
+    const linked = await page2.evaluate(() => {
+      const state = /** @type {any} */ (window).ex02.store();
+      const box = /** @type {HTMLInputElement | null} */ (document.querySelector('[data-testid="question"]'));
+      return { provider: state.provider, available: state.providers.browser?.available, ask: state.ask, question: box?.value };
+    });
+    check(linked.provider === 'browser' && linked.available === false && linked.question === q.question && !linked.ask,
+      'a question linked to an unavailable browser provider should wait in the Ask box');
     await page2.close();
 
     // the first seconds: while the store loads (its tables held back by a route, in a context of its own), the Ask box says a

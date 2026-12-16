@@ -284,7 +284,7 @@ scrolls, with the section in view marked (D49).
 - `?view=ask|ontology|evidence`, with `?section=explore|checks|document` (the Ontology view's section), `?question=<question id>` (the Evidence view's row to show), and `?entry=<ref>` (`node:organization`, `property:organization.name`,
   `relationship:has-ceo`, `vocabulary:investment.series`, `guidance:names-are-exact`,
   `cookbook:parent-company`): which view and entry open.
-- `?ask=<question id>`: asks that question once the page is ready.
+- `?ask=<question id>` fills the Ask box and starts an ask when the selected provider is ready.
 
 Outside test mode, the page keeps `ask`, `view`, `section`, `entry` and `question` in the URL. It stores only `ex02.theme`
 and `ex02.model` in `localStorage`, and the embedding model's four files in the Cache API as
